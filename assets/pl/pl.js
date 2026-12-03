@@ -26,7 +26,7 @@
    Copy rule (06-ux.md): no gambling words, ever. */
 
 var CL = { cards: null, card: {}, leagues: null, table: {}, board: {}, teams: null, skew: 0, err: null,
-  loading: false, at: 0, i: {}, idWait: 0, asked: {}, mc: {}, mcErr: null, sup: {} };
+  loading: false, at: 0, i: {}, idWait: 0, asked: {}, mc: {}, mcErr: null, sup: {}, qt: {}, qtBusy: {} };
 /* BALL Supporter (_plans/supporter.md; the door is in index.html): the organiser's league of 200, the mark on the table */
 const clSup = () => typeof SUP_SHOW !== "undefined" && SUP_SHOW;
 const clSupporter = () => typeof isSupporter === "function" && isSupporter();
@@ -1171,12 +1171,83 @@ function clPredTableHTML(t){
       { label: "Invite friends", sub: "Code " + clE(clCode(L.code)), go: "clInviteFrom('" + L.id + "')" },
       { label: "League settings", sub: owner ? "The matches, a nudge, the link, leaving" : "Leaving the league", go: "clSettingsSheet('" + L.id + "')" }], "The league");
 }
-/* the Quiz table: the handbook's second table. A league has none on the server yet, so the tab says so, and points
-   to the quiz table there is (Quiz week) */
+/* THE QUIZ TABLE (_plans/tracker-quiz-table.md, stream B; the server is 023_quiz_table.sql's qt_table): the handbook's
+   second table, beside Predictions. Every game a member finishes while signed in counts, and its XP are the points:
+   This week (Monday to Sunday, Amsterdam, the week of the cards) and Season (from 1 July), in chips under the tabs.
+   MLS's standings (stdHTML) as the Predictions table: the place, the crest, the name, then Pts and sideways Played,
+   Daily (the points from each day's three) and Form (the last five results against someone, once somebody has one); the
+   Predictions table's zones, your row the quiet lift, the key, the notes and the link rows. Honest when it's empty:
+   before 023 runs it says the table starts soon, and a league (or a week) where nobody has played yet says so rather
+   than showing a column of noughts as places. Guests aren't on it (the server keeps no guest's games); it says how many */
+const CL_QT_STALE = 60000;
+const clQtNoFn = e => !!e && (e.code === "PGRST202" || e.status === 404 || /could not find the function/i.test(clStr(e.message)));
+async function clQtLoad(league){
+  if(CL.qtBusy[league]) return;
+  CL.qtBusy[league] = true;
+  const was = CL.qt[league] || {};
+  try{
+    const d = await clRpc("qt_table", { p_league: league });
+    CL.qt[league] = d.ok ? { d, at: Date.now() } : { d: was.d, at: Date.now(), err: d.code === "slow_down" ? "slow" : d.code === "not_member" ? "gone" : "off" };
+  }catch(e){ CL.qt[league] = { d: was.d, at: Date.now(), err: clQtNoFn(e) ? "soon" : "off" }; }
+  CL.qtBusy[league] = false;
+  clRedraw();
+}
+/* a game just finished: the next look at a Quiz table asks the server again */
+try{ document.addEventListener("ball:played", () => { Object.keys(CL.qt).forEach(k => { CL.qt[k].at = 0; }); }); }catch(e){}
+function clQtTab(k){ audio(); const v = clV(); if(!v) return; v.qtab = k === "season" ? "season" : "week"; try{ haptic("select"); }catch(e){} render(); }
+const clQtForm = s => '<span class="lgform std-form" role="img" aria-label="Form: ' + clE(clStr(s).split("").join(" ")) + '">' +
+  clStr(s).split("").slice(-5).map(ch => '<i class="' + ({ W: "w", D: "d", L: "l" }[ch] || "") + '"></i>').join("") + '</span>';
+/* the week starts again on the server's clock */
+function clQtWeekLeft(d){
+  const h = Math.max(0, Math.ceil(((+d.resets_at || 0) - (+d.server_now || 0)) / 36e5));
+  return h > 47 ? "starts again in " + Math.ceil(h / 24) + " days" : h > 1 ? "starts again in " + h + " hours" : "starts again within the hour";
+}
 function clQuizTableHTML(L){
-  return '<div class="lgempty cl-qtnone"><b>No quiz table yet</b><span>Every league gets a Quiz table beside its predictions, the Matchday Quiz kept apart from the calls. ' +
-    clE(L.name) + "'s isn't on the server yet. Until it is, the weekly quiz table is Quiz week.</span></div>" +
-    stdLinksHTML([{ label: "Quiz week", sub: "This week's quiz table, with your quiz leagues", go: "lgSeg('quiz')" }]);
+  const v = clV(), tab = v.qtab === "season" ? "season" : "week", S = CL.qt[L.id];
+  if(!S || (S.at || 0) < Date.now() - CL_QT_STALE) clQtLoad(L.id);
+  const chips = '<div class="cl-qtchips" role="group" aria-label="Which quiz table">' + [["week", "This week"], ["season", "Season"]].map(x =>
+    '<button class="tapchip" aria-pressed="' + (tab === x[0]) + '" onclick="clQtTab(\'' + x[0] + '\')">' + x[1] + '</button>').join("") + '</div>';
+  const links = stdLinksHTML([{ label: "Invite friends", sub: "Code " + clE(clCode(L.code)), go: "clInviteFrom('" + clE(L.id) + "')" },
+    { label: "Quiz week", sub: "The weekly table of your quiz leagues", go: "lgSeg('quiz')" }], "The league");
+  const empty = (b, t) => '<div class="lgempty cl-qtnone"><b>' + clE(b) + '</b><span>' + clE(t) + '</span></div>';
+  const d = S && S.d;
+  if(!d){
+    if(!S) return chips + '<div class="lgskel"></div>';
+    return chips + ({ soon: empty("The Quiz table starts soon", "Every game you finish while signed in will count here: its XP are your points, this week and over the season. Until then your games are safe on this phone."),
+      slow: empty("One moment", "That's a lot of looks at the table. Try again in a while."),
+      gone: empty("You're not in this league any more", "Its Quiz table is for its members.") }[S.err] ||
+      empty("Not available right now", "Check the connection and try again.")) + links;
+  }
+  const all = d.rows || [], n = (r, k) => +((r[tab] || {})[k]) || 0;
+  const rows = all.slice().sort((a, b) => n(a, "ord") - n(b, "ord")), played = rows.some(r => n(r, "played") > 0);
+  const linked = (() => { try{ return !!acct().linked; }catch(e){ return false; } })();
+  const guests = +d.guests || 0, sup = CL.sup[L.id] || {};
+  const you = linked ? "" : '<p class="cl-qtline">You\'re here as a guest: sign in and your games count on this table too.</p>';
+  const who = rows.length + ' player' + (rows.length === 1 ? "" : "s") + (guests ? ' · ' + guests + ' guest' + (guests === 1 ? " isn\'t" : "s aren\'t") + ' on the table until they sign in' : "");
+  const when = tab === "week" ? "This week runs Monday to Sunday, Amsterdam time, and " + clQtWeekLeft(d) + "." : "The season runs from 1 July" + (d.season ? " (" + clE(clStr(d.season).replace("-", "–")) + ")" : "") + ".";
+  const before = tab === "week" && rows.some(r => +((r.season || {}).played) > 0);   // the season has games, this week none yet
+  if(!played) return chips + you + empty(before ? "No games this week yet" : "No games on the table yet",
+      before ? "The week starts every Monday. Finish any game while signed in and your points land here; the season so far is under Season."
+        : "Finish any game while signed in and its XP land here as points, for you and every league mate. " + who + ".") +
+    stdNotesHTML('<p><b>Points</b> are the XP from every game you finish while signed in. ' + when + ' Games count from the day you joined the league.</p>') + links;
+  const T = rows.map(r => ({ pos: n(r, "pos"), user_id: r.user_id }));
+  const tied = {}; T.forEach(r => { tied[r.pos] = (tied[r.pos] || 0) + 1; });
+  const zone = clTZone(T), form = rows.some(r => clStr((r[tab] || {}).form) !== "");
+  const cols = [{ k: "pts", h: "Pts", b: true, w: 56, a: "points" }, { k: "played", h: "Played", w: 62, a: "played" }, { k: "daily", h: "Daily", w: 56, a: "from the Daily three" }]
+    .concat(form ? [{ k: "form", h: "Form", w: 86, a: "" }] : []);
+  const R = rows.map((r, i) => ({ pos: T[i].pos, tie: tied[T[i].pos] > 1, crest: clCrest(r, 34), name: clE(r.display_name), me: !!r.me, zone: zone(T[i]),
+    sub: sup[r.user_id] ? '<span class="std-keys">' + supMark() + '</span>' : "",
+    vals: { pts: nf(n(r, "pts")), played: n(r, "played"), daily: nf(n(r, "daily")), form: clStr((r[tab] || {}).form) ? clQtForm(r[tab].form) : "" } }));
+  const used = Object.keys(CL_TZONES).filter(k => R.some(r => r.zone === k));
+  const keys = [form ? ['<span class="lgform std-form"><i class="w"></i><i class="d"></i><i class="l"></i></span>', "Won, drawn, lost: the last five games against someone, the newest on the right"] : null,
+    rows.some(r => sup[r.user_id]) ? [supMark(), "A BALL Supporter"] : null];
+  const notes = '<p><b>Pts</b> the XP from every game you finish while signed in. <b>Played</b> the games finished. <b>Daily</b> the points from each day\'s three: the Daily Ball, Guess the player and the day\'s list.' +
+      (form ? ' <b>Form</b> the last five games against someone.' : "") + '</p>' +
+    '<p>' + when + ' Games count from the day you joined the league.</p>' +
+    '<p>Level on points: more from the Daily three, then a shared place. ' + who + '.</p>';
+  return chips + you + (rows.length < 2 ? '<div class="lgempty"><b>Just you so far</b><span>Share the code and the table fills up. Every game counts, for everyone.</span></div>' : "") +
+    stdHTML({ label: L.name + ", quiz, " + (tab === "week" ? "this week" : "the season"), key: "qt:" + L.id + ":" + tab, head: "Player", nameW: 140, cols, rows: R, zones: CL_TZONES }) +
+    stdKeyHTML({ keys, zones: CL_TZONES, show: used, head: "Top and bottom" }) + stdNotesHTML(notes) + links;
 }
 /* the dropdown pill: your prediction leagues, where you stand in each, and a way into another */
 function clLeagueSheet(cur){

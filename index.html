@@ -6568,6 +6568,17 @@
   @keyframes cpShirtIn{0%{transform:translateY(-70%) rotate(-14deg) scale(.7);opacity:0}55%{opacity:1;transform:translateY(4%) rotate(5deg) scale(1.02)}75%{transform:rotate(-2.5deg)}100%{transform:none;opacity:1}}
   @keyframes cpNameIn{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion: reduce){ .cpreveal.big.anim .cpshirt,.cpreveal.big.anim .cpwon{animation:none} }
+  /* NEXT IN VIEW: the answer on a phone with Safari's bars up (393 x 700 on an iPhone 15, 375 x 560 on an SE). Under 760
+     tall the shirt stops standing over the name and hangs beside it, as big as the phone can spare (svh, so it doesn't
+     breathe with Safari's bar), and the route's stations sit closer (routeLayout's tight): the shirt, the name, the
+     whole road, the totals and Next are one screen for up to six clubs on the iPhone 15 and four on the SE. A longer
+     career scrolls under Next, which is pinned (.goon). Taller, the reveal is as it was */
+  @media (max-height: 760px){
+    .cpreveal.big{--cpw:clamp(60px,calc(36svh - 140px),118px);flex-direction:row;align-items:center;gap:14px;text-align:left;margin:0 0 2px}
+    .cpreveal.big .cpshirt{width:var(--cpw)}
+    .cpreveal.big .cpwon{align-items:flex-start}
+    .cpreveal.big .cpwon b.careername{text-align:left;font-size:clamp(24px,calc(6svh - 12px),30px)}
+  }
   .cpwon{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
   .cpwon small{font:500 14px/1.2 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-dim);opacity:1}
   .cpwon small.ok{color:var(--pos-text);opacity:1}
@@ -6580,6 +6591,8 @@
   .cpsum b{font:800 17px/1 var(--ui);color:var(--th-card-ink);font-variant-numeric:tabular-nums}
   .cpsum .g{background:var(--th-acc);color:var(--th-acc-ink)}
   .cpsum .g b{color:var(--th-acc-ink)}
+  /* next-in-view: on a short phone 320 wide the three totals keep to one line, so the points are not under Next */
+  @media (max-height: 760px) and (max-width: 359px){ .cpsum{gap:6px} .cpsum span{padding:8px 10px;gap:4px} }
   /* motion: the newest leg draws, its station pops, its board slides in; the reveal sweeps */
   @media (max-width:360px){ .cpq b{font-size:22px} .cpticket .l{padding:6px 8px} .cpticket .l b{font-size:13px} .cpticket .r{font-size:22px;min-width:38px;padding:0 8px} }
   @keyframes cpdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
@@ -6780,6 +6793,72 @@
   .lkshelf.empty{grid-template-columns:repeat(3,minmax(0,1fr));padding-top:16px}
   .lktro.ghost{opacity:1}
   .lkpage .lkempty{display:none}
+  /* ---------- YOUR GAMES (v5/tracker, _plans/tracker-quiz-table.md): the Locker's card and its page, MLS's stats look.
+     Tokens only. A stat tile is a quiet label over a big tabular number; a game is its shelf photo in a small rounded
+     square; W/D/L chips are Season's (.snform); the week is seven bars on a card, today's the brightest ---------- */
+  .ygcard{display:flex;flex-direction:column;gap:14px;padding:14px;border-radius:var(--r-card);background:var(--th-card);color:var(--th-card-ink)}
+  .ygtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .ygpage .ygtiles{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:4px}
+  .ygtile{display:flex;flex-direction:column;gap:6px;min-width:0;padding:12px;border-radius:var(--r-row);background:color-mix(in srgb,var(--th-card-ink) 4%,transparent)}   /* 4%: the dim label keeps 4.5:1 */
+  .ygpage .ygtile{background:var(--th-card);border-radius:var(--r-card)}
+  .ygtile span{font:500 14px/1.2 var(--ui);color:var(--th-card-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ygtile b{font:700 40px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--th-card-ink);white-space:nowrap}
+  .ygtile small{font:500 13px/1.2 var(--ui);color:var(--th-card-dim);white-space:nowrap}
+  /* on a small phone the page's three labels may take two lines; the numbers stay on one line, at the bottom */
+  @media (max-width:360px){ .ygpage .ygtile{padding:10px} .ygpage .ygtile span{white-space:normal} .ygpage .ygtile b{margin-top:auto;font-size:30px} }
+  .ygph{flex:none;display:block;width:44px;height:44px;border-radius:10px;overflow:hidden;background:var(--th-quiet)}
+  .ygbest,.ygrow{display:flex;align-items:center;gap:12px;min-width:0}
+  .ygtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .ygtx>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ygtx small{font:500 13px/1.2 var(--ui);color:var(--th-card-dim)}
+  .ygtx b{font:700 16px/1.25 var(--ui);color:var(--th-card-ink)}
+  .ygtx em{font:400 13px/1.2 var(--ui);font-style:normal;color:var(--th-card-dim)}
+  /* on a small phone a game's line and its name and time take two lines before they are cut */
+  @media (max-width:360px){ .ygtx b,.ygtx em{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere} }
+  .ygxp{flex:none;min-width:44px;font:700 17px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--th-card-ink);text-align:right}
+  .ygxp small{display:block;margin-top:3px;font:500 12px/1 var(--ui);color:var(--th-card-dim)}
+  .ygformrow{display:flex;align-items:center;gap:12px}
+  .ygformrow>small{font:500 14px/1 var(--ui);color:var(--th-card-dim)}
+  .ygform{display:flex;align-items:center;gap:4px}
+  .ygform i,.ygres{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:6px;font:700 12px/1 var(--ui);font-style:normal;background:var(--th-raised);color:var(--th-card-ink)}
+  .ygform i.w,.ygres.w{background:var(--pos);color:var(--pos-ink)}
+  .ygform i.l,.ygres.l{background:transparent;box-shadow:inset 0 0 0 1.5px var(--th-dim);color:var(--th-card-ink)}
+  /* the last ten under a game's name in the table: a result is a small square, a score a bar as tall as it is good */
+  .ygform.dots{gap:3px;height:14px;align-items:flex-end}
+  .ygform.dots i{width:11px;height:11px;border-radius:3px;font-size:0}
+  .ygform.dots i.n{height:calc(3px + 11px * var(--h,0));border-radius:2px;background:color-mix(in srgb,var(--th-ink) 55%,transparent)}
+  .ygsign{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin:0;padding:0;border:0;background:none;cursor:pointer;text-align:left;font:400 14px/1.35 var(--ui);color:var(--th-card-dim)}
+  .ygsign u{color:var(--th-card-ink);text-underline-offset:2px}
+  .ygpage .ygsign{color:var(--th-dim)}
+  .ygpage .ygsign u{color:var(--th-ink)}
+  .ygnone{margin:0;font:400 14px/1.4 var(--ui);color:var(--th-card-dim)}
+  .ygall{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin:-4px 0 -6px;padding:0;border:0;border-top:1px solid color-mix(in srgb,var(--th-card-ink) 10%,transparent);
+    background:none;cursor:pointer;color:var(--th-card-ink);font:600 15px/1 var(--ui)}
+  .ygall i{font-style:normal;color:var(--th-card-dim)}
+  /* the page */
+  .ygpage .ygbest{margin-top:8px;padding:12px 14px;border-radius:var(--r-card);background:var(--th-card)}
+  .ygpage .b6hdr{margin-top:22px}
+  .ygweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:128px;margin-top:10px;padding:12px 12px 10px;box-sizing:border-box;
+    border-radius:var(--r-card);background:var(--th-card)}
+  .ygd{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;min-width:0}
+  .ygd b{min-height:13px;font:700 13px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--th-card-ink)}
+  .ygd i{display:block;width:100%;max-width:30px;height:calc(3px + 62px * var(--h,0));border-radius:4px 4px 2px 2px;transform-origin:50% 100%;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--th-card-ink) 78%,transparent),color-mix(in srgb,var(--th-card-ink) 40%,transparent))}
+  .ygd.zero i{background:color-mix(in srgb,var(--th-card-ink) 14%,transparent)}
+  .ygd.today i{background:var(--th-card-ink)}
+  .ygd small{font:600 12px/1 var(--ui);color:var(--th-card-dim)}
+  .ygd.today small{color:var(--th-card-ink)}
+  .ygpage .std-tabs{margin-top:22px}
+  @media (max-width:359px){ .ygpage .std{--std-name:88px} }   /* P, W, Best and Avg fit on a 320 phone without the sideways scroll */
+  .ygdayh{margin:20px 2px 8px;font:700 14px/1 var(--ui);color:var(--th-dim)}
+  .yglist{display:flex;flex-direction:column;border-radius:var(--r-card);background:var(--th-card);overflow:hidden}
+  .ygrow{min-height:68px;padding:10px 14px;box-sizing:border-box;border-top:1px solid color-mix(in srgb,var(--th-card-ink) 8%,transparent);color:var(--th-card-ink)}
+  .ygrow:first-child{border-top:0}
+  .ygmore{display:block;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:var(--r-card);background:var(--th-card);color:var(--th-card-ink);font:700 15px/1 var(--ui);cursor:pointer}
+  .ygnote,.ygempty{margin:18px 2px 0;font:400 14px/1.45 var(--ui);color:var(--th-dim)}
+  .ygpage .std{margin-top:14px}
+  .std-cr .ygph{width:34px;height:34px;border-radius:50%}
+  .std-cr .ygph .phi{width:100%;height:100%;max-width:none;max-height:none}
   .penfr small{display:block;margin-top:3px;font:600 11px/1.2 var(--ui);color:var(--th-dim)}
   .penfr{height:auto;min-height:44px;padding:6px 12px}
   .mesmall b{font-size:16px!important;white-space:normal!important;line-height:1.05!important}
@@ -9147,6 +9226,28 @@
   body.b6paper #stage:has(.qfit){padding-bottom:0}
   .qfit .b6body{min-height:100dvh;box-sizing:border-box;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
   .qscreen.qfit>.b6body>.b4btn{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2;flex:none}
+  /* NEXT IN VIEW (fix/next-in-view, 3 Dec 2026). A player on an iPhone, Safari's floating bar up, on Career Path's answer:
+     "It matters that you only need one action to go to the next player. Now it's: scroll, next." So in every game the
+     step where you go on (the answer's Next, Next question, Play on, See your score, the Correct / Wrong pair) sits in a
+     .goon (goOn() writes it): it holds to the bottom of the phone, 10px over its edge and the home bar, however long
+     what is above it, and the page fades out under it. A wrapper and not the button, so a pair goes as a pair and the
+     fade reaches the page's sides (the team pick's .b6pickbar does the same). The fade is the wrapper's own top padding,
+     pulled up into the gap over it, so it only ever lies over what has scrolled under; on a page that fits, the button
+     is where it always was. It goes on the step after an answer and never on one with a text field (the keyboard has
+     the bottom of the phone there). A game page under it drops the tab bar's clearance: there is no tab bar in a game.
+     --goon-gap is the gap over it in its column, --goon-x the page's side margin, for a column that has others */
+  #stage .goon{--goon-gap:12px;--goon-x:16px;position:sticky;bottom:0;z-index:6;flex:none;display:flex;flex-direction:column;gap:8px;
+    margin:calc(-1 * var(--goon-gap)) calc(-1 * var(--goon-x)) 0;padding:calc(var(--goon-gap) + 4px) var(--goon-x) calc(10px + env(safe-area-inset-bottom,0px));
+    background:linear-gradient(180deg,transparent,var(--th-page) calc(var(--goon-gap) + 4px))}
+  #stage .goon>:is(.b4btn,.bigbtn,.row2,.whobar,.ddrow2,.h2hintline){margin-top:0;margin-bottom:0}
+  #stage .b6body:has(>.goon:last-child){padding-bottom:0}
+  /* Matchday draws straight onto the stage, which has no sides on paper: the bar keeps to the screen, its button gets
+     the 16 px every other screen has (as the bench's does) */
+  body.b6paper #stage>.goon{margin-left:0;margin-right:0}
+  body.b6paper:not(:has(#b6tabs:not([hidden]))) #stage:has(.b6body .goon){padding-bottom:0}
+  /* Daily Ball: the bar comes in with Next kick, once the ball has landed (as .dswait does for the board) */
+  #stage .goon.dsbar{opacity:0;animation:dsShow .35s ease var(--rv,2.4s) forwards}
+  @media (prefers-reduced-motion: reduce){ #stage .goon.dsbar{animation-duration:.01s} }
 
   /* THE SHARED PARTS THE ROUND 2 STREAMS ASKED FOR (round 3, fixes; the tokens sit with the others, after the Classic ones) */
   :where(body[data-theme],.thpv[data-theme]){--th-raised-dim:var(--th-card-dim)}
@@ -9422,16 +9523,16 @@
   /* THE FIRST VIEW. The stat bars grow out from the centre (each half from the middle outward), the win chance fills
      from the left, form and Club Expert's bars come in one after another, the timeline rises, a chart's lines draw
      along their length and its bars grow from their baseline, then its dots and labels */
-  [data-mo] :is(.mlsbar .tr i,.mc-st .bar i),[data-mo].mc-tl .mc-ev,[data-mo]:is(.mc-form,.snform,.cxten,.cxpips) i,[data-mo].mc-chance,svg.mcc[data-mo] :is(.mcc-ln,.mcc-bar,.mcc-dot,.mcc-lab){animation:none}
+  [data-mo] :is(.mlsbar .tr i,.mc-st .bar i),[data-mo].mc-tl .mc-ev,[data-mo]:is(.mc-form,.snform,.ygform,.cxten,.cxpips) i,[data-mo].mc-chance,svg.mcc[data-mo] :is(.mcc-ln,.mcc-bar,.mcc-dot,.mcc-lab){animation:none}
   [data-mo="wait"] :is(.mlsbar .tr i,.mc-st .bar i){transform:scaleX(0)}
   [data-mo="go"] :is(.mlsbar .tr i,.mc-st .bar i){animation:moGrowX 520ms var(--ease-out) both;animation-delay:calc(var(--mo-t,0ms) + var(--i,0) * var(--stagger))}
   [data-mo="wait"].mc-chance{clip-path:inset(0 100% 0 0)}
   [data-mo="go"].mc-chance{animation:moClip var(--dur-sheet) var(--ease-out) var(--mo-t,0ms) both}
-  [data-mo="wait"]:is(.mc-form,.snform) i,[data-mo="wait"].mc-tl .mc-ev{opacity:0}
-  [data-mo="go"]:is(.mc-form,.snform) i,[data-mo="go"].mc-tl .mc-ev{animation:moRise var(--dur-pop) var(--ease-out) both;animation-delay:calc(var(--mo-t,0ms) + var(--mo-i,0) * var(--stagger))}
+  [data-mo="wait"]:is(.mc-form,.snform,.ygform) i,[data-mo="wait"].mc-tl .mc-ev{opacity:0}
+  [data-mo="go"]:is(.mc-form,.snform,.ygform) i,[data-mo="go"].mc-tl .mc-ev{animation:moRise var(--dur-pop) var(--ease-out) both;animation-delay:calc(var(--mo-t,0ms) + var(--mo-i,0) * var(--stagger))}
   /* mc.css pops the form dots on every draw with a rule of the same weight that loads later (.mc-fcol .cl-form i): #stage outweighs it */
-  #stage [data-mo]:is(.mc-form,.snform) i{animation:none}
-  #stage [data-mo="go"]:is(.mc-form,.snform) i{animation:moRise var(--dur-pop) var(--ease-out) both;animation-delay:calc(var(--mo-t,0ms) + var(--mo-i,0) * var(--stagger))}
+  #stage [data-mo]:is(.mc-form,.snform,.ygform) i{animation:none}
+  #stage [data-mo="go"]:is(.mc-form,.snform,.ygform) i{animation:moRise var(--dur-pop) var(--ease-out) both;animation-delay:calc(var(--mo-t,0ms) + var(--mo-i,0) * var(--stagger))}
   [data-mo]:is(.cxten,.cxpips) i{transform-origin:left center}
   [data-mo="wait"]:is(.cxten,.cxpips) i{transform:scaleX(0)}
   [data-mo="go"]:is(.cxten,.cxpips) i{animation:moGrowX 300ms var(--ease-out) both;animation-delay:calc(var(--mo-t,0ms) + var(--mo-i,0) * var(--stagger))}
@@ -9444,6 +9545,11 @@
   svg.mcc[data-mo="go"] .mcc-bar{animation:moGrowX 600ms var(--ease-out) var(--mo-t,0ms) both}
   svg.mcc[data-mo="go"] :is(.mcc-dot,.mcc-lab){animation:moFade 240ms var(--ease-out) calc(var(--mo-t,0ms) + 480ms) both}
   @keyframes moGrowX{from{transform:scaleX(0)}}
+  /* Your games' week (v5/tracker): a day's bar rises from the floor */
+  .ygweek[data-mo] .ygd i{animation:none}
+  .ygweek[data-mo="wait"] .ygd i{transform:scaleY(0)}
+  .ygweek[data-mo="go"] .ygd i{animation:moGrowY 520ms var(--ease-out) both;animation-delay:calc(var(--mo-t,0ms) + var(--mo-i,0) * var(--stagger))}
+  @keyframes moGrowY{from{transform:scaleY(0)}}
   @keyframes moClip{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
   @keyframes moRise{from{opacity:0;transform:translateY(calc(4px * var(--motion)))}}
   @keyframes moDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
@@ -9517,10 +9623,11 @@
   @keyframes moLive{0%,100%{opacity:1}50%{opacity:.25}}
   /* reduced motion, once more for all of the above (html.mo-on already says no; this is the stylesheet's own word) */
   @media (prefers-reduced-motion: reduce){
-    [data-mo="go"] :is(.mlsbar .tr i,.mc-st .bar i,.mc-ev),[data-mo="go"]:is(.mc-form,.snform,.cxten,.cxpips) i,[data-mo="go"].mc-chance,
+    [data-mo="go"] :is(.mlsbar .tr i,.mc-st .bar i,.mc-ev),[data-mo="go"]:is(.mc-form,.snform,.ygform,.cxten,.cxpips) i,[data-mo="go"].mc-chance,.ygweek[data-mo="go"] .ygd i,
     svg.mcc[data-mo="go"] :is(.mcc-ln,.mcc-bar,.mcc-dot,.mcc-lab),.mo-glowold,#overlay::before,#overlay .sheet,:is(b.live,.cl-vsx.live,.mo-live)::before{animation:none!important}
     [data-mo="wait"] :is(.mlsbar .tr i,.mc-st .bar i,.mcc-bar),[data-mo="wait"]:is(.cxten,.cxpips) i{transform:none!important}
-    [data-mo="wait"]:is(.mc-form,.snform) i,[data-mo="wait"] :is(.mc-ev,.mcc-dot,.mcc-lab){opacity:1!important}
+    .ygweek[data-mo="wait"] .ygd i{transform:none!important}
+    [data-mo="wait"]:is(.mc-form,.snform,.ygform) i,[data-mo="wait"] :is(.mc-ev,.mcc-dot,.mcc-lab){opacity:1!important}
     [data-mo="wait"].mc-chance{clip-path:none!important}
     svg.mcc[data-mo="wait"] .mcc-ln{stroke-dashoffset:0!important}
     .mo-glowold{display:none}
@@ -9797,6 +9904,8 @@
   .cpglow{position:absolute;left:50%;top:-36px;width:min(120vw,460px);height:calc(min(58vw,210px) * 1.25 + 72px);transform:translateX(-50%);z-index:-1;pointer-events:none;
     background:radial-gradient(40% 48% at 50% 54%,var(--glow-a) 20%,transparent),radial-gradient(70% 40% at 50% 72%,color-mix(in srgb,var(--glow-b) 55%,transparent),transparent)}
   html.mo-on .cpreveal.big.anim .cpglow{animation:drfade .6s var(--ease-out,ease-out) .15s backwards}
+  /* next-in-view: beside the name, the glow sits behind the shirt */
+  @media (max-height: 760px){ .cpreveal.big .cpglow{left:calc(var(--cpw) / 2);top:-24px;width:min(80vw,300px);height:calc(var(--cpw) * 1.25 + 48px)} }
   /* ---------- THE MLS LOOK, ROUND 3: THE GAMES SHELF (ball-look-mls/plan.md "Round 3", item 2) ----------
      The home's games as photo cards in rows that scroll sideways with snap, the next card peeking in (MLS's home);
      Matchday as the featured card; the All list; a game's photo at the top of its pages, under the club glow; the
@@ -13320,7 +13429,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 3 Dec 2026 · the MLS header";
+const BUILD = "BALL 4 · 3 Dec 2026 · your games";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five
@@ -15105,6 +15214,7 @@ function recordMatch(){
   if(h.length>300) h.splice(0, h.length-300); // a night out, not a database
   putHistory(h);
   cloudPush(rec);          // only does anything if a crew name is set
+  playMatch();             // Your games: this match, once, with the XP its summary gave
 }
 
 // aggregate the log into a table; names matched case-insensitively so
@@ -15464,12 +15574,14 @@ function moInit(st){
 /* [what, the block, its items (they get their place in the stagger, --mo-i, where they have none)] */
 const MO_GROW = [
   ["bars", ".mlsbars", null], ["mirror", ".mc-mirror", null], ["chance", ".mc-chance", null],
-  ["form", ".mc-form,.snform", "i"], ["tl", ".mc-tl", ".mc-ev"], ["ten", ".cxten.big,.cxpips", "i"],
+  ["form", ".mc-form,.snform,.ygform", "i"], ["tl", ".mc-tl", ".mc-ev"], ["ten", ".cxten.big,.cxpips", "i"],
   ["chart", "svg.mcc:not(.mcc-spark)", null],
   /* look/mls round 4, the match page (mc.css has their rules): the possession ring, MLS's grouped bars, the line-up's men */
   ["donut", ".mc-donut", null], ["vbars", ".mc-vbars", ".mc-vg"], ["pitch", ".mc-pitch", ".mc-pl"],
+  /* Your games in the Locker (v5/tracker): the week's bars, a day at a time */
+  ["week", ".ygweek", ".ygd"],
   /* a number counts from where it was: the rating from before the match, the XP from nothing */
-  ["count", ".pgnums b,.pghead b.gold", null],
+  ["count", ".pgnums b,.pghead b.gold,.ygtile b", null],
 ];
 function moGrow(st, ok, now){
   if(MO.io) try{ MO.io.disconnect(); }catch(e){}
@@ -17634,6 +17746,8 @@ function b4Wrap(st, o){ st.innerHTML = b4Page(Object.assign({}, o, { body: (o &&
 const b4Q = (title, sub) => '<div class="b4q"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : "") + '</div>';
 const b4Card = (html, o) => '<div class="b4card ' + ((o && o.tone) || "dark") + (o && o.gold ? " gold" : "") + '">' + html + '</div>';
 const b4Btn = (label, onclick, kind) => '<button class="b4btn ' + (kind || "gold") + '" onclick="' + onclick + '">' + label + '</button>';
+/* NEXT IN VIEW: the step where you go on, held at the bottom of the phone (.goon, with the games' question screen) */
+const goOn = (html, cls, attr) => '<div class="goon' + (cls ? " " + cls : "") + '"' + (attr ? " " + attr : "") + '>' + html + '</div>';
 const b4Sec = label => '<div class="b6hdr">' + esc(label) + '</div>';
 const b4Chip = (text, kind) => '<span class="b4chip ' + (kind || "dark") + '">' + text + '</span>';
 const b4Row = o => '<button class="b6fix" onclick="' + o.onclick + '">' + (o.left || "") + '<div class="m"><b>' + o.title + '</b>' + (o.sub ? '<small>' + o.sub + '</small>' : "") + '</div>' +
@@ -17956,6 +18070,9 @@ function h2BringIntoView(sel){
       try{
         const el = document.querySelector(sel);
         if(!el || !el.scrollIntoView) return;
+        /* next-in-view: with the step's button pinned at the bottom (.goon), "in view" means above it */
+        const bar = sel === ".qcard" ? document.querySelector("#stage .goon") : null;
+        el.style.scrollMarginBottom = bar && bar.offsetHeight ? Math.max(0, bar.offsetHeight - 8) + "px" : "";
         let smooth = true;
         try{ smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
         el.scrollIntoView({block: "nearest", behavior: smooth ? "smooth" : "auto"});
@@ -18160,7 +18277,7 @@ function h2Play(){
   h2BringIntoView(".qcard");
 }
 
-function h2TackleReveal(){ stopTimer(); S.phase = "h_tjudge"; render(); }
+function h2TackleReveal(){ stopTimer(); S.phase = "h_tjudge"; render(); h2BringIntoView(".qcard"); }
 function h2TackleTimeUp(){ if(S.phase === "h_tackle"){ h2Expired = true; if(h2IsMC()) h2().pick = null; h2TackleReveal(); } }
 
 /* Two different things arrive here and they end differently.
@@ -18301,12 +18418,12 @@ function h2Shoot(){
 function h2McPick(i){
   audio();
   const H = h2();
-  if(S.phase === "h_q"){ H.pick = i; stopTimer(); S.phase = "h_judge"; render(); return; }
+  if(S.phase === "h_q"){ H.pick = i; stopTimer(); S.phase = "h_judge"; render(); h2BringIntoView(".qcard"); return; }
   /* THE KEEPER IS NOT PICKING AN OPTION any more, he is picking a corner, and
      that goes through h2Dive rather than through here. Pick One changes what a
      QUESTION looks like and the duel is not one, which is why the shot screen
      still has its four options and the two screens after it do not. */
-  if(S.phase === "h_tackle"){ H.pick = i; stopTimer(); S.phase = "h_tjudge"; render(); }
+  if(S.phase === "h_tackle"){ H.pick = i; stopTimer(); S.phase = "h_tjudge"; render(); h2BringIntoView(".qcard"); }
 }
 function h2McPlayOn(){
   const H = h2();
@@ -18344,7 +18461,7 @@ function h2McOptionsHTML(shown){
   }).join("") + '</div>';
 }
 
-function h2Reveal(){ stopTimer(); S.phase = "h_judge"; render(); }
+function h2Reveal(){ stopTimer(); S.phase = "h_judge"; render(); h2BringIntoView(".qcard"); }
 /* THE PARTY ON THE PITCH: a question for the human side asks who knows it
    instead of revealing straight away; the one tapped gets the credit when the
    group says they were right. side is the seat answering. */
@@ -18357,10 +18474,10 @@ function partyWhoHTML(reveal){
 function partyCall(i, reveal){ audio(); const H = h2(); H.caller = i; (reveal === "h2TackleReveal" ? h2TackleReveal : h2Reveal)(); }
 function partyJudgeHTML(judge){
   const H = h2(), i = H.caller;
-  if(i == null || i < 0) return '<div class="h2hintline">Nobody had it.</div><button class="bigbtn" onclick="partyJudge(false,\'' + judge + '\')">Play on</button>';
-  return '<div class="h2hintline">' + esc(S.party.names[i]) + ' said it. Was it right?</div><div class="row2">' +
+  if(i == null || i < 0) return '<div class="h2hintline">Nobody had it.</div>' + goOn('<button class="bigbtn" onclick="partyJudge(false,\'' + judge + '\')">Play on</button>');
+  return '<div class="h2hintline">' + esc(S.party.names[i]) + ' said it. Was it right?</div>' + goOn('<div class="row2">' +
     '<button class="bigbtn ok" onclick="partyJudge(true,\'' + judge + '\')">Right</button>' +
-    '<button class="bigbtn bad" onclick="partyJudge(false,\'' + judge + '\')">Wrong</button></div>';
+    '<button class="bigbtn bad" onclick="partyJudge(false,\'' + judge + '\')">Wrong</button></div>');
 }
 function partyJudge(ok, judge){
   const H = h2();
@@ -19615,7 +19732,7 @@ function dsShoot(c){
   const decisiveBefore = dsStakes(sh);
   const how = goal ? "goal" : c < 0 ? "clock" : right ? "read" : shot === "panenka" ? "panenka" : D.miss[kick];
   sh.kicks.push({shot, q: Q.k, goal, how, right});
-  progAnswer({ ok: right, tier: Q.tier, topic: "general" });
+  sh.ax = (sh.ax | 0) + (progAnswer({ ok: right, tier: Q.tier, topic: "general" }) | 0);   // the kicks' XP, kept with the day for Your games
   if(shot === "panenka") sh.panenkaUsed = true;
   sh.pending = null;
   const t = dsTally(sh);
@@ -19656,7 +19773,10 @@ function dsFinish(sh, r){
   if(!sh.counted){
     sh.done = true; sh.result = r; dsScore(sh);
     sh.counted = true;
-    dsStreak(sh);
+    const dx = dsStreak(sh);
+    /* Your games: the day's shootout, once (its id is the day's), with the kicks' XP and the day's */
+    try{ const t = dsTally(sh); playLog({ id: "daily-" + sh.date, game: "daily", day: sh.date, xp: (sh.ax | 0) + (dx | 0), score: t.my, result: r === "won" ? "W" : "L", three: true,
+      label: (r === "won" ? "Won " : "Lost ") + t.my + "–" + t.their }); }catch(e){}
   }
   mineSave();
   try{ threeStreak(); }catch(e){}   // today's three: the scarf's row, even if the app is closed before home
@@ -19667,6 +19787,7 @@ function dsFinish(sh, r){
 /* TWO STREAKS: days played (forgiving, as before) and shootouts won. A pack
    for turning up; the man of the day for winning. */
 function dsStreak(sh){
+  let dx = 0;   // the day's XP (progDaily), for Your games
   const trial = fycTrial(), g = trial ? fycGuest() : null;
   const m = mine(), st = trial ? g.streak : m.streak;
   const y = dayFromKey(sh.date); y.setDate(y.getDate() - 1);
@@ -19677,7 +19798,7 @@ function dsStreak(sh){
     try{ const pb = progLoad(); if(st.played > (pb.bestStreak | 0)){ pb.bestStreak = st.played; progSave(pb); } }catch(e){}
     st.last = sh.date;
     if(!trial) m.album.packs = (m.album.packs || 0) + 1;
-    progDaily({ won: sh.result === "won", streak: st.played, goals: (sh.kicks || []).filter(k => k.goal).length, day: sh.date });
+    dx = progDaily({ won: sh.result === "won", streak: st.played, goals: (sh.kicks || []).filter(k => k.goal).length, day: sh.date });
   }
   if(sh.result === "won"){
     st.won = (st.lastWon === yesterday) ? (st.won || 0) + 1 : 1;
@@ -19690,6 +19811,7 @@ function dsStreak(sh){
     }
   }else if(st.lastWon !== sh.date) st.won = 0;
   if(trial){ fycGuestSave(g); fycGameDone("daily", { won: sh.result === "won" }); }
+  return dx;
 }
 /* ---------- the share card ---------- */
 function dsRows(sh){
@@ -19922,8 +20044,8 @@ function dsRender(st){
     st.innerHTML = head + '<div class="dswait" style="--rv:' + rv + 's">' + dsBoardHTML(sh) + '</div>' +
       dsSceneHTML(sh, true) +
       '<div class="dswait" style="--rv:' + rv + 's">' + dsAnswersHTML(true) +
-      '<div class="dsline big' + (goal ? " good" : " bad") + '">' + esc(sh.last.line) + '</div>' +
-      '<button class="bigbtn" onclick="dsOn()">' + (sh.done ? "Full time" : "Next kick") + '</button></div>';
+      '<div class="dsline big' + (goal ? " good" : " bad") + '">' + esc(sh.last.line) + '</div></div>' +
+      goOn('<button class="bigbtn" onclick="dsOn()">' + (sh.done ? "Full time" : "Next kick") + '</button>', "dsbar", 'style="--rv:' + rv + 's"');
     return;
   }
   /* ds_done */
@@ -21201,7 +21323,9 @@ function cupCrown(side, year){
   try{
     const lv = (S && S.players && S.players[1] && S.players[1].level) || (typeof setupAiLevel !== "undefined" ? setupAiLevel : "ere") || "ere";
     const metal = { sunday: "bronze", ere: "silver", champs: "gold" }[lv] || "silver", yr = year || cupYear();
+    const had = !!(progLoad().trophies || {})["cup:wc" + yr];
     const t = progTrophy("cup", "wc" + yr, "World Cup " + yr, metal);
+    if(!had && S) S.playBonus = (S.playBonus | 0) + XP.trophy;   // a first trophy's XP is the final's, in Your games
     if(S) S.wonComp = { sunday: "easy", ere: "medium", champs: "hard" }[lv] || "medium";
     const p = progLoad();
     p.moments.push({ kind: "trophy", name: "World Cup " + yr, sub: metal[0].toUpperCase() + metal.slice(1) + (t.count > 1 ? " · won ×" + t.count : "") + ". It's in your Locker.", metal: t.metal, shape: "star" });
@@ -27827,19 +27951,19 @@ function h2Render(st){
       '</div>' +
       (h2IsMC()
         ? (shown
-            ? '<button class="bigbtn" onclick="h2McPlayOn()">' +
+            ? goOn('<button class="bigbtn" onclick="h2McPlayOn()">' +
                 (H.pick === q().k ? (H.shooting ? "Strike it" : "Play on") : "Play on") + '</button>' +
-              '<div class="h2hintline">' + (H.pick === q().k ? "Right." : H.pick == null ? "Out of time." : "Not that one.") + '</div>'
+              '<div class="h2hintline">' + (H.pick === q().k ? "Right." : H.pick == null ? "Out of time." : "Not that one.") + '</div>')
             : '<div class="h2hintline">' + (aiIsOn(H.who)
             ? esc(nmVerb(h2SubjP(me), "has", "have")) + ' one tap to find it.'
             : 'Tap the one you think it is. Nobody has to judge anything.') + '</div>')
         : (shown && partyOn(H.who)
             ? partyJudgeHTML("h2Judge")
             : shown
-            ? '<div class="row2">' +
+            ? goOn('<div class="row2">' +
                 '<button class="bigbtn ok" onclick="h2Judge(true)">' + (H.shooting ? "Struck it" : "Got it") + '</button>' +
                 '<button class="bigbtn bad" onclick="h2Judge(false)">Missed</button>' +
-              '</div>'
+              '</div>')
             : partyOn(H.who) ? partyWhoHTML("h2Reveal") : '<button class="bigbtn" onclick="h2Reveal()">Reveal the answer</button>' +
               '<div class="h2hintline">' + esc(nmVerb(them.name, "reads", "read")) + ' it out.</div>')) +
       foot;
@@ -27877,19 +28001,19 @@ function h2Render(st){
       '</div>' +
       (h2IsMC()
         ? (shown
-            ? '<button class="bigbtn" onclick="h2McPlayOn()">' +
-                (H.pick === q().k ? "In he goes" : "He is beaten") + '</button>'
+            ? goOn('<button class="bigbtn" onclick="h2McPlayOn()">' +
+                (H.pick === q().k ? "In he goes" : "He is beaten") + '</button>')
             : '<div class="h2hintline">' + esc(nmVerb(them.name, "has", "have")) + ' one tap to win it. ' + (isTackle
                 ? "Miss and it is a foul" + (pen ? " in the box." : ".")
                 : "Miss and the pass is on.") + '</div>')
         : (shown && partyOn(1 - H.who)
             ? partyJudgeHTML("h2TackleJudge")
             : shown
-            ? '<div class="row2">' +
+            ? goOn('<div class="row2">' +
                 '<button class="bigbtn ok" onclick="h2TackleJudge(true)">He won it</button>' +
                 '<button class="bigbtn bad" onclick="h2TackleJudge(false)">' +
                   (isTackle ? "He fouled him" : "He missed") + '</button>' +
-              '</div>'
+              '</div>')
             : partyOn(1 - H.who) ? partyWhoHTML("h2TackleReveal") : '<button class="bigbtn" onclick="h2TackleReveal()">Reveal the answer</button>' +
               '<div class="h2hintline">' + (isTackle
                 ? "Get it and the ball is yours, collected where the pass was going. Miss it and it is a foul, a booking" +
@@ -28901,7 +29025,9 @@ const FYC_STASH_KEYS = ["ball4-prog", "ball4-club", "ball4-best", "ball4-mine", 
   /* the Euregio Quiz's best score and its seen list */
   "ball4-euregio",
   /* the home's Match Centre card, from the account's pins and club */
-  "ball4-mc-strip", "ball4-pl-strip"];
+  "ball4-mc-strip", "ball4-pl-strip",
+  /* Your games: the log of every finished game (playLog) */
+  "ball4-plays"];
 const FYC_STASH_ACCT = ["founded", "fav", "marketing", "replayed", "clubSeen", "clubRenamed", "fycAsked", "reported", "mky", "favPending"];
 function fycStash(uid){
   if(!uid) return false;
@@ -29432,6 +29558,7 @@ function legalRender(st){
       H("Why") + P("To keep your club and your progress across phones, to run leagues with your friends, to rate how hard each question is, and to keep names in leagues clean.") +
       H("Who sees what") + P("League mates see your club name, crest, kit, scarf, @username, level and rating. Under 16, others see you as “Player NNNN” and your club stays private. Reports are anonymous. Fanbase Battle's public table shows totals per club only: passes, medals and fans, never a name.") +
       H("The Euregio League") + P("If you're in a league with friends, each Euregio League game you finish goes to the server: the day, the ground, the club you played as, the score and who won. League mates see your totals, not your games one by one. In no league, nothing is kept.") +
+      H("The league Quiz table") + P("If you're signed in and in a league with friends, each game you finish (which game, when, the score and the XP) goes to the server so league mates can see the Quiz table. Kept 400 days; as a guest or in no league, nothing is kept.") +
       H("Emails") + P("Only the sign-in link, unless you ticked “Tell me about new modes”. You can switch that off any time in Settings.") +
       H("Your data, your call") + P("Export everything from Settings → Export my data. Delete your account in Settings: that removes your profile, club, matches, leagues and reports from the server.") +
       H("Crash reports and usage events") + P("If the app breaks it sends us the error, the build and a coarse browser label; a few events are counted (first open, a match done). Each carries a random id for this install, never your account, and is deleted after 180 days.") +
@@ -29652,7 +29779,8 @@ function progAnswer(o){
     p.xp += x;
     if(run){ run.xp += x; run.n += 1; if(o.ok) run.right += 1; run.topics[topic] = 1;
       if(o.ok && (o.tier === "hard" || o.tier === "extreme" || o.tier === "ball")) run.hard += 1; }
-  }catch(e){}
+    return x;   // the XP this answer gave: a game outside the match flow adds its answers up for Your games (playLog)
+  }catch(e){ return 0; }
 }
 /* titles for every topic this match touched; a higher tier is queued as a moment */
 function progTitles(p, topics){
@@ -29719,7 +29847,11 @@ function progMatchEnd(){
     { const d = new Date(); if(d.getMonth() === 11 && pitch){ if(!p.snow || p.snow.year !== d.getFullYear()) p.snow = { year: d.getFullYear(), n: 0 }; p.snow.n++; } }
     qrFlush();
     if(newScarf) progScarf(team, !!S.ez, false);   // an away day says so on its own page
-    if(rating && rating.div.i > rating.divBefore.i && rating.div.i >= 4) progTrophy("division", rating.div.name, "First time " + rating.div.name, "gold");
+    if(rating && rating.div.i > rating.divBefore.i && rating.div.i >= 4){
+      const had = !!(p.trophies || {})["division:" + rating.div.name];
+      progTrophy("division", rating.div.name, "First time " + rating.div.name, "gold");
+      if(!had) S.playBonus = (S.playBonus | 0) + XP.trophy;   // a new division's trophy XP is this match's, in Your games
+    }
     /* league points, worked out here so the summary can say them; the
        server counts its own and its table is the one that matters */
     let league = null;
@@ -29743,7 +29875,11 @@ function progDaily(o){
     if(o.won){ p.dailyWins = (p.dailyWins || 0) + 1; if(p.dailyWins >= 10) progSpecial(p, "penalty"); }
     if((o.streak || 0) >= 30) progSpecial(p, "iron");
     progSave(p);
-    if([7, 30, 100, 365].includes(o.streak || 0)) progTrophy("streak", String(o.streak), o.streak + "-day streak", o.streak >= 100 ? "gold" : o.streak >= 30 ? "silver" : "bronze");
+    if([7, 30, 100, 365].includes(o.streak || 0)){
+      const had = !!(p.trophies || {})["streak:" + o.streak];
+      progTrophy("streak", String(o.streak), o.streak + "-day streak", o.streak >= 100 ? "gold" : o.streak >= 30 ? "silver" : "bronze");
+      if(!had) x += XP.trophy;   // the day's XP, a new streak trophy's with it (the Daily's row in Your games)
+    }
     if(o.day) outboxPush("daily", { id: "d_" + o.day, day: dayIso(o.day), goals: o.goals | 0, won: !!o.won, streak: o.streak | 0 }, "d_" + o.day);
     tlmEvent("daily_done", { won: o.won ? 1 : 0, goals: o.goals | 0, streak: o.streak | 0 });
     pushHook("daily");
@@ -29761,6 +29897,135 @@ function progFreeze(day, last){
   return false;
 }
 try{ document.addEventListener("visibilitychange", () => { if(document.hidden && PROG) progSave(PROG); }); }catch(e){}
+
+/* ---------- YOUR GAMES: one log of every finished game (_plans/tracker-quiz-table.md, stream A) ----------
+   playLog(rec) is called once at each game's finish with the XP that finish gave, and stores the record, then announces
+   it (ball:played): a league's Quiz table (stream B) listens for that and nothing else, so the fields are the plan's
+   contract. ball4-plays is the log, newest first, the newest PLAYS_CAP kept, each record once by its id: a game with one
+   finish a day takes the day's id (daily-20261203), a match its S.mid, so a second call or a second phone can't double
+   it. It follows a signed-in player (assets/sync/sync.js: a union by id) and goes with the account at sign-out
+   (FYC_STASH_KEYS); a guest's stays on the phone. The Locker reads it (Your games, below renderLocker). */
+const PLAYS_KEY = "ball4-plays", PLAYS_CAP = 1000;
+function playsAll(){
+  try{ const a = JSON.parse(localStorage.getItem(PLAYS_KEY) || "[]"); return Array.isArray(a) ? a.filter(r => r && r.id && r.game) : []; }catch(e){ return []; }
+}
+const playId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const playNum = v => v == null || v === "" || !isFinite(+v) ? null : +v;
+function playLog(rec){
+  try{
+    if(!rec || !rec.game) return null;
+    const at = +rec.at || Date.now();
+    const r = { id: String(rec.id || playId()).slice(0, 64), game: String(rec.game), at, day: +rec.day || dayKey(new Date(at)),
+      xp: Math.max(0, Math.round(+rec.xp || 0)), score: playNum(rec.score), of: playNum(rec.of),
+      result: rec.result === "W" || rec.result === "D" || rec.result === "L" ? rec.result : null, three: !!rec.three };
+    if(rec.label) r.label = String(rec.label).slice(0, 80);
+    const all = playsAll();
+    if(all.some(x => x.id === r.id)) return null;   // logged already: once per finish
+    all.unshift(r);
+    all.sort((a, b) => (+b.at || 0) - (+a.at || 0));
+    try{ localStorage.setItem(PLAYS_KEY, JSON.stringify(all.slice(0, PLAYS_CAP))); }catch(e){}
+    try{ document.dispatchEvent(new CustomEvent("ball:played", { detail: Object.assign({}, r) })); }catch(e){}
+    return r;
+  }catch(e){ return null; }
+}
+/* a game on the shelf that finishes away from a match adds its answers' XP up as it goes (o.xp), and is logged only once
+   something was answered: a run left before its first answer is not a game played (Time Machine's own rule) */
+function playAdd(o, x){ if(o){ o.xp = (o.xp | 0) + (x | 0); o.xn = (o.xn | 0) + 1; } return x; }
+/* a match (S) at full time: its game on the shelf, how it went for this phone's player and the XP progMatchEnd gave
+   (the summary's; a guest phone's own, GUEST_SUM), with a trophy it won on the way (S.playBonus). Called from
+   recordMatch, the one door every match's end goes through; an away day in the Euregio is logged by ezFullTime */
+function playOfMatch(){
+  if(!S || !S.players || !S.players.length) return null;
+  const P = S.players, me = Math.max(0, Math.min(P.length - 1, progMe())), two = P.length === 2, them = two ? 1 - me : -1;
+  const pitch = isPitch(S.play), sum = progSumNow() || {}, pens = S.pens || null;
+  const game = S.cup ? "cup" : S.ez ? "euregio" : !S.rr && /^(caps|goals|apps|wcaps)$/.test(S.mode) ? "hilo" : !S.rr && S.mode === "career" ? "career"
+    : pitch ? "matchday" : "classic";
+  let result = null, label = "";
+  const mine = P[me].score;
+  if(P.length > 1){
+    const order = P.map((p, i) => ({ s: +p.score || 0, e: pens ? +pens[i] || 0 : 0, i })).sort((a, b) => b.s - a.s || b.e - a.e);
+    const top = order.filter(o => o.s === order[0].s && o.e === order[0].e);
+    result = top.some(o => o.i === me) ? (top.length > 1 ? "D" : "W") : "L";
+    if(two){
+      let opp = P[them].name; try{ if(pitch && S.h2h) opp = h2Team(them) || opp; }catch(e){}
+      label = (result === "W" ? "Won " : result === "D" ? "Drew " : "Lost ") + mine + "–" + P[them].score + (pens ? " (" + pens[me] + "–" + pens[them] + " pens)" : "") + " v " + opp;
+    } else label = ordinal(order.findIndex(o => o.i === me) + 1) + " of " + P.length + " · " + mine;
+  } else label = (matchLabel(S) || "Solo") + " · " + mine + " point" + (mine === 1 ? "" : "s");
+  if(S.play === "manager") label = "The Dugout · " + label;
+  return { id: "m-" + (S.mid || playId()), game, xp: (+sum.xp || 0) + (S.playBonus | 0), score: mine, of: null, result, label };
+}
+function playMatch(){ try{ if(S && !S.ez){ const r = playOfMatch(); if(r) playLog(r); } }catch(e){} }
+/* a game's name and photo: the shelf's (SHELF_GAME), and for the four the shelf doesn't list, their own */
+const PLAY_LOOK = { classic: ["Let's Ball", "full-house"], lists: ["Lists", "pitch-lines"], "euregio-quiz": ["Euregio Quiz", "hills-pitch"], mdquiz: ["Matchday Quiz", "full-house"] };
+function playGameLook(g){
+  const s = (typeof SHELF_GAME !== "undefined" && SHELF_GAME[g]) || PLAY_LOOK[g];
+  return s ? { name: s[0], photo: s[1] } : null;
+}
+const PLAY_LOW = { gtp: 1, dd: 1 };   // fewer is better: guesses, rumours
+/* WHAT THE GAMES KEPT BEFORE THE LOG: each game's own key, read as it is, only where it really counts finished games
+   (a board's played, a route's runs) or a best on the log's own scale. The Daily, Club Expert, the Cup, Matchday and
+   the lists keep nothing that counts plays honestly (a streak, passes on a day, a run's rounds, a match book that files
+   a Cup final as a Dugout match), so they start with the log. The counts include what the log has since, so the larger
+   of the two is the count; the Record book keeps its last 300 matches, so its counts are at least that */
+function playsBack(){
+  const o = {}, num = v => v == null || v === "" || !isFinite(+v) ? null : +v;
+  const put = (g, n, w, best) => { o[g] = { n: Math.max(0, n | 0), w: Math.max(0, w | 0), best: num(best) > 0 ? num(best) : null }; };
+  const sum = v => Object.values(v || {}).reduce((a, x) => a + (+x || 0), 0);
+  const top = v => { const a = Object.values(v || {}).map(Number).filter(x => isFinite(x) && x > 0); return a.length ? Math.max(...a) : null; };
+  const raw = k => { try{ const v = JSON.parse(localStorage.getItem(k) || "null"); return v && typeof v === "object" ? v : {}; }catch(e){ return {}; } };
+  try{ put("tt", ttPrefs().played); }catch(e){}
+  try{ const p = gwPrefs(); put("gw", p.played, p.won); }catch(e){}
+  try{ const p = ddPrefs(); put("dd", p.played, p.won, p.best); }catch(e){}
+  try{ const p = lbPrefs(); put("lb", p.played, p.won, p.best); }catch(e){}
+  try{ const p = yrPrefs(); put("yr", p.played, p.won, p.best); }catch(e){}
+  try{ const s = gtpState(); put("gtp", s.played, s.wins); }catch(e){}
+  try{ const s = trailStore(); put("trail", sum(s.runs), 0, top(s.best)); }catch(e){}
+  try{ const s = tmStore(); put("tm", sum(s.runs), 0, top(s.best)); }catch(e){}
+  try{ const s = tourStore(); put("tour", sum(s.runs), 0, top(s.best)); }catch(e){}
+  try{ const s = ezStore(), g = s.games || []; put("euregio", g.length, g.filter(x => x && x.win).length); put("euregio-quiz", s.runs, 0, s.best); }catch(e){}
+  try{ let n = 0; for(const p of Object.values(derbyStore().pairs || {})) n += (p.wa | 0) + (p.wb | 0) + (p.d | 0); put("derby", n); }catch(e){}
+  try{ const s = seasonStore(), done = s.done || []; let n = 0, w = 0;
+    for(const d of done){ n += d.p | 0; w += d.w | 0; }
+    if(s.run && !done.some(d => d.id === s.run.id + ":" + s.run.y)) n += String(s.run.res || "").length;   // the season under way, its matchdays
+    put("season", n, w); }catch(e){}
+  try{ let n = 0, b = null; for(const e of Object.values(raw("ball4-pl-quiz"))) if(e && typeof e.s === "string" && e.s.length >= 6){ n++; b = Math.max(b | 0, (e.s.match(/1/g) || []).length); }
+    put("mdquiz", n, 0, b); }catch(e){}
+  try{ let h = 0, k = 0, c = 0;
+    for(const m of history()){ if(!m) continue; if(m.mode !== "rr" && isHilo(m.mode)) h++; else if(m.mode === "career") k++; else if(!isPitch(m.play)) c++; }
+    const b = bestOf(); put("hilo", h, 0, hiloBestOf(b)); put("career", k, 0, b.career); put("classic", c); }catch(e){}
+  return o;
+}
+/* the Monday of d's week, at midnight: the app's week, the same Monday a league's week starts on */
+function playsMonday(d){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+/* the log and what came before it, as the Locker shows them: the totals, this week day by day, the best game (the
+   most XP in one), the last five results, and per game played, won, best, average, XP and the last ten */
+function playsStats(all, back, now){
+  all = all || playsAll(); back = back || {}; now = now || new Date();
+  const mon = playsMonday(now), days = [];
+  for(let i = 0; i < 7; i++){ const d = new Date(mon); d.setDate(mon.getDate() + i); days.push({ key: dayKey(d), d, n: 0, xp: 0 }); }
+  const by = {}, at = {}; days.forEach((x, i) => { at[x.key] = i; });
+  let week = 0, weekXp = 0, best = null;
+  for(const r of all){
+    const g = by[r.game] = by[r.game] || { game: r.game, n: 0, w: 0, res: 0, xp: 0, sc: [], last: [] };
+    g.n++; g.xp += r.xp | 0;
+    if(r.result){ g.res++; if(r.result === "W") g.w++; }
+    if(r.score != null) g.sc.push(r.score);
+    if(g.last.length < 10) g.last.push(r);
+    if(at[r.day] != null){ const x = days[at[r.day]]; x.n++; x.xp += r.xp | 0; week++; weekXp += r.xp | 0; }
+    if(r.xp > 0 && (!best || r.xp > best.xp)) best = r;
+  }
+  const games = [], keys = new Set(Object.keys(by).concat(Object.keys(back).filter(k => back[k].n > 0)));
+  for(const k of keys){
+    const g = by[k] || { game: k, n: 0, w: 0, res: 0, xp: 0, sc: [], last: [] }, b = back[k] || {}, low = !!PLAY_LOW[k];
+    const scs = g.sc.concat(b.best != null ? [b.best] : []);
+    games.push({ game: k, played: Math.max(g.n, b.n | 0), won: g.res || b.w ? Math.max(g.w, b.w | 0) : null, xp: g.xp,
+      best: scs.length ? (low ? Math.min(...scs) : Math.max(...scs)) : null, avg: g.sc.length ? g.sc.reduce((a, x) => a + x, 0) / g.sc.length : null,
+      last: g.last, logged: g.n });
+  }
+  games.sort((a, b) => b.played - a.played || b.logged - a.logged || String(a.game).localeCompare(b.game));
+  return { total: games.reduce((a, g) => a + g.played, 0), logged: all.length, week, weekXp, best, form: all.filter(r => r.result).slice(0, 5).map(r => r.result),
+    games, days, today: dayKey(now), first: all.length ? all[all.length - 1].at : null };
+}
 
 /* ---------- PROGRESSION: the screens ----------
    After the match (in the results branch), the moments queued by a match
@@ -30522,7 +30787,8 @@ function qrepSend(){
    Rejected by the server's checks: dropped, and a match is marked unrated.
    No network, or the SQL not installed yet: kept for next time. */
 const OUTBOX_RPC = { import: ["import_local", "payload"], match: ["submit_match", "p"], daily: ["submit_daily", "p"],
-  answers: ["submit_answers", "rows"], pennant: ["set_pennant", "design"], club: ["set_club", "design"], local: ["submit_local", "p"] };
+  answers: ["submit_answers", "rows"], pennant: ["set_pennant", "design"], club: ["set_club", "design"], local: ["submit_local", "p"],
+  plays: ["qt_report", "p_plays"] };
 function outboxLoad(){ try{ const q = JSON.parse(localStorage.getItem(OUTBOX_KEY) || "[]"); return Array.isArray(q) ? q : []; }catch(e){ return []; } }
 function outboxSave(q){ try{ localStorage.setItem(OUTBOX_KEY, JSON.stringify(q.slice(-300))); }catch(e){} }
 function outboxPush(kind, payload, id){
@@ -30544,28 +30810,36 @@ async function outboxFlush(){
   if(outboxBusy || !ACCT.server) return;
   const c = sbClient(); if(!c || !c.rpc) return;
   outboxBusy = true;
+  /* THE QUIZ TABLE'S GAMES (plays) never hold up the rest: when their function isn't on the server yet (023 not
+     run), the phone is offline or the server says slow down, they stay queued for a later flush and the matches,
+     dailies and the rest behind them still go */
+  let playsWait = false;
   try{
     for(let guard = 0; guard < 400; guard++){
-      const q = outboxLoad(), it = q[0];
+      const q = outboxLoad(), it = playsWait ? q.find(x => x.kind !== "plays") : q[0];
       if(!it) break;
       const map = OUTBOX_RPC[it.kind];
       if(!map){ outboxDrop(it, "unknown"); continue; }
       let r;
       try{ r = await c.rpc(map[0], { [map[1]]: it.payload }); }
-      catch(e){ break; }                                                   // offline: try later
+      catch(e){ if(it.kind === "plays"){ playsWait = true; continue; } break; }   // offline: try later
       if(r.error){
         /* a missing function or a 5xx is the server not being ready, not the
            match being wrong: keep it, but give up on one that fails five
-           times so a bad payload cannot block the queue for ever */
-        it.tries = (it.tries || 0) + 1;
+           times so a bad payload cannot block the queue for ever. A batch of
+           plays sent with no network costs no try */
+        const off = it.kind === "plays" && typeof navigator !== "undefined" && navigator.onLine === false;
+        if(!off) it.tries = (it.tries || 0) + 1;
         const q2 = outboxLoad(), k = q2.findIndex(x => x.id === it.id);
         if(k >= 0){ q2[k].tries = it.tries; outboxSave(q2); }
         if(it.tries >= 5 && it.kind !== "import") { outboxDrop(it, "error"); continue; }
+        if(it.kind === "plays"){ playsWait = true; continue; }
         break;
       }
       const d = r.data || {};
       if(d.ok === false){
         if(d.code === "not_signed_in") break;
+        if(d.code === "slow_down" && it.kind === "plays"){ playsWait = true; continue; }
         if(d.code === "already" && it.kind === "import"){ outboxDone(it, d); continue; }
         outboxDrop(it, d.code || "rejected"); continue;
       }
@@ -30590,6 +30864,41 @@ function outboxDone(it, d){
   if(d.profile) acctTake(d.profile);
 }
 try{ window.addEventListener("online", () => { if(!ACCT.ready || !ACCT.server) acctBoot(); else outboxFlush(); }); }catch(e){}
+
+/* ---------- THE LEAGUE QUIZ TABLE: every finished game goes to the server (023_quiz_table.sql) ----------
+   _plans/tracker-quiz-table.md, stream B. playLog(rec) (the tracker's, stream A) keeps each finished game on the phone
+   and then says so with a "ball:played" event; here a signed-in player's game joins the outbox as a "plays" batch
+   for qt_report, up to QT_BATCH games a batch, so a phone that was offline sends its games in a few calls. Guests,
+   an anonymous account and a Found your club trial send nothing: their games stay on the phone. The server keeps
+   which game, when, the score, the result, today's three and the XP (the table's points), never the label, and
+   only for a player in a league. Before 023 runs the call fails, the batch waits behind nothing (outboxFlush) and
+   gives up after five tries, so nothing breaks and nothing is said. */
+const QT_BATCH = 25;
+const QT_RES = { W: 1, D: 1, L: 1 };
+/* playLog's record, as the server takes it: the label stays on the phone */
+function qtRow(rec){
+  if(!rec || typeof rec !== "object" || rec.id == null || !rec.game) return null;
+  const num = v => typeof v === "number" && isFinite(v) ? Math.round(v) : null;
+  /* qt_report takes an id of letters, digits and _ . : - only: any other sign becomes _, the same each time, so a retry still matches */
+  return { id: String(rec.id).replace(/[^A-Za-z0-9_.:-]/g, "_").slice(0, 64), game: String(rec.game).toLowerCase().slice(0, 24), at: num(rec.at) || Date.now(),
+    day: rec.day != null ? rec.day : null, xp: Math.max(0, num(rec.xp) || 0), score: num(rec.score), of: num(rec.of),
+    result: QT_RES[rec.result] ? rec.result : null, three: rec.three === true };
+}
+/* who sends: a signed-in (linked) account only. The server checks it again (guest, under_16, no_league) */
+const qtSends = () => { try{ return !fycTrial() && acct().linked; }catch(e){ return false; } };
+function qtQueue(rec){
+  const row = qtRow(rec);
+  if(!row || !qtSends()) return false;
+  const q = outboxLoad();
+  if(q.some(x => x.kind === "plays" && Array.isArray(x.payload) && x.payload.some(p => p && p.id === row.id))) return false;   // once
+  /* into the last batch still waiting, unless a flush is under way (it may be sending that very batch) */
+  const last = q[q.length - 1];
+  if(!outboxBusy && last && last.kind === "plays" && Array.isArray(last.payload) && last.payload.length < QT_BATCH){
+    last.payload.push(row); outboxSave(q); setTimeout(outboxFlush, 0); return true;
+  }
+  return outboxPush("plays", [row], "plays:" + row.id);
+}
+try{ document.addEventListener("ball:played", e => { try{ qtQueue(e && e.detail); }catch(err){} }); }catch(e){}
 
 /* ---------- linking ---------- */
 const acctRedirect = () => { try{ return location.origin + location.pathname; }catch(e){ return undefined; } };
@@ -31916,6 +32225,7 @@ async function lockerLoad(){
 function renderLocker(st){
   b6Paper(true);
   if(LOCKER_VIEW === "pennant") return renderPennantEditor(st);
+  if(LOCKER_VIEW === "games") return renderPlays(st);
   /* THE LOCKER (canvas board "Locker", polish pass step 4). An empty section
      is the real thing waiting for its first piece: the rail with ghost
      scarves, the wall with empty hooks, the cabinet with ghost trophies. */
@@ -31932,7 +32242,8 @@ function renderLocker(st){
     hdPage("Locker") +
     '<span class="lgsub">' + (counts.length ? counts.join(" · ") : "Your collection starts with your first win") + '</span>' +
     (fycTrial() ? fycCardHTML("locker") : "") +
-    '<div class="lkhdr light lkfirst">Scarves' + (sc.length && total ? ' <small>' + sc.length + ' of ' + total + ' nations</small>' : "") + '</div>' +
+    playsCardHTML() +
+    '<div class="lkhdr">Scarves' + (sc.length && total ? ' <small>' + sc.length + ' of ' + total + ' nations</small>' : "") + '</div>' +
     '<div class="lkrack"><div class="lkrail"></div><div class="lkscarves">' +
       (sc.length ? sc.map(t => '<button class="lkscarf" onclick="lockerScarf(\'' + esc(t).replace(/'/g, "\\'") + '\')" aria-label="' + esc(t) + ' scarf">' + scarfMiniSVG(t, 40) + '<span>' + esc(t) + '</span></button>').join("")
         : Array.from({ length: 5 }, () => '<span class="lkscarf ghost">' + ghostScarf + '</span>').join("")) + '</div>' +
@@ -31948,6 +32259,108 @@ function renderLocker(st){
           '<p class="lkwait dark">Win The Cup, a league week or keep a streak going.</p>') + '<i class="lkplank"></i></div>' +
     expertShelfHTML() + themeShelfHTML() + celeShelfHTML() + supShelfHTML() +
     '</div></div>';
+  phLazy(st);
+}
+/* ---------- YOUR GAMES in the Locker (_plans/tracker-quiz-table.md, stream A) ----------
+   The card at the top of the Locker: games played, this week, your best game (the most XP in one) and the form, and
+   All › to the page. The page (LOCKER_VIEW "games", stdPage): the numbers, your best game, the week day by day, then
+   Recent (every finished game, newest first, by day) and By game (the standings component: played, won, best,
+   average and the last ten). Played and Best take in what each game kept before the log (playsBack); the rest is
+   the log's, and the page says plainly that it starts now. A guest's log stays on the phone, and says signing in
+   keeps it everywhere. The numbers count up and the week's bars rise the first time they're seen (MO_GROW) */
+let PLAYS_TAB = "recent", PLAYS_MORE = 0;
+const PLAYS_PAGE = 25, PLAY_SAY = { W: "won", D: "drew", L: "lost" };
+function openPlays(){ audio(); LOCKER_VIEW = "games"; PLAYS_MORE = 0; ME_VIEW = null; LEAGUE_VIEW = null; render(); try{ window.scrollTo(0, 0); }catch(e){} }
+function playsBackTap(){ audio(); LOCKER_VIEW = "locker"; render(); feelScrollBack("locker:locker"); }
+function playsTab(t){ audio(); PLAYS_TAB = t === "games" ? "games" : "recent"; render(); }
+function playsMoreTap(){ audio(); PLAYS_MORE++; render(); }
+/* signed out: no account to keep it on, so it is this phone's (a guest with Found your club on; without it, no account
+   with a way back in, since a phone's own anonymous session can't be opened on another) */
+const playsGuest = () => { try{ return typeof FYC_ON !== "undefined" && FYC_ON ? fycTrial() : !acct().linked; }catch(e){ return false; } };
+const playsSignInHTML = () => !playsGuest() ? "" : typeof fycSignInStart === "function" && typeof FYC_ON !== "undefined" && FYC_ON
+  ? '<button class="ygsign" onclick="fycSignInStart()"><span><u>Sign in</u> to keep this on every device</span></button>'
+  : '<p class="ygsign">Sign in to keep this on every device</p>';
+const playsThumb = g => { const L = playGameLook(g); return '<span class="ygph" aria-hidden="true">' + (L && L.photo ? phImg(L.photo, "card", { low: true }) : "") + '</span>'; };
+const playsName = g => (playGameLook(g) || { name: String(g) }).name;
+const playsTime = r => { try{ return new Date(r.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); }catch(e){ return ""; } };
+function playsDayName(k, today){
+  if(k === today) return "Today";
+  const y = dayFromKey(today); y.setDate(y.getDate() - 1);
+  if(k === dayKey(y)) return "Yesterday";
+  const d = dayFromKey(k);
+  return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) + (d.getFullYear() !== y.getFullYear() ? " " + d.getFullYear() : "");
+}
+const playsTile = (label, v, sub) => '<div class="ygtile"><span>' + esc(label) + '</span><b>' + nf(v | 0) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : "") + '</div>';
+/* W, D or L as Season's chips; in the table, a smaller square, and a solo game's score as a bar (tall is good, short for a Guess the player found early) */
+const playsFormHTML = res => '<span class="ygform" role="img" aria-label="Form: ' + esc(res.map(x => PLAY_SAY[x]).join(", ")) + '">' + res.map(x => '<i class="' + x.toLowerCase() + '">' + x + '</i>').join("") + '</span>';
+function playsDotsHTML(g){
+  const sc = g.last.filter(r => !r.result && r.score != null), hi = Math.max(1, ...sc.map(r => r.of || r.score)), low = !!PLAY_LOW[g.game];
+  return '<span class="ygform dots" aria-hidden="true">' + g.last.slice().reverse().map(r => r.result ? '<i class="' + r.result.toLowerCase() + '"></i>'
+    : r.score != null ? '<i class="n" style="--h:' + Math.max(0, Math.min(1, low ? 1 - (r.score - 1) / Math.max(1, (r.of || hi) - 1) : r.score / hi)).toFixed(2) + '"></i>' : '<i class="n"></i>').join("") + '</span>';
+}
+function playsBestHTML(T){
+  const r = T.best;
+  if(!r) return '<p class="ygnone">Your best game goes here: the one that earns you the most XP.</p>';
+  const d = dayFromKey(r.day);
+  return '<div class="ygbest">' + playsThumb(r.game) + '<span class="ygtx"><small>Your best game</small><b>' + esc(r.label || playsName(r.game)) + '</b><em>' + esc(playsName(r.game)) + ' · ' +
+    esc(playsDayName(r.day, T.today) === "Today" ? "today" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })) + '</em></span><b class="ygxp">+' + nf(r.xp) + '<small>XP</small></b></div>';
+}
+function playsCardHTML(){
+  const T = playsStats(playsAll(), playsBack());
+  return '<div class="lkhdr lkfirst">Your games <button class="lklink" onclick="openPlays()" aria-label="All your games">All ›</button></div>' +
+    '<div class="ygcard">' + '<div class="ygtiles">' + playsTile("Played", T.total) + playsTile("This week", T.week, T.week ? nf(T.weekXp) + " XP" : "") + '</div>' +
+    playsBestHTML(T) + (T.form.length ? '<div class="ygformrow"><small>Form</small>' + playsFormHTML(T.form) + '</div>' : "") + playsSignInHTML() + '</div>';
+}
+function playsWeekHTML(T){
+  const most = Math.max(1, ...T.days.map(d => d.n));
+  return '<div class="ygweek" role="list" aria-label="This week, Monday to Sunday">' + T.days.map(d => {
+    const fut = d.key > T.today, say = d.d.toLocaleDateString("en-GB", { weekday: "long" }) + ": " + (d.n ? d.n + " game" + (d.n === 1 ? "" : "s") + ", " + nf(d.xp) + " XP" : fut ? "still to come" : "no games");
+    return '<span class="ygd' + (d.key === T.today ? " today" : "") + (d.n ? "" : " zero") + '" role="listitem" aria-label="' + esc(say) + '"><b aria-hidden="true">' + (d.n || "") + '</b>' +
+      '<i aria-hidden="true" style="--h:' + (d.n / most).toFixed(3) + '"></i><small aria-hidden="true">' + d.d.toLocaleDateString("en-GB", { weekday: "narrow" }) + '</small></span>'; }).join("") + '</div>';
+}
+function playsRowHTML(r){
+  const name = playsName(r.game), say = [r.label || name, name, r.result ? PLAY_SAY[r.result] : "", nf(r.xp) + " XP", playsTime(r)].filter(Boolean).join(", ");
+  return '<div class="ygrow" role="listitem" aria-label="' + esc(say) + '">' + playsThumb(r.game) +
+    '<span class="ygtx" aria-hidden="true"><b>' + esc(r.label || name) + '</b><small>' + esc(name) + ' · ' + esc(playsTime(r)) + '</small></span>' +
+    (r.result ? '<i class="ygres ' + r.result.toLowerCase() + '" aria-hidden="true">' + r.result + '</i>' : "") +
+    '<b class="ygxp" aria-hidden="true">' + (r.xp ? "+" : "") + nf(r.xp) + '<small>XP</small></b></div>';
+}
+function playsRecentHTML(all, T){
+  if(!all.length) return '<p class="ygempty">Nothing here yet. Finish any game and it lands at the top of this list.</p>';
+  const n = PLAYS_PAGE * (PLAYS_MORE + 1), rows = all.slice(0, n);
+  let out = "", day = null;
+  for(const r of rows){
+    if(r.day !== day){ if(day != null) out += '</div>'; day = r.day; out += '<div class="ygdayh">' + esc(playsDayName(day, T.today)) + '</div><div class="yglist" role="list">'; }
+    out += playsRowHTML(r);
+  }
+  return out + '</div>' + (all.length > n ? '<button class="ygmore" onclick="playsMoreTap()">Show ' + Math.min(PLAYS_PAGE, all.length - n) + ' more</button>' : "");
+}
+function playsGamesHTML(T){
+  if(!T.games.length) return '<p class="ygempty">Each game you play gets a row here, with its numbers.</p>';
+  const one = v => v == null ? "" : String(Math.round(v * 10) / 10);
+  const rows = T.games.map(g => {
+    const name = playsName(g.game), res = g.last.filter(r => r.result).map(r => PLAY_SAY[r.result]);
+    return { name: esc(name), crest: playsThumb(g.game), sub: g.last.length ? playsDotsHTML(g) : "",
+      vals: { p: nf(g.played), w: g.won == null ? "" : nf(g.won), best: g.best == null ? "" : nf(g.best), avg: one(g.avg) },
+      say: [name, nf(g.played) + " played", g.won != null ? nf(g.won) + " won" : "", g.best != null ? "best " + g.best + (PLAY_LOW[g.game] ? ", fewer is better" : "") : "",
+        g.avg != null ? "average " + one(g.avg) : "", g.logged ? nf(g.xp) + " XP" : "", res.length ? "last " + res.length + ": " + res.join(", ") : ""].filter(Boolean).join(", ") };
+  });
+  return stdHTML({ label: "Your games, game by game", key: "yg-games", rank: false, head: "Game", nameW: 150,
+    cols: [{ k: "p", h: "P", w: 36, b: 1, a: "played" }, { k: "w", h: "W", w: 36, a: "won" }, { k: "best", h: "Best", w: 44, a: "best" }, { k: "avg", h: "Avg", w: 44, a: "average" }],
+    rows });
+}
+function renderPlays(st){
+  const all = playsAll(), T = playsStats(all, playsBack()), tab = PLAYS_TAB === "games" ? "games" : "recent";
+  const since = T.first ? new Date(T.first).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : null;
+  st.innerHTML = stdPage({ title: "Your games", back: "playsBackTap()", cls: "ygpage", body:
+    '<div class="ygtiles">' + playsTile("Played", T.total) + playsTile("This week", T.week) + playsTile("XP this week", T.weekXp) + '</div>' +
+    playsBestHTML(T) + playsSignInHTML() +
+    b4Sec("This week") + playsWeekHTML(T) +
+    stdTabsHTML({ label: "Your games", cur: tab, fn: "playsTab", items: [["recent", "Recent"], ["games", "By game"]] }) +
+    (tab === "games" ? playsGamesHTML(T) : playsRecentHTML(all, T)) +
+    '<p class="ygnote">' + (since ? "This list started on " + esc(since) + "." : "This list starts with the next game you finish.") +
+      ' Played and Best also count what each game kept before it; the rest starts with the list.' + (tab === "games" ? " P played, W won, Avg the average score." : "") + '</p>' });
+  phLazy(st);
 }
 function lockerScarf(team){
   audio();
@@ -32274,9 +32687,11 @@ const ccFlag = cc => "assets/natflags/" + cc + ".png";
 /* where each station sits, as a fraction of the box across and px down.
    Up to 9 clubs: one column weaving left and right. 10 and up: down the left
    half, round the bottom, up the right half. */
-function routeLayout(n){
-  const two = n >= 10, perCol = two ? Math.ceil(n / 2) : n;
-  const step = two ? 48 : n >= 7 ? 46 : 62;
+function routeLayout(n, tight){
+  /* tight (next-in-view: the answer on a phone under 760 tall): five clubs and more take the long careers' smaller
+     stations, and up to four sit a little closer, so the whole road and Next fit the screen with the shirt over it */
+  const two = n >= 10, perCol = two ? Math.ceil(n / 2) : n, small = n >= 7 || (!!tight && n >= 5);
+  const step = two ? 48 : small ? 46 : tight ? 52 : 62;
   const P = [];
   for(let i = 0; i < n; i++){
     if(!two){ P.push({ x: i % 2 ? .32 : .10, y: 34 + i * step, bx: .42, col: 0 }); continue; }
@@ -32284,7 +32699,7 @@ function routeLayout(n){
     P.push({ x: c * .5 + ((r % 2) ? .14 : .065), y: 32 + r * step, bx: c * .5 + .195, col: c });
   }
   const H = Math.max(...P.map(p => p.y)) + (two ? 36 : 34);
-  return { P, H, step, two, small: n >= 7 };
+  return { P, H, step, two, small };
 }
 /* the path between two stations: a smooth S, or the turn at the bottom */
 function routeSeg(a, b, W){
@@ -32295,7 +32710,7 @@ function routeSeg(a, b, W){
 /* opts: {shown, fresh, revealAll, anim} */
 function routeHTML(C, opts){
   opts = opts || {};
-  const n = C.c.length, L = routeLayout(n), W = 366, shown = opts.revealAll ? n : Math.min(n, Math.max(0, opts.shown || 0));
+  const n = C.c.length, L = routeLayout(n, opts.tight), W = 366, shown = opts.revealAll ? n : Math.min(n, Math.max(0, opts.shown || 0));
   const rm = (() => { try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return true; } })();
   const P = L.P, pt = i => P[i].x * W + " " + P[i].y;
   let full = "M" + pt(0); for(let i = 1; i < n; i++) full += routeSeg(P[i - 1], P[i], W);
@@ -33121,7 +33536,7 @@ function renderMain(){
           </button>`).join("")}
       </div>
       <div class="spacer"></div>
-      <button class="bigbtn" onclick="wNext()">Next question<kbd>Space</kbd></button>
+      ${goOn(`<button class="bigbtn" onclick="wNext()">Next question<kbd>Space</kbd></button>`)}
       <div class="hint">Tap everyone who got it right. They score +${t.pts} each. Tap again to undo.</div>`;
     return;
   }
@@ -33234,11 +33649,11 @@ function renderMain(){
       </div>
       <button class="bigbtn bad" style="padding:14px" onclick="judge(false)">Nothing<kbd>W</kbd></button>
       <div class="hint">Pay the best rung they reached${s&&!s.city?". No city on file for this one, so it is the ground or the country.":"."}</div>`
-      :`
+      :goOn(`
       <div class="row2">
         <button class="bigbtn ok" onclick="judge(true)">Correct ${ptsLabel()}<kbd>C</kbd></button>
         <button class="bigbtn bad" onclick="judge(false)">Wrong<kbd>W</kbd></button>
-      </div>`}`;
+      </div>`)}`;
     return;
   }
 
@@ -33277,7 +33692,7 @@ function renderMain(){
         ${q().credit?`<div class="pcredit">${esc(q().credit)}</div>`:""}
       </div>
       <div class="spacer"></div>
-      <button class="bigbtn" onclick="nextTurn()">Play on<kbd>Space</kbd></button>`;
+      ${goOn(`<button class="bigbtn" onclick="nextTurn()">Play on<kbd>Space</kbd></button>`)}`;
     return;
   }
 
@@ -33289,7 +33704,8 @@ function renderMain(){
     const mgr = S.mode==="mgr";
     const say = !!S.career.say, solo = !!S.career.opts || say;
     const revealAll = S.phase==="c_judge" || S.phase==="c_dead";
-    const route = routeHTML(C, {shown: S.career.shown, fresh: popIdx>=0 ? popIdx : (hideIdx>=0 ? hideIdx : null), revealAll, anim: revealAnim, shownBefore: S.career.shown, solo});
+    const route = routeHTML(C, {shown: S.career.shown, fresh: popIdx>=0 ? popIdx : (hideIdx>=0 ? hideIdx : null), revealAll, anim: revealAnim, shownBefore: S.career.shown, solo,
+      tight: revealAll && (() => { try{ return matchMedia("(max-height: 760px)").matches; }catch(e){ return false; } })()});
     const heroAnim = revealAnim;
     popIdx=-1; revealAnim=false;
     const words = ["Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve"];
@@ -33334,9 +33750,9 @@ function renderMain(){
         ${head}
         ${route}
         <div class="hint" style="text-align:center">${S.party ? "Who shouted it first? They say the name, then you all check the answer." : "Say the name out loud FIRST, then " + reader() + " checks."} Right: +${cpot()}. Wrong: −2 and locked out of this career.</div>
-        <div class="whobar cpwho">
+        ${goOn(`<div class="whobar cpwho">
           ${S.players.map((p,i)=>S.career.locked.includes(i)?"":`<button class="cpopt" onclick="cPick(${i})">${esc(p.name)}</button>`).join("")}
-        </div>
+        </div>`)}
         <button class="cpquiet" onclick="cBack()">Back</button>`;
       b6GameWrap(st, mgr ? "Manager Path" : "Career Path"); return;
     }
@@ -33352,10 +33768,10 @@ function renderMain(){
       st.innerHTML = `
         ${reveal}
         ${route}
-        <div class="row2">
+        ${goOn(`<div class="row2">
           <button class="bigbtn ok" onclick="cJudge(true)">${say ? "I had it" : "Correct"} +${cpot()}<kbd>C</kbd></button>
           <button class="bigbtn bad" onclick="cJudge(false)">${say ? "I didn't" : "Wrong"} −2<kbd>W</kbd></button>
-        </div>`;
+        </div>`)}`;
       b6GameWrap(st, mgr ? "Manager Path" : "Career Path"); return;
     }
     // c_dead: the whole road, his shirt, and what it added up to
@@ -33364,7 +33780,7 @@ function renderMain(){
       ${reveal}
       ${route}
       <div class="cpsum"><span><b>${C.c.length}</b>${mgr ? "jobs" : "clubs"}</span>${nc ? `<span><b>${nc}</b>countr${nc===1?"y":"ies"}</span>` : ""}${won ? `<span class="g"><b>+${won}</b>points</span>` : ""}</div>
-      <button class="bigbtn" onclick="cAfter()">${solo && S.round>=CAREER_SOLO_ROUNDS ? "See your score" : "Next "+(mgr?"manager":"career")}<kbd>Space</kbd></button>`;
+      ${goOn(`<button class="bigbtn" onclick="cAfter()">${solo && S.round>=CAREER_SOLO_ROUNDS ? "See your score" : "Next "+(mgr?"manager":"career")}<kbd>Space</kbd></button>`)}`;
     b6GameWrap(st, mgr ? "Manager Path" : "Career Path"); return;
   }
 
@@ -33393,10 +33809,10 @@ function renderMain(){
       </div>
       <div class="spacer"></div>
       ${rev
-        ? `<div class="row2">
+        ? goOn(`<div class="row2">
              <button class="bigbtn ok" onclick="specJudge(true)">Correct +${Qs.p}<kbd>C</kbd></button>
              <button class="bigbtn bad" onclick="specJudge(false)">Wrong<kbd>W</kbd></button>
-           </div>`
+           </div>`)
         : `<button class="bigbtn" onclick="specReveal()">Reveal the answer<kbd>Space</kbd></button>
            <button class="bigbtn ghost" onclick="specNext()">Skip this one</button>`}`;
     return;
@@ -33704,7 +34120,7 @@ function renderMain(){
       <div class="drroom jrpair${shown?" reveal":""}${enter?" enter":""}" style="--glow-a:${gA[0]};--glow-b:${gB[0]}">${locker(A,"a",false)}${locker(B,"b",A.side===B.side)}</div>
       ${dressBoard(d.streak, shown ? d.right : null, many && shown && !d.right ? S.players[S.turn].name : "")}
       ${shown
-        ? (d.right
+        ? goOn(d.right
           ? `<button class="bigbtn drcta" onclick="capsOn()">Next pair<kbd>Space</kbd></button>`
           : !many
           ? `<button class="bigbtn drcta" onclick="soloFinish()">See your score<kbd>Space</kbd></button>`
@@ -36671,6 +37087,10 @@ function ttFullTime(){
   const won = t.boards.filter(b => b.who === 0).length + (t.forfeit === 1 ? 1 : 0);
   t.xp = progExtra("grid", [{ label: "Match", xp: 20 }].concat(won ? [{ label: won + " board" + (won === 1 ? "" : "s") + " won", xp: 10 * won }] : [])) || { xp: 0 };
   const p = ttPrefs(); p.played++; ttSavePrefs(p);
+  /* Your games: the phone's captain is player one, whose XP it is */
+  try{ const a = t.score[0] | 0, b = t.score[1] | 0, res = t.forfeit != null ? (t.forfeit === 0 ? "L" : "W") : a > b ? "W" : a < b ? "L" : "D";
+    playLog({ game: "tt", xp: t.xp.xp, score: a, result: res, label: (res === "W" ? "Won " : res === "D" ? "Drew " : "Lost ") + a + "–" + b + " v " + String((t.players[1] || {}).name || "Player 2") +
+      (t.forfeit != null ? " · forfeit" : "") }); }catch(e){}
 }
 
 /* ---------- the screens ---------- */
@@ -36792,7 +37212,7 @@ function ttPlayScreen(st){
         ? '<div class="ttswap">' + ttPen(t.goal.who, scorer.kit, scorer.name, 30) + '<span><b>' + esc(scorer.name) + ' scores</b><small>' + esc(b.names.join(" → ")) + '. ' +
           (t.over ? "That's the match." : esc(t.players[1 - t.goal.who].name) + " kicks off the next board.") + '</small></span></div>'
         : '<div class="ttswap"><span><b>A draw on board ' + b.no + '</b><small>Every square taken and no line. ' + (t.over ? "That's the match." : esc(t.players[1 - t.kickoff].name) + " kicks off the next one.") + '</small></span></div>') +
-      b4Btn((t.over ? "Full time " : "Next board ") + ico("play"), "audio();ttNextBoard();render()", "gold");
+      goOn(b4Btn((t.over ? "Full time " : "Next board ") + ico("play"), "audio();ttNextBoard();render()", "gold"));
   } else {
     acts = '<div class="ttacts">' + b4Btn(t.mode === "tackle" ? "Pick a square ↑" : "Name a player", "ttName_()", "gold") +
       (t.tackles[me] ? b4Btn(t.mode === "tackle" ? "Cancel" : 'Tackle <small>' + t.tackles[me] + ' left</small>', "ttTackleMode()", "dark") : "") + '</div>' +
@@ -37096,6 +37516,9 @@ function gtpGuess(idx){
       s.streak = s.last === dayKey(y) ? s.streak + 1 : 1;
       s.last = s.day; s.played += 1; if(won) s.wins += 1;
       s.xp = progGtp({ won, streak: s.streak, day: s.day });
+      /* Your games: the day's player, once (the day's id); the guesses are the score when he was found */
+      try{ playLog({ id: "gtp-" + s.day, game: "gtp", day: s.day, xp: s.xp, score: won ? s.guesses.length : null, of: GTP_MAX, three: true,
+        label: won ? "Found in " + s.guesses.length : "Not this time" }); }catch(e){}
     }
   }
   gtpSave(s);
@@ -37527,6 +37950,10 @@ function listsEnd(how){
   if(g.daily){ try{ threeStreak(); }catch(e){} }   // today's three
   g.result.xp = progLists({ kind: g.kind, medal, daily: g.daily, streak, golds: s.golds });
   g.result.streak = streak;
+  /* Your games: today's Top 10 is one of today's three ("list", the day's id); every other list is "lists" */
+  try{ const top = !!(g.daily && g.kind === "top10"), M = { gold: "Gold", silver: "Silver", bronze: "Bronze" }[medal];
+    playLog({ id: g.daily ? "list-" + g.kind + "-" + (s.daily.day || dayKey()) : null, game: top ? "list" : "lists", day: g.daily ? s.daily.day : null,
+      xp: g.result.xp, score: found, of: total, three: top, label: (top ? "" : String((g.list && g.list.title) || "A list") + " · ") + found + " of " + total + (M ? " · " + M : "") }); }catch(e){}
   try{ if(LISTS_TIMER){ clearInterval(LISTS_TIMER); LISTS_TIMER = null; } }catch(e){}
   return g.result;
 }
@@ -38486,7 +38913,12 @@ function gwEnd(){
   if(M.over && !gwTwo()){ p.matches++; if(GW.winner === 0) p.mwon++; }
   gwSave(p);
   try{ if(gwTwo() || GW.winner === 0){ celebrate(M.over ? 3 : 2, {type: M.over ? "matchWon" : "boardWon"}); ching(); } else buzzer(); }catch(e){}
-  try{ if(!gwTwo()) progAnswer({ ok: GW.winner === 0, tier: GW.level === "hard" ? "hard" : "normal", topic: "guesswho" }); }catch(e){}
+  let x = 0;
+  try{ if(!gwTwo()) x = progAnswer({ ok: GW.winner === 0, tier: GW.level === "hard" ? "hard" : "normal", topic: "guesswho" }); }catch(e){}
+  /* Your games: a board, as the game counts them (its XP is a board's); on one phone between two, nobody's result */
+  if(!GW._pl){ GW._pl = 1; try{ const two = gwTwo(), w = GW.winner === 0;
+    playLog({ game: "gw", xp: x, result: two ? null : w ? "W" : "L", label: (two ? String(GW.names[GW.winner] || "Player " + (GW.winner + 1)) + " found him" : (w ? "Won" : "Lost") + " v the computer") +
+      (M.best > 1 ? " · board " + M.board : "") }); }catch(e){} }
   render();
 }
 /* his nation's shirt, from the pack's kits and the dressing room's DRESS_KIT */
@@ -38640,7 +39072,7 @@ function gwRender(st){
     const nextUp = M.board % 2;
     body = b4Q(head, how) +
       gwPairHTML(g, [two ? gwName(0) + "’s" : "Your player", two ? gwName(1) + "’s" : "The computer’s"]) +
-      (many && !M.over ? b4Btn("Next board · " + (two ? esc(gwName(nextUp)) + " starts" : nextUp ? "the computer starts" : "you start"), "gwStart(true)", "gold")
+      (many && !M.over ? goOn(b4Btn("Next board · " + (two ? esc(gwName(nextUp)) + " starts" : nextUp ? "the computer starts" : "you start"), "gwStart(true)", "gold"))
         : b4Btn(many ? "New match" : "Play again", "gwStart()", "gold")) + b4Btn("Share", "gwShare()", "dark") + b4Btn("Leave", "gwLeave()", "quiet");
     ctx = many ? (M.over ? "Full time · " + tally : "Board " + M.board + " · " + tally) : "Full time";
   }else if(g.cover){
@@ -39234,7 +39666,9 @@ function ddEnd(){
   p.played++; if(won){ p.won++; if(!p.best || DD.stats.rumours < p.best) p.best = DD.stats.rumours; }
   ddSave(p);
   try{ if(won){ celebrate(3, {type: "matchWon"}); ching(); } else buzzer(); }catch(e){}
-  try{ progAnswer({ ok: won, tier: DD.level === "hard" ? "hard" : "normal", topic: "deadline" }); }catch(e){}
+  let x = 0;
+  try{ x = progAnswer({ ok: won, tier: DD.level === "hard" ? "hard" : "normal", topic: "deadline" }); }catch(e){}
+  try{ playLog({ game: "dd", xp: x, result: won ? "W" : "L", score: won ? DD.stats.rumours : null, label: won ? "Cracked it · " + DD.stats.rumours + " rumour" + (DD.stats.rumours === 1 ? "" : "s") : "The case went to the insider" }); }catch(e){}
   DD_VIEW = "over";
 }
 /* YOUR SOURCES, BIG (round 4): the card you tapped in the middle of a rail through your whole hand, so the rest are a
@@ -39376,7 +39810,7 @@ function ddRumourScreen(st){
     (r.shower == null ? '<div class="ddnobody"><b>Nobody could deny it</b><em>Round the table and back: not one source.</em></div>' : "") +
     '<div class="ddhead cap">Round the table</div>' + rows +
     '<div class="ddnote"><span class="cap">Notebook</span><em>' + note + (worked ? " " + worked : "") + '</em></div>' +
-    '<div class="ddacts">' + b4Btn("Back to the route", "ddEndGo()", "gold") + '<div class="ddrow2">' + b4Btn("Notebook", "ddNotebookOpen()", "dark") + b4Btn("Break the story", "ddBreakSheet()", "quiet") + '</div></div></div>';
+    goOn(b4Btn("Back to the route", "ddEndGo()", "gold")) + '<div class="ddacts"><div class="ddrow2">' + b4Btn("Notebook", "ddNotebookOpen()", "dark") + b4Btn("Break the story", "ddBreakSheet()", "quiet") + '</div></div></div>';
   st.innerHTML = b4Page({ title: "Deadline Day", ctx: ddClock(G) + " · The rumour", back: "ddEndGo()", leave: "ddAskLeave()", cls: "ddpage ddplay", body });
 }
 function ddNotebookScreen(st){
@@ -39430,7 +39864,7 @@ function ddScoopScreen(st){
     '<div class="ddheadline"><b>' + esc(pl.name) + ' · ' + esc(cl.name) + ' · ' + G.Y[yi] + '</b><em>' + lead + '</em></div>' +
     '<div class="dddesk ddchips2">' + b4Chip(G.stats.rumours + " rumour" + (G.stats.rumours === 1 ? "" : "s"), "dark") + (G.stats.leaks ? b4Chip(G.stats.leaks + " leak" + (G.stats.leaks === 1 ? "" : "s"), "dark") : "") + b4Chip(DD_LEVELS[G.level].label, "dark") + b4Chip(ddClock(G), "dark") + '</div>' +
     '<div class="ddcareer"><div><span class="cap">How we know · his career</span><em>from the player database</em></div><div class="ddstops">' + stops + '</div></div>' +
-    '<div class="ddacts ddrow2">' + b4Btn("Next case", "ddStart()", "gold") + b4Btn("Leave", "ddLeave()", "dark") + '</div></div>';
+    goOn('<div class="ddacts ddrow2">' + b4Btn("Next case", "ddStart()", "gold") + b4Btn("Leave", "ddLeave()", "dark") + '</div>') + '</div>';
   st.innerHTML = b4Page({ title: "Deadline Day", ctx: "The scoop · " + ddClock(G), back: "ddLeave()", cls: "ddpage ddplay", body });
 }
 function ddRender(st){
@@ -39962,7 +40396,11 @@ function lbEnd(){
   if(!lbTwo()){ if(t[0] > t[1]) p.won++; p.best = Math.max(p.best, t[0]); }
   lbSave(p);
   try{ if(lbTwo() || t[0] >= t[1]){ celebrate(3, {type: "matchWon"}); ching(); } else buzzer(); }catch(e){}
-  try{ if(!lbTwo()) progAnswer({ ok: t[0] > t[1], tier: LB.level === "hard" ? "hard" : "normal", topic: "letterbox" }); }catch(e){}
+  let x = 0;
+  try{ if(!lbTwo()) x = progAnswer({ ok: t[0] > t[1], tier: LB.level === "hard" ? "hard" : "normal", topic: "letterbox" }); }catch(e){}
+  /* Your games: against the computer it is yours; a table of friends on one phone is nobody's result */
+  if(!LB._pl){ LB._pl = 1; try{ const two = lbTwo(), res = two ? null : t[0] > t[1] ? "W" : t[0] < t[1] ? "L" : "D";
+    playLog({ game: "lb", xp: x, score: two ? null : t[0], result: res, label: two ? t.length + " players · " + Math.max(...t) + " on top" : (res === "W" ? "Won " : res === "D" ? "Drew " : "Lost ") + t[0] + "–" + t[1] + " v the computer" }); }catch(e){} }
   render(); try{ window.scrollTo({ top: 0 }); }catch(e){}
 }
 /* THEY'D ALSO HAVE COUNTED: three right answers nobody gave, a Classic, a Good one and a Deep cut where the box has them */
@@ -40142,7 +40580,7 @@ function lbVarScreen(){
     '<div class="lbsides" style="--n:' + Math.min(n, 3) + '">' + sides + '</div>' +
     (also.length ? '<div class="lbalso"><span>They\'d also have counted</span><b>' + also.map(r => esc(lbName(r))).join(" · ") + '</b></div>' : "") + '</div>' +
     '<div class="lbfoot"><span>' + (lbTwo() ? "Tap Next when everyone has seen it." : "Appeals left this game: " + LB.appeals) + '</span><span>' + (j < 4 ? "next: " + esc(lbBox(rd.ids[j + 1]).t) : rd.sc.some(o => o.fh) ? "full house +3" : "") + '</span></div>' +
-    b4Btn(j < 4 ? "Next box" : LB.rounds.length < LB.per ? "Next letter" : "Full time", "lbVarNext()", "gold");
+    goOn(b4Btn(j < 4 ? "Next box" : LB.rounds.length < LB.per ? "Next letter" : "Full time", "lbVarNext()", "gold"));
   return { ctx: "VAR check · box " + (j + 1) + " of 5", body };
 }
 function lbFullScreen(){
@@ -40410,7 +40848,12 @@ function yrEnd(){
   if(G.vs === "cpu" && w === 0) p.won++;
   yrSave(p);
   try{ if(G.vs === "party" || w === 0 || G.vs === "solo"){ celebrate(3, {type: "matchWon"}); ching(); } else buzzer(); }catch(e){}
-  try{ if(G.vs !== "party") progAnswer({ ok: G.vs === "solo" ? G.rows[0].length >= 8 : w === 0, tier: G.level === "hard" ? "hard" : "normal", topic: "timeline" }); }catch(e){}
+  let x = 0;
+  try{ if(G.vs !== "party") x = progAnswer({ ok: G.vs === "solo" ? G.rows[0].length >= 8 : w === 0, tier: G.level === "hard" ? "hard" : "normal", topic: "timeline" }); }catch(e){}
+  /* Your games: alone, the cards in a row; against the computer, a result; a party on one phone, nobody's */
+  if(!G._pl){ G._pl = 1; try{ const n = G.rows[0].length;
+    playLog({ game: "yr", xp: x, score: G.vs === "party" ? null : n, result: G.vs === "cpu" ? (w === 0 ? "W" : "L") : null,
+      label: G.vs === "solo" ? n + " in a row" : G.vs === "cpu" ? (w === 0 ? "Won " : "Lost ") + G.rows.map(r => r.length).join("–") + " v the computer" : G.names.length + " players" }); }catch(e){} }
   render(); try{ window.scrollTo({ top: 0 }); }catch(e){}
 }
 
@@ -40580,7 +41023,7 @@ function yrRevealScreen(){
     '<div class="yrverdict">' + line + '</div>' + steals +
     '<div class="yrhd"><span>' + yrOf(G.names[by != null ? by : s]) + " row" + ' · ' + showRow.length + (G.target !== Infinity ? ' of ' + G.target : "") + '</span>' + yrTokHTML(G.tokens[by != null ? by : s]) + '</div>' +
     (by != null ? yrRowHTML(showRow, { hot: r.at }) : yrRowHTML(showRow, { marks: Object.fromEntries(yrRight(showRow, r.y).slice(0, 1).map(g => [g, "it went here"])) })) +
-    b4Btn(w != null ? "Full time" : G.vs === "solo" ? "Next card" : "Next: " + yrOf(G.names[(s + 1) % G.names.length]) + " go", "yrNext()", "gold");
+    goOn(b4Btn(w != null ? "Full time" : G.vs === "solo" ? "Next card" : "Next: " + yrOf(G.names[(s + 1) % G.names.length]) + " go", "yrNext()", "gold"));
   return { ctx: r.y + " · " + (r.bought ? "bought" : r.right ? "right" : by != null ? "stolen" : "wrong"), body };
 }
 function yrFullScreen(){

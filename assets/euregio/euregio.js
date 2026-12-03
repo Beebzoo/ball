@@ -705,6 +705,9 @@ function ezFullTime(){
   const s = ezStore(), first = !((s.roads || {})[z.as] || {})[id], game = ezResult(s, z.as, id, z.name, gf, ga, pens, Date.now(), dayKey()), they = final ? EZ_XI : ezLook(x.slug).name;
   ezSave(s);
   ezReport(game);
+  /* Your games (index.html, playLog): the away day, once (the match's id), with the XP its full time gave (progMatchEnd's
+     summary) and the trophy's when the final brings the first one */
+  const sum = S.progSum || {}, mid = S.mid, more = S.playBonus | 0, had = !!(progLoad().trophies || {})["euregio:league"];
   if(game.win && final && first){
     const t = progTrophy("euregio", "league", "Euregio League", "gold"), p = progLoad();
     p.moments.push({ kind: "trophy", name: "Euregio League", sub: "The whole road, and the Euregio XI. It’s in your Locker.", metal: t.metal, shape: t.shape });
@@ -712,6 +715,9 @@ function ezFullTime(){
   }
   S = null; EZD = null;
   const line = z.name + " " + gf + "–" + ga + " " + they;
+  try{ const bonus = !had && (progLoad().trophies || {})["euregio:league"] ? XP.trophy : 0;
+    playLog({ id: "m-" + (mid || playId()), game: "euregio", xp: (+sum.xp || 0) + more + bonus, score: gf, result: game.win ? "W" : "L",
+      label: (game.win ? "Won " : "Lost ") + gf + "–" + ga + (pens ? " (" + pens[0] + "–" + pens[1] + " pens)" : "") + " v " + they }); }catch(e){}
   if(!game.win){
     EZ_VIEW = "map"; render();
     toast(line + (pens ? " on penalties" : "") + ". " + ezLeftSay(ezLeft(s, dayKey())) + ".");
@@ -968,7 +974,7 @@ function ezRunHTML(){
   const pip = i => '<i class="' + (i < picks.length ? (picks[i] ? "hit" : "miss") : i === EZ.i ? "cur" : "") + '"></i>';
   const opts = Q.o.map((t, i) => '<button class="h2opt' + (shown ? (i === Q.k ? " right" : i === EZ.pick ? " wrong" : " dim") : "") + '"' + (shown ? " disabled" : "") + ' onclick="ezAnswer(' + i + ')"><span class="k">' + "ABCD"[i] + '</span>' + esc(String(t)) + '</button>').join("");
   const clock = shown ? "" : '<div class="clock ezclock" id="clock" role="timer"><div class="bar"><i style="width:100%"></i></div><div class="digits">' + EZ_SECS + '.0</div></div>';
-  const next = shown && !picks[EZ.i] ? b4Btn(EZ.i + 1 < EZ_N ? "Next question" : "See how you did", "ezNext()", "gold") : "";
+  const next = shown && !picks[EZ.i] ? goOn(b4Btn(EZ.i + 1 < EZ_N ? "Next question" : "See how you did", "ezNext()", "gold")) : "";
   return b4Page({ title: "Euregio Quiz", ctx: (EZ.i + 1) + " of " + EZ_N + " · " + EZ_WORD[Q.tier], back: "ezAskLeave()", leave: "ezAskLeave()", cls: "ezpage ez-run qscreen qbare qfit", body:
     '<span hidden data-ezk="' + ezViewKey() + '"></span>' +
     '<div class="ezdash"><span class="ezmark">' + (shown ? ezPatch(Q.slug, 26) : "") + '</span><span class="ezten qpips dots" role="img" aria-label="' + right + ' right so far">' + Array.from({ length: EZ_N }, (_, i) => pip(i)).join("") + '</span><b>' + right + '<small>/' + EZ_N + '</small></b></div>' + clock +
@@ -995,7 +1001,7 @@ function ezReveal(i){
   EZ.shown = true; EZ.pick = i;
   EZ.picks.push(ok);
   if(ok) EZ.right++;
-  try{ progAnswer({ ok, tier: Q.tier, topic: topicKey(Q.deck) || "general" }); }catch(e){}
+  try{ playAdd(EZ, progAnswer({ ok, tier: Q.tier, topic: topicKey(Q.deck) || "general" })); }catch(e){}
   try{ if(ok) fb.correct(null); else if(i >= 0) fb.wrong(null); else fb.run = 0; }catch(e){}
   /* the green option is the answer, so what's said under it is the bank's fact */
   EZ.say = ok ? "Right." : (i < 0 ? "Out of time. " : "") + String(Q.sub || "");
@@ -1039,6 +1045,8 @@ function ezFinish(){
   try{ progSave(progLoad()); }catch(e){}
   const s = ezStore(), right = EZ.right, rec = ezRecord(s, right);
   ezSave(s);
+  /* Your games (index.html, playLog): the Euregio Quiz, its own game beside the road's away days */
+  try{ playLog({ game: "euregio-quiz", xp: EZ.xp, score: right, of: EZ.picks.length || 10, label: "Euregio Quiz · " + right + " of " + (EZ.picks.length || 10) }); }catch(e){}
   try{ tlmEvent("euregio_done", { right, best: rec.best ? 1 : 0 }); }catch(e){}
   EZD = { right, picks: EZ.picks, clubs: EZ.deal.map(r => r.slug), best: rec.best, first: rec.first };
   EZ = null; EZ_VIEW = "done";

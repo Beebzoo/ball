@@ -141,7 +141,7 @@ function trlAnswer(i){
   const o = TR.opts[i], ok = !!o.right;
   TR.shown = true; TR.pick = i;
   if(ok) TR.right++;
-  try{ progAnswer({ ok, tier: TRL_TIER[TR.level], topic: "career" }); }catch(e){}
+  try{ playAdd(TR, progAnswer({ ok, tier: TRL_TIER[TR.level], topic: "career" })); }catch(e){}
   try{ if(ok) fb.correct(null); else fb.wrong(null); }catch(e){}
   TR.say = ok ? "Right. " + TR.right + (TR.right === 1 ? " move." : " moves.") : "He went to " + TR.opts.find(x => x.right).name + ".";
   try{ a11ySay(TR.say); }catch(e){}
@@ -167,7 +167,7 @@ function trlAdvance(){
 function trlWholeHTML(){
   const M = TR.M;
   return b4Page({ title: "Transfer Trail", ctx: trlLevelName(TR.level) + " · " + TR.right + (TR.right === 1 ? " move" : " moves"), back: "trlAskLeave()", leave: "trlAskLeave()", cls: "trlpage trl-whole", body:
-    b4Q("Whole career", esc(M.n) + ", every move right.") + trlRoute(M, null) + b4Btn("Next player", "trlNextMan()", "gold") });
+    b4Q("Whole career", esc(M.n) + ", every move right.") + trlRoute(M, null) + goOn(b4Btn("Next player", "trlNextMan()", "gold")) });
 }
 const trlRoute = (M, fresh) => routeHTML({ n: M.n, c: M.stops.map(s => s.slug), l: M.stops.map((s, i) => s.loan ? i : -1).filter(i => i >= 0) },
   { revealAll: true, fresh, names: Object.fromEntries(M.stops.map(s => [s.slug, s.name])) });
@@ -206,6 +206,8 @@ function trlFinish(){
   clearTimeout(TRL_TIMER);
   const { level, right, careers, M, k } = TR, s = trailStore(), R = trlRecord(s, level, right);
   trailSave(s);
+  /* Your games (index.html, playLog): the run, once something was answered */
+  if(TR.xn) try{ playLog({ game: "trail", xp: TR.xp, score: right, label: trlLevelName(level) + " · " + right + (right === 1 ? " move" : " moves") }); }catch(e){}
   try{ progSave(progLoad()); }catch(e){}
   try{ tlmEvent("trail_done", { level, right, careers }); }catch(e){}
   TRD = { level, right, careers, M, fell: TR.whole ? null : M.walk[k + 1], best: R.best, before: R.before };

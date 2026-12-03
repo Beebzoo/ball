@@ -285,7 +285,7 @@ function expTestHTML(){
         : '<div class="clock cxclock" id="clock" role="timer"><div class="bar"><i style="width:100%"></i></div><div class="digits">' + EXP_SECS + '.0</div></div>') + '</div>' +
     '<div class="qcard cxq' + (shown ? "" : " qin") + '"><div class="cxtier ' + Q.tier + '">' + EXP_TIER[Q.tier] + '</div><div class="qtext">' + esc(String(Q.q)) + '</div><div class="h2mc cxopts">' + opts + '</div>' +
       (shown ? '<div class="cxsay">' + esc(EX.say) + '</div>' : "") + '</div>' +
-    (shown ? '<div class="cxnextq">' + b4Btn(EX.i + 1 < EXP_N ? "Next question" : "See how you did", "expNext()", "gold") + '</div>' : "") });
+    (shown ? '<div class="cxnextq goon">' + b4Btn(EX.i + 1 < EXP_N ? "Next question" : "See how you did", "expNext()", "gold") + '</div>' : "") });
 }
 const expTestKey = () => EX.i + (EX.shown ? "s" : "q");
 function expShow(){
@@ -308,7 +308,7 @@ function expReveal(i){
   const Q = EX.rows[EX.i], ok = i === Q.k;
   EX.shown = true; EX.pick = i; EX.picks.push(ok);
   if(ok) EX.right++;
-  try{ progAnswer({ ok, tier: Q.tier, topic: topicKey("club-" + EX.slug) || "general" }); }catch(e){}
+  try{ playAdd(EX, progAnswer({ ok, tier: Q.tier, topic: topicKey("club-" + EX.slug) || "general" })); }catch(e){}
   try{ if(ok) fb.correct(null); else if(i >= 0) fb.wrong(null); else fb.run = 0; }catch(e){}
   const miss = EX.picks.filter(x => !x).length, gone = !ok && miss === EXP_N - EXP_PASS + 1;
   EX.say = ok ? "Right. " + EX.right + " of " + EX.picks.length + " so far." : (i < 0 ? "Out of time." : fb.word()) +
@@ -326,6 +326,8 @@ function expNext(){
 function expFinish(){
   const { slug, rows, right, picks } = EX, s = expertStore(), day = dayKey(), R = expRecord(s, slug, rows.map(expId), right, day);
   expertSave(s);
+  /* Your games (index.html, playLog): the test, with the XP its answers gave */
+  try{ playLog({ game: "expert", xp: EX.xp, score: right, of: rows.length, label: expLook(slug).name + " · " + right + " of " + rows.length + (R.medal ? " · the medal" : R.pass ? " · pass" : "") }); }catch(e){}
   try{ progSave(progLoad()); }catch(e){}
   try{ tlmEvent("expert_done", { right, pass: R.pass ? 1 : 0, medal: R.medal ? 1 : 0 }); }catch(e){}
   EXD = { slug, right, picks, pass: R.pass, medal: R.medal, passes: R.passes, day };

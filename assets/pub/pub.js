@@ -388,7 +388,7 @@ function pbPlayHTML(){
     ? '<div class="pbcard ask">' + tag + '<div class="pbq' + pbFit(row[1], 62, 92) + '">' + esc(row[1]) + '</div></div><div id="pbclock" class="pbclock" hidden></div>' +
       '<div class="pbacts">' + b4Btn("Show answer", "pbShow()", "gold") + '<button id="pbclockgo" class="pbquiet" onclick="pbClock()">Give them ' + PB_CLOCK_S + ' seconds</button></div>'
     : '<div class="pbcard said"><div class="pbq small">' + esc(row[1]) + '</div><div class="pba' + pbFit(row[2], 18, 34) + '">' + esc(row[2]) + '</div><div class="pbfact">' + esc(row[3]) + '</div></div>' +
-      '<div class="pbacts">' + (scoring ? '<div class="pbwho' + (N.teams.length > 4 ? " tight" : "") + '" role="group" aria-label="Who got it">' + N.teams.map(who).join("") + '</div>' : "") +
+      '<div class="pbacts goon">' + (scoring ? '<div class="pbwho' + (N.teams.length > 4 ? " tight" : "") + '" role="group" aria-label="Who got it">' + N.teams.map(who).join("") + '</div>' : "") +
       b4Btn(last ? "End of the round" : "Next question", "pbNext()", "gold") + '</div>';
   return b4Page({ title: R.name, ctx: "Round " + (N.r + 1) + " of " + N.rounds.length + " · Question " + (N.q + 1) + " of " + R.rows.length, back: "pbBack()", leave: "pbAskLeave()", cls: "pbpage pb-play qfit" + (N.shown ? " shown" : "") + (PB_POP >= 0 ? " still" : ""), body:
     '<span hidden data-trk="' + pbTrk() + '"></span>' + card });
@@ -449,6 +449,9 @@ function pbClock(){
 /* ---------- the end ---------- */
 function pbFinal(){
   PB.r = PB.rounds.length;
+  /* Your games (index.html, playLog): the night, once (kept on the night, which is saved), no XP and nobody's result */
+  if(!PB.pl){ PB.pl = 1; try{ const B = PB.paper || !PB.teams.length ? [] : pbBoard(PB), top = B.filter(x => x.rank === 1);
+    playLog({ game: "pub", xp: 0, label: pbPlural(PB.rounds.length, "round") + " · " + pbPlural(pbQuestions(PB), "question") + (top.length === 1 ? " · " + top[0].n + " won" : "") }); }catch(e){} }
   pbTo("final");
   if(!PB.paper && PB.teams.length) try{ celebrate(3, { type: "pubWin", n: 80 }); ching(); }catch(e){}
 }

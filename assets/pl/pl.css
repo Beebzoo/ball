@@ -889,3 +889,8 @@ button.mch-dayl{cursor:pointer}
 .cl-invited h2{font:800 28px/1.1 var(--ui);font-stretch:var(--wide);letter-spacing:-.015em;text-transform:none}
 .cl-facts span{background:var(--th-raised)}
 .cl-facts small{font:400 12px/1.2 var(--ui)}
+/* THE QUIZ TABLE (stream B, 023): This week · Season as MLS's filter chips under the tabs (the shared .tapchip, selected
+   white, the rest outlined), and a quiet line for a guest. The table itself is stdHTML's, as Predictions */
+.cl-qtchips{display:flex;gap:8px;margin:4px 0 14px}
+.cl-qtline{margin:0 0 12px;padding:0 2px;font:400 14px/1.4 var(--ui);color:var(--th-dim);text-wrap:pretty}
+.cl-qtnone{margin-bottom:16px}

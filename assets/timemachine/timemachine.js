@@ -291,7 +291,7 @@ function tmRunHTML(){
   const opts = Q.o.map((t, i) => '<button class="h2opt' + (shown ? (i === Q.k ? " right" : i === TM.pick ? " wrong" : " dim") : "") + '"' + (shown ? " disabled" : "") + ' onclick="tmAnswer(' + i + ')"><span class="k">' + "ABCD"[i] + '</span><span class="t">' + esc(String(t)) + '</span></button>').join("");
   const clock = shown ? '<div class="clock tmclock stop"><div class="bar"><i style="width:' + Math.round(100 * Math.max(0, TM.left) / TM_SECS) + '%"></i></div><div class="digits">' + Math.max(0, TM.left).toFixed(1) + '</div></div>'
     : '<div class="clock tmclock" id="clock" role="timer"><div class="bar"><i style="width:100%"></i></div><div class="digits">' + TM_SECS + '.0</div></div>';
-  const next = shown && !picks[TM.i] ? b4Btn(TM.lives ? "Next question" : "Out of lives", "tmNext()", "gold") : "";
+  const next = shown && !picks[TM.i] ? goOn(b4Btn(TM.lives ? "Next question" : "Out of lives", "tmNext()", "gold")) : "";
   return b4Page({ title: st.name, ctx: R.name + " · " + (TM.i + 1) + " of " + TM_PER_STOP, back: "tmAskLeave()", leave: "tmAskLeave()", cls: "tmpage tm-run qscreen qfit", body:
     '<span hidden data-tmk="' + tmViewKey() + '"></span>' +
     '<div class="tmdash">' + tmOdo(st.from, "mini") +
@@ -322,7 +322,7 @@ function tmReveal(i){
   (TM.picks[TM.s] = TM.picks[TM.s] || []).push(ok);
   if(ok) TM.right++;
   else { TM.lives--; TM.wrong++; TM.blow = true; }
-  try{ progAnswer({ ok, tier: Q.tier, topic: topicKey(Q.deck) || "general" }); }catch(e){}
+  try{ playAdd(TM, progAnswer({ ok, tier: Q.tier, topic: topicKey(Q.deck) || "general" })); }catch(e){}
   try{ if(ok) fb.correct(null); else if(i >= 0) fb.wrong(null); else fb.run = 0; }catch(e){}
   const left = TM.lives === 2 ? "Two lives left." : TM.lives === 1 ? "One life left." : "That was your last life.";
   TM.say = ok ? "Right." : (i < 0 ? "Out of time. " : "") + left;   // the green option is the answer: an answer can be a whole sentence
@@ -375,6 +375,8 @@ function tmFinish(how){
   tmSave(s);
   try{ tlmEvent("tm_done", { route: TM.route, level: TM.level, right: TM.right, year, home: home ? 1 : 0 }); }catch(e){}
   const cleared = home ? R.stops.length : TM.s;
+  /* Your games (index.html, playLog): the trip, with the XP its answers gave */
+  try{ playLog({ game: "tm", xp: TM.xp, score: TM.right, label: (home ? "Made it home" : how === "left" ? "Stepped out in " + year : "Stranded in " + year) + " · " + TM.right + " right" }); }catch(e){}
   TMD = { route: TM.route, level: TM.level, how, home, year, right: TM.right, lives: TM.lives, at: TM.s, cleared, best: rec.best, before: rec.before, firstHome: rec.firstHome, rolled: false };
   TM = null; TM_VIEW = "done";
   render();

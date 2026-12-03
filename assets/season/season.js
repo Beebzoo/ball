@@ -453,7 +453,7 @@ function ssnReveal(i){
   if(ok) SN.gf++;
   SN.ga += them;
   /* the rows carry no tier here, so the XP follows the level chosen for the run */
-  try{ progAnswer({ ok, tier: run.lvl === "hard" || run.lvl === "easy" ? run.lvl : "normal", topic: topicKey(ssnDiv(run.div).quiz) || "general" }); }catch(e){}
+  try{ run.live.xp = (run.live.xp | 0) + (progAnswer({ ok, tier: run.lvl === "hard" || run.lvl === "easy" ? run.lvl : "normal", topic: topicKey(ssnDiv(run.div).quiz) || "general" }) | 0); seasonSave(s); }catch(e){}
   SN.pop = ok ? (them ? "both" : "you") : them ? "them" : null;
   SN.say = ssnSayThird(ok, i < 0, them, m.opp, ssnEvents(ctx, m, run.live.p, third + 1).filter(e => e.third === third));
   try{ if(ok) fb.correct(null); else if(i >= 0) fb.wrong(null); else fb.run = 0; }catch(e){}
@@ -483,12 +483,17 @@ function ssnWhistle(){
   try{ progSave(progLoad()); }catch(e){}
   const s = seasonStore(), run = s.run, ctx = ssnCtx(run), k = run.res.length, m = ctx.mine[k], pat = run.live.p;
   const before = k ? ssnRank(ssnTable(ctx, run.res), run.club) : 0;
+  const xp = run.live ? run.live.xp | 0 : 0;   // the matchday's answers, kept with the save as they came (live.xp)
   run.res += String(pat); run.live = null;
   const over = ssnOver(run), rec = over ? ssnFile(s) : null;
   seasonSave(s);
   /* the table straight after this round, whatever comes next */
   const after = ssnRank(ssnTable(ctx, run.res, m.round + 1), run.club), y = ssnYours(ctx, m, pat);
   SND = { k, m, pat, y, before, after, over, rec, gap: ssnGap(ctx, k) };
+  /* Your games (index.html, playLog): a matchday, once (its id is the run's, the season's and the match's) */
+  try{ const r = ssnRights(pat), res = y.gf > y.ga ? "W" : y.gf < y.ga ? "L" : "D";
+    playLog({ id: "ssn-" + run.id + "-" + run.y + "-" + k, game: "season", xp, score: r, of: SSN_Q, result: res,
+      label: (res === "W" ? "Won " : res === "D" ? "Drew " : "Lost ") + y.gf + "–" + y.ga + " v " + m.opp }); }catch(e){}
   SN = null; SSN_VIEW = "full";
   render();
   ssnTop();
@@ -511,7 +516,7 @@ function ssnFullHTML(){
   const res = x => { const g = ssnAiScore(ctx, m.round, x); return '<div class="snr"><span>' + esc(x[0]) + '</span><b>' + g[0] + '–' + g[1] + '</b><span>' + esc(x[1]) + '</span></div>'; };
   const t = ssnTable(ctx, run.res, m.round + 1), moved = D.before ? D.before - D.after : 0;
   const mv = !D.before || !moved ? "" : '<em class="' + (moved > 0 ? "up" : "dn") + '">' + (moved > 0 ? "Up " : "Down ") + Math.abs(moved) + '</em>';
-  const gold = D.over ? b4Btn("See the final table", "ssnEnd()", "gold") : b4Btn("Play matchday " + (next.round + 1), "ssnPlay()", "gold");
+  const gold = goOn(D.over ? b4Btn("See the final table", "ssnEnd()", "gold") : b4Btn("Play matchday " + (next.round + 1), "ssnPlay()", "gold"));
   return b4Page({ title: "Matchday " + (m.round + 1), ctx: ssnDivName(ctx.div) + " " + ssnYear(run.y), back: "ssnBackFull()", score, cls: "snpage sn-full", body:
     '<p class="snverdict">' + esc(ssnVerdict(y, ssnRights(D.pat), m.opp)) + '</p>' +
     (ev.length ? '<div class="sngoals">' + ev.map(line).join("") + '</div>' : "") + gold +

@@ -266,7 +266,7 @@ function clQzQuestion(Q, i, shown, e){
   return '<div class="cl-qzh">' + clQzPips(e, i) + '<small>Question ' + (i + 1) + ' of ' + QZ_N + '</small></div>' +
     '<div class="qcard cl-qzq' + (fresh ? " in" : "") + '"><div class="cl-qzfrom">' + mark + '<span>' + clE(Q.from) + '</span><small>' + clE(QZ_TIER[Q.tier] || "") + '</small></div><p class="qtext cl-qzt">' + clE(Q.q) + '</p><div class="h2mc">' + opts + '</div>' +
     (shown ? '<p class="cl-qzsay"><b' + (shown.o === Q.k ? ' class="ok"' : "") + '>' + (shown.o === Q.k ? "Right." : "Unlucky.") + '</b>' + (Q.sub ? " " + clE(Q.sub) : "") + '</p>' : "") + '</div>' +
-    (shown ? b4Btn(i < QZ_N - 1 ? "Next question ›" : "See your score ›", "clQzNext()") + clQzReportHTML(Q) : "");
+    (shown ? goOn(b4Btn(i < QZ_N - 1 ? "Next question ›" : "See your score ›", "clQzNext()")) + clQzReportHTML(Q) : "");
 }
 /* the answer goes on the phone before anything else, so one play is one play */
 function clQzPick(j){
@@ -282,6 +282,8 @@ function clQzPick(j){
   v.shown = { i, o: j };
   try{ if(right) fb.correct(); else fb.wrong(); }catch(x){}
   if(qzDone(e)) clStripSave();
+  /* Your games (index.html, playLog): the round's six, once (the round's card id), no XP: it never counts in a table */
+  if(qzDone(e)) try{ playLog({ id: "mdq-" + id, game: "mdquiz", xp: 0, score: qzScore(e), of: QZ_N, label: "Matchday Quiz · " + clStr(k.card.label) }); }catch(x){}
   render();
 }
 function clQzNext(){

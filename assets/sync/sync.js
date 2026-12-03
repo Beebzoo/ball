@@ -71,6 +71,9 @@ const SYNC_KEYS = {
   "ball4-seen": { rule: syncU() },
   "ball4-seen-games": { rule: syncU() },
   "ball4-quiz-history-v1": { rule: syncU({ id: "id", sort: "ts", cap: 300 }), fit: "list" },
+  /* Your games (playLog in index.html): every finished game once, by its id, newest first; the newest thousand stay, and the
+     newest that fit 64 KB go up (the phone keeps all of them) */
+  "ball4-plays": { rule: syncU({ id: "id", sort: "at", desc: true, cap: 1000 }), fit: "newest" },
   "ball4-pl-seen": { rule: syncU({ cap: 400 }) },
   /* the Matchday Quiz, a result per round by card id: the first finished one stands, the newest rounds are kept */
   "ball4-pl-quiz": { rule: syncU({ each: syncP("quiz"), cap: 300 }) },
@@ -243,8 +246,10 @@ function syncMerge(rule, a, b, c){
           const has = new Set(b.map(syncCanon));
           for(const x of a){ const k = syncCanon(x); if(!has.has(k)){ o.push(x); has.add(k); } }
         }
-        if(rule.sort) o = o.map((x, i) => [x, i]).sort((p, q) => (rule.sort === true ? syncCmp(p[0], q[0]) : syncCmp(p[0] && p[0][rule.sort], q[0] && q[0][rule.sort])) || p[1] - q[1]).map(p => p[0]);
-        if(rule.cap && o.length > rule.cap) o = o.slice(o.length - rule.cap);
+        /* desc: newest first (Your games), so the cap keeps the head */
+        const dir = rule.desc ? -1 : 1;
+        if(rule.sort) o = o.map((x, i) => [x, i]).sort((p, q) => dir * (rule.sort === true ? syncCmp(p[0], q[0]) : syncCmp(p[0] && p[0][rule.sort], q[0] && q[0][rule.sort])) || p[1] - q[1]).map(p => p[0]);
+        if(rule.cap && o.length > rule.cap) o = rule.desc ? o.slice(0, rule.cap) : o.slice(o.length - rule.cap);
         return o;
       }
       if(syncObj(a) && syncObj(b)){
@@ -350,6 +355,12 @@ function syncFit(k, v){
   if(spec.fit === "list" && Array.isArray(v)){
     let o = v.slice();
     while(o.length && syncBytes(JSON.stringify(o)) > SYNC_ROOM) o = o.slice(Math.max(1, Math.ceil(o.length / 10)));
+    return o;
+  }
+  /* a list kept newest first: trimmed from its tail, the oldest end */
+  if(spec.fit === "newest" && Array.isArray(v)){
+    let o = v.slice();
+    while(o.length && syncBytes(JSON.stringify(o)) > SYNC_ROOM) o = o.slice(0, o.length - Math.max(1, Math.ceil(o.length / 10)));
     return o;
   }
   if(spec.fit === "mine" && syncObj(v) && syncObj(v.daily) && syncObj(v.daily.spent)){

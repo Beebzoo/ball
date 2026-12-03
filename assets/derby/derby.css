@@ -98,7 +98,7 @@
 .dbysay{min-height:1.3em;font:500 15px/1.3 var(--ui);color:var(--board-ink)}
 .dbynext{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:2;margin-top:2px}
 .dbynext .b4btn{margin-top:0}
-.dbynext.off{position:static;height:58px}
+.dbynext.off{position:static;height:calc(68px + env(safe-area-inset-bottom,0px))}
 .dby-q .qrep{margin:0}
 
 /* ---------- the end ---------- */
@@ -141,7 +141,7 @@
   .dbyopts .h2opt .k{width:24px;height:24px}
   .dbysay{font-size:13px}
   .dbynext .b4btn{height:50px;min-height:50px}
-  .dbynext.off{height:52px}
+  .dbynext.off{height:calc(62px + env(safe-area-inset-bottom,0px))}
   .dbyart .dbypatch{width:70px}
 }
 @media (prefers-reduced-motion:reduce){

@@ -409,7 +409,7 @@ function tourRunHTML(){
   const pip = i => '<i class="' + (i < picks.length ? (picks[i] ? "hit" : "miss") : i === TOUR.i ? "cur" : "") + (i === TOUR_PASS - 1 ? " gate" : "") + '"></i>';
   const opts = Q.o.map((t, i) => '<button class="h2opt' + (shown ? (i === Q.k ? " right" : i === TOUR.pick ? " wrong" : " dim") : "") + '"' + (shown ? " disabled" : "") + ' onclick="tourAnswer(' + i + ')"><span class="k">' + "ABCD"[i] + '</span>' + esc(String(t)) + '</button>').join("");
   const clock = shown ? "" : '<div class="clock tourclock" id="clock" role="timer"><div class="bar"><i style="width:100%"></i></div><div class="digits">' + TOUR_SECS + '.0</div></div>';
-  const next = shown && !picks[TOUR.i] ? b4Btn(TOUR.i + 1 < TOUR_N ? "Next question" : "See how you did", "tourNext()", "gold") : "";
+  const next = shown && !picks[TOUR.i] ? goOn(b4Btn(TOUR.i + 1 < TOUR_N ? "Next question" : "See how you did", "tourNext()", "gold")) : "";
   return b4Page({ title: x.name, ctx: (TOUR.i + 1) + " of " + TOUR_N + " · " + TOUR_PASS + " to pass", back: "tourAskLeave()", leave: "tourAskLeave()", cls: "tourpage tour-run qscreen qbare qfit", body:
     '<span hidden data-tourk="' + tourViewKey() + '"></span>' +
     '<div class="tourdash"><img src="' + tourFlag(x.cc) + '" alt=""><span class="tourten qpips dots" role="img" aria-label="' + right + ' right so far, ' + TOUR_PASS + ' to pass">' + Array.from({ length: TOUR_N }, (_, i) => pip(i)).join("") + '</span><b>' + right + '<small>/' + TOUR_PASS + '</small></b></div>' + clock +
@@ -436,7 +436,7 @@ function tourReveal(i){
   TOUR.shown = true; TOUR.pick = i;
   TOUR.picks.push(ok);
   if(ok) TOUR.right++;
-  try{ progAnswer({ ok, tier: Q.tier, topic: topicKey(Q.deck) || "general" }); }catch(e){}
+  try{ playAdd(TOUR, progAnswer({ ok, tier: Q.tier, topic: topicKey(Q.deck) || "general" })); }catch(e){}
   try{ if(ok) fb.correct(null); else if(i >= 0) fb.wrong(null); else fb.run = 0; }catch(e){}
   /* the green option is the answer, so what's said under it is the bank's fact: the reason to be here */
   TOUR.say = ok ? "Right." : (i < 0 ? "Out of time. " : "") + String(Q.sub || "");
@@ -477,6 +477,8 @@ function tourFinish(){
   try{ progSave(progLoad()); }catch(e){}
   const s = tourStore(), cc = TOUR.cc, right = TOUR.right, rec = tourRecord(s, TOUR_STOPS, cc, right, Date.now());
   tourSave(s);
+  /* Your games (index.html, playLog): the stop's test, with the XP its answers gave */
+  try{ const x = tourFind(cc); playLog({ game: "tour", xp: TOUR.xp, score: right, of: TOUR_N, label: String((x && x.name) || cc) + " · " + right + " of " + TOUR_N + (rec.first ? " · a new stamp" : rec.pass ? " · pass" : "") }); }catch(e){}
   try{ tlmEvent("tour_done", { cc, right, pass: rec.pass ? 1 : 0, stamp: rec.first ? 1 : 0 }); }catch(e){}
   TOURD = { cc, right, picks: TOUR.picks, pass: rec.pass, first: rec.first, best: rec.best, visas: rec.visas, title: rec.title, landed: false };
   TOUR = null; TOUR_VIEW = rec.first ? "land" : "done"; TOUR_PAGE = null;

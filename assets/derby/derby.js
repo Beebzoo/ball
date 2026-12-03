@@ -375,7 +375,7 @@ function dbyQHTML(){
     '<span hidden data-dbk="' + dbyQKey(D) + '"></span>' + dbyStrip(D, p) + clock +
     '<div class="qcard dbyq' + (shown ? "" : " qin") + '"><div class="dbyon">' + dbyPatch(D.clubs[1 - p], 30) + '<span><small>On</small><b>' + esc(L.name) + '</b></span><i class="dbytier ' + Q.tier + '">' + DBY_TIER[Q.tier] + '</i></div>' +
       '<div class="qtext">' + esc(String(Q.q)) + '</div><div class="h2mc dbyopts">' + opts + '</div><div class="dbysay" role="status">' + esc(D.say || "") + '</div></div>' +
-    (shown ? '<div class="dbynext">' + b4Btn(dbyNextLabel(D), "dbyNext()", "gold") + '</div>' : '<div class="dbynext off" aria-hidden="true"></div>') });
+    (shown ? '<div class="dbynext goon">' + b4Btn(dbyNextLabel(D), "dbyNext()", "gold") + '</div>' : '<div class="dbynext off" aria-hidden="true"></div>') });
 }
 /* after this answer: the end, sudden death, or the phone goes across */
 function dbyNextLabel(D){
@@ -423,6 +423,8 @@ function dbyFinish(){
   const D = DBY, R = dbyEnd(D.picks, D.first), score = dbyScore(D.picks, D.first), s = derbyStore(), sudden = D.picks.length > DBY_TEN;
   dbyBook(s, D.names, D.clubs, R.w, dayKey());
   derbySave(s);
+  /* Your games (index.html, playLog): no XP and nobody's result (two friends on one phone), but it was played */
+  try{ playLog({ game: "derby", xp: 0, label: D.names[0] + " " + score[0] + "–" + score[1] + " " + D.names[1] + (sudden ? " · sudden death" : "") }); }catch(e){}
   try{ tlmEvent("derby_done", { sudden: sudden ? 1 : 0, draw: R.w == null ? 1 : 0, margin: Math.abs(score[0] - score[1]) }); }catch(e){}
   DBR = { names: D.names, clubs: D.clubs, first: D.first, picks: D.picks, score, w: R.w, sudden, spin: D.spin, lead: dbyLead(s, D.names, D.clubs), meets: (r => r.w[0] + r.w[1] + r.d)(dbyRec(s, D.names, D.clubs)) };
   DBY = null; DBY_VIEW = "done";

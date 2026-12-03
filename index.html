@@ -8925,6 +8925,7 @@
   .b6play{flex:0 0 58px;align-self:flex-start;width:58px;height:58px;margin:-15px 2px 0;padding:0;border:0;border-radius:50%;cursor:pointer;
     display:grid;place-items:center;background:var(--th-mark);color:var(--th-acc-ink);box-shadow:0 6px 16px rgba(0,0,0,.4);transition:transform var(--dur-press) var(--ease-out)}
   .b6play svg{width:30px;height:30px;display:block}
+  .b6play img{width:calc(100% - 5px);height:calc(100% - 5px);display:block;pointer-events:none;-webkit-user-drag:none;user-select:none}
   .b6play:active{transform:scale(.94)}
   @media (max-width:359px){ #b6tabs .b6tab{font-size:10px} .b6play{flex-basis:52px;width:52px;height:52px} }
 
@@ -13274,7 +13275,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 3 Dec 2026 · the new logo";
+const BUILD = "BALL 4 · 3 Dec 2026 · the new logo on Play";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five
@@ -42231,7 +42232,8 @@ function b6TabBar(active){
   const dot = (mine().album || {}).packs > 0;
   const tab = (k, label, go) => '<button class="b6tab' + (k === active ? " on" : "") + '" onclick="' + go + '"' + (k === active ? ' aria-current="page"' : "") + '><span>' + B6_TAB[TAB_ICON[k] || k] +
     (k === "album" && dot ? '<i class="b6dot"></i>' : "") + '</span>' + (TAB_SAYS[k] || label) + '</button>';
-  const play = '<button class="b6play" onclick="b6PlayNow()" aria-label="Play: ' + esc(b6PlayNext().name) + '">' + B6_TAB.play + '</button>';
+  /* the new logo's ball is the Play button (v89), in a fine gold ring like the word's edge */
+  const play = '<button class="b6play" onclick="b6PlayNow()" aria-label="Play: ' + esc(b6PlayNext().name) + '"><img src="' + LOGO.ball + '" alt="" width="54" height="54" decoding="async" draggable="false"></button>';
   return '<nav class="b6tabbar" data-on="' + active + '">' + tab("play", "Play", "goHome()") + tab("league", lgTitle(), "openLeague()") + play +
     tab("locker", "Locker", "openLocker()") + (ALBUM_ON ? tab("album", "Album", "openAlbum()") : "") + tab("me", "Me", "openMe()") + '<i class="b6tabglow"></i></nav>';
 }

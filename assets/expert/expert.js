@@ -481,7 +481,7 @@ async function expCanvas(slug){
   if(!cv) return null;
   const { c, x } = cv, P = sharePal(), W = 1080, H = 1350;
   const S = expertStore(), rec = expClubOf(S, slug), L = expLook(slug), T = expTones(L), year = String(expMedalDay(rec) || dayKey()).slice(0, 4);
-  await shareReady(); await shareImgReady(mdpBallURL());
+  await shareReady(); await shareHeadReady();
   const own = clubOf(slug) || L;
   shareFrame(x, W, H, P, shareGlowOf([own.c1, own.c2]));
   shareHead(x, W, P, year);
@@ -494,9 +494,9 @@ async function expCanvas(slug){
   /* the medal's own words, plate and name, as expMedalSVG draws them (look/mls: flat, Archivo) */
   const ink = T.ink === EXP_INK ? EXP_INK : "#ffffff";
   expArc(x, "Club Expert", C, C, 100.2, true, 13, .3, ink); expArc(x, year, C, C, 109.6, false, 13, .3, ink);
-  const patch = document.createElement("canvas");
-  try{ if(typeof Crests !== "undefined") Crests.patch(patch, clubOf(slug) || L, { size: 600 }); }catch(e){}
-  if(patch.width > 300) x.drawImage(patch, C - 59, 42, 118, 118 * 7 / 6);
+  /* the club's shirt, its patch (look/crest-shirt), an SVG drawn in at the medal's size */
+  let shirt = null; try{ const u = crestURL(slug, "patch", 600, L); if(u) shirt = await expImage(u); }catch(e){}
+  if(shirt) x.drawImage(shirt, C - 59, 42, 118, 118 * 7 / 6);
   const up = L.name.toUpperCase(), cy = 174;
   x.beginPath(); if(x.roundRect) x.roundRect(34, cy - 17, 188, 34, 8); else x.rect(34, cy - 17, 188, 34);
   x.fillStyle = EXP_PLATE; x.fill();

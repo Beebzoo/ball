@@ -375,7 +375,8 @@ async function clGuestStart(next){
 function clHub(body){
   const seg = typeof LEAGUE_VIEW !== "undefined" && LEAGUE_VIEW ? LEAGUE_VIEW.seg : "callit";
   return '<div class="b6 step lgpage brandglow clhub mchub mcseg-' + clE(seg) + '"><div class="b6band"></div><div class="b6body">' +
-    '<div class="lghead"><h1 class="lgh1">Match Centre</h1></div><span class="lgsub">Your leagues, your mates\' calls, every table.</span>' +
+    (typeof hdPage === "function" ? hdPage("Match Centre") : '<div class="lghead"><h1 class="lgh1">Match Centre</h1></div>') +
+    '<span class="lgsub">Your leagues, your mates\' calls, every table.</span>' +
     lgSegHTML() + (seg === "tables" ? mchChipsHTML() : "") + body + '</div></div>';
 }
 function clHome(){

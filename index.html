@@ -10061,6 +10061,51 @@
   html.mo-tabvt::view-transition-group(mo-tabrow){animation:none}
   html.mo-tabvt::view-transition-old(mo-tabrow){animation:none;opacity:0}
   html.mo-tabvt::view-transition-new(mo-tabrow){animation:none}
+  /* THE APP HEADER (3 Dec 2026, from MLS's): on every tab the logo's ball and the page's title on one row (Home's title is
+     the BALL word, the logo), the account and the menu on the right, and pills under it. The pills are MLS's: glass, the
+     open one in the gold with black letters. The Match Centre's four segments are its pills (no sliding line: a pill is
+     its own mark) */
+  .apphd{justify-content:flex-start;gap:12px;min-height:52px;margin-top:2px}
+  .apphd .hdball{flex:0 0 auto;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;
+    filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));transition:transform var(--dur-press) var(--ease-out)}
+  .apphd .hdball img{display:block;width:100%;height:100%;-webkit-user-drag:none;user-select:none}
+  .apphd .hdball:active{transform:scale(.92)}
+  .apphd .lgh1{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(18px,calc((100vw - 180px) / 7.7),28px)}   /* Match Centre fits beside the ball and the two buttons down to 320 */
+  .hdr-r{display:flex;align-items:center;flex:0 0 auto;margin:0 -8px 0 auto}
+  .hdbtn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--th-band-ink);
+    cursor:pointer;transition:transform var(--dur-press) var(--ease-out)}
+  .hdbtn svg{display:block;width:28px;height:28px}
+  .hdbtn.crest svg{width:30px;height:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+  .hdbtn:active{transform:scale(.9)}
+  /* on Home the logo is drawn once above the page (its intro), so the right-hand side sits in the band, level with it */
+  .hdr-r.home{position:absolute;right:6px;top:calc(env(safe-area-inset-top,0px) + var(--acct-y,41px));transform:translateY(-50%);z-index:3;margin:0}
+  .b6.home-done .hdr-r.home{--acct-y:36px}
+  .hdpills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+  .hdpills::-webkit-scrollbar{display:none}
+  .hdpills button,#stage .lgseg.hdpills button{flex:0 0 auto;min-height:40px;padding:0 18px;border:1px solid var(--glass-line);border-radius:999px;
+    background:var(--glass)!important;color:var(--th-band-ink);font:600 16px/1 var(--ui);font-stretch:normal;letter-spacing:0;text-decoration:none;
+    white-space:nowrap;cursor:pointer;transition:transform var(--dur-press) var(--ease-out)}
+  .hdpills button[aria-pressed="true"],#stage .lgseg.hdpills button[aria-pressed="true"]{background:var(--th-mark)!important;border-color:transparent;color:var(--th-acc-ink);text-decoration:none}
+  .hdpills button:active{transform:scale(.96)}
+  #stage .lgseg.hdpills{gap:8px;margin:2px 0 16px}
+  #stage .lgseg.hdpills>.mo-ink{display:none}
+  .b6.home-daily .t3band{height:122px;padding:0 0 4px}
+  .t3band.done{height:auto;min-height:248px;padding-top:calc(66px + env(safe-area-inset-top,0px))}
+  .t3band.done .hdpills{margin:0 0 30px}
+  @media (max-width:359px){ .hdpills button,#stage .lgseg.hdpills button{padding:0 14px;font-size:15px} }
+  /* the menu (≡): DART and RACKET first, then Settings and How to play, as two grouped lists */
+  .hdmenu-s .hdmh{margin:2px 0 16px}
+  .hdmgrp{display:flex;flex-direction:column;margin:0 0 12px;border-radius:16px;background:var(--th-quiet);overflow:hidden}
+  .hdmrow{display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 16px;border:0;background:none;color:var(--th-card-ink);
+    font:inherit;text-align:left;cursor:pointer}
+  .hdmrow+.hdmrow{border-top:1px solid var(--th-line)}
+  .hdmrow .hdmic{flex:0 0 auto;width:34px;height:34px}
+  .hdmrow .hdmic.line{width:24px;height:24px;margin:0 5px}
+  .hdmrow span{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+  .hdmrow b{font:700 17px/1.15 var(--ui);font-stretch:var(--wide)}
+  .hdmrow small{font:400 14px/1.2 var(--ui);color:var(--th-dim)}
+  .hdmrow i{font-style:normal;font-size:24px;line-height:1;color:var(--th-dim)}
+  .hdmrow:active{background:var(--th-raised)}
 </style>
 </head>
 <body>
@@ -13275,7 +13320,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 3 Dec 2026 · the new logo on Play";
+const BUILD = "BALL 4 · 3 Dec 2026 · the MLS header";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five
@@ -29879,7 +29924,7 @@ function renderMe(st){
     cog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
     help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>' };
   const club = fycClubOn(), trial = fycTrial();
-  st.innerHTML = '<div class="b6 step pgme meme' + (club ? " meclubpage" : "") + '"><div class="b6band"></div><div class="b6body">' + (trial ? guestLineHTML() : "") +
+  st.innerHTML = '<div class="b6 step pgme meme' + (club ? " meclubpage" : "") + '"><div class="b6band"></div><div class="b6body">' + hdPage("Me") + (trial ? guestLineHTML() : "") +
     (club ? meClubHTML(p, L, rk, a) : '<div class="metop"><div class="mepen">' + progPennant(L.level) + '</div>' +
       '<div class="mewho"><span class="meat">' + esc(who) + '</span><span class="merank">' + esc(rk.name) + '</span>' +
       '<span class="melv"><span>Level ' + L.level + (L.stars ? " · " + ico("star") + L.stars : "") + '</span></span>' +
@@ -30920,7 +30965,7 @@ const LG_SEGS = [["matches", "Matches"], ["tables", "Tables"], ["callit", "Call 
 const lgPlSeg = s => s === "matches" || s === "tables" || s === "callit";
 const lgTitle = () => PL_ON ? "Match Centre" : "League";
 const plFull = () => PL_ON && !!LEAGUE_VIEW && lgPlSeg(LEAGUE_VIEW.seg) && !!LEAGUE_VIEW.cl && !!LEAGUE_VIEW.cl.s && LEAGUE_VIEW.cl.s !== "home";
-const lgSegHTML = () => !PL_ON ? "" : '<div class="lgseg lgseg2 lgseg4" role="group" aria-label="Match Centre">' + LG_SEGS.map(t =>
+const lgSegHTML = () => !PL_ON ? "" : '<div class="lgseg lgseg2 lgseg4 hdpills" role="group" aria-label="Match Centre">' + LG_SEGS.map(t =>
   '<button aria-pressed="' + ((LEAGUE_VIEW && LEAGUE_VIEW.seg) === t[0]) + '" onclick="lgSeg(\'' + t[0] + '\')">' + t[1] + '</button>').join("") + '</div>';
 function lgSeg(s){
   audio();
@@ -31191,7 +31236,7 @@ function plRender(st){
     st.innerHTML = b4Page({ title: call ? "Call It" : "Match Centre", ctx: "One moment", cls: "lgpage lgkick", kick: call ? "callit" : "mc" });
     return;
   }
-  st.innerHTML = '<div class="b6 step lgpage brandglow"><div class="b6band"></div><div class="b6body"><div class="lghead"><h1 class="lgh1">Match Centre</h1></div>' +
+  st.innerHTML = '<div class="b6 step lgpage brandglow"><div class="b6band"></div><div class="b6body">' + hdPage("Match Centre") +
     '<span class="lgsub">Your leagues, your mates\' calls, every table.</span>' + lgSegHTML() +
     (PL_LOAD === -1 ? '<div class="lgempty"><b>Not available right now</b><span>Predictions couldn\'t load. Check the connection and open the tab again.</span></div>' : '<div class="lgskel"></div>') +
     '</div></div>';
@@ -31295,7 +31340,7 @@ function renderLeague(st){
   const why = leagueBlocked(), wk = leagueWeek();
   /* the head says Match Centre while the quiz week is one of its segments (PL_ON), League when it is the whole tab */
   const top = (title, sub, right) => '<div class="b6 step lgpage brandglow"><div class="b6band"></div><div class="b6body">' +
-    '<div class="lghead"><h1 class="lgh1">' + (title === "League" ? lgTitle() : title) + '</h1>' + (right || "") + '</div>' + (sub ? '<span class="lgsub">' + sub + '</span>' : "") + lgSegHTML();
+    hdPage(title === "League" ? lgTitle() : title, right) + (sub ? '<span class="lgsub">' + sub + '</span>' : "") + lgSegHTML();
   const end = '</div></div>';
   if(why){
     const msg = {
@@ -31884,7 +31929,7 @@ function renderLocker(st){
   /* an empty hook on the pennant wall: flat grey (look/mls-art), no brass */
   const hook = '<svg viewBox="0 0 30 40" width="30" height="40" aria-hidden="true"><circle cx="15" cy="6" r="4" fill="#686d77"/><path d="M15 9 V24 C15 32 6 32 6 25" fill="none" stroke="#686d77" stroke-width="3" stroke-linecap="round"/></svg>';
   st.innerHTML = '<div class="b6 step lkpage"><div class="b6band"></div><div class="b6body">' +
-    '<div class="lghead"><h1 class="lgh1">Locker</h1></div>' +
+    hdPage("Locker") +
     '<span class="lgsub">' + (counts.length ? counts.join(" · ") : "Your collection starts with your first win") + '</span>' +
     (fycTrial() ? fycCardHTML("locker") : "") +
     '<div class="lkhdr light lkfirst">Scarves' + (sc.length && total ? ' <small>' + sc.length + ' of ' + total + ' nations</small>' : "") + '</div>' +
@@ -41154,7 +41199,7 @@ const threeStreakWords = S3 => !S3.n ? "Finish today’s three to start your sca
 function b6StatusHTML(T, S3){
   const head = ["Three to play today.", "Two to go today.", "One to go today."][T.done] || "All three done.";
   const line = ["Three short ones, about a minute each.", "One done. Keep the scarf growing.", "Two down. One more for today’s row."][T.done] || "";
-  return '<div class="t3status"><div class="t3stxt"><span class="kick">Today’s three · ' + T.done + ' of 3</span><h2 class="t3sh2">' + head + '</h2>' +
+  return '<div class="t3status"><div class="t3stxt"><span class="kick">' + t3Date(new Date()) + ' · Today’s three · ' + T.done + ' of 3</span><h2 class="t3sh2">' + head + '</h2>' +
     '<div class="t3lora">' + line + '</div></div>' +
     '<div class="t3badge" role="img" aria-label="Day streak ' + S3.n + '"><b>' + S3.n + '</b><small>' + (S3.n === 1 ? "Day" : "Days") + '</small></div></div>';
 }
@@ -42052,28 +42097,81 @@ function b6FrontDaily(saved){
   const T = threeToday(), S3 = threeStreak();
   const installHidden = (() => { try{ return localStorage.getItem("ball4-install-hide") === "1"; }catch(e){ return false; } })();
   b6CountdownTick();
-  return '<div class="t3band"><div class="kick t3date">' + t3Date(new Date()) + '</div>' + b6AcctHTML() + '</div>' +
-    b6StatusHTML(T, S3) + (saved ? b6ContinueHTML(saved) : "") + b6ThreeCards(T, S3) + b6McCard() + b6MatchdayCard() + b6Shelf() +
+  const mc = b6McCard();
+  return '<div class="t3band">' + hdHomePills(b6HomeParts(mc)) + hdRight("home") + '</div>' +
+    b6StatusHTML(T, S3) + (saved ? b6ContinueHTML(saved) : "") + b6ThreeCards(T, S3) + mc + b6MatchdayCard() + b6Shelf() +
     (isStandalone() || installHidden ? "" : '<div class="b6inst"><button class="b6instgo" onclick="installApp()">Add BALL to your home screen</button><button class="b6instx" onclick="b6InstallHide()" aria-label="Hide this">×</button></div>');
 }
-/* the band's right-hand corner: your club's crest (it opens Me), or Sign in for a phone without a club */
-function b6AcctHTML(){
+/* THE APP HEADER (Martijn, 3 Dec 2026, from MLS's: "can we also make our header look like this, and then the three dots
+   can bring you to the darts and racket one"). One row on every tab: the logo's ball and the page's title on the left
+   (on Home the BALL word, the logo itself), the account and the menu on the right; pills under it where a page has
+   parts (Home's jump to its sections, the Match Centre's are its four segments). The menu (≡) holds DART and RACKET,
+   which had their own switch on the home, then Settings and How to play.
+   The account: your club's crest (it opens Me), else the person, which signs in where Found your club is on (it was
+   the Sign in pill) and opens Me where it isn't */
+const HD_IC = {
+  person: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M4.5 21c.8-4.2 3.8-6.6 7.5-6.6s6.7 2.4 7.5 6.6"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>' };
+function hdAcct(){
   try{
     if(typeof fycClubOn === "function" && fycClubOn()){ const d = clubMine();
-      return '<button class="t3acct crest" onclick="openMe()" aria-label="Your club, ' + esc(d.name || "") + '">' + clubCrestSVG(d, 48, { year: false }) + '</button>'; }
-    if(typeof FYC_ON !== "undefined" && FYC_ON && typeof fycSignInStart === "function") return '<button class="t3acct signin" onclick="fycSignInStart()">Sign in</button>';
+      return '<button class="hdbtn hdacct crest" onclick="openMe()" aria-label="Your club, ' + esc(d.name || "") + '">' + clubCrestSVG(d, 30, { year: false }) + '</button>'; }
+    if(typeof FYC_ON !== "undefined" && FYC_ON && typeof fycSignInStart === "function") return '<button class="hdbtn hdacct" onclick="fycSignInStart()" aria-label="Sign in">' + HD_IC.person + '</button>';
   }catch(e){}
-  return "";
+  return '<button class="hdbtn hdacct" onclick="openMe()" aria-label="Me">' + HD_IC.person + '</button>';
+}
+const hdRight = cls => '<div class="hdr-r' + (cls ? " " + cls : "") + '">' + hdAcct() +
+  '<button class="hdbtn hdmenu" onclick="hdMenu()" aria-label="Menu: DART, RACKET and more" aria-haspopup="dialog">' + HD_IC.menu + '</button></div>';
+/* a tab page's head: the ball (home), the title (a tap on it goes home too, titleHomeOk), the account and the menu */
+const hdPage = (title, right) => '<div class="lghead apphd"><button class="hdball" onclick="goHome()" aria-label="BALL, home"><img src="' + LOGO.ball +
+  '" alt="" width="40" height="40" decoding="async" draggable="false"></button><h1 class="lgh1">' + title + '</h1>' + (right || "") + hdRight() + '</div>';
+/* Home's pills: each scrolls the home to its part; the one tapped is lit */
+function hdHomePills(parts){
+  return '<nav class="hdpills" aria-label="On this page">' + parts.map((p, i) =>
+    '<button aria-pressed="' + (i === 0) + '" onclick="hdJump(this, ' + (p[1] ? "'" + p[1] + "'" : "null") + ')">' + p[0] + '</button>').join("") + '</nav>';
+}
+/* the home's parts, in the order they come: Today at the top, the Match Centre card (when there is one), the games (the
+   Matchday card leads the shelf) */
+const b6HomeParts = mc => [["Today", null], mc ? ["Match Centre", ".t3mc"] : null, ["Games", ".t3md"]].filter(Boolean);
+function hdJump(btn, sel){
+  try{
+    audio(); haptic("select");
+    btn.parentElement.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+    const el = sel ? document.querySelector("#stage " + sel) : null;
+    const y = el ? el.getBoundingClientRect().top + (window.scrollY || 0) - 14 : 0;
+    window.scrollTo({ top: Math.max(0, y), behavior: reducedMotion() ? "auto" : "smooth" });
+  }catch(e){}
+}
+/* a sport from the menu. On the home the open sheet held a history entry, and closing it steps back off it, which lands
+   a moment later (b4HistSync): a sport opened before that would be the entry the back takes, and its popstate would
+   close the sport again. So the sport waits until the back has landed (b4HistSkip back to 0), a second at most */
+function hdSport(k){
+  closeSheet();
+  let n = 0;
+  const go = () => { if(b4HistSkip <= 0 || n++ > 40) openSport(k); else setTimeout(go, 25); };
+  go();
+}
+/* the menu: the other sports first (what the ≡ was asked for), then the quiet rows */
+const SPORT_LINE = { dart: "The darts quiz", racket: "The tennis quiz" };
+function hdMenu(){
+  audio();
+  const row = (ic, b, s, go) => '<button class="hdmrow" onclick="' + go + '">' + ic + '<span><b>' + b + '</b>' + (s ? '<small>' + s + '</small>' : "") + '</span><i aria-hidden="true">›</i></button>';
+  const sports = Object.keys(SPORTS).filter(sportSeen).map(k => row('<svg class="hdmic" viewBox="0 0 24 24" aria-hidden="true">' + SPORTS[k].ic + '</svg>',
+    SPORTS[k].name, SPORT_LINE[k] || "", "hdSport('" + k + "')")).join("");
+  const line = d => '<svg class="hdmic line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  sheet('<div class="hdmenu-s"><h2 class="hdmh">More from BALL</h2>' + (sports ? '<div class="hdmgrp">' + sports + '</div>' : "") +
+    '<div class="hdmgrp">' + row(line('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'), "Settings", "", "closeSheet();openSettings()") +
+    row(line('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>'), "How to play", "", "closeSheet();b4HowTo()") + '</div></div>');
 }
 function b6FrontDone(saved){
-  const T = threeToday(), S3 = threeStreak(), G = threeGrade(T);
+  const T = threeToday(), S3 = threeStreak(), G = threeGrade(T), mc = b6McCard();
   threeClockTick();
   /* the Match Centre card after the share grid (MC v3); it carries Call It, so the pills are Matchday and a quick match */
-  return '<div class="t3band done"><div class="kick">Today’s three · done</div><div class="t3grade" style="--n:' + G.word.length + '">' + esc(G.word) + '</div>' +
-      '<div class="t3lora">' + esc(G.line) + ' The scarf grows a row.</div>' + b6AcctHTML() + '</div>' +
+  return '<div class="t3band done">' + hdHomePills(b6HomeParts(mc)) + hdRight("home") + '<div class="kick">Today’s three · done</div><div class="t3grade" style="--n:' + G.word.length + '">' + esc(G.word) + '</div>' +
+      '<div class="t3lora">' + esc(G.line) + ' The scarf grows a row.</div></div>' +
     '<div class="t3card t3share"><div class="t3sharehd"><span class="t3h2">BALL · ' + t3Date(new Date()) + '</span><span class="kick">Streak ' + S3.n + '</span></div>' +
       threeGridHTML(T) + '<button class="b6cta" onclick="threeShare()">Share the grid</button><div class="t3note">No spoilers in the grid.</div></div>' +
-    b6McCard() + threeStreakCard(S3, { hi: true }) + (saved ? b6ContinueHTML(saved) : "") +
+    mc + threeStreakCard(S3, { hi: true }) + (saved ? b6ContinueHTML(saved) : "") +
     '<div class="t3next"><div class="kick">Next three in</div><div class="t3cd" id="t3cd">' + threeClock() + '</div></div>' +
     /* look/mls round 3: the two pills became the featured Matchday card, which leads the shelf here too */
     b6MatchdayCard() + b6Shelf();
@@ -42301,7 +42399,6 @@ function renderSetup(st){
     <div class="b6${stepping ? " step" : ""}${home ? " home-" + home : ""}${chips ? " chipped" : ""}">
       <div class="b6band"></div>${ph}
       <div class="b6chipsw">${chips}</div>
-      <div class="sportsw">${sportButtons()}</div>
       <h1 class="mdp-slot" onclick="goHome()" title="Back to the start" aria-label="BALL, football quiz">${matchdayPro({intro: !b4IntroDone && introDue()})}</h1>
       <div class="b6body">${body}</div>
     </div>`;
@@ -42324,7 +42421,7 @@ const SPORTS = {
 /* a sport goes live with live: true here and its folder in publish-site.js's SHIP (and a line in the privacy page and the
    terms: _plans/sports-launch.md). Until then it shows everywhere but the public site, and isn't published. */
 const sportSeen = k => SPORTS[k].live || typeof location === "undefined" || location.hostname !== "ballquiz.app";
-const sportButtons = () => Object.keys(SPORTS).filter(sportSeen).map(k => `<button onclick="openSport('${k}')" aria-label="Switch to ${SPORTS[k].name}" title="${SPORTS[k].name}"><svg viewBox="0 0 24 24" aria-hidden="true">${SPORTS[k].ic}</svg></button>`).join("");
+/* the sports open from the header's menu (hdMenu, 3 Dec 2026); the switch on the home is gone */
 const sportFrames = {};
 let sportOn = null, sportBar = null;
 function sportShow(k, on){

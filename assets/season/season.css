@@ -1,172 +1,189 @@
-/* BALL 4 · SEASON MODE (season.js): cream paper, the grass band, gold. Tokens, not hex. */
+/* BALL 4 · SEASON MODE (season.js). The MLS look (look/mls, phase 2, stream nov-a; ball-look-mls/plan.md): flat dark cards on the
+   page, Archivo in sentence case, the club's glow where a club is the subject. The matchday is a match: MLS's match header (b4Score)
+   over the question card and the shared answer rows (.h2opt); the hub's next match is MLS's next-match card in the two clubs' colours;
+   the tables are MLS's standings. Tokens, not hex. */
 .snpage .b6body{gap:10px}
 .snp{display:block;flex:none;height:auto}
-.snlead{margin:0;padding:10px 10px 2px;text-align:center;font:italic 400 15px/1.4 'Lora',Georgia,serif;color:var(--th-ink);text-wrap:pretty}
-.snsmall{margin:0;padding:0 6px;text-align:center;font:italic 400 13px/1.35 'Lora',Georgia,serif;color:var(--th-dim);text-wrap:pretty}
-.snsmall.key{margin-top:-2px}
-.snh{margin-top:10px;font-size:13px}
+.snlead{margin:0;padding:4px 4px 2px;text-align:center;font:400 15px/1.4 var(--ui);color:var(--th-dim);text-wrap:pretty}
+.snsmall{margin:0;padding:0 4px;text-align:center;font:400 14px/1.35 var(--ui);color:var(--th-dim);text-wrap:pretty}
+.snsmall.key{margin-top:2px;text-align:left}
+.snh{margin-top:18px}
 
 /* ---------- the picker ---------- */
-.snhero{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--th-acc);background:var(--th-card);color:var(--th-card-ink);box-shadow:var(--th-lift);text-align:left;cursor:pointer;font:inherit;transition:transform var(--dur-press) var(--ease-out)}
-.snhero:active,.snlg:active,.sntile:active,.snlvl:active,.snbook:active{transform:translateY(1px) scale(.985)}
-.snhero span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.snhero small{font:800 10.5px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--th-acc-hi)}
-.snhero b{font:italic 900 26px/1.02 'Barlow Semi Condensed',sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
-.snhero em{font:italic 400 14px/1.2 'Lora',Georgia,serif;color:var(--th-card-dim)}
-.snhero i{flex:none;font:900 26px/1 'Barlow Semi Condensed',sans-serif;font-style:normal;color:var(--th-acc-hi)}
+/* your club: a card lit from the left in its colour (--cg, clubColours' glow), as MLS lights a club's own card */
+.snhero{display:flex;align-items:center;gap:14px;width:100%;min-height:88px;padding:12px 14px;border:0;border-radius:calc(12px * var(--th-round));
+  background:linear-gradient(90deg,var(--cg,var(--th-card)),var(--th-card) 78%);color:var(--th-card-ink);box-shadow:none;text-align:left;cursor:pointer;font:inherit;
+  transition:transform var(--dur-press) var(--ease-out)}
+.snhero:active,.snlg:active,.sntile:active,.snlvl:active,.snbook:active{transform:scale(.985)}
+.snhero span{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.snhero small{font:500 14px/1.2 var(--ui);color:var(--th-card-ink);opacity:.85}
+.snhero b{font:800 24px/1.08 var(--ui);font-stretch:var(--wide);letter-spacing:-.01em;overflow-wrap:anywhere}
+.snhero em{font:400 14px/1.25 var(--ui);font-style:normal;color:var(--th-card-ink);opacity:.85}
+.snhero i{flex:none;font:400 30px/1 var(--ui);font-style:normal;color:var(--th-card-ink)}
 .snlgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.snlg{display:flex;align-items:center;gap:9px;min-height:74px;padding:8px 10px;border-radius:12px;border:2px var(--th-edge-style) var(--th-edge);background:var(--th-row);color:var(--th-row-ink);box-shadow:0 3px 0 rgba(18,61,36,.12);text-align:left;cursor:pointer;font:inherit;transition:transform var(--dur-press) var(--ease-out)}
+.snlg{display:flex;align-items:center;gap:10px;min-height:72px;padding:10px 12px;border:0;border-radius:calc(12px * var(--th-round));background:var(--th-card);color:var(--th-card-ink);
+  box-shadow:none;text-align:left;cursor:pointer;font:inherit;transition:transform var(--dur-press) var(--ease-out)}
 .snlg .cbadge{flex:none}
-.snlg span{min-width:0;display:flex;flex-direction:column;gap:3px}
-.snlg b{font:italic 900 17px/1.04 'Barlow Semi Condensed',sans-serif;overflow-wrap:anywhere}
-.snlg small{font:600 12.5px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-row-dim)}
-.sngrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
-.sntile{display:flex;align-items:center;gap:9px;min-height:62px;padding:7px 9px;border-radius:12px;border:2px var(--th-edge-style) var(--th-edge);background:var(--th-row);color:var(--th-row-ink);box-shadow:0 3px 0 rgba(18,61,36,.12);text-align:left;cursor:pointer;font:inherit;transition:transform var(--dur-press) var(--ease-out)}
-.sntile.fav{border-color:var(--th-acc);border-style:solid}
-.sntile span{min-width:0;display:flex;flex-direction:column;gap:3px}
-.sntile b{font:italic 900 15.5px/1.05 'Barlow Semi Condensed',sans-serif;overflow-wrap:anywhere}
-.sntile small{font:600 12px/1.05 'Barlow Semi Condensed',sans-serif;color:var(--th-row-dim)}
-.snwho{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px;text-align:center}
-.snwho b{font:italic 900 32px/1.02 'Barlow Semi Condensed',sans-serif;text-transform:uppercase;color:var(--th-ink)}
-.snwho small{font:800 12px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--th-dim)}
-.snlvl{display:flex;flex-direction:column;gap:4px;width:100%;min-height:74px;padding:12px 16px;border-radius:14px;border:2px var(--th-edge-style) var(--th-edge);background:var(--th-card);color:var(--th-card-ink);box-shadow:var(--th-lift);text-align:left;cursor:pointer;font:inherit;transition:transform var(--dur-press) var(--ease-out)}
-.snlvl b{font:italic 900 28px/1 'Barlow Semi Condensed',sans-serif;text-transform:uppercase}
-.snlvl small{font:italic 400 14px/1.2 'Lora',Georgia,serif;color:var(--th-card-dim)}
+.snlg span{min-width:0;display:flex;flex-direction:column;gap:4px}
+.snlg b{font:700 16px/1.15 var(--ui);overflow-wrap:anywhere}
+.snlg small{font:400 13px/1.1 var(--ui);color:var(--th-card-dim)}
+.sngrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+.sntile{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 10px;border:0;border-radius:calc(12px * var(--th-round));background:var(--th-card);color:var(--th-card-ink);
+  box-shadow:none;text-align:left;cursor:pointer;font:inherit;transition:transform var(--dur-press) var(--ease-out)}
+.sntile.fav{box-shadow:inset 0 0 0 1.5px var(--th-ink)}
+.sntile span{min-width:0;display:flex;flex-direction:column;gap:4px}
+.sntile b{font:700 15px/1.15 var(--ui);overflow-wrap:anywhere}
+.sntile small{font:400 13px/1.1 var(--ui);color:var(--th-card-dim)}
+.snwho{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:2px;text-align:center}
+.snwho b{font:800 28px/1.08 var(--ui);font-stretch:var(--wide);letter-spacing:-.015em;color:var(--th-ink)}
+.snwho small{font:400 14px/1.2 var(--ui);color:var(--th-dim)}
+/* the level: MLS's list rows, the level in the wide face */
+.snlvl{display:flex;flex-direction:column;gap:5px;width:100%;min-height:72px;padding:14px 16px;border:0;border-radius:calc(12px * var(--th-round));background:var(--th-card);color:var(--th-card-ink);
+  box-shadow:none;text-align:left;cursor:pointer;font:inherit;transition:transform var(--dur-press) var(--ease-out)}
+.snlvl b{font:800 20px/1.1 var(--ui);font-stretch:var(--wide);letter-spacing:-.01em}
+.snlvl small{font:400 14px/1.25 var(--ui);color:var(--th-card-dim)}
 
-/* the record: a row of numbers */
-.snrec{display:flex;justify-content:space-between;gap:4px;padding:11px 12px;border-radius:12px;background:var(--th-row);border:2px var(--th-edge-style) var(--th-edge)}
-.snrec span{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;font:800 10.5px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--th-row-dim)}
-.snrec b{font:italic 900 25px/1 'Barlow Semi Condensed',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0;color:var(--th-row-ink);white-space:nowrap}
-.snrec span.g b{color:var(--th-acc-text)}
+/* the record: MLS's stat tiles in one card, the figure over its label */
+.snrec{display:flex;justify-content:space-between;gap:0;padding:14px 4px;border:0;border-radius:calc(12px * var(--th-round));background:var(--th-card)}
+.snrec span{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:400 13px/1.1 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-card-dim);text-align:center}
+.snrec span+span{border-left:1px solid var(--th-line)}
+.snrec b{font:800 20px/1 var(--ui);font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--th-card-ink);white-space:nowrap}
+.snrec span:last-child:not(:nth-child(3)){flex-grow:1.35}
+.snrec.three b{font-size:26px;font-stretch:var(--wide)}
+.snrec span.g b{color:var(--th-card-ink)}
 
 /* ---------- the hub ---------- */
-.snnext{display:flex;flex-direction:column;gap:10px;padding:12px 14px 11px;border-radius:14px;border:2px var(--th-edge-style) var(--th-edge);background:var(--th-card);color:var(--th-card-ink);box-shadow:var(--th-lift)}
-.snnk{display:flex;justify-content:space-between;font:800 11px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--th-card-dim)}
-.snnk span:last-child{color:var(--th-acc-hi)}
+/* THE NEXT MATCH (MLS's next-match card): the two clubs' colours glow from its top corners (--hg yours, --ag theirs, through
+   clubPair) and fade down into the card; the round as a quiet line, the patches and names, "v" in an outlined pill (a score
+   in a dark one once the match has started), then the last result and the form */
+.snnext{display:flex;flex-direction:column;gap:12px;padding:14px 14px 12px;border:0;border-radius:calc(12px * var(--th-round));color:var(--th-card-ink);box-shadow:none;
+  background:radial-gradient(70% 85% at 0% 0%,var(--hg,transparent),transparent 72%),radial-gradient(70% 85% at 100% 0%,var(--ag,transparent),transparent 72%),var(--th-card)}
+.snnk{display:flex;justify-content:space-between;gap:10px;font:500 14px/1.2 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-card-ink)}
+.snnk span:last-child{color:var(--th-card-ink);opacity:.85}
 .snnm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px}
-.snnm span{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}
-.snnm b{font:italic 900 clamp(14px,4.7vw,18px)/1.05 'Barlow Semi Condensed',sans-serif;overflow-wrap:break-word}
-.snnm span.me b{color:var(--th-acc-hi)}
-.snnm em{align-self:center;font:italic 900 26px/1 'Barlow Semi Condensed',sans-serif;font-variant-numeric:tabular-nums;color:var(--th-card-dim)}
-.snnf{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.12)}
-.snlast{min-width:0;font:600 14px/1.15 'Barlow Semi Condensed',sans-serif;color:var(--th-card-dim);font-variant-numeric:tabular-nums}
-.snform{flex:none;display:flex;gap:3px}
-.snform i{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;font:800 11.5px/1 'Barlow Semi Condensed',sans-serif;font-style:normal;background:rgba(255,255,255,.12);color:var(--th-card-ink)}
-.snform i.w{background:var(--res-right);color:var(--res-right-ink)}
-.snform i.l{background:transparent;box-shadow:inset 0 0 0 1.5px var(--th-card-dim);color:var(--th-card-dim)}
+.snnm span{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;text-align:center}
+.snnm b{font:700 17px/1.15 var(--ui);overflow-wrap:break-word}
+.snnm span.me b{color:var(--th-card-ink)}
+.snnm em{align-self:center;margin-top:-18px;min-width:52px;padding:10px 14px;border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--th-outline);text-align:center;
+  font:700 19px/1 var(--ui);font-style:normal;font-variant-numeric:tabular-nums;color:var(--th-card-ink)}
+.snnm em.sc{box-shadow:none;background:rgba(0,0,0,.42);font:800 22px/1 var(--ui);font-stretch:var(--wide)}
+.snnf{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid var(--th-line)}
+.snlast{min-width:0;font:400 14px/1.25 var(--ui);color:var(--th-card-dim);font-variant-numeric:tabular-nums}
+/* form as MLS's squares: won green, drawn grey, lost an open ring, never red */
+.snform{flex:none;display:flex;gap:4px}
+.snform i{display:grid;place-items:center;width:24px;height:24px;border-radius:6px;font:700 12px/1 var(--ui);font-style:normal;background:var(--th-raised);color:var(--th-card-ink)}
+.snform i.w{background:var(--pos);color:var(--pos-ink)}
+.snform i.l{background:transparent;box-shadow:inset 0 0 0 1.5px var(--th-dim);color:var(--th-card-ink)}
 
-/* ---------- the table: the house's dark card, the zones a line down the left ---------- */
-.sntable{margin:0}
-.sntable table{table-layout:auto;font-size:14px}
-.sntable th{padding:9px 5px 7px;letter-spacing:.08em}
-.sntable td{padding:6px 5px}
-.sntable th:first-child,.sntable td:first-child{width:24px;padding-left:10px;text-align:right;font-variant-numeric:tabular-nums}
-.sntable th.c,.sntable td.c{text-align:left;width:100%;max-width:0}
-.sntable td:last-child,.sntable th:last-child{padding-right:10px}
-.sntable td img{width:18px;height:auto;margin:0;border-radius:0;object-fit:contain}
-.sntable .nm{display:flex;align-items:center;gap:6px;min-width:0}
-.sntable .nm em{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal}
-.sntable tr.ch td{background:rgba(233,184,76,.12)}
-.sntable tr.up td{background:rgba(52,168,98,.2)}
-.sntable tr.dn td{background:rgba(214,74,58,.18)}
-.sntable tr.ch td:first-child{box-shadow:inset 4px 0 0 var(--th-acc)}
-.sntable tr.up td:first-child{box-shadow:inset 4px 0 0 var(--res-right)}
-.sntable tr.dn td:first-child{box-shadow:inset 4px 0 0 rgba(214,74,58,.95)}
-.sntable tr.me td{background:rgba(233,184,76,.2);color:var(--th-card-ink);font-weight:800}
-.sntable tr.me .nm em{color:var(--th-acc-hi)}
-@media (max-width:359px){ .sntable .wdl{display:none} }
+/* ---------- the table: MLS's standings ----------
+   Full width (b4Table's rows, index.html), a hairline between rows, the position grey, the points bold. A zone tints its rows in
+   its colour with a mark down the left (the title and promotion blue, the drop grey: never red), and a dashed line cuts it from
+   the next (.cut, from ssnTableHTML). Your row the quiet white tint with the white mark */
+.sntable table{table-layout:auto;font:400 15px/1 var(--ui)}
+.sntable th{padding:12px 5px 10px}
+.sntable td{height:52px;padding:0 5px}
+.sntable th:first-child,.sntable td:first-child{width:26px;padding-left:16px;text-align:right;font-variant-numeric:tabular-nums;color:var(--th-dim)}
+.sntable th.c,.sntable td.c{text-align:left;width:100%;max-width:0;padding-left:10px}
+.sntable td:last-child,.sntable th:last-child{padding-right:16px}
+.sntable td img{width:22px;height:auto;margin:0;border-radius:0;object-fit:contain}
+.sntable .nm{display:flex;align-items:center;gap:10px;min-width:0}
+.sntable .nm em{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-weight:500}
+.sntable tr.ch,.sntable tr.up{--z:var(--zone-top)}
+.sntable tr.dn{--z:var(--zone-down)}
+.sntable tr:is(.ch,.up,.dn) td{background:color-mix(in srgb,var(--z) 10%,transparent)}
+.sntable tr:is(.ch,.up,.dn) td:first-child{box-shadow:inset 3px 0 0 var(--z)}
+.sntable tr.cut td{border-bottom:1px dashed var(--th-dim)}
+.sntable tr.me td{background:color-mix(in srgb,var(--th-ink) 8%,transparent);color:var(--th-ink)}
+.sntable tr.me td:first-child{box-shadow:inset 3px 0 0 var(--th-ink);color:var(--th-ink)}
+.sntable tr.me .nm em{font-weight:700;color:var(--th-ink)}
 
-/* ---------- the matchday: one screen, no scroll, the options under the thumb ---------- */
-body.b6paper #stage:has(.sn-play){padding-bottom:0}
-.sn-play .b6body{gap:7px;min-height:100dvh;box-sizing:border-box;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
-.sn-play.b6.b6m .b6band{height:104px!important}
-.sn-play .b6body>.b6stephead.m{height:92px;padding-top:calc(20px + env(safe-area-inset-top,0px))}
-.sn-play .b6stephead .b6backbtn{top:calc(16px + env(safe-area-inset-top,0px))}
-.sn-play .b6quit{top:calc(16px + env(safe-area-inset-top,0px))}
-.sn-play .b6stitle{font-size:26px}
-.sn-play .b6ctx{margin-top:6px}
-.snboard{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin-top:6px}
-.snb-t{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
-.snb-t b{max-width:100%;font:italic 900 15px/1.05 'Barlow Semi Condensed',sans-serif;color:var(--th-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.snb-t.me b{color:var(--th-acc-text)}
-.snb-s{display:flex;align-items:center;gap:7px;font:italic 900 46px/1 'Barlow Semi Condensed',sans-serif;font-variant-numeric:tabular-nums;color:var(--th-ink)}
-.snb-s b{font:inherit;min-width:26px;text-align:center}
-.snb-s i{font-size:26px;font-style:normal;color:var(--th-dim)}
-.snb-s b.pop{animation:snPop .42s var(--ease-pop) both;color:var(--th-acc-text)}
-.snbar{display:flex;align-items:center;gap:10px}
-.snpips{flex:none;display:flex;gap:4px}
-.snpips i{width:20px;height:11px;transform:skewX(-14deg);box-sizing:border-box;border:1.5px solid var(--th-row-dim);opacity:.6}
-.snpips i.cur{border-color:var(--th-ink);border-width:2px;opacity:1}
-.snpips i.hit{background:var(--th-pill);border-color:var(--th-acc2);opacity:1}
-.snpips i.miss{border-style:dashed;background:rgba(18,61,36,.14);opacity:.8}
-.snclock{flex:1;min-width:0;flex-direction:row;align-items:center;gap:8px}
-.snclock .bar{flex:1;height:9px;background:rgba(18,61,36,.14);border-radius:0;transform:skewX(-14deg)}
-.snclock .bar i{background:var(--th-pill);border-radius:0;transition:none}
-.snclock .digits{min-width:42px;text-align:right;font:italic 900 22px/1 'Barlow Semi Condensed',sans-serif;font-variant-numeric:tabular-nums;color:var(--th-ink)}
-.snclock.hot .digits{color:var(--th-acc-text)}
-.snclock.hot .bar i{background:var(--th-acc2)}
-.snclock.snstop{opacity:.55}
-.snq{flex:1;display:flex;flex-direction:column;border-radius:14px;border:2px var(--th-edge-style) var(--th-edge);padding:12px 12px 11px;gap:9px;box-shadow:var(--th-lift)}
-.snq::before,.snq::after{display:none}
-.snabout{font:800 10.5px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--th-acc-hi)}
-.snq .qtext{flex:1;display:flex;align-items:center;font:700 clamp(20px,2.9vh,25px)/1.22 'Barlow Semi Condensed',sans-serif}
-.snopts{display:flex;flex-direction:column;gap:6px}
-.snopts .h2opt{min-height:46px;padding:8px 11px;font:700 16px/1.12 'Barlow Semi Condensed',sans-serif;text-align:left}
-.snsay{min-height:20px;text-align:center;font:italic 400 15px/1.25 'Lora',Georgia,serif;color:var(--th-ink)}
+/* ---------- the matchday: one screen, no scroll, the options under the thumb ----------
+   The match header is b4Score's (index.html), in .snsb: the score that just moved pops (data-pop, data-me: which side is yours).
+   Under it the thirds as a short bar each (white the one you're on, green right, coral wrong) and the clock, MLS's thin bar with
+   the seconds in an outlined pill; then the shared question card and answer rows */
+.sn-play .b6body{gap:8px}
+.sn-play .b4sb:not(.sbmany):not(.ddsb){margin:0 0 10px}
+.snsb[data-pop="both"] .sb-mid b,
+.snsb[data-pop="you"][data-me="0"] .sb-mid b:first-child,.snsb[data-pop="you"][data-me="1"] .sb-mid b:last-child,
+.snsb[data-pop="them"][data-me="0"] .sb-mid b:last-child,.snsb[data-pop="them"][data-me="1"] .sb-mid b:first-child{animation:snPop .42s var(--ease-pop) both}
+.snbar{display:flex;align-items:center;gap:12px}
+/* the thirds and the clock are the shared question screen's (.qpips, .qscreen in index.html) */
+.snpips{flex:none}
+.snpips i{width:22px}
+.snclock{flex:1;min-width:0}
+.snq{flex:1;display:flex;flex-direction:column}
+.snabout{font:500 14px/1.3 var(--ui);letter-spacing:0;text-transform:none;color:var(--board-dim)}
+.snq .qtext{flex:1;display:flex;align-items:center;font-size:clamp(19px,2.7vh,23px);line-height:1.28}
+.snsay{min-height:20px;text-align:center;font:500 15px/1.3 var(--ui);color:var(--th-ink)}
 @keyframes snPop{0%{transform:scale(.5)}60%{transform:scale(1.28)}100%{transform:none}}
-@media (max-height:620px){
-  .sn-play.b6.b6m .b6band{height:84px!important}
-  .sn-play .b6body>.b6stephead.m{height:72px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
-  .sn-play .b6stephead .b6backbtn,.sn-play .b6quit{top:calc(6px + env(safe-area-inset-top,0px))}
-  .sn-play .b6stitle{font-size:22px}
-  .sn-play .b6ctx{margin-top:4px}
-  .snboard .snp{width:26px}
-  .snb-s{font-size:34px}
-  .snq{padding:9px 10px;gap:6px}
+@media (max-height:740px){
+  .sn-play .b6body{gap:6px}
+  .sn-play .b6stephead{margin-bottom:8px!important}
+  .sn-play .b4sb .sb-flag{height:38px}
+  .sn-play .b4sb:not(.sbmany):not(.ddsb) .sb-mid b{font-size:36px}
+  .sn-play .b4sb:not(.sbmany):not(.ddsb){row-gap:6px;margin-bottom:6px}
+  .snq{padding:12px;gap:8px}
   .snq .qtext{font-size:18px}
-  .snopts{gap:4px}
-  .snopts .h2opt{min-height:38px;padding:5px 9px;font-size:15px}
+  .snopts{gap:6px}
+  .snopts .h2opt{min-height:46px;padding-top:6px;padding-bottom:6px;font-size:15px}
   .snsay{min-height:18px;font-size:14px}
+}
+@media (max-height:620px){
+  .sn-play .b6ctx{display:none}
+  .sn-play .b4sb .sb-flag{height:30px}
+  .sn-play .b4sb:not(.sbmany):not(.ddsb) .sb-t b{font-size:16px}
+  .sn-play .b4sb:not(.sbmany):not(.ddsb) .sb-mid b{font-size:30px}
+  .sn-play .b4sb[data-pill]:not(.sbmany):not(.ddsb) .b4sblabel{padding:7px 10px;font-size:14px}
+  .snq{padding:10px;gap:6px}
+  .snq .qtext{font-size:16.5px}
+  .snopts{gap:4px}
+  .snopts .h2opt{min-height:40px;padding-top:4px;padding-bottom:4px;font-size:14.5px}
+  .snopts .h2opt .k{width:24px;height:24px}
 }
 
 /* ---------- full time ---------- */
-.snverdict{margin:0;padding:4px 10px 0;text-align:center;font:italic 400 15px/1.35 'Lora',Georgia,serif;color:var(--th-ink);text-wrap:pretty}
-.sngoals{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;padding:0 4px;font:600 14px/1.2 'Barlow Semi Condensed',sans-serif;color:var(--th-dim)}
-.sngoals span{white-space:nowrap}
-.sngoals span.you{color:var(--th-ink);font-weight:800}
-.sngoals b{margin-right:4px;font-variant-numeric:tabular-nums;font-weight:800;color:var(--th-acc-text)}
-.snwhere{display:flex;align-items:baseline;gap:10px;margin-top:6px;padding:0 4px}
-.snwhere b{font:italic 900 30px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-ink)}
-.snwhere em{font:800 11px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:var(--th-dim)}
-.snwhere em.up{color:var(--res-right)}
-.snwhere span{margin-left:auto;font:800 14px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-dim)}
-.snrs{display:flex;flex-direction:column;gap:0;padding:4px 10px;border-radius:12px;background:var(--th-row);border:2px var(--th-edge-style) var(--th-edge)}
-.snr{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid rgba(18,61,36,.1);font:600 14px/1.1 'Barlow Semi Condensed',sans-serif;color:var(--th-row-ink)}
+.snverdict{margin:0;padding:0 4px;text-align:center;font:500 16px/1.4 var(--ui);color:var(--th-ink);text-wrap:pretty}
+/* the goals, as MLS lists the scorers under the header: the name, the minute quiet beside it; yours white, theirs grey */
+.sngoals{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;padding:0 4px;font:400 14px/1.3 var(--ui);color:var(--th-band-ink)}
+.sngoals span{white-space:nowrap;opacity:.8}
+.sngoals span.you{opacity:1;font-weight:600}
+.sngoals b{margin-right:5px;font-variant-numeric:tabular-nums;font-weight:400;opacity:.85}
+.snwhere{display:flex;align-items:baseline;gap:10px;margin-top:14px;padding:0 2px}
+.snwhere b{font:800 26px/1 var(--ui);font-stretch:var(--wide);letter-spacing:-.01em;color:var(--th-ink)}
+.snwhere em{font:600 14px/1 var(--ui);letter-spacing:0;text-transform:none;font-style:normal;color:var(--th-dim)}
+.snwhere em.up{color:var(--pos-text)}
+.snwhere span{margin-left:auto;font:400 15px/1 var(--ui);color:var(--th-dim)}
+/* the rest of the round: MLS's result rows on one card, the score in a dark chip */
+.snrs{display:flex;flex-direction:column;gap:0;padding:0 12px;border:0;border-radius:calc(12px * var(--th-round));background:var(--th-card)}
+.snr{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--th-line);
+  font:500 15px/1.15 var(--ui);color:var(--th-card-ink)}
 .snr:last-child{border-bottom:0}
 .snr span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .snr span:first-child{text-align:right}
-.snr b{text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.snr b{justify-self:center;min-width:48px;padding:6px 0;border-radius:8px;background:var(--th-raised);text-align:center;font:700 15px/1 var(--ui);font-variant-numeric:tabular-nums}
 
 /* ---------- the end of the season ---------- */
 .sn-end .b4q{margin-top:6px}
-.snswap{display:flex;flex-direction:column;gap:5px;padding:9px 12px;border-radius:12px;background:var(--th-row);border:2px var(--th-edge-style) var(--th-edge)}
-.snswap p{margin:0;font:600 14.5px/1.2 'Barlow Semi Condensed',sans-serif;color:var(--th-row-ink)}
-.snswap b{margin-right:8px;font:800 10.5px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--th-row-dim)}
-.snmoment.down{background:radial-gradient(80% 55% at 50% 30%,rgba(58,64,60,1),rgba(9,13,11,1) 78%)}
+.snswap{display:flex;flex-direction:column;gap:0;padding:0 14px;border:0;border-radius:calc(12px * var(--th-round));background:var(--th-card)}
+.snswap p{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:baseline;gap:10px;margin:0;padding:13px 0;font:400 15px/1.3 var(--ui);color:var(--th-card-ink)}
+.snswap p+p{border-top:1px solid var(--th-line)}
+.snswap b{margin:0;font:400 15px/1.3 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-card-dim)}
+.snmoment.down{background:radial-gradient(80% 55% at 50% 30%,var(--th-raised),var(--th-page) 78%)}
 .snstrike{position:relative;display:grid;place-items:center;width:200px;height:190px;margin:0 auto 6px}
 .snstrike .snp{position:relative;animation:snStrike .62s var(--ease-pop) both}
 .snrays{position:absolute;inset:-30px;border-radius:50%;background:repeating-conic-gradient(var(--th-acc-hi) 0 9deg,transparent 9deg 30deg);opacity:.3;animation:snTurn 16s linear infinite;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
 @keyframes snStrike{0%{transform:scale(.3) rotate(-10deg);opacity:0}60%{transform:scale(1.14) rotate(2deg);opacity:1}100%{transform:none}}
 @keyframes snTurn{to{transform:rotate(360deg)}}
 
-/* ---------- your seasons ---------- */
-.snbook{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:8px 12px;border-radius:12px;border:2px var(--th-edge-style) var(--th-edge);background:var(--th-row);color:var(--th-row-ink);text-align:left;cursor:pointer;font:inherit;transition:transform var(--dur-press) var(--ease-out)}
-.snbook.won{background:var(--th-card);color:var(--th-card-ink);border-color:var(--th-acc);border-style:solid}
-.snbook .m{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.snbook .m b{font:italic 900 17px/1.05 'Barlow Semi Condensed',sans-serif;overflow-wrap:anywhere}
-.snbook .m small{font:600 12.5px/1.1 'Barlow Semi Condensed',sans-serif;opacity:.75}
-.snbook .r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-.snbook .r b{font:italic 900 22px/1 'Barlow Semi Condensed',sans-serif}
-.snbook.won .r b{color:var(--th-acc-hi)}
-.snbook .r small{font:700 12px/1 'Barlow Semi Condensed',sans-serif;font-variant-numeric:tabular-nums;opacity:.75}
-@media (prefers-reduced-motion:reduce){ .snb-s b.pop,.snstrike .snp,.snrays{animation:none} }
+/* ---------- your seasons: MLS's list rows, the finish in the wide face; a title outlined white ---------- */
+.snbook{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 14px;border:0;border-radius:calc(12px * var(--th-round));background:var(--th-card);color:var(--th-card-ink);
+  box-shadow:none;text-align:left;cursor:pointer;font:inherit;transition:transform var(--dur-press) var(--ease-out)}
+.snbook.won{box-shadow:inset 0 0 0 1.5px var(--th-ink)}
+.snbook .m{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.snbook .m b{font:700 16px/1.15 var(--ui);overflow-wrap:anywhere}
+.snbook .m small{font:400 13px/1.15 var(--ui);color:var(--th-card-dim)}
+.snbook .r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.snbook .r b{font:800 20px/1 var(--ui);font-stretch:var(--wide)}
+.snbook.won .r b{color:var(--th-card-ink)}
+.snbook .r small{font:400 13px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--th-card-dim)}
+@media (prefers-reduced-motion:reduce){ .snsb .sb-mid b,.snstrike .snp,.snrays{animation:none!important} }

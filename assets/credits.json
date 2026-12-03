@@ -1036,6 +1036,37 @@
     "YangerAAS",
     "Мики32"
    ]
+  },
+  {
+   "title": "Photographs of the games",
+   "count": 18,
+   "source": "Unsplash",
+   "note": "Cropped and graded for BALL: a card, a header and a kick-off screen for each game. Used under the Unsplash License.",
+   "licences": [
+    {
+     "l": "Unsplash License",
+     "n": 18
+    }
+   ],
+   "authors": [
+    "Abigail Keenan",
+    "Alberto Frias",
+    "Alex Harwood",
+    "Connor Coyne",
+    "Dominik Hofbauer",
+    "Eduard Delputte",
+    "Igor Batista",
+    "Izuddin Helmi Adnan",
+    "Jack Hunter",
+    "Jason Charters",
+    "Krzysztof Dubiel",
+    "Kyle Hinkson",
+    "Liam McKay",
+    "My Profit Tutor",
+    "Remi Jacquaint",
+    "Valentin Kremer",
+    "Vienna Reyes"
+   ]
   }
  ],
  "notes": [
@@ -1057,7 +1088,7 @@
   },
   {
    "h": "Typeface",
-   "t": "Barlow Semi Condensed by Jeremy Tribby, SIL Open Font License 1.1. The licence travels with the files in assets/fonts/OFL.txt."
+   "t": "Archivo by Omnibus-Type (The Archivo Project Authors) and Barlow Semi Condensed by Jeremy Tribby, both SIL Open Font License 1.1. The licences travel with the files in assets/fonts/OFL.txt."
   },
   {
    "h": "Face detection",

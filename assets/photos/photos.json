@@ -1,0 +1,449 @@
+{
+ "set": "BALL photos for the MLS-style restyle",
+ "created": "2026-12-02",
+ "copied": "2026-12-02",
+ "note": "The photos BALL uses, copied from ball-look-mls/photos with their hold notes (look/mls round 3, the games shelf). A photo with a hold must be cleared or swapped for its alternative (alt) before anything goes live: PHOTOS_HOLD in index.html swaps them all at once.",
+ "crops": {
+  "card": {
+   "suffix": "-card.webp",
+   "width": 720,
+   "height": 900,
+   "use": "home and collection game cards"
+  },
+  "wide": {
+   "suffix": "-wide.webp",
+   "width": 1200,
+   "height": 675,
+   "use": "game headers"
+  },
+  "tall": {
+   "suffix": "-tall.webp",
+   "width": 1080,
+   "height": 1920,
+   "use": "full-screen loading and transition screens"
+  }
+ },
+ "grade": "One grade for all: about 18% desaturated, greens a further 16% calmer and nudged from yellow-green toward grass green; soft S-curve; gentle vignette; blacks lifted to the page colour #191b1f with cool shadows; highlights kept just under white. No text, logo or colour overlay.",
+ "photos": [
+  {
+   "id": "night-floodlight",
+   "source": "abigail-keenan-8-s5QuUBtyM-unsplash.jpg",
+   "photographer": "Abigail Keenan",
+   "credit": "Unsplash",
+   "shows": "Amateur match at night, one floodlight cone in the mist over the pitch",
+   "edits": "Crop only; nothing readable, players too distant to identify",
+   "files": {
+    "card": "night-floodlight-card.webp",
+    "wide": "night-floodlight-wide.webp",
+    "tall": "night-floodlight-tall.webp"
+   },
+   "bytes": {
+    "card": 32664,
+    "wide": 31076,
+    "tall": 131074
+   },
+   "placeholder": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAADQBACdASoUABkAPt1gp06opSMiMBgIARAbiWcAtOgQ8Aa0sTkMMCailqZpooOuwAD+69Ba6CQ6qr8L8sM4UhXhuEdH22p0suWwCCgSM6573a/kJvCi+y3AcKeA8awetOTbsFgCgAA=",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAwBACdASoYAA4APt1cpkyopSOiMAgBEBuJZQC7ACFsBjPq8xesLSyaAAAA/uvilQyGJ7JCTYuJE3kpLjppB/TWvprp9246vQY4d0KOAAA=",
+    "tall": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQBACdASoQABwAPt1gqU2opaQiMAgBEBuJZQCdACHgC4aZFFWe3lQAAAD+69QxKEASrkKKS7VK43eEc2WA3SI00Wv7uFlZqAKdkUz44LCaDdQA"
+   }
+  },
+  {
+   "id": "fog-goal",
+   "source": "alberto-frias-5jU39pgAAiw-unsplash.jpg",
+   "photographer": "Alberto Frias",
+   "credit": "Unsplash",
+   "shows": "Corner of a goal and its net on an empty artificial pitch in thick fog",
+   "edits": "Crop only; nothing readable",
+   "files": {
+    "card": "fog-goal-card.webp",
+    "wide": "fog-goal-wide.webp",
+    "tall": "fog-goal-tall.webp"
+   },
+   "bytes": {
+    "card": 59250,
+    "wide": 44336,
+    "tall": 157814
+   },
+   "placeholder": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAwCdASoUABkAPsVSoEynpSMiN+gA8BiJZwDG9C0yxRZHZbIfsaAA/lRy25qXv4pWTmOPp805d+vr+9EGVwltkZcjzPaMcPYukLyylH6/mQCzN+uAAA==",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAwCdASoYAA4APt1cp0yopSOiMAgBEBuJZQDG9CP7fl/MuI7MsgAA/lmKms5ep/FDd2DiMTL/xSlMOZUSpZdD5VWIBAAA",
+    "tall": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAACQAwCdASoQABwALqVut1ujKKioiICkSzgABSgGSxndvfBfp8gAAP6WqUljF5Vr8CA7CUCtFXTthME7EtLijRmTTTDe0wAA"
+   }
+  },
+  {
+   "id": "sprinkler-warmup",
+   "source": "alex-harwood-StwampMFSzk-unsplash.jpg",
+   "photographer": "Alex Harwood",
+   "credit": "Unsplash",
+   "shows": "Sunny stadium pitch with sprinklers on before kick-off, keeper warming up, fans in silhouette",
+   "edits": "Cropped below the pitch-side boards (sponsor names on the roof, stands and touchline removed); soft blur on the LED board text behind the front-row silhouettes; fans seen from behind",
+   "files": {
+    "card": "sprinkler-warmup-card.webp",
+    "wide": "sprinkler-warmup-wide.webp",
+    "tall": "sprinkler-warmup-tall.webp"
+   },
+   "bytes": {
+    "card": 65722,
+    "wide": 82276,
+    "tall": 206420
+   },
+   "placeholder": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAABQBACdASoUABkAPt1gp04opaMiKA1REBuJYwDE2A22PPZdL+2m7PVVa2qAANrBEo2hdBp/dKSVPK9dXqMaD5CV2Qxczhrd5S5dffQUjjwb1By3HZepiJMh4rvI+7gA",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAACwAwCdASoYAA4APt1gqU2opaQiMAgBEBuJQBdgAoXhkdrgD+NTAADciGu/3ULjJIndNbVWCHHKKK+sIoXyCOXJSgeatjHSHoG34AAA",
+    "tall": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAQBACdASoQABwAPt1apkyopSOiMAgBEBuJYwC7MoADQ6mjAyYDLh7sAADhbVx9hiMD5yvOxKcnjnJe28zcXogDuns46L9ccAA="
+   }
+  },
+  {
+   "id": "ball-grass",
+   "source": "connor-coyne-OgqWLzWRSaI-unsplash.jpg",
+   "photographer": "Connor Coyne",
+   "credit": "Unsplash",
+   "shows": "Close-up of a well-used match ball in low sun on grass",
+   "edits": "Cropped to the lower half of the ball: the branded boot and the brand and model text on the ball are out",
+   "files": {
+    "card": "ball-grass-card.webp",
+    "wide": "ball-grass-wide.webp",
+    "tall": "ball-grass-tall.webp"
+   },
+   "bytes": {
+    "card": 38508,
+    "wide": 49210,
+    "tall": 99344
+   },
+   "placeholder": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAAAQBQCdASoUABkAPt1aqEyopSQiMBgMARAbiWUAxNgLyq678ZxBBIGgHs/ahYdgSj0AAP4niYxiQeJvWfVRByvQZsQmVMrP0e3Rhn8AvdSHq+2vPktSLckoDAPicBmQnTCy89MLHMI9QyAA",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAABQAwCdASoYAA4ALqVut1ujKKioiICkSgC/ODYLqHp3/6C4AAD+zcxyI2GoDZF5sf15ZV41CLZoivLSc4WXiKYXGY413tX4zmtJenjqlsF/lGYvTAAAAA==",
+    "tall": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAQBACdASoQABwAPt1ep00opSOiMAgBEBuJQBhQAvdEpktSgITblSzJgAD+hAP1Jn4yfofl6JeK+4rTkctWREECfDyjqjQOZcXvHk5MXp0Kc++pVY/sL66k/sAAAA=="
+   }
+  },
+  {
+   "id": "roof-glow",
+   "source": "dominik-hofbauer-1yLt0422fYQ-unsplash.jpg",
+   "photographer": "Dominik Hofbauer",
+   "credit": "Unsplash",
+   "shows": "Night stadium roof: glowing orange ring, floodlight banks, dark upper tier",
+   "edits": "Cropped to the roof and upper tier: sponsor ribbons, fan banners, club flags with crests, pitch boards and the video screen are all out",
+   "files": {
+    "card": "roof-glow-card.webp",
+    "wide": "roof-glow-wide.webp",
+    "tall": "roof-glow-tall.webp"
+   },
+   "bytes": {
+    "card": 28060,
+    "wide": 39442,
+    "tall": 52470
+   },
+   "placeholder": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAADwBACdASoUABkAPt1apkyopSOiMAgBEBuJZQC/Sf/gPI5bJA/4brLV1fxSoRZvNgAA/vDAT7ZudNOs2Hit+EcoOVWD5RPyMblR7NscynqKuHtum9xLhp9W01ZemSNiIds7Rb/CJUSIhNijBxYjoWkGXYuJUVZHrGS2l3eoM3Jp7L6YAAA=",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADQAwCdASoYAA4APt1cp0yopSOiMAgBEBuJYwC2yBsBCJNGa9ulngAA/ulRbcfpmGFajnIiLcS+iDyfUAz6nKmvAitEXabOaxsq7UwgAixVIY99QfRHgsS/LVIHUSF427IC87C15gAAAA==",
+    "tall": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAADwAwCdASoQABwAPt1apkyopSOiMAgBEBuJQBOgDSv2qETvav1WixYAAP79UW/1DUXlmeru2sDqDveEK9ofi/KuisKyQExsICLA2LD56FbV+CluKiKAuGXOYgWeGJQI5zflt2bqOmABUjJ7s4FQ2KgA"
+   }
+  },
+  {
+   "id": "top-tier",
+   "source": "eduard-delputte-65yjpk2HSlA-unsplash.jpg",
+   "photographer": "Eduard Delputte",
+   "credit": "Unsplash",
+   "shows": "View from the top tier of a packed stadium down to the pitch, stewards and fans below",
+   "edits": "Cropped to the right side (fan flags with crests out); soft blur on the competition and sponsor ribbons, the fan-club banners, the pitch-side boards and the video screen",
+   "files": {
+    "card": "top-tier-card.webp",
+    "wide": "top-tier-wide.webp",
+    "tall": "top-tier-tall.webp"
+   },
+   "bytes": {
+    "card": 81236,
+    "wide": 106650,
+    "tall": 242766
+   },
+   "placeholder": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAAAwBACdASoUABkAPtlWpEyoJKOiN/VYAQAbCWUAABdVjyZ8dk0EmGVsncAA9wbGhf9+n+vpFyi91/Hmp4pt1/9yeSI/TrhDafd5wFDXuQ3iP7C0YJ0mVotPJMWBi561O7ZLrG/2mVGU2jAA",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAACwAwCdASoYAA4APt1cp0yopSOiMAgBEBuJQBWAA8ebA1OACFb34AD+dumV54e0b7aRPc2JZF6S73Rc3wx6TWG+HNvB3lum8jFkBRD9UZEhFtsWQnzOAfqD4AA=",
+    "tall": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAACQAwCdASoQABwAPt1gqU2opaQiMAgBEBuJYwAASYqgaL/xG8ZgAP48d6ft2pwhb8cAP/3nqMnIk1v46OAXmP2dBlwfyVu2wOes4fGNgB3GCZLIQdbzwWGHyd49RNSIGsDlXEmFVquxzpgA"
+   }
+  },
+  {
+   "id": "blue-crowd",
+   "source": "igor-batista-MPhf5gE1qrI-unsplash.jpg",
+   "photographer": "Igor Batista",
+   "credit": "Unsplash",
+   "shows": "Packed stand of fans in sky blue and white under a roof of floodlights",
+   "edits": "Cropped above the pitch-side boards (airline and other sponsors out) and the close-up fans in front; soft blur on the tournament LED ribbons and the video screen text",
+   "files": {
+    "card": "blue-crowd-card.webp",
+    "wide": "blue-crowd-wide.webp",
+    "tall": "blue-crowd-tall.webp"
+   },
+   "bytes": {
+    "card": 100346,
+    "wide": 74250,
+    "tall": 238850
+   },
+   "placeholder": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAADQBACdASoUABkAPt1eqE2opSQiKA1REBuJQBdgAhuffKoO3uQ5ISKVsb7kr8QAAAD+3OGYOOmJ/jndZk4mEUEAbZbjQ5OUIH2ygUQ5tpjEFU94FPGhMgb0NI+Ary+5crTTYpsE5kUSZx09onse/Ssx6QAAAA==",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAwBACdASoYAA4APt1cpkyopSOiMAgBEBuJZACdMoRwACndvuj1tVzJqHAA/h+c36IO7IFMNgfwKxvKg1x6Ya8oFaLWOSTRCqgTw3r7IUpW89L0FC8AAA==",
+    "tall": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAAAwBACdASoQABwAPt1cpkyopSOiMAgBEBuJZAC7B6gAiy/t/znSxXxI38AA/tp0PfnWjk42KS6z1A/tR4HX3MCbIUV5OrSaVV/pOIKp64IAuZ5xWTQD2jOeuxNMF+Nx7WWW4gAA"
+   }
+  },
+  {
+   "id": "aerial-pitch",
+   "source": "izuddin-helmi-adnan-K5ChxJaheKI-unsplash.jpg",
+   "photographer": "Izuddin Helmi Adnan",
+   "credit": "Unsplash",
+   "shows": "Floodlit pitch at night seen straight from above, players and long shadows",
+   "edits": "Crop only; nothing readable",
+   "files": {
+    "card": "aerial-pitch-card.webp",
+    "wide": "aerial-pitch-wide.webp",
+    "tall": "aerial-pitch-tall.webp"
+   },
+   "bytes": {
+    "card": 40502,
+    "wide": 72394,
+    "tall": 104550
+   },
+   "placeholder": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAABQBQCdASoUABkAPt1kq0+opaOiKAqpEBuJagCdM47BWq5NDkd7LgdWpwXfPzESL8u8LAAA/u9LzQeysf18mJYyT25D1S19pKfDEG4k/JkGanxMnvRUace19tShXoEC//rxhPuPODkRaniDCxwbr4inKbKOvAhAGfxvMhX75mAd6mAA",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAABQAwCdASoYAA4ALqVut1ujKKioiICkS0AE6AGCHtVNFQE0AAD+rdd9m2O/Mxh5fX3/Gd86xHTLI318jPx2C1JIQbX18zy07Tua6jBTb8nEjikFd+8rdG2gAAA=",
+    "tall": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAACwAwCdASoQABwALqVut1ujKKioiICkS0AE6ZQANTpDZvK0g6KBkAD+9oYQSQXaq6A2NkknTjwo8MarnzOQQa0Bww/JgpmAIf/pxcK4WGA43J6uwcswQpD1sGNAYxDQ51ECgLwAAAA="
+   }
+  },
+  {
+   "id": "aerial-bowl",
+   "source": "izuddin-helmi-adnan-vKSIwGivUuA-unsplash.jpg",
+   "photographer": "Izuddin Helmi Adnan",
+   "credit": "Unsplash",
+   "shows": "Stadium bowl from straight above with its white roof, winding roads and walkways around it",
+   "edits": "Crop only; nothing readable",
+   "files": {
+    "card": "aerial-bowl-card.webp",
+    "wide": "aerial-bowl-wide.webp",
+    "tall": "aerial-bowl-tall.webp"
+   },
+   "bytes": {
+    "card": 90238,
+    "wide": 99158,
+    "tall": 246178
+   },
+   "placeholder": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAAAQBQCdASoUABkAPt1kqFAopSOiqAqpEBuJZQC7AA046BRx5KXxGzHP/0FkQLRnBtoAAP7AQHwF7gXbXJcJ6Tnpb1Wt60Cz/JK7yVN5B51KGg+TR4b4wO2IblIm9hJNVCbuYiHX07v6LecoF0tdxrx2E1iBtimtvhslbZ2kvsF8N437/0vpzY2kgAA=",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAQBACdASoYAA4APt1apkyopSOiMAgBEBuJZQC/OBohuKrarj09EqRy4AD+OuNrXHn5GRnIyyjMDeGqaCJS3RF8vLz31O9SZO+qtc+M7yrEmSBAOsHCCF/F43l1z61rfq1RKc3qYP8tShOJWKckP0FILgAAAA==",
+    "tall": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAABQBACdASoQABwAPt1apkyopSOiMAgBEBuJZQC/OBogYUfxwBpMp8+LU78AAP7Y/Xpw8XqDXxEUGtQs8BLEm4TJlqB1SUXRO26tjM8+S1o+ucdgLIz4eu3DLuaFTT7MH1t7izNlP++XlbRCuvRE/Ga1ujuYJaZ1ejswGNwCAAA="
+   }
+  },
+  {
+   "id": "street-mural",
+   "source": "jack-hunter-Ph0Aa13k5-c-unsplash.jpg",
+   "photographer": "Jack Hunter",
+   "credit": "Unsplash",
+   "shows": "Weathered street mural of a player heading a ball",
+   "edits": "Crop only (hold photo: subject left as is; the mural also shows a ball brand, a shirt sponsor and a club crest)",
+   "hold": "mural of a real player's face (handbook: no real faces)",
+   "files": {
+    "card": "street-mural-card.webp",
+    "wide": "street-mural-wide.webp",
+    "tall": "street-mural-tall.webp"
+   },
+   "bytes": {
+    "card": 116558,
+    "wide": 118380,
+    "tall": 247048
+   },
+   "placeholder": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADQBACdASoUABkAPt1kqk+opaOiKAqpEBuJaQAALae9nTqC5A6CmYwgTJa8t6B2QAD8wB+O74V2ZKtJ68xG2/2+P26f+uWBzixmcywNElPnA0l++iVp40VmYNUGhzmbpphyiQLmBfxMDsx1X/0AAA==",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACQAwCdASoYAA4APt1cpkyopSOiMAgBEBuJaQAAJTPxNWbqrhkMAPzGB3HCMnkz7ODh7BnOF1YZFv+0VGaNAMAVOnW+fi3q/Ug7EEVgZo6U2YEAAAA=",
+    "tall": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQBACdASoQABwAPt1qqU4opqQiMAgBEBuJaQABHvBzT2hIglyU7WygAAD+l9gSHZf0vRzxGX6oMkwK9AUtv0dLphPJ7u89dfBbVwRuVAXUnwS7TXSR+aCAeJ82nVgoAAA="
+   },
+   "alt": "blue-crowd"
+  },
+  {
+   "id": "sunburst-ball",
+   "source": "jason-charters-IorqsMssQH0-unsplash.jpg",
+   "photographer": "Jason Charters",
+   "credit": "Unsplash",
+   "shows": "Ball on the line of a 3G pitch, low sun and big clouds, a boot at the edge",
+   "edits": "Crop only (hold photo: subject left as is; the ball also shows the competition name and a maker's logo, the boot a maker's swoosh)",
+   "hold": "ball resembles the Champions League star ball (UEFA design)",
+   "files": {
+    "card": "sunburst-ball-card.webp",
+    "wide": "sunburst-ball-wide.webp",
+    "tall": "sunburst-ball-tall.webp"
+   },
+   "bytes": {
+    "card": 119760,
+    "wide": 153584,
+    "tall": 242756
+   },
+   "placeholder": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAACQBACdASoUABkAPt1mrFCopSQiqAgBEBuJZACdMyGAl4ZO5n7bwkhymxYOKTAA+25XbGGyPbL8ef7VfaRpa1RGyGh0zvtUSZRERJ52mfSQuUmr8JX3w2mYMX1zbI0CcuMweU5RcRgab3Qme8LeW8nrt5OAh4TUCB5sU2AA",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAAAQBACdASoYAA4APt1ap0yopSOiMAgBEBuJZACdABnj8PzG+i4imaRdAAD2P8+NQLj0jvRWEsn6eOsmpKd++VNSpr8NaypuZARRyF7zGXgz73G+aUR89DnackBomQ/NeHVAVJ1x0N/NIaCAAAA=",
+    "tall": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACwAwCdASoQABwAPt1apkyopSOiMAgBEBuJZgCsABrBlUGwd+OoMAD76KQlObu8FXOkU18jzqpBRwmQUpFK9E+BWpprYJvrfHyuOaqz5u7IistGyLJObElbOf5fXHRjR6ogAAAA"
+   },
+   "alt": "top-tier"
+  },
+  {
+   "id": "stadium-panorama",
+   "source": "krzysztof-dubiel-hQBIJsBtyBw-unsplash.jpg",
+   "photographer": "Krzysztof Dubiel",
+   "credit": "Unsplash",
+   "shows": "Huge night stadium bowl, full to the roof, match under way",
+   "edits": "Cropped below the roof boards and scoreboard; soft blur on the sponsor ribbons around the tiers, the pitch-side boards, the pitch mats, a word painted on the grass and two club flags",
+   "files": {
+    "card": "stadium-panorama-card.webp",
+    "wide": "stadium-panorama-wide.webp",
+    "tall": "stadium-panorama-tall.webp"
+   },
+   "bytes": {
+    "card": 66120,
+    "wide": 128164,
+    "tall": 138380
+   },
+   "placeholder": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADQBACdASoUABkAPt1ep0yopSOiMAgBEBuJZgDG9CP/eKIsEapI28YMdAvygoAJAAD+2ceAsrCXyAZDeaw+1QtVzG8xjg/G1BluE5uHikW02V+QR8vDo7Ek5ZssuqOU3bJTBgE6YaL4eyGaQAA=",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADwAwCdASoYAA4APt1gqU2opaQiMAgBEBuJYgAAUo8enGNBMXxHjWIQAP7jvejnzKSe5FbRSsmkg30Nx6fIzkyYwjDpwsflYAEJxmd+MqQsXK+5QIKrru6duBAAAA==",
+    "tall": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQBACdASoQABwAPt1cp0yopSOiMAgBEBuJbAC7AGlXhRxNYsmI1toKAAD++mOhhbfvYyiZxorCNyxxSjVevlXoJe/1t77GsyUey9OPSnGjihY2d0985L8R7rOiBakRAAA="
+   }
+  },
+  {
+   "id": "pitch-lines",
+   "source": "kyle-hinkson-dxcVW0W_q_o-unsplash.jpg",
+   "photographer": "Kyle Hinkson",
+   "credit": "Unsplash",
+   "shows": "Close top-down view of white pitch lines crossing on dark green turf",
+   "edits": "Crop only; nothing readable",
+   "files": {
+    "card": "pitch-lines-card.webp",
+    "wide": "pitch-lines-wide.webp",
+    "tall": "pitch-lines-tall.webp"
+   },
+   "bytes": {
+    "card": 100412,
+    "wide": 133776,
+    "tall": 212232
+   },
+   "placeholder": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAACQBACdASoUABkAPs1SoUynpKMiN/qoAPAZiWcAAFpX2VCjwLN2G3Cq8985IgAA/uvtIBegGa2puG5t6v03WTJnNkUBuu0V//gGM18TsqyyoPt/VIDjzyI6sIFYmQAA",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAQBACdASoYAA4APt1cp0yopSOiMAgBEBuJZwC7ACFN2auGrghaQOWaAAD+4xTZNu1jvEtNsSORKYSG3E0/evEAVWYpWJ+PsJmlS6GC7RAAAA==",
+    "tall": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQBACdASoQABwAPt1apkyopSOiMAgBEBuJZQC06Gt//GYQG1fRhoZkAAD++5KbAxdDWl/kVa9OuaG7CV/LW8Jl6+7ldQS1YYjDPU0aCkn6l5470Q/KygAA"
+   }
+  },
+  {
+   "id": "golden-stands",
+   "source": "liam-mckay-QYeEoTv6Gbw-unsplash.jpg",
+   "photographer": "Liam McKay",
+   "credit": "Unsplash",
+   "shows": "Old open stadium in late golden sun, packed red stands, floodlight pylons and a pale sky",
+   "edits": "Cropped right of the scoreboard (soft-drink sign out) and above the pitch mats and front fans; soft blur on the sponsor ribbon, newspaper and beer signs in the stand, a video screen, the far-end and touchline boards",
+   "files": {
+    "card": "golden-stands-card.webp",
+    "wide": "golden-stands-wide.webp",
+    "tall": "golden-stands-tall.webp"
+   },
+   "bytes": {
+    "card": 84484,
+    "wide": 127792,
+    "tall": 160838
+   },
+   "placeholder": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACwBACdASoUABkAPtlWpEyoJKOiN/VYAQAbCWcAAC34ds6ppI5wtARbiW3VP7IAAP6QgFgkCcLNE05GXN9Nz6yLWUDRWikfsgzsaeoj9gff3vmzx7V8/4HwjIbsoGyCXRHMYVQA",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAACwAwCdASoYAA4APt1epkyopSOiMAgBEBuJYwCsACHYFxO/sTzzgAD+WeZNtfC/nSYRbzqfrQqVTFeUn+7pnTI8YI6buEI2cNEI3QsOrtJkkAAA",
+    "tall": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAACQAwCdASoQABwAPt1apkyopSOiMAgBEBuJQBYdjUKT7j5Y1pIAAP7I6XGHPERG+0QdkDLWuyq9vc7JB0ZJN+tTSi3Fwl1EUUvcfzZ+umL110zURfGdVcW4MUAAAA=="
+   }
+  },
+  {
+   "id": "gold-trophy",
+   "source": "my-profit-tutor-bXCNZAB-Eh4-unsplash.jpg",
+   "photographer": "My Profit Tutor",
+   "credit": "Unsplash",
+   "shows": "Gold world trophy replica on a pitch line, autumn trees blurred behind",
+   "edits": "Crop only (hold photo: subject left as is)",
+   "hold": "World Cup trophy (FIFA design)",
+   "files": {
+    "card": "gold-trophy-card.webp",
+    "wide": "gold-trophy-wide.webp",
+    "tall": "gold-trophy-tall.webp"
+   },
+   "bytes": {
+    "card": 49638,
+    "wide": 46090,
+    "tall": 134210
+   },
+   "placeholder": "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAABwBQCdASoUABkAPt1eo00opSMiMBgMARAbiWYAnTLdbpQQXwC87SU1u+tHe6JfzRZOLrNIAOG3aEaBTat6YPzn8rsOIH3PWBYp9Z3h+93VKGXI0IYcxlxIX/3URhiAL9LnNz47iNbFXbL3NHwfamDrrxUQ7MaplQcu3Sy/ByJt/CdQ13W7hkf8p/BR+kLaLCcQZYPR9XrgAAAA",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAAAQBQCdASoYAA4APt1cp0yopSOiMAgBEBuJZACdOUDZA+AAqhGL54EQ97EpfhNT8xoAAPjOs4CDPOmQ9l8vh7FYg7d+STjPsKge7iMXGjgJ8TJmPbu4Sj0XltwLXQNqEvRbgDE8tjIV3IxshMAAAA==",
+    "tall": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAABQBACdASoQABwAPt1gp00opaOiMAgBEBuJZgCdB3gBuIM/TkZSt5RcXfwAAPzXXMuOv21zUsHQZy11RquvduDlnQ2VePXGYQi57CLbBOtAqfZppiKI94NIi6JBWo9f8PhGu6RMMT445OHw3tkjx5zNLLgE1mdKkbKNjmJC/2ErEtr1xuHoxAtvSV4RlhbYl0W1sJvRioj8cIIWK7AAAA=="
+   },
+   "alt": "full-house"
+  },
+  {
+   "id": "hills-pitch",
+   "source": "remi-jacquaint-WQEP0mrTD8Y-unsplash.jpg",
+   "photographer": "Remi Jacquaint",
+   "credit": "Unsplash",
+   "shows": "Small hillside pitch above a valley of green hills and villages, four people kicking a ball",
+   "edits": "Crop only; nothing readable, people seen from above",
+   "files": {
+    "card": "hills-pitch-card.webp",
+    "wide": "hills-pitch-wide.webp",
+    "tall": "hills-pitch-tall.webp"
+   },
+   "bytes": {
+    "card": 84012,
+    "wide": 159392,
+    "tall": 225322
+   },
+   "placeholder": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAQBQCdASoUABkAPt1go0yopiMiMBgMARAbiWUAyNQ0b8Cswf3/McNuDLTrEz6AZfOAAP7IAfTLc+KU2fOC5q1Dfhi/QvSonoSJ1PlBPBS4Lb9g1vlnwHCYGOmgl30PahV0cGGqxKwAAA==",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAQBACdASoYAA4APt1eqE0opSQiMAgBEBuJYwC06BVMKm0CadQUUnaQAAD+zM3XGtZDogs+oaiGV2Ev2jxtQedYseOEBvoJGB3C2SdTJKH/tquUcrgAAA==",
+    "tall": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAwCdASoQABwAPt1cp00opSOiMAgBEBuJYwAUYAbvt1FBxVdDMCMAAP7z7HHeBhrwUOS+eTLN+up1ipAjgGHNpnt/vos8dW+oNOdqtwOXWIiIiXAAAA=="
+   }
+  },
+  {
+   "id": "sunlit-attack",
+   "source": "valentin-kremer-noqQBb1EKkc-unsplash.jpg",
+   "photographer": "Valentin Kremer",
+   "credit": "Unsplash",
+   "shows": "Players breaking upfield on a sunlit, striped stadium pitch",
+   "edits": "Cropped to the pitch: the sponsor boards, stands, scoreboard with a club crest and the foreground railing are out",
+   "files": {
+    "card": "sunlit-attack-card.webp",
+    "wide": "sunlit-attack-wide.webp",
+    "tall": "sunlit-attack-tall.webp"
+   },
+   "bytes": {
+    "card": 31712,
+    "wide": 38142,
+    "tall": 162368
+   },
+   "placeholder": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAABwBACdASoUABkAPtlcp0yoJSOiMBgMAQAbCWUAxNgOHQyqxhXPijXwkwmeJACovTnWXcqTKsxzegcsv7TfTFp39wsL2OBg1ASKi1oEl468dfki73EWBYAA",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAwCdASoYAA4APt1ep00opSOiMAgBEBuJZQCdABSu8Ums3LIyjIR0AP4TeZku5Q/xt7dxlqXCBL8vlfcAtHLBD06zkjj6eAA=",
+    "tall": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAACQAwCdASoQABwALqVut1ujKKioiICkSxgE6AHYxBW/j+Gh3YAgAMKqzvo09rqj7KOo5kLSIfCaLbxV+nV6Cb/ZzmKAqAAA"
+   }
+  },
+  {
+   "id": "full-house",
+   "source": "vienna-reyes-qCrKTET_09o-unsplash.jpg",
+   "photographer": "Vienna Reyes",
+   "credit": "Unsplash",
+   "shows": "Wide view of a full stadium at night from high in the stand, roof lights and the whole pitch",
+   "edits": "Cropped above the railing and front-row fans (sponsor mat and club crests out); soft blur on the club-name ribbons, crest boards, fan banners, small sponsor signs and the pitch-side boards",
+   "files": {
+    "card": "full-house-card.webp",
+    "wide": "full-house-wide.webp",
+    "tall": "full-house-tall.webp"
+   },
+   "bytes": {
+    "card": 98554,
+    "wide": 133038,
+    "tall": 220610
+   },
+   "placeholder": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAABwBACdASoUABkAPtlYoEyoJSMiMAwBABsJYwCw7CHXR2n9Bv7C2MradKWIcAD+2tXD87ELG6+dK6k/Fhd2mToheek3Ywe81KNcO3xC1rFSBN1ySLBX20R03c/rQW+rlUL+wgzLdxBQAA==",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAACQAwCdASoYAA4APt1ep00opSOiMAgBEBuJQBYdg9IbI89hM1GAAP7k7ejmxzWrObKD3X7SQJe5d1nymOQUaDZ1pjB/EDFhe7cugByrOLjWJAAA",
+    "tall": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAACQAwCdASoQABwAPt1eqE0opSQiMAgBEBuJQBOgDSv2+DH9wEwAAP753m7uP5aEdPjekY7cc2BUFSqvwswXpuNDtswsWXzSIQaczE3lYQcuJj77IHwPFQsBhGAAAA=="
+   }
+  }
+ ]
+}

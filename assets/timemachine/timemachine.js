@@ -268,7 +268,7 @@ function tmLevel(l){
 const tmStopName = st => st.name.replace(/^The/, "the");
 function tmRollHTML(){
   const R = tmRoute(TM.route), st = R.stops[TM.s], n = R.stops.length;
-  return b4Page({ title: "Time Machine", ctx: R.name + " · Stop " + (TM.s + 1) + " of " + n, back: "tmAskLeave()", leave: "tmAskLeave()", cls: "tmpage tm-roll" + (TM.s ? "" : " first"), body:
+  return b4Page({ title: "Time Machine", ctx: R.name + " · Stop " + (TM.s + 1) + " of " + n, back: "tmAskLeave()", leave: "tmAskLeave()", cls: "tmpage tm-roll qfit" + (TM.s ? "" : " first"), body:
     '<span hidden data-tmk="' + tmViewKey() + '"></span>' +
     '<div class="tmdeck">' + tmOdo(TM.rollFrom, "big") + tmPath(R, TM.s) + tmValves(TM.lives) + '</div>' +
     '<div class="tmline"><b>' + esc(st.name) + '</b><p>' + esc(st.line) + '</p></div>' +
@@ -288,16 +288,16 @@ const tmQ = () => TM.deal[TM.s][TM.i];
 function tmRunHTML(){
   const R = tmRoute(TM.route), st = R.stops[TM.s], Q = tmQ(), shown = TM.shown, picks = TM.picks[TM.s] || [];
   const pip = i => '<i class="' + (i < picks.length ? (picks[i] ? "hit" : "miss") : i === TM.i ? "cur" : "") + '"></i>';
-  const opts = Q.o.map((t, i) => '<button class="h2opt' + (shown ? (i === Q.k ? " right" : i === TM.pick ? " wrong" : " dim") : "") + '"' + (shown ? " disabled" : "") + ' onclick="tmAnswer(' + i + ')"><span class="k">' + "ABCD"[i] + '</span>' + esc(String(t)) + '</button>').join("");
-  const clock = shown ? '<div class="clock tmclock tmstop"><div class="bar"><i style="width:' + Math.round(100 * Math.max(0, TM.left) / TM_SECS) + '%"></i></div><div class="digits">' + Math.max(0, TM.left).toFixed(1) + '</div></div>'
+  const opts = Q.o.map((t, i) => '<button class="h2opt' + (shown ? (i === Q.k ? " right" : i === TM.pick ? " wrong" : " dim") : "") + '"' + (shown ? " disabled" : "") + ' onclick="tmAnswer(' + i + ')"><span class="k">' + "ABCD"[i] + '</span><span class="t">' + esc(String(t)) + '</span></button>').join("");
+  const clock = shown ? '<div class="clock tmclock stop"><div class="bar"><i style="width:' + Math.round(100 * Math.max(0, TM.left) / TM_SECS) + '%"></i></div><div class="digits">' + Math.max(0, TM.left).toFixed(1) + '</div></div>'
     : '<div class="clock tmclock" id="clock" role="timer"><div class="bar"><i style="width:100%"></i></div><div class="digits">' + TM_SECS + '.0</div></div>';
   const next = shown && !picks[TM.i] ? b4Btn(TM.lives ? "Next question" : "Out of lives", "tmNext()", "gold") : "";
-  return b4Page({ title: st.name, ctx: R.name + " · " + (TM.i + 1) + " of " + TM_PER_STOP, back: "tmAskLeave()", leave: "tmAskLeave()", cls: "tmpage tm-run", body:
+  return b4Page({ title: st.name, ctx: R.name + " · " + (TM.i + 1) + " of " + TM_PER_STOP, back: "tmAskLeave()", leave: "tmAskLeave()", cls: "tmpage tm-run qscreen qfit", body:
     '<span hidden data-tmk="' + tmViewKey() + '"></span>' +
     '<div class="tmdash">' + tmOdo(st.from, "mini") +
-      '<span class="tmfive" role="img" aria-label="' + picks.filter(Boolean).length + ' right this decade">' + Array.from({ length: TM_PER_STOP }, (_, i) => pip(i)).join("") + '</span>' + tmValves(TM.lives, TM.blow) + '</div>' +
+      '<span class="tmfive qpips dots" role="img" aria-label="' + picks.filter(Boolean).length + ' right this decade">' + Array.from({ length: TM_PER_STOP }, (_, i) => pip(i)).join("") + '</span>' + tmValves(TM.lives, TM.blow) + '</div>' +
     clock +
-    '<div class="qcard tmq' + (shown ? "" : " qin") + '"><div class="qtext">' + esc(String(Q.q)) + '</div><div class="tmopts">' + opts + '</div>' +
+    '<div class="qcard tmq' + (shown ? "" : " qin") + '"><div class="qtext">' + esc(String(Q.q)) + '</div><div class="h2mc tmopts">' + opts + '</div>' +
       '<div class="tmsay" role="status">' + esc(TM.say || "") + '</div></div>' + next });
 }
 function tmShow(){

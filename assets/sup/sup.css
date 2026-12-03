@@ -5,52 +5,81 @@
    live in index.html because they show without this file. */
 
 .suppage .b6body{padding-bottom:28px}
-.sup-lead{margin:0 2px 10px;font:italic 400 17px/1.4 'Lora',Georgia,serif;color:var(--th-ink)}
+.sup-lead{margin:0 2px 10px;font:400 17px/1.4 var(--serif);color:var(--th-ink)}
 
 /* the status card: a Supporter's thank-you, or the two prices */
 .sup-you{display:flex;flex-direction:column;gap:4px;padding:16px}
-.sup-you .kick{font:800 11px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--th-card-dim)}
-.sup-you h2{margin:0;font:italic 900 30px/1 'Barlow Semi Condensed',sans-serif;text-transform:uppercase;color:var(--th-card-ink)}
-.sup-you p{margin:4px 0 0;font:italic 400 14px/1.4 'Lora',Georgia,serif;color:var(--th-card-dim)}
+.sup-you .kick{font:800 11px/1 var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--th-card-dim)}
+.sup-you h2{margin:0;font:800 30px/1 var(--ui);text-transform:uppercase;color:var(--th-card-ink)}
+.sup-you p{margin:4px 0 0;font:400 14px/1.4 var(--serif);color:var(--th-card-dim)}
 
 .sup-prices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 2px}
 .sup-price{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:92px;padding:14px 14px 12px;border:0;border-radius:var(--th-radius,18px);cursor:pointer;text-align:left;
   background:var(--th-card);color:var(--th-card-ink);box-shadow:inset 0 0 0 2px var(--th-edge),0 5px 0 rgba(0,0,0,.18)}
 .sup-price.gold{background:linear-gradient(180deg,var(--th-acc1,#f6d57c),var(--th-acc2,#c99a2e));color:var(--th-acc-ink,#241B08);box-shadow:0 6px 0 var(--th-acc-sh,#7a5a10)}
 .sup-price:active{transform:translateY(3px)}
-.sup-price small{font:800 11px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
-.sup-price b{font:italic 900 30px/1 'Barlow Semi Condensed',sans-serif}
-.sup-price em{font:600 12px/1.2 'Barlow Semi Condensed',sans-serif;font-style:normal;opacity:.85}
+.sup-price small{font:800 11px/1 var(--ui);letter-spacing:.18em;text-transform:uppercase;opacity:.85}
+.sup-price b{font:800 30px/1 var(--ui)}
+.sup-price em{font:600 12px/1.2 var(--ui);font-style:normal;opacity:.85}
 
 /* what you get */
 .sup-list{display:flex;flex-direction:column;gap:8px;margin:4px 0 0}
 .sup-item{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;
   background:var(--th-row);border:2px var(--th-edge-style,solid) var(--th-edge);color:var(--th-ink)}
 .sup-item .ic{width:24px;height:24px;color:var(--th-acc2,#c99a2e)}
-.sup-item b{display:block;font:800 15px/1.15 'Barlow Semi Condensed',sans-serif}
-.sup-item small{display:block;margin-top:2px;font:italic 400 12.5px/1.3 'Lora',Georgia,serif;color:var(--th-dim)}
-.sup-soon{font:800 9.5px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;padding:4px 7px;border-radius:6px;
+.sup-item b{display:block;font:800 15px/1.15 var(--ui)}
+.sup-item small{display:block;margin-top:2px;font:400 12.5px/1.3 var(--serif);color:var(--th-dim)}
+.sup-soon{font:800 9.5px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;padding:4px 7px;border-radius:6px;
   background:rgba(18,61,36,.08);background:color-mix(in srgb,var(--th-ink) 8%,transparent);color:var(--th-dim)}
 
 /* free, for everyone, for ever: a box, word for word the plan's */
 .sup-free{margin-top:12px;padding:14px 16px;border-radius:var(--th-radius,18px);background:var(--th-card);color:var(--th-card-ink);box-shadow:inset 0 0 0 2px var(--th-edge)}
-.sup-free .kick{display:block;font:800 11px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--th-acc1,#f6d57c)}
-.sup-free p{margin:8px 0 0;font:italic 400 14px/1.45 'Lora',Georgia,serif;color:var(--th-card-ink)}
+.sup-free .kick{display:block;font:800 11px/1 var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--th-acc1,#f6d57c)}
+.sup-free p{margin:8px 0 0;font:400 14px/1.45 var(--serif);color:var(--th-card-ink)}
 
 /* the quiet rows: restore, a code, the portal, the legal line */
 .sup-rows{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:10px 0 0}
-.sup-rows button{padding:10px 6px;border:0;background:none;cursor:pointer;color:var(--th-ink);font:700 13px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px}
-.sup-legal{margin:12px 2px 0;font:italic 400 12.5px/1.45 'Lora',Georgia,serif;color:var(--th-dim);text-align:center}
+.sup-rows button{padding:10px 6px;border:0;background:none;cursor:pointer;color:var(--th-ink);font:700 13px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px}
+.sup-legal{margin:12px 2px 0;font:400 12.5px/1.45 var(--serif);color:var(--th-dim);text-align:center}
 .sup-legal button{padding:0;border:0;background:none;cursor:pointer;color:var(--th-ink);font:inherit;text-decoration:underline;text-underline-offset:3px}
 
 /* the gate sheet */
 .sup-gate h2{margin:0 0 6px}
-.sup-gate p{margin:0 0 14px;font:italic 400 15px/1.45 'Lora',Georgia,serif}
+.sup-gate p{margin:0 0 14px;font:400 15px/1.45 var(--serif)}
 .sup-gate .sup-pill{display:flex;align-items:center;justify-content:center;gap:8px}
 .sup-gate .sup-pill .ic{width:20px;height:20px}
 
 /* the code sheet */
 .sup-code{display:flex;gap:8px;margin:8px 0 12px}
 .sup-code input{flex:1;min-width:0;height:48px;padding:0 14px;border-radius:12px;border:2px solid rgba(248,241,221,.7);background:rgba(255,255,255,.08);color:var(--th-card-ink);
-  font:800 18px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase}
+  font:800 18px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase}
 .sup-code input::placeholder{color:rgba(248,241,221,.5);letter-spacing:.06em}
+
+/* ---------- THE MLS LOOK (look/mls, round 2, shell2; ball-look-mls/plan.md): the Supporter page ----------
+   MLS's Season Pass page in BALL's words: the page under your club's glow, the two prices as flat cards (the
+   yearly one white, MLS's chosen chip, with black text), what you get as MLS's link rows, sentence case
+   everywhere, no lift, no gold. Last in this sheet, which loads after the app's own, so it wins by order */
+.sup-lead{font:400 17px/1.4 var(--ui);color:var(--th-ink)}
+.sup-you .kick,.sup-free .kick{font:500 14px/1.25 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-card-dim)}
+.sup-you h2{font:800 26px/1.1 var(--ui);font-stretch:var(--wide);letter-spacing:-.01em;text-transform:none}
+.sup-you p,.sup-free p,.sup-item small,.sup-legal,.sup-gate p{font-family:var(--ui)}
+.sup-price{min-height:104px;padding:16px;border-radius:calc(12px * var(--th-round,1));background:var(--th-card);color:var(--th-card-ink);box-shadow:none}
+.sup-price.gold{background:var(--th-pill);color:var(--th-acc-ink);box-shadow:none}
+.sup-price:active{transform:scale(.98)}
+.sup-price small{font:500 14px/1.2 var(--ui);letter-spacing:0;text-transform:none;opacity:1;color:var(--th-card-dim)}
+.sup-price.gold small,.sup-price.gold em{color:var(--th-acc-ink);opacity:.72}
+.sup-price b{margin-top:4px;font:800 30px/1 var(--ui);font-stretch:var(--wide);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sup-price em{font:400 13px/1.25 var(--ui);color:var(--th-card-dim);opacity:1}
+.sup-list{gap:0;border-radius:calc(12px * var(--th-round,1));background:var(--th-card);overflow:hidden}
+.sup-item{min-height:64px;padding:10px 14px;border:0;border-bottom:1px solid var(--th-line);border-radius:0;background:none;color:var(--th-card-ink)}
+.sup-item:last-child{border-bottom:0}
+.sup-item .ic{color:var(--th-card-ink)}
+.sup-item b{font:600 16px/1.2 var(--ui)}
+.sup-item small{font:400 14px/1.3 var(--ui);color:var(--th-card-dim)}
+.sup-soon{padding:5px 9px;border-radius:999px;background:none;box-shadow:inset 0 0 0 1px var(--th-outline);color:var(--th-card-dim);font:500 12px/1 var(--ui);letter-spacing:0;text-transform:none}
+.sup-free{margin-top:16px;padding:16px;border-radius:calc(12px * var(--th-round,1));background:var(--th-card);box-shadow:none}
+.sup-free p{font:400 15px/1.45 var(--ui)}
+.sup-rows button{min-height:44px;color:var(--th-dim);font:500 15px/1 var(--ui);letter-spacing:0;text-transform:none;text-decoration:none}
+.sup-legal{font:400 13px/1.45 var(--ui)}
+.sup-code input{border:1px solid var(--th-line);background:var(--th-field);color:var(--th-field-ink);letter-spacing:.08em}
+.sup-code input::placeholder{color:var(--th-dim);letter-spacing:.04em}

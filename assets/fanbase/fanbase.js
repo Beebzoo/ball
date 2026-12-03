@@ -123,7 +123,9 @@ function fanMineHTML(rows){
   const slug = fanClub();
   if(!slug) return '<div class="fanme"><div class="fanmeh"><div class="fanmen"><small>Your club</small><b>Pick one</b></div></div><p class="fanline">Every pass pushes a club up this table. Which one’s yours?</p>' + b4Btn("Pick a club", "fanTest()", "gold") + '</div>';
   const me = rows.find(r => r.slug === slug), L = expLook(slug);
-  return '<div class="fanme"><div class="fanmeh">' + expPatch(slug, 46) + '<div class="fanmen"><small>Your club</small><b>' + esc(L.name) + '</b></div>' +
+  /* your club lights its card (look/mls): its glow from the top corner, clubColours' answer for it */
+  let glow = ""; try{ glow = clubColours(L).glow || ""; }catch(e){}
+  return '<div class="fanme"' + (glow ? ' style="--eg:' + glow + '"' : "") + '><div class="fanmeh">' + expPatch(slug, 46) + '<div class="fanmen"><small>Your club</small><b>' + esc(L.name) + '</b></div>' +
     (me ? '<div class="fanmep"><b>' + (me.place === 1 ? "Top" : ordinal(me.place)) + '</b><small>' + (me.joint ? "joint" : FAN.scope === "all" ? "all time" : "this week") + '</small></div>' : "") + '</div>' +
     '<p class="fanline">' + esc(fanLine(rows, slug, FAN.scope)) + '</p>' + fanDoHTML(slug) +
     (me && expState(expClubOf(expertStore(), slug), dayKey()) === "open" ? b4Btn("Share where they stand", "fanShare()", "quiet") : "") + '</div>';
@@ -135,19 +137,27 @@ function fanSegHTML(){
     '<button aria-pressed="' + (FAN.scope === t[0]) + '" onclick="fanScope(\'' + t[0] + '\')">' + t[1] + '</button>').join("") + '</div>';
 }
 function fanLandsHTML(){
-  const chip = (k, label, art) => '<button aria-pressed="' + (FAN.land === k) + '" onclick="fanLand(' + (k ? "'" + k + "'" : "null") + ')">' + (art || "") + '<span>' + esc(label) + '</span></button>';
+  const chip = (k, label, art) => '<button class="tapchip" aria-pressed="' + (FAN.land === k) + '" onclick="fanLand(' + (k ? "'" + k + "'" : "null") + ')">' + (art || "") + '<span>' + esc(label) + '</span></button>';
   return '<div class="fanlands" role="group" aria-label="Filter by league">' + chip(null, "All") + EXP_LANDS.map(([k, name]) => chip(k, name, compBadge(CLUB_LEAGUE[k], 22))).join("") + '</div>';
 }
+/* look/mls round 3: the table is MLS's standings (stdHTML in index.html). The place ("=" for a shared one), the club's
+   patch, its name with its medals and, on All time, how far its fans go, then Passes and Fans. The two figures
+   always fit, so your club's row stays in sight (it sticks to the top and the foot of the screen as the table
+   goes past). The leader in MLS's slate. A row takes the Club Expert test */
 function fanRowHTML(r, mine, scope){
-  const name = expLook(r.slug).name, medals = r.medals ? " · " + fanPlural(r.medals, "medal") : "", each = scope === "all" && r.fans >= FAN_MIN_FANS ? " · " + (r.all / r.fans).toFixed(1) + " a fan" : "";
-  return '<li class="fanli' + (mine ? " me" : "") + '"><button class="fanrow" onclick="fanTest(\'' + r.slug + '\')" aria-label="' + esc(name + ", " + (r.n ? "place " + r.place + ", " + fanPlural(r.n, "pass", "passes") : "no passes yet") + ", " + fanPlural(r.fans, "fan") + ". Take the test") + '">' +
-    '<span class="fanpos">' + (r.n ? (r.joint ? "=" : "") + r.place : "–") + '</span>' + expPatch(r.slug, 28) +
-    '<span class="fannm"><b>' + esc(name) + '</b><small>' + fanPlural(r.fans, "fan") + medals + each + '</small></span><span class="fann">' + r.n + '</span></button></li>';
+  const name = expLook(r.slug).name, medals = r.medals ? fanPlural(r.medals, "medal") : "", each = scope === "all" && r.fans >= FAN_MIN_FANS ? (r.all / r.fans).toFixed(1) + " a fan" : "";
+  return { pos: r.n ? r.place : null, tie: !!(r.n && r.joint), crest: expPatch(r.slug, 34), name: esc(name), sub: [medals, each].filter(Boolean).join(" · "), me: !!mine,
+    zone: r.n && r.place === 1 ? "lead" : "", cls: "fan-row", go: "fanTest('" + r.slug + "')",
+    say: name + ", " + (r.n ? "place " + r.place + ", " + fanPlural(r.n, "pass", "passes") : "no passes yet") + ", " + fanPlural(r.fans, "fan") + (medals ? ", " + medals : "") + (each ? ", " + each : "") + ". Take the test",
+    vals: { n: r.n, fans: r.fans } };
 }
 function fanTableHTML(rows, scope){
   const slug = fanClub(), landOk = slug && (!FAN.land || bankClub(slug)[2] === FAN.land), off = landOk && rows.length && !rows.some(r => r.slug === slug);
-  const zero = off ? fanRowHTML({ slug, n: 0, fans: fanZeroFans(slug), medals: 0, all: 0 }, true, scope) : "";
-  return '<ol class="fantable"><li class="fanhd" aria-hidden="true"><span>#</span><span>Club</span><span>Passes</span></li>' + rows.map(r => fanRowHTML(r, r.slug === slug, scope)).join("") + zero + '</ol>';
+  const T = rows.map(r => fanRowHTML(r, r.slug === slug, scope));
+  if(off) T.push(fanRowHTML({ slug, n: 0, fans: fanZeroFans(slug), medals: 0, all: 0 }, true, scope));
+  return stdHTML({ label: "Clubs by Club Expert passes", cls: "fantable", head: "Club", nameW: 150, fit: true, stick: true,
+    zones: { lead: { label: "Top of the table", c: "lead", s: 1 } },
+    cols: [{ k: "n", h: "Passes", b: true, w: 70, a: "passes" }, { k: "fans", h: "Fans", w: 52, a: "fans" }], rows: T });
 }
 /* your club's row when it has no pass in this view: its fans are still its fans (this week's empty, all time isn't) */
 function fanZeroFans(slug){ const c = ((FAN.data && FAN.data.clubs) || []).find(x => x.slug === slug); return c ? +c.fans || 0 : 0; }

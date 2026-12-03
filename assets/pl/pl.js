@@ -63,10 +63,19 @@ const clCode = c => clStr(c).slice(0, 3) + " " + clStr(c).slice(3);
 function clOnce(key, ms){ const t = CL.asked[key] || 0; if(Date.now() - t < (ms || 30000)) return false; CL.asked[key] = Date.now(); return true; }
 /* draw again when an answer arrives in the background, but never under someone typing a name or a code */
 function clRedraw(){ if(clOn() && !/^(new|join|matches)$/.test(clV().s)) render(); }
-/* a club's colour for a bar or a stripe: its first kit colour, or the second when the first is white */
+/* a club's colour for a bar or a stripe: clubColours' data colour (look/mls, phase 1B: the one club-colour helper,
+   index.html), its most colourful kit colour at full strength, lifted to read on a dark card; white for a club that is
+   only black and white, a neutral grey for one nobody knows. Was: its first kit colour, or the second when it is white */
 function clKit(T){
+  if(typeof clubColours === "function") return clubColours(T).data;
   const o = T.own || {}, c1 = clStr(o.c1 || "#2a4a36").toLowerCase();
   return /^#(f[a-f0-9]){3}$/.test(c1) ? (o.c2 || "#2a4a36") : c1;
+}
+/* two clubs on one screen: their colours through the clash rule (clubPair), with a stand-in where index.html has none */
+function clPair(H, A){
+  if(typeof clubPair === "function") return clubPair(H, A);
+  const one = T => { const d = clKit(T); return { data: d, glow: d, ink: clInk(d) }; };
+  return [one(H), one(A)];
 }
 /* the ink that reads on a colour: dark on a light kit (Fortuna's yellow), white on the rest */
 function clInk(c){
@@ -365,9 +374,9 @@ async function clGuestStart(next){
    Tables the pinned competitions as chips (mchChipsHTML, at the end of this file) */
 function clHub(body){
   const seg = typeof LEAGUE_VIEW !== "undefined" && LEAGUE_VIEW ? LEAGUE_VIEW.seg : "callit";
-  return '<div class="b6 step lgpage clhub mchub mcseg-' + clE(seg) + '"><div class="b6band"></div><div class="b6body">' +
+  return '<div class="b6 step lgpage brandglow clhub mchub mcseg-' + clE(seg) + '"><div class="b6band"></div><div class="b6body">' +
     '<div class="lghead"><h1 class="lgh1">Match Centre</h1></div><span class="lgsub">Your leagues, your mates\' calls, every table.</span>' +
-    lgSegHTML() + (seg === "matches" || seg === "tables" ? mchChipsHTML() : "") + body + '</div></div>';
+    lgSegHTML() + (seg === "tables" ? mchChipsHTML() : "") + body + '</div></div>';
 }
 function clHome(){
   const why = clBlocked();
@@ -439,7 +448,7 @@ function clOtherCards(){
   if(!rest.length) return "";
   return rest.map(c => {
     const toCall = c.open > 0 ? Math.max(0, Math.min(c.open, c.matches - c.called)) : 0;
-    return '<button class="cl-lrow" onclick="clOpenCard(' + c.card + ')"><span class="cl-pos cl-dark"><b>' + c.called + '</b><small>OF ' + c.matches + '</small></span>' +
+    return '<button class="cl-lrow" onclick="clOpenCard(' + c.card + ')"><span class="cl-pos cl-dark"><b>' + c.called + '</b><small>of ' + c.matches + '</small></span>' +
       '<span class="m"><b>' + clE(clSeriesName(c.series, c.series_name)) + '</b><small>' + clE(c.label) + (c.next_lock ? ' · locks ' + clDay(c.next_lock) : ' · locked') + '</small></span>' +
       '<span class="st">' + (toCall ? '<span class="cl-tag red">' + toCall + ' to call</span>' : '<span class="cl-tag ghost">' + (c.open ? "Done" : "Locked") + '</span>') + '</span><span class="chev">›</span></button>';
   }).join("");
@@ -454,7 +463,7 @@ function clLeaguesHTML(){
     const c = (CL.cards || []).find(x => x.series === l.series);
     const toCall = c && c.open > 0 ? Math.max(0, Math.min(c.open, c.matches - c.called)) : 0;
     const pos = l.pos ? ordinal(l.pos) : "–", m = pos.match(/^(\d+)(\D*)$/);
-    return '<button class="cl-lrow" onclick="clGo(\'table\',{league:\'' + l.id + '\'})"><span class="cl-pos"><b>' + (m ? m[1] + '<sup>' + m[2] + '</sup>' : pos) + '</b><small>OF ' + l.members + '</small></span>' +
+    return '<button class="cl-lrow" onclick="clGo(\'table\',{league:\'' + l.id + '\'})"><span class="cl-pos"><b>' + (m ? m[1] + '<sup>' + m[2] + '</sup>' : pos) + '</b><small>of ' + l.members + '</small></span>' +
       '<span class="m"><b>' + clE(l.name) + '</b><small>' + clE(l.series_name) + ' · ' + (l.pts || 0) + ' pts</small></span>' +
       '<span class="st">' + (toCall ? '<span class="cl-tag red">' + toCall + ' to call</span>' : c && c.called ? '<span class="cl-tag ghost">Done</span>' : "") + '</span><span class="chev">›</span></button>';
   }).join("") + btns;
@@ -496,12 +505,18 @@ function clRead(H, A, c){
 function clMatchHTML(k, f, i, n, mine){
   const H = clTeam(f.home), A = clTeam(f.away), c = mine.calls[f.id], open = clOpen(f);
   const tag = f.top ? '<span class="cl-tag gold">Top match</span>' : String(mine.arm) === String(f.id) ? '<span class="cl-tag gold">Armband ×2</span>' : "";
-  const head = '<div class="cl-meta"><span>' + clDay(f.ko).toUpperCase() + ' · Match ' + (i + 1) + ' of ' + n + '</span>' + tag + '</div>' +
-    '<div class="cl-vs"><div class="cl-side">' + clPatch(f.home, 56) + '<b>' + clE(H.name) + '</b>' + clMcSide(f.comp, f.home) + '</div><span class="cl-vsx">vs</span>' +
+  /* look/mls: the meta line in sentence case, the kick-off in an outlined pill where "vs" was (the score in a dark one
+     at full time, Live while it is on: never a running score), the two clubs' colours behind the match */
+  const d = new Date(f.ko), fin = f.ft && (f.status === "finished" || f.status === "awarded");
+  const when = fin ? '<span class="cl-vsx sc">' + f.ft[0] + '–' + f.ft[1] + '</span>' : f.status === "live" || f.status === "paused" ? '<span class="cl-vsx live">Live</span>'
+    : '<span class="cl-vsx">' + clTime(f.ko) + '</span>';
+  const head = '<div class="cl-meta"><span>' + CL_DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + CL_MONTHS[d.getMonth()] + ' · Match ' + (i + 1) + ' of ' + n + '</span>' + tag + '</div>' +
+    '<div class="cl-vs"><div class="cl-side">' + clPatch(f.home, 56) + '<b>' + clE(H.name) + '</b>' + clMcSide(f.comp, f.home) + '</div>' + when +
     '<div class="cl-side">' + clPatch(f.away, 56) + '<b>' + clE(A.name) + '</b>' + clMcSide(f.comp, f.away) + '</div></div>';
+  const cc = clPair(H, A), tint = ' style="--hc:' + cc[0].data + ';--ac:' + cc[1].data + ';--hg:' + cc[0].glow + ';--ag:' + cc[1].glow + '"';
   if(!open){
     const p = mine.points[f.id], ft = f.ft;
-    return '<div class="b4card dark cl-pick cl-lock">' + head +
+    return '<div class="b4card dark cl-pick cl-lock"' + tint + '>' + head +
       '<div class="cl-locked">' + (f.status === "postponed" ? "Postponed · your call waits for the new date" : f.status === "void" ? "Void · no points for anyone" :
         ft ? (f.status === "finished" || f.status === "awarded" ? "Full time " : "Now ") + ft[0] + " – " + ft[1] + (f.min && f.status !== "finished" ? " · " + f.min + "'" : "")
            : "Locked · kicked off " + clTime(f.ko)) + '</div>' +
@@ -513,7 +528,7 @@ function clMatchHTML(k, f, i, n, mine){
       '<div class="cl-digit' + (x == null ? " unset" : "") + '"' + (x == null ? "" : ' data-p="' + (x + 1) + '" data-n="' + (x > 0 ? x - 1 : "") + '"') + '><b>' + (x == null ? "–" : x) + '</b></div>' +
       '<button onclick="clBump(\'' + side + '\',-1)" aria-label="' + clE(side === "h" ? H.name : A.name) + ' goals, fewer">▼</button></div>';
   };
-  return '<div class="b4card dark cl-pick">' + head +
+  return '<div class="b4card dark cl-pick"' + tint + '>' + head +
     '<div class="cl-wheels">' + dig("h", w ? w[0] : null) + '<span class="cl-dash">–</span>' + dig("a", w ? w[1] : null) + '</div>' +
     '<div class="cl-read" aria-live="polite">' + clRead(H.name, A.name, w) + '</div></div>';
 }
@@ -1093,37 +1108,105 @@ async function clJoinPending(code){
   return false;
 }
 
-/* ---------- the table ---------- */
+/* ---------- the table (look/mls round 3: MLS's standings, stdHTML in index.html) ----------
+   The title row is the league's name with the switcher as its dropdown pill; the tabs are the handbook's two tables,
+   Predictions and Quiz, kept apart. Predictions: the place (with the move since the last round), the member's crest,
+   the name with its marks (round wins, a Supporter, a late start), then Pts, and sideways Played, Exact, Right,
+   Last and Avg, each only when the server sends it. The top of the table and the podium in MLS's slates, the foot
+   the wooden spoon in a quiet grey, dashed lines between. Then the key, the notes and the link rows: share the
+   table, how points work, invite friends, the league's settings (what clTableTools and the leave sheet did) */
 function clTablePage(v){
-  const t = CL.table[v.league];
-  if(!t){ if(!CL.err && clOnce("table:" + v.league, 10000)) clLoadTable(v.league); return b4Page({ title: "League", ctx: CL.err || "Loading the table…", back: "clBack()", cls: "clpage", body: CL.err ? "" : '<div class="lgskel"></div>' }); }
-  const L = t.league, rows = t.rows || [], tied = {};
-  rows.forEach(r => { tied[r.pos] = (tied[r.pos] || 0) + 1; });
-  const crown = n => n ? '<span class="cl-crown" title="Round wins">' + CL_CROWN + (n > 1 ? '<small>' + n + '</small>' : "") + '</span>' : "";
-  const mv = r => r.prev == null ? '<i class="eq">·</i>' : r.prev > r.pos ? '<i class="up" role="img" aria-label="up ' + (r.prev - r.pos) + '">▲' + (r.prev - r.pos) + '</i>' : r.prev < r.pos ? '<i class="dn" role="img" aria-label="down ' + (r.pos - r.prev) + '">▼' + (r.pos - r.prev) + '</i>' : '<i class="eq">=</i>';
-  const body = '<div class="b4card cream cl-table">' + '<div class="cl-trow hd"><span>#</span><span></span><span>Club</span><span>Last</span><span>Pts</span></div>' +
-    rows.map(r => '<div class="cl-trow' + (r.me ? " me" : "") + '"><span class="pos">' + (tied[r.pos] > 1 ? '<span class="tie">=</span>' : "") + r.pos + mv(r) + '</span>' + clCrest(r, 28) +
-      '<span class="nm"><b><span class="t">' + clE(r.display_name) + '</span>' + (CL.sup[L.id] && CL.sup[L.id][r.user_id] ? supMark() : "") + crown(r.crowns) + '</b><small>' + (r.me ? "you" : r.from_seq > L.from_seq && r.base ? "joined later, started on " + r.base : r.exact ? r.exact + " exact" : "") + '</small></span>' +
-      '<span class="last">' + (r.last == null ? "–" : "+" + r.last) + '</span><span class="pts">' + r.pts + '</span></div>').join("") + '</div>';
-  const solo = rows.length < 2 ? '<div class="lgempty"><b>Just you so far</b><span>Share the code and the table fills up. Everyone calls the same rounds.</span></div>' : "";
-  return b4Page({ title: "The table", ctx: L.name, back: "clBack()", cls: "clpage",
-    body: clCallsLineHTML(clLeagueFollow(L.id), clCanChange(L.id) ? "clMatchesGo('" + L.id + "')" : null) +
-      '<p class="cl-sum cl-tsub">' + rows.length + ' player' + (rows.length === 1 ? "" : "s") + ' · code ' + clE(clCode(L.code)) + '</p>' + solo + body + '<p class="cl-sum">Points: the right result 2, the goal difference 1 more, the exact score 2 more. Level on points: more exact scores, then more right results.</p>' +
-      clTableTools(L) +
-      '<button class="b4btn quiet" onclick="clLeaveAsk(\'' + L.id + '\')">Leave this league</button>' });
+  const t = CL.table[v.league], known = (CL.leagues || []).find(l => l.id === v.league);
+  const pill = { label: "Leagues", say: "Your leagues", go: "clLeagueSheet('" + clE(v.league) + "')" };
+  const tab = v.qt === "quiz" ? "quiz" : "pred", tabs = { label: "Which table", cur: tab, fn: "clTableTab", items: [["pred", "Predictions"], ["quiz", "Quiz"]] };
+  if(!t){
+    if(!CL.err && clOnce("table:" + v.league, 10000)) clLoadTable(v.league);
+    return stdPage({ title: (known && known.name) || "League", back: "clBack()", pill, tabs, cls: "clpage cl-std",
+      body: CL.err ? '<div class="lgempty"><b>' + clE(CL.err) + '</b><span>Check the connection and try again.</span></div>' : '<div class="lgskel"></div>' });
+  }
+  const L = t.league;
+  return stdPage({ title: L.name, back: "clBack()", pill, tabs, cls: "clpage cl-std", body: tab === "quiz" ? clQuizTableHTML(L) : clPredTableHTML(t) });
 }
-/* under the table: the organiser nudges the league, shares the table and copies the invite link; the rest share the
-   table and invite a friend. One gold pill: the table as a picture, the one thing everyone wants to post */
-function clTableTools(L){
-  const owner = clOwner(L.id), k = clLeagueCard(L.id), card = k && k.open > 0 ? k.card : null;
-  return b4Btn("Share the table", "clTableShare('" + L.id + "')") +
-    (owner
-      ? '<div class="cl-two">' + (card != null ? b4Btn("Nudge the league", "clNudge('" + L.id + "'," + card + ")", "dark") : b4Btn("Invite a friend", "clInviteFrom('" + L.id + "')", "dark")) +
-        b4Btn("Copy the invite link", "clCopyLink('" + L.id + "')", "dark") + '</div>'
-      : b4Btn("Invite a friend", "clInviteFrom('" + L.id + "')", "dark"));
+function clTableTab(k){ audio(); const v = clV(); if(!v) return; v.qt = k === "quiz" ? "quiz" : "pred"; try{ haptic("select"); }catch(e){} render(); }
+/* a friends' table's zones: only once someone is ahead. The leader(s) on top; from five players the podium under
+   them; from three the wooden spoon at the foot (a shared last place shares it) */
+const CL_TZONES = { lead: { label: "Top of the table", c: "lead", s: 1 }, podium: { label: "The podium", c: "podium", s: 2 }, spoon: { label: "The wooden spoon", c: "spoon", s: 1 } };
+function clTZone(rows){
+  const n = rows.length, last = rows.reduce((m, r) => Math.max(m, +r.pos || 0), 0);
+  return r => last < 2 ? "" : r.pos === 1 ? "lead" : n >= 3 && r.pos === last ? "spoon" : n >= 5 && r.pos <= 3 ? "podium" : "";
+}
+function clPredTableHTML(t){
+  const L = t.league, rows = t.rows || [], tied = {}, sup = CL.sup[L.id] || {};
+  rows.forEach(r => { tied[r.pos] = (tied[r.pos] || 0) + 1; });
+  const has = k => rows.some(r => r[k] != null), late = r => r.from_seq > L.from_seq && r.base;
+  const avg = r => r.cards > 0 ? (Math.round((r.pts - (+r.base || 0)) / r.cards * 10) / 10).toFixed(1) : null;
+  const crown = n => n ? '<span class="cl-crown" role="img" aria-label="' + n + ' round win' + (n === 1 ? "" : "s") + '">' + CL_CROWN + (n > 1 ? '<small>' + n + '</small>' : "") + '</span>' : "";
+  const cols = [{ k: "pts", h: "Pts", b: true, w: 50, a: "points" }, has("played") && { k: "played", h: "Played", w: 62, a: "played" },
+    has("exact") && { k: "exact", h: "Exact", w: 56, a: "exact" }, has("results") && { k: "results", h: "Right", w: 54, a: "right results" },
+    has("last") && { k: "last", h: "Last", w: 50, a: "last round" }, has("cards") && { k: "avg", h: "Avg", w: 52, a: "a round" }].filter(Boolean);
+  const zone = clTZone(rows);
+  /* the marks go on a line under the name, so a friend's name has the whole width */
+  const marks = r => (sup[r.user_id] ? supMark() : "") + crown(r.crowns) + (late(r) ? '<span class="std-key" role="img" aria-label="joined later, started on ' + r.base + '">j</span>' : "");
+  const T = rows.map(r => ({ pos: r.pos, tie: tied[r.pos] > 1, move: r.prev == null ? null : r.prev - r.pos, crest: clCrest(r, 34), name: clE(r.display_name), me: !!r.me, zone: zone(r),
+    sub: marks(r) ? '<span class="std-keys">' + marks(r) + '</span>' : "",
+    vals: { pts: r.pts, played: r.played, exact: r.exact, results: r.results, last: r.last, avg: avg(r) } }));
+  const used = Object.keys(CL_TZONES).filter(k => T.some(r => r.zone === k));
+  const keys = [T.some(r => r.move) ? ['<span class="std-mv up">▲</span><span class="std-mv dn">▼</span>', "Places moved since the last round"] : null,
+    rows.some(r => r.crowns) ? [CL_CROWN, "Won a round, the number how many"] : null,
+    rows.some(r => sup[r.user_id]) ? [supMark(), "A BALL Supporter"] : null,
+    rows.some(late) ? ['<span class="std-key">j</span>', "Joined later, level with last place"] : null];
+  const solo = rows.length < 2 ? '<div class="lgempty"><b>Just you so far</b><span>Share the code and the table fills up. Everyone calls the same rounds.</span></div>' : "";
+  const said = { played: "<b>Played</b> the matches called and finished.", exact: "<b>Exact</b> the exact scores.", results: "<b>Right</b> the right results, exact scores included.",
+    last: "<b>Last</b> the points from the last round.", avg: "<b>Avg</b> the points a round." };
+  const notes = '<p><b>Calls</b> ' + clE(clFollowText(clLeagueFollow(L.id))) + '.' +
+    (clCanChange(L.id) ? ' <button class="cl-change" onclick="clMatchesGo(\'' + L.id + '\')">Change the matches</button>' : "") + '</p>' +
+    (cols.length > 1 ? '<p>' + cols.slice(1).map(c => said[c.k]).join(" ") + '</p>' : "") +
+    '<p>Level on points: more exact scores, then more right results. ' + rows.length + ' player' + (rows.length === 1 ? "" : "s") + ' · code ' + clE(clCode(L.code)) + '.</p>';
+  const owner = clOwner(L.id);
+  return solo + stdHTML({ label: L.name + ", predictions", key: "cl:" + L.id, head: "Player", nameW: 140, cols, rows: T, zones: CL_TZONES }) +
+    stdKeyHTML({ keys, zones: CL_TZONES, show: used, head: "Top and bottom" }) + stdNotesHTML(notes) +
+    stdLinksHTML([{ label: "Share the table", sub: "A picture of it, for the group", go: "clTableShare('" + L.id + "')" },
+      { label: "How points work", go: "clPointsSheet()" },
+      { label: "Invite friends", sub: "Code " + clE(clCode(L.code)), go: "clInviteFrom('" + L.id + "')" },
+      { label: "League settings", sub: owner ? "The matches, a nudge, the link, leaving" : "Leaving the league", go: "clSettingsSheet('" + L.id + "')" }], "The league");
+}
+/* the Quiz table: the handbook's second table. A league has none on the server yet, so the tab says so, and points
+   to the quiz table there is (Quiz week) */
+function clQuizTableHTML(L){
+  return '<div class="lgempty cl-qtnone"><b>No quiz table yet</b><span>Every league gets a Quiz table beside its predictions, the Matchday Quiz kept apart from the calls. ' +
+    clE(L.name) + "'s isn't on the server yet. Until it is, the weekly quiz table is Quiz week.</span></div>" +
+    stdLinksHTML([{ label: "Quiz week", sub: "This week's quiz table, with your quiz leagues", go: "lgSeg('quiz')" }]);
+}
+/* the dropdown pill: your prediction leagues, where you stand in each, and a way into another */
+function clLeagueSheet(cur){
+  audio();
+  const L = CL.leagues || [];
+  sheet('<h2>Your leagues</h2>' + L.map(l => '<button class="lgpick' + (l.id === cur ? " on" : "") + '" onclick="closeSheet();clGo(\'table\',{league:\'' + clE(l.id) + '\'})"><b>' + clE(l.name) + '</b><span>' +
+    l.members + ' player' + (l.members === 1 ? "" : "s") + (l.pos ? ' · you\'re ' + ordinal(l.pos) : "") + '</span></button>').join("") +
+    '<div class="cl-two">' + b4Btn("New league", "closeSheet();clNew()", "dark") + b4Btn("Join with code", "closeSheet();clGo('join')", "dark") + '</div>');
+}
+/* how a call scores (pl-scoring.js RULES), and how a tie is split */
+function clPointsSheet(){
+  audio();
+  sheet('<h2>How points work</h2><p class="pgsheetp">Every match of a round, you call the score.</p>' +
+    '<div class="std-legend cl-pointskey">' + [["2", "The right result: the winner, or a draw"], ["+1", "The right goal difference as well"], ["+2", "The exact score as well: 5 in all"],
+      ["+1", "The right winner that fewer than 1 in 5 of BALL called"], ["×2", "Your armband doubles one match a round"]].map(k => '<div class="std-lg"><span class="std-lk">' + k[0] + '</span><span>' + k[1] + '</span></div>').join("") + '</div>' +
+    '<p class="pgsheetp">Level on points: more exact scores, then more right results. Join late and you start level with last place.</p>' +
+    b4Btn("Close", "closeSheet()", "dark"));
+}
+/* the league's settings: what an organiser can do today (the matches, a nudge, the link), and leaving, for everyone */
+function clSettingsSheet(id){
+  audio();
+  const t = CL.table[id], L = t ? t.league : { id, name: "This league" }, owner = clOwner(id), k = clLeagueCard(id), card = k && k.open > 0 ? k.card : null;
+  sheet('<h2>' + clE(L.name) + '</h2><p class="pgsheetp">' + (owner ? "You run this league." : "Whoever started it runs this league.") + '</p>' +
+    (owner && clCanChange(id) ? b4Btn("Change the matches", "closeSheet();clMatchesGo('" + id + "')", "dark") : "") +
+    (owner && card != null ? b4Btn("Nudge the league", "closeSheet();clNudge('" + id + "'," + card + ")", "dark") : "") +
+    (owner ? b4Btn("Copy the invite link", "closeSheet();clCopyLink('" + id + "')", "dark") : "") +
+    '<button class="b4btn quiet" onclick="closeSheet();setTimeout(() => clLeaveAsk(\'' + id + '\'), 200)">Leave this league</button>');
 }
 function clInviteFrom(id){ const t = CL.table[id]; if(t) clGo("invite", { league: id, code: t.league.code, name: t.league.name, from: clV() }); }
-const CL_CROWN = '<svg viewBox="0 0 24 18" width="16" height="12" aria-hidden="true"><path d="M2 16h20l-2-11-5 5-3-8-3 8-5-5z" fill="#e9b84c" stroke="#7a5a10" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+/* a round win: look/mls round 3, white like the rest of the marks (the tab's line is the page's one gold) */
+const CL_CROWN = '<svg viewBox="0 0 24 18" width="16" height="12" aria-hidden="true"><path d="M2 16h20l-2-11-5 5-3-8-3 8-5-5z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 function clLeaveAsk(id){
   audio();
   const t = CL.table[id], name = t ? t.league.name : "this league";
@@ -1167,8 +1250,8 @@ function clRevealPage(v){
   const fx = k && (k.fixtures || []).find(x => +x.id === +v.fid), bf = b && (b.fixtures || []).find(x => +x.id === +v.fid);
   if(!b || !fx) return b4Page({ title: "The calls are in", ctx: "Loading…", back: "clBack()", cls: "clpage clmoment", body: '<div class="lgskel"></div>' });
   const H = clTeam(fx.home), A = clTeam(fx.away), ft = bf && bf.ft, st = (bf && bf.status) || fx.status;
-  const hc = clKit(H), ac = clKit(A);
-  const side = (T, t, c) => ({ name: T.name, short: T.code, flag: clPatchURL(t), color: c });
+  const cc = clPair(H, A), hc = cc[0].data, ac = cc[1].data;
+  const side = (T, t, c) => ({ name: T.name, short: T.code, flag: clPatchURL(t), club: T.own ? T : null });
   const label = st === "finished" || st === "awarded" ? "Full time" : st === "paused" ? "Half time" : st === "live" ? "Live" + (bf && bf.min ? " " + bf.min + "'" : "")
     : st === "postponed" ? "Postponed" : st === "void" ? "Void" : "Kick-off " + clTime(fx.ko);
   const score = b4Score({ home: side(H, fx.home, hc), away: side(A, fx.away, ac), score: ft ? [ft[0], ft[1]] : ["", ""], label });
@@ -1487,40 +1570,42 @@ function clCompPage(v){
   const seg = (medal || pin ? '<div class="cl-compmedal' + (pin ? " pin" : "") + '">' + medal + pin + '</div>' : "") +
     '<div class="lgseg lgseg2 cl-mcseg cl-tabs" role="group" aria-label="' + clE(C.name) + '">' + CL_COMP_TABS.map(t =>
     '<button aria-pressed="' + (tab === t[0]) + '" onclick="clMcTab(\'' + t[0] + '\')">' + t[1] + '</button>').join("") + '</div>';
-  if(!m) return b4Page({ title: C.name, ctx: CL.mcErr || "Loading…", back: "clBack()", cls: clTitleCls(C.name) + " cl-v3", body: seg + (CL.mcErr ? "" : '<div class="lgskel"></div>') });
+  if(!m) return b4Page({ title: C.name, ctx: CL.mcErr || "Loading…", back: "clBack()", cls: clTitleCls(C.name) + " cl-v3 brandglow", body: seg + (CL.mcErr ? "" : '<div class="lgskel"></div>') });
   const rk = clMcCur(m, v), skel = '<div class="lgskel"></div>';
   const ctx = tab === "matches" ? clRkLabel(rk) : tab === "leaders" ? "Leaders" : tab === "stats" ? "Stats" : clCupStage(C.id) ? "The league stage" : "The table";
   const body = tab === "matches" ? clMcMatchesHTML(C, m, rk)
     : tab === "leaders" ? (typeof mcLeadersHTML === "function" ? mcLeadersHTML(C, m, v) : skel)
     : tab === "stats" ? (typeof mcStatsTabHTML === "function" ? mcStatsTabHTML(C, m, v) : skel) : clMcTableHTML(C, m);
-  return b4Page({ title: C.name, ctx: ctx + " · " + clStr(m.season), back: "clBack()", cls: clTitleCls(C.name) + " cl-v3", body: seg + body });
+  return b4Page({ title: C.name, ctx: ctx + " · " + clStr(m.season), back: "clBack()", cls: clTitleCls(C.name) + " cl-v3 brandglow", body: seg + body });
 }
-/* THE TABLE: 44 px rows, the zone as a 3 px bar on the left (gold at the top, green for Europe, sage for a play-off,
-   the ink at 40% for the drop; never red), P W D L, GD with its sign, the points in 900 italic, the last five as dots,
-   and beside them, on a screen of 400 px or more, each club's season as a sparkline (the charts stream's). The
-   followed club's row is gold. Under it the zones' key and what they are worth. A zone goes by the row, not the shared
-   place: before a ball is kicked every club is 1st, and only one row is */
+/* THE TABLE (look/mls round 3: MLS's standings, stdHTML in index.html). The place, the club's patch, its name, then
+   Pts and sideways P W D L GD, goals for and against, the last five as dots (a defeat a ring, never red) and, with the
+   charts here on a screen of 400 px or more (as before), the season as a sparkline. The name goes under the patch as the figures scroll, as MLS's codes do;
+   the place and the patch stay. Each zone tints its rows (MLS's slate for the top places, green for Europe, sage for
+   a play-off, grey for the drop: never red) and a dashed line cuts it from the next; the followed club's row is the
+   quiet white lift. A row opens the club. Under it the zones' key, then the notes. A zone goes by the row, not the
+   shared place: before a ball is kicked every club is 1st, and only one row is */
+const CL_ZSTR = { cl: 1, l16: 1, up: 1, clq: 2, eu: 2, ecl: 2, po: 2, ko: 2, down: 1, out: 2 };
+const CL_ZCOL = { cl: "top", l16: "top", up: "top", clq: "top2", eu: "eu", ecl: "ecl", po: "po", ko: "po", down: "down", out: "down" };
 function clMcTableHTML(C, m){
   const T = m.table;
   if(!T.length) return '<div class="lgempty"><b>No matches yet</b><span>The table fills in as soon as the season\'s fixtures are in.</span></div>';
-  const fk = clFollowKey(m), cup = clCupStage(C.id), spark = clWide() && clCharts() ? k => clChart("sparkline", m, k) : () => "";
-  const seen = {};
-  let last = null;
+  const fk = clFollowKey(m), cup = clCupStage(C.id), charts = clWide() && !!clCharts(), Z = {};
   const rows = T.map((t, i) => {
-    const z = clZoneOf(C.id, i + 1, T.length), zk = z ? z.k : "", name = clTeam(t).name, sp = spark(t.key), brk = last !== null && zk !== last;
-    if(z) seen[zk] = z.label;
-    last = zk;
-    return '<button class="cl-zrow' + (zk ? " z-" + zk : "") + (brk ? " zb" : "") + (t.key === fk ? " fol" : "") + '" onclick="clClubGo(\'' + C.id + '\',\'' + clE(t.key) + '\')" aria-label="' +
-      clE(name) + ', ' + ordinal(t.pos) + ', ' + clPts(t.pts) + (z ? ", " + clE(z.label) : "") + (t.key === fk ? ", the club you follow" : "") + '">' +
-      '<span class="pos">' + t.pos + '</span>' + clPatch({ key: t.key, name: t.name }, 22) +
-      '<span class="nm"><b>' + clE(name) + '</b>' + (t.form.length || sp ? '<span class="sub">' + (t.form.length ? clDots(t.form) : "") + (sp ? '<span class="cl-spark">' + sp + '</span>' : "") + '</span>' : "") + '</span>' +
-      '<span>' + t.p + '</span><span>' + t.w + '</span><span>' + t.d + '</span><span>' + t.l + '</span><span class="gd">' + clGD(t.gf - t.ga) + '</span><span class="pts">' + t.pts + '</span></button>';
-  }).join("");
-  const key = CL_ZONE_ORDER.filter(k => seen[k]).map(k => '<span><i class="z-' + k + '"></i>' + clE(seen[k]) + '</span>').join("");
-  return '<div class="b4card cream cl-ztable"><div class="cl-zrow hd" aria-hidden="true"><span>#</span><span></span><span>Club</span><span>P</span><span>W</span><span>D</span><span>L</span><span>GD</span><span>Pts</span></div>' +
-    rows + '</div>' + (key ? '<div class="cl-zkey">' + key + '</div>' : "") +
-    '<p class="cl-sum">' + (cup ? "The top eight go straight to the last 16; 9th to 24th play off for the other eight places." : "Zones are a guide: cup winners and coefficients can change who goes where.") +
-    ' 3 points for a win, 1 for a draw; level on points, goal difference, then goals scored. Tap a club for its page.</p>';
+    const z = clZoneOf(C.id, i + 1, T.length), name = clTeam(t).name;
+    if(z && !Z[z.k]) Z[z.k] = { label: z.label, c: CL_ZCOL[z.k] || "top", s: CL_ZSTR[z.k] || 1 };
+    return { pos: t.pos, crest: clPatch({ key: t.key, name: t.name }, 34), name: clE(name), me: t.key === fk, zone: z ? z.k : "", cls: t.key === fk ? "fol" : "",
+      go: "clClubGo('" + C.id + "','" + clE(t.key) + "')",
+      say: clE(name) + ', ' + ordinal(t.pos) + ', ' + clPts(t.pts) + ', ' + t.p + ' played' + (z ? ", " + clE(z.label) : "") + (t.key === fk ? ", the club you follow" : ""),
+      vals: { pts: t.pts, p: t.p, w: t.w, d: t.d, l: t.l, gd: clGD(t.gf - t.ga), gf: t.gf, ga: t.ga, form: t.form.length ? clDots(t.form) : "", sp: charts ? clChart("sparkline", m, t.key) : "" } };
+  });
+  const cols = [{ k: "pts", h: "Pts", b: true, w: 50, a: "points" }, { k: "p", h: "P", w: 44 }, { k: "w", h: "W", w: 44 }, { k: "d", h: "D", w: 44 }, { k: "l", h: "L", w: 44 },
+    { k: "gd", h: "GD", w: 52 }, { k: "gf", h: "GF", w: 46 }, { k: "ga", h: "GA", w: 46 }, { k: "form", h: "Form", w: 84 }].concat(charts ? [{ k: "sp", h: "Season", w: 104 }] : []);
+  const shown = CL_ZONE_ORDER.filter(k => Z[k]);
+  return stdHTML({ label: C.name + ", the table", key: "mc:" + C.id, cls: "cl-std-mc", head: "Club", pin: "crest", nameW: 132, cols, rows, zones: Z }) +
+    stdKeyHTML({ zones: Z, show: shown, head: cup ? "The league stage" : "Where the places lead" }) +
+    stdNotesHTML('<p>' + (cup ? "The top eight go straight to the last 16; 9th to 24th play off for the other eight places." : "Zones are a guide: cup winners and coefficients can change who goes where.") +
+      '</p><p>3 points for a win, 1 for a draw; level on points, goal difference, then goals scored. Tap a club for its page.</p>');
 }
 /* THE MATCHES: the rounds as before (‹ Matchday 12 ›), and a filter: All, Results (the rounds with a result, the
    latest first on show) or Fixtures (the rounds with a match to play, the one on now first) */
@@ -1564,7 +1649,8 @@ function clMcMatchesHTML(C, m, rk){
 }
 /* a match: the names to their clubs, the score (or the time) to the match page; the followed club's match gold-edged */
 function clMcMatchHTML(C, x, fk){
-  return '<div class="cl-mm' + (clPlayed(x) ? " done" : "") + (fk && (x.h.key === fk || x.a.key === fk) ? " fol" : "") + '"><button class="h" onclick="clClubGo(\'' + C.id + '\',\'' + clE(x.h.key) + '\')"><span>' + clE(clTeam(x.h).name) + '</span>' + clPatch(x.h, 22) + '</button>' +
+  const cc = clPair(clTeam(x.h), clTeam(x.a));   /* look/mls: the match card's two colours */
+  return '<div class="cl-mm' + (clPlayed(x) ? " done" : "") + (fk && (x.h.key === fk || x.a.key === fk) ? " fol" : "") + '" style="--hc:' + cc[0].data + ';--ac:' + cc[1].data + '"><button class="h" onclick="clClubGo(\'' + C.id + '\',\'' + clE(x.h.key) + '\')"><span>' + clE(clTeam(x.h).name) + '</span>' + clPatch(x.h, 22) + '</button>' +
     '<button class="sc mcgo" onclick="clMatchGo(\'' + C.id + '\',\'' + clE(x.id) + '\')" aria-label="The match: ' + clE(clTeam(x.h).name) + ' v ' + clE(clTeam(x.a).name) + '">' + clMcScore(x) + '</button>' +
     '<button class="a" onclick="clClubGo(\'' + C.id + '\',\'' + clE(x.a.key) + '\')">' + clPatch(x.a, 22) + '<span>' + clE(clTeam(x.a).name) + '</span></button></div>';
 }
@@ -1590,12 +1676,16 @@ function clClubPage(v){
   };
   const strip = T && T.p ? '<div class="cl-strip">' + [["Position", ordinal(T.pos)], ["Points", T.pts], ["Goal diff.", clGD(T.gf - T.ga)]].map(c =>
     '<span><small>' + c[0] + '</small><b>' + c[1] + '</b></span>').join("") + '<span><small>Form</small>' + (T.form.length ? clDots(T.form) : "<b>–</b>") + '</span></div>' : "";
-  const head = '<div class="b4card dark cl-clubhead"><div class="cl-chtop">' + clPatch({ key: v.team, name }, 60) + '<div class="cl-chname"><span class="cl-kick">' + clE(C.name) + '</span><h2>' + clE(name) + '</h2>' +
+  const cc = typeof clubColours === "function" ? clubColours(clTeam({ key: v.team, name })) : null;
+  const head = '<div class="b4card dark cl-clubhead"' + (cc ? ' style="--hc:' + cc.data + ';--hg:' + cc.glow + '"' : "") + '><div class="cl-chtop">' + clPatch({ key: v.team, name }, 60) + '<div class="cl-chname"><span class="cl-kick">' + clE(C.name) + '</span><h2>' + clE(name) + '</h2>' +
     (T && T.p ? '<p class="cl-when">' + T.p + ' played · ' + T.w + ' won, ' + T.d + ' drawn, ' + T.l + ' lost</p>' : "") + '</div>' + clFollowHTML(C.id, v.team) + '</div>' + strip + '</div>';
   const more = typeof mcClubMoreHTML === "function" ? mcClubMoreHTML(C, m, v.team, name, next) : '<div class="lgskel cl-skel-s"></div>';
   const story = next.length && typeof mcClubStoryHTML === "function" ? mcClubStoryHTML(C, m, next[0]) : "";
-  return b4Page({ title: name, ctx: C.name + (T ? " · " + ordinal(T.pos) : ""), back: "clBack()", cls: clTitleCls(name) + " cl-v3",
-    body: head + more + (next.length ? b4Sec("Next") + row(next[0], false) + story + next.slice(1, 5).map(x => row(x, false)).join("") : "") +
+  /* look/mls motion: the slim bar the header collapses into as the page scrolls (index.html, MOTION: moScroll) */
+  const mini = '<div class="cl-mini" aria-hidden="true"><button class="mc-miniback" onclick="clBack()" tabindex="-1" aria-label="Back">‹</button>' + clPatch({ key: v.team, name }, 28) +
+    '<b>' + clE(name) + '</b>' + (T && T.p ? '<span class="mc-mpill">' + ordinal(T.pos) + '</span>' : "") + '</div>';
+  return b4Page({ title: name, ctx: C.name + (T ? " · " + ordinal(T.pos) : ""), back: "clBack()", cls: clTitleCls(name) + " cl-v3 clclub", glow: cc ? [cc.glow, cc.glow] : null,
+    body: head + mini + more + (next.length ? b4Sec("Next") + row(next[0], false) + story + next.slice(1, 5).map(x => row(x, false)).join("") : "") +
       (played.length ? b4Sec("Results") + (v.allRes ? played : played.slice(0, 5)).map(x => row(x, true)).join("") +
         (!v.allRes && played.length > 5 ? '<button class="cl-more" onclick="clClubAll(\'allRes\')">All ' + played.length + ' results ›</button>' : "") : "") +
       (next.length > 5 ? b4Sec("Later") + (v.allFix ? next.slice(5) : next.slice(5, 10)).map(x => row(x, false)).join("") +
@@ -1618,8 +1708,9 @@ function clTickOn(){
 /* ---------- SHARING: the join line, the card picture, the standings picture ----------
    _plans/go-to-market.md, the share stream (2 Nov 2026). Kicktipp grew because organisers bring their
    group, so every share carries the way in: "Join my league <name>: <site>?join=CODE". The pictures
-   are drawn on a canvas in the house style (cream paper, the grass band, a slanted gold bar, the clubs
-   as their colours in two blocks, never a crest), 1080 x 1350 so WhatsApp shows them whole. The phone's
+   are drawn on a canvas, 1080 x 1350 so WhatsApp shows them whole: in the MLS look (look/mls, phase 3)
+   on the share frame in index.html, the clubs as their patches (the paper, the grass band, the gold
+   bar and the colour blocks were the house style before it). The phone's
    share sheet gets the PNG with the words when it takes files; otherwise the PNG is saved and the
    words copied. Glory only, never a gambling word (pl-share-test.js). */
 const CL_C = { paper: "#efe4c8", cream: "#F8F1DD", grass: "#123D24", deep: "#0a1f13", card: "#14422A", edge: "#0b2416",
@@ -1647,147 +1738,103 @@ function clJoinLine(id){
   const l = clShareLeague(id);
   return l ? "Join my league " + clStr(l.name) + ": " + clJoinURL(l.code) : "Play along: " + clSite();
 }
-/* ---- the canvas ---- */
-const clFont = (w, px, italic, lora) => (italic ? "italic " : "") + w + " " + px + "px " + (lora ? "'Lora', Georgia, serif" : "'Barlow Semi Condensed', sans-serif");
+/* ---- the canvas ----
+   The MLS look (look/mls, phase 3): the two pictures are drawn on the share frame in index.html (shareFrame, the logo,
+   the title, sharePal's colours read from the tokens; see THE SHARE PICTURES there): the page's dark with your club's
+   glow, the round or the league as the title, the matches as MLS's match rows (each club's patch through crestURL, or
+   its two colours where there is no patch), the table as MLS's standings rows, and the way in on a white slab, MLS's
+   primary button, its words as they were. CL_C is the old paper palette, kept for mc.js's fallback kit */
 function clCanvas(){
   try{ const c = document.createElement("canvas"); c.width = CL_W; c.height = CL_H; const x = c.getContext("2d"); return x ? { c, x } : null; }catch(e){ return null; }
 }
-/* a canvas doesn't wait for a @font-face: ask for the three faces the pictures use, a moment at most */
+/* a canvas doesn't wait for a @font-face: ask for the faces the pictures use, a moment at most */
 async function clFontsReady(){
   try{
+    if(typeof shareReady === "function") return await shareReady();
     if(typeof document === "undefined" || !document.fonts) return;
-    const want = ["italic 900 40px 'Barlow Semi Condensed'", "700 30px 'Barlow Semi Condensed'", "italic 400 30px 'Lora'"];
-    const load = document.fonts.load ? Promise.all(want.map(f => document.fonts.load(f))) : document.fonts.ready;
-    await Promise.race([load, new Promise(r => setTimeout(r, 1500))]);
+    await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);
   }catch(e){}
 }
 const clBlob = c => new Promise(r => { try{ c.toBlob(b => r(b || null), "image/png"); }catch(e){ r(null); } });
-/* text that fits: the size comes down until it does */
-function clFitText(x, text, maxW, w, px, italic, lora, min){
-  let size = px;
-  for(; size > (min || 18); size -= 2){ x.font = clFont(w, size, italic, lora); if(x.measureText(text).width <= maxW) break; }
-  x.font = clFont(w, size, italic, lora);
-  return size;
+/* text that fits: the size comes down until it does (Archivo; wide for a title or a number) */
+function clFitText(x, text, maxW, w, px, wide, min){ return shareFit(x, text, maxW, w, px, wide, min); }
+/* a club's patch for a picture (crestURL, as clPatch draws it on the page), or null */
+function clPatchSrc(t, px){
+  try{
+    const T = clTeam(t), ident = T.own || (T.slug ? null : { name: T.name, code: T.code, c1: "#5a6470", c2: "#ffffff", p: "plain" });
+    return ident ? crestURL(T.slug || "pl|" + T.key, "patch", px, ident) : null;
+  }catch(e){ return null; }
 }
-/* letter-spaced caps, drawn a letter at a time (letterSpacing isn't everywhere yet) */
-function clSpaced(x, text, cx, y, gap, align){
-  const t = clStr(text).toUpperCase(), ws = [...t].map(ch => x.measureText(ch).width), total = ws.reduce((a, b) => a + b, 0) + gap * (t.length - 1);
-  let at = align === "left" ? cx : align === "right" ? cx - total : cx - total / 2;
-  const keep = x.textAlign; x.textAlign = "left";
-  [...t].forEach((ch, i) => { x.fillText(ch, at, y); at += ws[i] + gap; });
-  x.textAlign = keep;
-}
-function clRound(x, l, t, w, h, r){
-  x.beginPath(); x.moveTo(l + r, t); x.lineTo(l + w - r, t); x.quadraticCurveTo(l + w, t, l + w, t + r); x.lineTo(l + w, t + h - r);
-  x.quadraticCurveTo(l + w, t + h, l + w - r, t + h); x.lineTo(l + r, t + h); x.quadraticCurveTo(l, t + h, l, t + h - r); x.lineTo(l, t + r); x.quadraticCurveTo(l, t, l + r, t); x.closePath();
-}
-/* the paper with its faint 115-degree stripes, and the grass band with a slanted foot: the house's top band */
-function clPaper(x, bandH){
-  x.fillStyle = CL_C.paper; x.fillRect(0, 0, CL_W, CL_H);
-  x.save(); x.globalAlpha = .05; x.fillStyle = CL_C.grass;
-  for(let i = -CL_H; i < CL_W + CL_H; i += 34){ x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 10, 0); x.lineTo(i + 10 - CL_H * .47, CL_H); x.lineTo(i - CL_H * .47, CL_H); x.closePath(); x.fill(); }
-  x.restore();
-  x.save();
-  x.beginPath(); x.moveTo(0, 0); x.lineTo(CL_W, 0); x.lineTo(CL_W, bandH); x.lineTo(0, bandH - 46); x.closePath(); x.clip();
-  const g = x.createLinearGradient(0, 0, 0, bandH); g.addColorStop(0, CL_C.deep); g.addColorStop(1, CL_C.grass);
-  x.fillStyle = g; x.fillRect(0, 0, CL_W, bandH);
-  x.globalAlpha = .07; x.fillStyle = CL_C.white;                                   /* the mowing stripes */
-  for(let i = -bandH; i < CL_W + bandH; i += 180){ x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 90, 0); x.lineTo(i + 90 - bandH * .6, bandH); x.lineTo(i - bandH * .6, bandH); x.closePath(); x.fill(); }
-  x.globalAlpha = .45; const d = x.createLinearGradient(0, 0, 0, bandH * .6); d.addColorStop(0, CL_C.deep); d.addColorStop(1, "rgba(10,31,19,0)");
-  x.fillStyle = d; x.fillRect(0, 0, CL_W, bandH);
-  x.restore();
-}
-/* the slanted gold bar with letter-spaced caps in it */
-function clGoldBar(x, cx, y, text, h){
-  x.font = clFont(700, Math.round(h * .5), false);
-  const w = x.measureText(clStr(text).toUpperCase()).width + Math.round(h * .5) * .12 * text.length + h * 1.3, l = cx - w / 2, k = h * .25;
-  x.fillStyle = CL_C.gold; x.beginPath(); x.moveTo(l + k, y); x.lineTo(l + w, y); x.lineTo(l + w - k, y + h); x.lineTo(l, y + h); x.closePath(); x.fill();
-  x.fillStyle = CL_C.goldInk; x.textBaseline = "middle";
-  clSpaced(x, text, cx, y + h / 2 + 1, Math.round(h * .5) * .12, "center");
-  x.textBaseline = "alphabetic";
-}
-/* the band's head: BALL . CALL IT over the title */
-function clBandHead(x, kicker, title, titleMax){
-  x.textAlign = "center"; x.fillStyle = CL_C.gold1; x.font = clFont(700, 30, false);
-  clSpaced(x, kicker, CL_W / 2, 96, 8, "center");
-  x.fillStyle = CL_C.cream; x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 0; x.shadowOffsetY = 6;
-  clFitText(x, title, CL_W - 120, 900, titleMax || 112, true, false, 48);
-  x.fillText(title, CL_W / 2, 214);
-  x.shadowColor = "transparent"; x.shadowOffsetY = 0;
-}
-/* a club as its colours: two blocks, the first kit colour and the second (cream on sage for a club BALL has no colours for) */
-function clColourBlock(x, t, l, top, w, h){
-  const T = clTeam(t), o = T.own || null, c1 = clStr(o && o.c1) || CL_C.sage, c2 = clStr(o && o.c2) || CL_C.cream;
-  x.save(); clRound(x, l, top, w, h, 7); x.clip();
+/* a club on a picture: its patch, h tall, centred on cx; else its colours as two blocks, the first kit colour and the
+   second (the page's raised grey and its grey for a club BALL has no colours for) */
+function clColourBlock(x, t, cx, cy, h, P){
+  const im = typeof shareImg === "function" ? shareImg(clPatchSrc(t, 168)) : null;
+  if(im){ const w = h * im.naturalWidth / im.naturalHeight; x.drawImage(im, cx - w / 2, cy - h / 2, w, h); return; }
+  const T = clTeam(t), o = T.own || null, c1 = clStr(o && o.c1) || P.raised, c2 = clStr(o && o.c2) || P.dim, w = Math.round(h * .8), l = cx - w / 2, top = cy - h / 2;
+  x.save(); shareRound(x, l, top, w, h, 8); x.clip();
   x.fillStyle = c1; x.fillRect(l, top, w, h);
   x.fillStyle = c2; x.fillRect(l + w * .62, top, w * .38, h);
   x.restore();
-  x.strokeStyle = "rgba(11,36,22,.35)"; x.lineWidth = 2; clRound(x, l, top, w, h, 7); x.stroke();
+  x.strokeStyle = "rgba(255,255,255,.2)"; x.lineWidth = 2; shareRound(x, l, top, w, h, 8); x.stroke();
 }
-/* the foot: the gold slab with the way in */
-function clJoinSlab(x, top, league){
-  const l = clShareLeague(league && league.id), h = 150, pad = 60;
-  x.fillStyle = CL_C.goldSh; clRound(x, pad, top + 8, CL_W - pad * 2, h, 18); x.fill();
-  const g = x.createLinearGradient(0, top, 0, top + h); g.addColorStop(0, CL_C.gold2); g.addColorStop(1, CL_C.goldDeep);
-  x.fillStyle = g; clRound(x, pad, top, CL_W - pad * 2, h, 18); x.fill();
-  x.fillStyle = CL_C.goldInk; x.textAlign = "center";
-  if(l){
-    x.font = clFont(700, 28, false); clSpaced(x, "Join my league · " + l.name, CL_W / 2, top + 52, 3, "center");
-    clFitText(x, clSiteShort() + "?join=" + l.code, CL_W - pad * 2 - 60, 900, 54, true, false, 30);
-    x.fillText(clSiteShort() + "?join=" + l.code, CL_W / 2, top + 112);
-  } else {
-    x.font = clFont(700, 28, false); clSpaced(x, "Play along", CL_W / 2, top + 52, 4, "center");
-    clFitText(x, clSiteShort(), CL_W - pad * 2 - 60, 900, 54, true, false, 30);
-    x.fillText(clSiteShort(), CL_W / 2, top + 112);
-  }
+/* the foot: the way in on a white slab, MLS's primary button, black on white */
+function clJoinSlab(x, top, league, P){
+  const l = clShareLeague(league && league.id), h = 150, pad = 56;
+  x.fillStyle = P.ink; shareRound(x, pad, top, CL_W - pad * 2, h, 44); x.fill();
+  x.fillStyle = P.accInk; x.textAlign = "center";
+  const say = l ? "Join my league · " + l.name : "Play along", url = l ? clSiteShort() + "?join=" + l.code : clSiteShort();
+  clFitText(x, say, CL_W - pad * 2 - 80, 600, 30, false, 20); x.fillText(say, CL_W / 2, top + 54);
+  clFitText(x, url, CL_W - pad * 2 - 80, 800, 50, true, 28); x.fillText(url, CL_W / 2, top + 112);
   return top + h;
 }
 /* THE CARD PICTURE: the round's matches, the kick-offs, the way in */
 function clCardCanvas(cardId, leagueId){
   const k = CL.card[cardId], cv = clCanvas();
   if(!k || !cv) return null;
-  const { c, x } = cv, F = clF(cardId), lg = clShareLeague(leagueId), bandH = 330;
-  clPaper(x, bandH);
-  clBandHead(x, "BALL · Call It", clStr(k.card.label), 118);
-  clGoldBar(x, CL_W / 2, 248, clSeriesName(k.card.series, k.card.series_name), 46);
+  const { c, x } = cv, F = clF(cardId), lg = clShareLeague(leagueId), P = sharePal();
+  shareFrame(x, CL_W, CL_H, P);
+  shareHead(x, CL_W, P, "Call It");
+  shareTitle(x, CL_W, P, 262, clStr(k.card.label), clSeriesName(k.card.series, k.card.series_name));
   /* the matches: a row each, the kick-off on the left; up to 18 (the Champions League's league stage). A league's own card
      holds up to 40 (and its week may have had more than 40: k.card.more): the picture says "and N more" under the rows,
      on a line of its own that the rows leave room for */
   const rows = F.slice(0, 18), extra = F.length - rows.length + Math.max(0, (k.card && k.card.more) | 0);
-  const top0 = bandH + 40, footTop = CL_H - 60 - 150 - 30, avail = footTop - top0 - 70 - (extra ? 30 : 0);
-  const rh = Math.min(84, Math.floor(avail / Math.max(1, rows.length))), fsMax = Math.max(22, Math.min(40, Math.round(rh * .46)));
-  /* the grid: the kick-off | the home side, right-aligned to its colours | v | the away side's colours, its name */
-  const bw = Math.round(rh * .5), bh = Math.round(rh * .62), hx = 470, ax = CL_W - 470, nameW = hx - bw - 14 - 196;
+  const top0 = 380, footTop = CL_H - 60 - 150 - 30, avail = footTop - top0 - 110 - (extra ? 40 : 0);
+  const rh = Math.min(84, Math.floor(avail / Math.max(1, rows.length))), fsMax = Math.max(22, Math.min(36, Math.round(rh * .42)));
+  /* the grid: the kick-off | the home side, right-aligned to its patch | v (or the score in its box) | the away side's patch, its name */
+  const bh = Math.round(rh * .66), hx = 452, ax = CL_W - 452, nameW = hx - bh * .5 - 18 - 210;
   /* one size for every name on the card, the one the longest name fits at */
   const names = rows.flatMap(f => [clTeam(f.home).name, clTeam(f.away).name]);
-  const fs = names.reduce((m, nm) => Math.min(m, clFitText(x, nm, nameW, 900, fsMax, true, false, 18)), fsMax);
+  const fs = names.reduce((m, nm) => Math.min(m, clFitText(x, nm, nameW, 700, fsMax, false, 18)), fsMax);
+  shareCard(x, P, 56, top0 - 16, CL_W - 112, rows.length * rh + 32);
   x.textBaseline = "middle";
   rows.forEach((f, i) => {
     const y = top0 + i * rh + rh / 2, H = clTeam(f.home), A = clTeam(f.away);
-    if(i % 2 === 0){ x.fillStyle = "rgba(18,61,36,.05)"; x.fillRect(50, y - rh / 2, CL_W - 100, rh); }
-    x.textAlign = "left"; x.fillStyle = CL_C.dim; x.font = clFont(700, Math.round(fsMax * .6), false);
+    if(i){ x.fillStyle = P.line; x.fillRect(88, y - rh / 2 - 1, CL_W - 176, 2); }
+    /* the top match: its row a quiet white tint, and "Top match" under its kick-off */
+    if(f.top){ x.fillStyle = shareRGBA(P.ink, .06); x.fillRect(56, y - rh / 2 + 1, CL_W - 112, rh - 2); }
+    const tf = Math.round(fsMax * .7), tl = f.top ? Math.max(14, Math.round(tf * .72)) : 0;
+    x.textAlign = "left"; x.fillStyle = P.dim; shareFont(x, 500, tf, false);
     const done = !!f.ft && (f.status === "finished" || f.status === "awarded");
-    x.fillText((done ? "FT" : clDay(f.ko)).toUpperCase(), 64, y);
-    clColourBlock(x, f.home, hx - bw, y - bh / 2, bw, bh);
-    clColourBlock(x, f.away, ax, y - bh / 2, bw, bh);
-    x.fillStyle = CL_C.edge; x.font = clFont(900, fs, true, false);
-    x.textAlign = "right"; x.fillText(H.name, hx - bw - 14, y);
-    x.textAlign = "left"; x.fillText(A.name, ax + bw + 14, y);
+    x.fillText(done ? "FT" : clDay(f.ko), 92, f.top ? y - tl * .62 : y);
+    if(f.top){ x.fillStyle = P.ink; shareFont(x, 600, tl, false); x.fillText("Top match", 92, y + tf * .62); }
+    clColourBlock(x, f.home, hx - bh * .4, y, bh, P);
+    clColourBlock(x, f.away, ax + bh * .4, y, bh, P);
+    x.fillStyle = P.ink; shareFont(x, 700, fs, false);
+    x.textAlign = "right"; x.fillText(H.name, hx - bh * .9 - 14, y);
+    x.textAlign = "left"; x.fillText(A.name, ax + bh * .9 + 14, y);
     x.textAlign = "center";
-    const mid = done ? f.ft[0] + " – " + f.ft[1] : "v";
-    x.fillStyle = done ? CL_C.edge : CL_C.dim; x.font = clFont(done ? 900 : 600, done ? fs : Math.round(fsMax * .8), done, false);
-    x.fillText(mid, CL_W / 2, y);
-    if(f.top){
-      const th = Math.max(16, Math.round(rh * .2));
-      x.fillStyle = CL_C.gold; clRound(x, CL_W / 2 - 54, y + rh * .22, 108, th, 4); x.fill();
-      x.fillStyle = CL_C.goldInk; x.font = clFont(700, Math.max(11, Math.round(rh * .14)), false); clSpaced(x, "Top match", CL_W / 2, y + rh * .22 + th / 2 + 1, 1.5, "center");
-    }
+    if(done){
+      const mid = f.ft[0] + " – " + f.ft[1]; shareFont(x, 800, Math.round(fs * 1.05), true);
+      const bw = x.measureText(mid).width + 28; x.fillStyle = P.raised; shareRound(x, CL_W / 2 - bw / 2, y - fs * .8, bw, fs * 1.6, 12); x.fill();
+      x.fillStyle = P.ink; x.fillText(mid, CL_W / 2, y + 1);
+    } else { x.fillStyle = P.dim; shareFont(x, 600, Math.round(fs * .9), false); x.fillText("v", CL_W / 2, y); }
   });
-  if(extra){ x.fillStyle = CL_C.dim; x.textAlign = "center"; x.font = clFont(700, 26, false); x.fillText("and " + extra + " more", CL_W / 2, top0 + rows.length * rh + 26); }
+  if(extra){ x.fillStyle = P.dim; x.textAlign = "center"; shareFont(x, 600, 26, false); x.fillText("and " + extra + " more", CL_W / 2, top0 + rows.length * rh + 52); }
   x.textBaseline = "alphabetic";
-  x.fillStyle = CL_C.dim; x.textAlign = "center"; x.font = clFont(400, 30, true, true);
-  x.fillText("Call the scores. Beat your mates. All season.", CL_W / 2, Math.min(footTop - 24, top0 + rows.length * rh + (extra ? 80 : 54)));
-  clJoinSlab(x, footTop + 10, lg);
+  x.fillStyle = P.dim; x.textAlign = "center"; shareFont(x, 400, 32, false);
+  x.fillText("Call the scores. Beat your mates. All season.", CL_W / 2, Math.min(footTop - 20, top0 + rows.length * rh + (extra ? 108 : 78)));
+  clJoinSlab(x, footTop + 10, lg, P);
   return c;
 }
 /* the label of the card a league's table was last scored on: the card itself when it is here, else from its number */
@@ -1807,51 +1854,54 @@ function clTri(x, cx, cy, s, up, col){
   else { x.moveTo(cx, cy + s); x.lineTo(cx + s, cy - s * .8); x.lineTo(cx - s, cy - s * .8); }
   x.closePath(); x.fill();
 }
-/* THE STANDINGS PICTURE: the league after the card just scored, the top ten (and you), the movers, the way in */
+/* THE STANDINGS PICTURE: the league after the card just scored, the top ten (and you), the movers, the way in. MLS's
+   standings: the place in the grey, a mover's triangle (up MLS's green, down the grey: red is never for losing
+   ground), the name, the last round's points in the grey and the points bold; your row a quiet white tint with a
+   white mark, as the table on the page has it */
 function clTableCanvas(leagueId){
   const t = CL.table[leagueId], cv = clCanvas();
   if(!t || !cv) return null;
-  const { c, x } = cv, L = t.league, rows = (t.rows || []).slice(), lg = clShareLeague(leagueId), bandH = 330;
+  const { c, x } = cv, L = t.league, rows = (t.rows || []).slice(), lg = clShareLeague(leagueId), P = sharePal();
   const mine = (CL.leagues || []).find(l => l.id === leagueId), ser = CL_SERIES.find(s => s.id === L.series);
   const seriesName = clStr((mine && mine.series_name) || (ser && ser.name) || L.series);
   const after = clSeqLabel(L.series, t.last_seq);
-  clPaper(x, bandH);
-  clBandHead(x, "BALL · Call It", clStr(L.name), 104);
-  clGoldBar(x, CL_W / 2, 248, seriesName + (after ? " · after " + after : ""), 46);
+  shareFrame(x, CL_W, CL_H, P);
+  shareHead(x, CL_W, P, "Call It");
+  shareTitle(x, CL_W, P, 262, clStr(L.name), seriesName + (after ? " · after " + after : ""));
   const me = rows.find(r => r.me), top = rows.slice(0, 10), extra = me && !top.includes(me) ? [me] : [];
-  const top0 = bandH + 44, footTop = CL_H - 60 - 150 - 30, n = top.length + extra.length + (extra.length ? .5 : 0);
-  const rh = Math.min(74, Math.floor((footTop - top0 - 60) / Math.max(1, n)));
+  const top0 = 420, footTop = CL_H - 60 - 150 - 30, n = top.length + extra.length + (extra.length ? .5 : 0);
+  const rh = Math.min(74, Math.floor((footTop - top0 - 70) / Math.max(1, n)));
   x.textBaseline = "middle";
   const draw = (r, i, y) => {
-    if(r.me){ x.fillStyle = "rgba(233,184,76,.28)"; clRound(x, 50, y - rh / 2 + 2, CL_W - 100, rh - 4, 12); x.fill(); }
-    else if(i % 2 === 0){ x.fillStyle = "rgba(18,61,36,.05)"; x.fillRect(50, y - rh / 2, CL_W - 100, rh); }
-    x.fillStyle = CL_C.edge; x.textAlign = "right"; x.font = clFont(900, Math.round(rh * .5), true); x.fillText(String(r.pos), 128, y);
-    if(r.prev != null && r.prev !== r.pos) clTri(x, 164, y, 11, r.prev > r.pos, r.prev > r.pos ? CL_C.up : CL_C.dim);   // down in the dim ink: red is never for losing ground
-    else { x.fillStyle = CL_C.dim; x.textAlign = "center"; x.font = clFont(700, 20, false); x.fillText(r.prev == null ? "·" : "=", 164, y); }
+    if(r.me){ x.fillStyle = shareRGBA(P.ink, .08); x.fillRect(56, y - rh / 2, CL_W - 112, rh); x.fillStyle = P.ink; x.fillRect(56, y - rh / 2, 6, rh); }
+    else if(i){ x.fillStyle = P.line; x.fillRect(56, y - rh / 2 - 1, CL_W - 112, 2); }
+    x.fillStyle = P.dim; x.textAlign = "right"; shareFont(x, 400, Math.round(rh * .44), false); x.fillText(String(r.pos), 128, y);
+    if(r.prev != null && r.prev !== r.pos) clTri(x, 164, y, 11, r.prev > r.pos, r.prev > r.pos ? P.pos : P.dim);   // down in the grey: red is never for losing ground
+    else { x.fillStyle = P.dim; x.textAlign = "center"; shareFont(x, 600, 22, false); x.fillText(r.prev == null ? "·" : "=", 164, y); }
     const nm = clStr(r.display_name) + (r.me ? "  (you)" : "");
-    x.fillStyle = CL_C.edge; x.textAlign = "left"; clFitText(x, nm, CL_W - 200 - 330, 900, Math.round(rh * .5), true, false, 22);
+    x.fillStyle = P.ink; x.textAlign = "left"; clFitText(x, nm, CL_W - 200 - 330, 700, Math.round(rh * .46), false, 22);
     x.fillText(nm, 200, y);
-    x.textAlign = "right"; x.fillStyle = CL_C.dim; x.font = clFont(700, Math.round(rh * .34), false); x.fillText(r.last == null ? "" : "+" + r.last, CL_W - 190, y);
-    x.fillStyle = CL_C.edge; x.font = clFont(900, Math.round(rh * .56), true); x.fillText(String(r.pts), CL_W - 64, y);
+    x.textAlign = "right"; x.fillStyle = P.dim; shareFont(x, 400, Math.round(rh * .36), false); x.fillText(r.last == null ? "" : "+" + r.last, CL_W - 190, y);
+    x.fillStyle = P.ink; shareFont(x, 800, Math.round(rh * .5), true); x.fillText(String(r.pts), CL_W - 72, y);
   };
-  x.fillStyle = CL_C.dim; x.textAlign = "right"; x.font = clFont(700, 20, false);
-  clSpaced(x, "Last", CL_W - 190, top0 - 14, 2, "right"); clSpaced(x, "Pts", CL_W - 64, top0 - 14, 2, "right");
+  x.fillStyle = P.dim; x.textAlign = "right"; shareFont(x, 400, 26, false);
+  x.fillText("Last", CL_W - 190, top0 - 20); x.fillText("Pts", CL_W - 72, top0 - 20);
   top.forEach((r, i) => draw(r, i, top0 + 10 + i * rh + rh / 2));
   if(extra.length){
     const gy = top0 + 10 + top.length * rh + rh * .25;
-    x.fillStyle = CL_C.dim; [-24, 0, 24].forEach(d => { x.beginPath(); x.arc(CL_W / 2 + d, gy, 3.5, 0, Math.PI * 2); x.fill(); });
+    x.fillStyle = P.dim; [-24, 0, 24].forEach(d => { x.beginPath(); x.arc(CL_W / 2 + d, gy, 3.5, 0, Math.PI * 2); x.fill(); });
     draw(me, top.length, top0 + 10 + (top.length + .5) * rh + rh / 2);
   }
   x.textBaseline = "alphabetic";
   const line = rows.length < 2 ? "Just one so far. The table fills up as your mates join." :
     me && me.pos === 1 ? "Top of the table. Someone come and take it." : me && me.prev != null && me.prev > me.pos ? "Up " + (me.prev - me.pos) + " this round." : rows.length + " players. Every match moves it.";
-  x.fillStyle = CL_C.dim; x.textAlign = "center"; x.font = clFont(400, 30, true, true);
-  x.fillText(line, CL_W / 2, Math.min(footTop - 24, top0 + 10 + (top.length + (extra.length ? 1.5 : 0)) * rh + 56));
-  clJoinSlab(x, footTop + 10, lg);
+  x.fillStyle = P.dim; x.textAlign = "center"; shareFont(x, 400, 32, false);
+  x.fillText(line, CL_W / 2, Math.min(footTop - 24, top0 + 10 + (top.length + (extra.length ? 1.5 : 0)) * rh + 60));
+  clJoinSlab(x, footTop + 10, lg, P);
   return c;
 }
-async function clCardImage(cardId, leagueId){ await clFontsReady(); const c = clCardCanvas(cardId, leagueId); return c ? clBlob(c) : null; }
-async function clTableImage(leagueId){ await clFontsReady(); const c = clTableCanvas(leagueId); return c ? clBlob(c) : null; }
+async function clCardImage(cardId, leagueId){ await clFontsReady(); const c = await shareDraw(() => clCardCanvas(cardId, leagueId)); return c ? clBlob(c) : null; }
+async function clTableImage(leagueId){ await clFontsReady(); const c = await shareDraw(() => clTableCanvas(leagueId)); return c ? clBlob(c) : null; }
 /* ---- the words that go with a picture ---- */
 function clCardText(cardId, leagueId){
   const k = CL.card[cardId], F = k ? clF(cardId) : [], first = F.filter(clOpen).map(f => f.ko).sort((a, b) => a - b)[0];
@@ -2188,7 +2238,9 @@ function mchRowHTML(id, x, F){
   const w = done ? (x.ft[0] > x.ft[1] ? " wh" : x.ft[0] < x.ft[1] ? " wa" : "") : "";
   const say = H.name + " v " + A.name + (done ? ", full time " + x.ft[0] + "–" + x.ft[1] : x.st === "live" || x.st === "paused" ? ", live"
     : x.st === "postponed" ? ", postponed" : ", " + clTime(x.ko)) + (mine ? ", your club" : "");
-  return '<button class="mch-row' + (mine ? " mine" : "") + (done ? " done" : "") + w + '" onclick="clMatchGo(\'' + id + '\',\'' + clE(x.id) + '\')" aria-label="' + clE(say) + '">' +
+  const cc = clPair(H, A);   /* look/mls: MLS's match card, the home colour at the left edge and the away colour at the right */
+  return '<button class="mch-row' + (mine ? " mine" : "") + (done ? " done" : "") + w + '" onclick="clMatchGo(\'' + id + '\',\'' + clE(x.id) + '\')" aria-label="' + clE(say) + '"' +
+    ' style="--hc:' + cc[0].data + ';--ac:' + cc[1].data + '">' +
     '<span class="h"><span class="n">' + clE(H.name) + '</span>' + clPatch(x.h, 24) + '</span>' +
     '<span class="c">' + mchCell(x) + '</span>' +
     '<span class="a">' + clPatch(x.a, 24) + '<span class="n">' + clE(A.name) + '</span></span></button>';
@@ -2208,9 +2260,10 @@ function mchEmptyDay(H, have){
 }
 function mchMatches(){
   const H = mchV(), ids = mchShown(), F = mcFollow(), err = CL.mcHubErr || {};
-  if(!ids.length) return mchNoPins();
+  /* look/mls: the day and the pinned competitions are one strip of chips, MLS's fixture strip, scrolling sideways */
+  if(!ids.length) return '<div class="mch-strip">' + mchChipsHTML() + '</div>' + mchNoPins();
   const got = ids.map(id => [id, mchNeed(id)]), have = got.filter(e => e[1]);
-  const nav = mchDaysHTML(H);
+  const nav = '<div class="mch-strip">' + mchDaysHTML(H) + mchChipsHTML() + '</div>';
   if(!have.length) return nav + (got.every(e => err[e[0]]) ? mchOffline() : '<div class="lgskel mch-skel"></div>');
   if(have.length === got.length) mchStripSave();
   const from = mchDay0(H.d), to = mchDay0(H.d + 1);
@@ -2228,15 +2281,16 @@ function mchMatches(){
 /* ---- Tables: a compact card per pinned competition, then all of them ---- */
 /* the last five as dots: won, drawn, and lost as an open ring (red is for live, never for losing) */
 const mchForm = f => '<span class="mch-form" role="img" aria-label="Form: ' + f.join(" ") + '">' + f.map(r => '<i class="' + r.toLowerCase() + '"></i>').join("") + '</span>';
+/* a club's row on the compact table (look/mls round 3: stdHTML's row): the place, the patch, the name with the last
+   five under it (a glance, as before), Pts, P and GD, and the season's sparkline when the charts are here; the
+   followed club the quiet white lift */
 function mchTRow(id, m, t, F, spark){
-  const gd = t.gf - t.ga, mine = !!F && F.comp === id && F.key === t.key;
+  const gd = t.gf - t.ga, mine = !!F && F.comp === id && F.key === t.key, z = clZoneOf(id, t.pos, m.table.length);
   let sp = "";
   if(spark){ try{ sp = clStr(mcCharts.sparkline(m, t.key)); }catch(e){ sp = ""; } }
-  return '<button class="mch-trow' + (mine ? " mine" : "") + '" onclick="clClubGo(\'' + id + '\',\'' + clE(t.key) + '\')">' +
-    '<span class="pos">' + t.pos + '</span>' + clPatch({ key: t.key, name: t.name }, 22) +
-    '<span class="nm"><b>' + clE(clTeam(t).name) + '</b>' + (t.form.length ? mchForm(t.form) : "") + '</span>' +
-    (spark ? '<span class="sp" aria-hidden="true">' + sp + '</span>' : "") +
-    '<span>' + t.p + '</span><span>' + (gd > 0 ? "+" : "") + gd + '</span><span class="pts">' + t.pts + '</span></button>';
+  return { pos: t.pos, crest: clPatch({ key: t.key, name: t.name }, 34), name: clE(clTeam(t).name), me: mine, cls: "mch-srow" + (mine ? " mine" : ""), zone: z ? z.k : "",
+    go: "clClubGo('" + id + "','" + clE(t.key) + "')", say: clE(clTeam(t).name) + ", " + ordinal(t.pos) + ", " + clPts(t.pts) + (mine ? ", the club you follow" : ""),
+    sub: t.form.length ? mchForm(t.form) : "", vals: { pts: t.pts, p: t.p, gd: (gd > 0 ? "+" : "") + gd, sp } };
 }
 function mchTableCard(id, m, F){
   const C = mchComp(id), err = (CL.mcHubErr || {})[id];
@@ -2252,10 +2306,13 @@ function mchTableCard(id, m, F){
   if(!m) body = err ? '<p class="mch-tempty">Not available right now. <button class="mch-retry" onclick="mchRetry()">Try again</button></p>' : '<div class="lgskel mch-skel sm"></div>';
   else if(!m.table.length) body = '<p class="mch-tempty">' + (m.rows.length ? "The table starts with the league stage." : "The fixtures arrive with the next sync.") + '</p>';
   else {
-    const T = m.table, top = T.slice(0, 5), me = F && F.comp === id ? T.find(t => t.key === F.key) : null;
-    body = '<div class="mch-trow hd" aria-hidden="true"><span>#</span><span></span><span>Club</span>' + (spark ? '<span></span>' : "") + '<span>P</span><span>GD</span><span>Pts</span></div>' +
-      top.map(t => mchTRow(id, m, t, F, spark)).join("") +
-      (me && !top.includes(me) ? '<div class="mch-gap" aria-hidden="true">···</div>' + mchTRow(id, m, me, F, spark) : "");
+    const T = m.table, top = T.slice(0, 5), me = F && F.comp === id ? T.find(t => t.key === F.key) : null, Z = {};
+    const rows = top.map(t => mchTRow(id, m, t, F, spark));
+    /* the followed club below the top five: a gap (a quiet "···" row), then its row */
+    if(me && !top.includes(me)) rows.push({ gap: true }, mchTRow(id, m, me, F, spark));
+    rows.forEach(r => { const z = r.zone && clZoneOf(id, r.pos, T.length); if(z && !Z[z.k]) Z[z.k] = { label: z.label, c: CL_ZCOL[z.k] || "top", s: CL_ZSTR[z.k] || 1 }; });
+    body = stdHTML({ label: C.name + ", the top of the table", key: "mch:" + id, cls: "mch-std", head: "Club", pin: "crest", nameW: 124, zones: Z, rows,
+      cols: [{ k: "pts", h: "Pts", b: true, w: 50, a: "points" }, { k: "p", h: "P", w: 42 }, { k: "gd", h: "GD", w: 50 }].concat(spark ? [{ k: "sp", h: "Season", w: 100 }] : []) });
   }
   return '<section class="mch-tcard' + (spark ? " spark" : "") + (fold ? " folded" : "") + '">' + head + (fold ? "" : body) + '</section>';
 }

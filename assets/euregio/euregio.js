@@ -79,15 +79,15 @@ const EZ_STOPS = [
   { id: "for", slug: "fortuna-sittard", city: "Sittard", ground: "Fortuna Sittard Stadion", lat: 50.9975, lon: 5.8553 },
   { id: "gnk", slug: "genk", city: "Genk", ground: "Cegeka Arena", lat: 51.0047, lon: 5.5333 },
   { id: "stv", slug: "sint-truidense", city: "Sint-Truiden", ground: "Stayen", lat: 50.8136, lon: 5.1650 },
-  { id: "rod", slug: "roda-jc", city: "Kerkrade", ground: "Parkstad Limburg Stadion", lat: 50.8561, lon: 6.0069, lab: "t", dx: -5, dy: -5 },
+  { id: "rod", slug: "roda-jc", city: "Kerkrade", ground: "Parkstad Limburg Stadion", lat: 50.8561, lon: 6.0069, lab: "t", dx: -9, dy: -9 },
   { id: "sta", slug: "standard-liege", city: "Liège", ground: "Sclessin", lat: 50.6100, lon: 5.5436 },
   { id: "lom", slug: "lommel", city: "Lommel", ground: "Soevereinstadion", lat: 51.2067, lon: 5.3100 },
-  { id: "ale", slug: "alemannia-aachen", city: "Aachen", ground: "Tivoli", lat: 50.7936, lon: 6.0969, dx: 3, dy: 1 },
+  { id: "ale", slug: "alemannia-aachen", city: "Aachen", ground: "Tivoli", lat: 50.7936, lon: 6.0969, dx: 16, dy: 14 },
   { id: "vvv", slug: "vvv-venlo", city: "Venlo", ground: "Covebo Stadion De Koel", lat: 51.3644, lon: 6.1683 },
-  { id: "bmg", slug: "borussia-monchengladbach", city: "Mönchengladbach", ground: "Borussia-Park", lat: 51.1746, lon: 6.3855 },
+  { id: "bmg", slug: "borussia-monchengladbach", city: "Mönchengladbach", short: "Gladbach", ground: "Borussia-Park", lat: 51.1746, lon: 6.3855 },
   { id: "f95", slug: "fortuna-dusseldorf", city: "Düsseldorf", ground: "Merkur Spiel-Arena", lat: 51.2616, lon: 6.7331 },
   { id: "koe", slug: "koln", city: "Cologne", ground: "RheinEnergieStadion", lat: 50.9335, lon: 6.8750 },
-  { id: "b04", slug: "bayer-leverkusen", city: "Leverkusen", ground: "BayArena", lat: 51.0383, lon: 7.0023 }];
+  { id: "b04", slug: "bayer-leverkusen", city: "Leverkusen", ground: "BayArena", lat: 51.0383, lon: 7.0023, lab: "t", dx: 6, dy: -4 }];
 const EZ_FINAL = { id: "final", city: "Three-Country Point", ground: "Three-Country Point", lat: 50.7548, lon: 6.0208, dx: -14, dy: 22 };
 /* THE ROADS RUN BOTH WAYS. A third entry bends a road the other way, so it doesn't lie across a label. EZ_LAST is the walk to the final, drawn but opened by ezStates */
 const EZ_ROADS = [["mvv", "for"], ["mvv", "gnk"], ["mvv", "stv", 1], ["mvv", "sta"], ["for", "rod"], ["gnk", "lom"], ["rod", "ale"], ["for", "vvv"], ["vvv", "bmg"], ["ale", "bmg"],
@@ -128,6 +128,10 @@ function ezPatch(slug, w, cls){
   if(u) return '<img class="' + c + '" width="' + w + '" height="' + Math.round(w * 7 / 6) + '" alt="" src="' + u + '">';
   return '<span class="' + c + ' plain" style="--ec1:' + L.c1 + ';--ec2:' + L.c2 + ';width:' + w + 'px;height:' + Math.round(w * 7 / 6) + 'px" aria-hidden="true">' + esc(L.code) + '</span>';
 }
+/* A CLUB'S COLOURS IN THE MLS LOOK (look/mls): clubColours() on its look, so Roda JC's spelling still finds it. glow is for a soft glow on the page, data the
+   colour at full strength; a phone without index.html's helper (the tests) gets none and the CSS falls back */
+function ezCol(slug){ try{ return clubColours(ezLook(slug)); }catch(e){ return { glow: "", data: "" }; } }
+const ezGlowCss = c => c && c.glow ? "--eg:" + c.glow + ";--ec:" + c.data : "";
 /* your club, on the phone's account or in the Daily's save, when it's one of ours */
 function ezFav(list){
   let f = null;
@@ -333,20 +337,16 @@ function ezSideKey(me, opp){
   T[k] = Object.assign({}, T[base], { kit: me.design.colours[0], abbr: clubInitials(me.design.name), flag: null, slug: null, mine: true });
   return k;
 }
-function ezCrest(me, px){
-  if(me.design){ try{ return clubCrestSVG(me.design, px, { year: false }); }catch(e){} }
-  return ezPatch(ezStop(me.home).slug, px);
-}
 function ezPickHTML(){
   const s = ezStore(), me = ezSide(s), fav = ezFav(EZ_CLUBS), first = !s.as, total = ezTotal();
   const order = ezOrder(EZ_STOPS.map(x => ezClubBy(x.slug)), fav).map(c => EZ_STOPS.find(x => x.slug === c.slug));
-  const row = (id, art, name, sub, on) => '<button class="ezpick' + (on ? " on" : "") + '" onclick="ezAs(\'' + id + '\')" aria-pressed="' + on + '">' + art + '<span class="m"><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span></button>';
+  const row = (id, art, name, sub, on, c) => '<button class="ezpick' + (on ? " on" : "") + '"' + (c && c.glow ? ' style="' + ezGlowCss(c) + '"' : "") + ' onclick="ezAs(\'' + id + '\')" aria-pressed="' + on + '">' + art + '<span class="m"><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span></button>';
   const road = id => { const n = ezWon(id === "own" ? "mvv" : id, (s.roads || {})[id]); return n ? n + " of " + total + " won" : ""; };
   let own = "";
-  if(ezOwnOk()){ try{ const d = clubMine(); own = '<div class="b6hdr ezh">Your own club</div><div class="ezpicks one">' + row("own", '<span class="ezownc">' + clubCrestSVG(d, 40, { year: false }) + '</span>', d.name, road("own") || "Home in Maastricht", !first && me.as === "own") + '</div>'; }catch(e){} }
+  if(ezOwnOk()){ try{ const d = clubMine(); own = '<div class="b6hdr ezh">Your own club</div><div class="ezpicks one">' + row("own", '<span class="ezownc">' + clubCrestSVG(d, 40, { year: false }) + '</span>', d.name, road("own") || "Home in Maastricht", !first && me.as === "own", (() => { try{ return clubColours(d); }catch(e){ return null; } })()) + '</div>'; }catch(e){} }
   return b4Page({ title: "Pick your club", ctx: "Euregio League", back: "ezBack()", cls: "ezpage ezpickp", body:
     '<p class="ezline">Who do you take on the road? Their squad, their kit, and their town is home. Change it any time: each club keeps its own road.</p>' + own +
-    '<div class="b6hdr ezh">A club on the map</div><div class="ezpicks">' + order.map(x => row(x.id, ezPatch(x.slug, 34), ezLook(x.slug).name, road(x.id) || "Home in " + x.city, !first && me.as === x.id)).join("") + '</div>' });
+    '<div class="b6hdr ezh">A club on the map</div><div class="ezpicks">' + order.map(x => row(x.id, ezPatch(x.slug, 34), ezLook(x.slug).name, road(x.id) || "Home in " + x.city, !first && me.as === x.id, ezCol(x.slug))).join("") + '</div>' });
 }
 function ezAs(id){
   audio();
@@ -362,17 +362,23 @@ function ezPickOpen(){ audio(); EZ_VIEW = "pick"; render(); try{ window.scrollTo
 
 /* ---------- the map ---------- */
 /* THE DESIGN'S SCALE, ON A WIDER MAP. The height sets the scale and the map runs as far east as it must: it pans sideways rather than shrinking until Sittard, Kerkrade
-   and Aachen collide. Venlo sits under the title and Liège over the dock */
+   and Aachen collide. Venlo sits under the title and Liège over the dock.
+   Round 3, fixes: the north ground's ring clears the header's pills (EZ_TOP), and the south ground's patch clears the dock, which is compact on a phone 700 or
+   less tall (EZ_FOOT; its name and score find their own side, ezPlace). Should that not fit, the map gives a little height, north to south, rather than
+   slide a ground under the dock */
+const EZ_TOP = 172, EZ_FOOT = h => h <= 700 ? 126 : 156;
 function ezView(w, h){
-  const s = Math.min(w / 390, h / 844), kx = 346 * s, ky = 548 * s, span = kx * (EZ_LONS[1] - EZ_LONS[0]), W = Math.max(w, Math.round(span)), reach = (EZ_LATS[0] - EZ_LATS[1]) * ky;
-  return { w: W, h, s, kx, ky, lon0: EZ_LONS[0] - (W - span) / 2 / kx, lat0: EZ_LATS[0] + (150 + (h - 270 - reach) * .25) / ky };
+  const s = Math.min(w / 390, h / 844), kx = 346 * s, span = kx * (EZ_LONS[1] - EZ_LONS[0]), W = Math.max(w, Math.round(span)), lat = EZ_LATS[0] - EZ_LATS[1], foot = EZ_FOOT(h);
+  const ky = 548 * s * Math.min(1, (h - EZ_TOP - foot) / (lat * 548 * s)), reach = lat * ky;
+  const top = Math.max(EZ_TOP, Math.min(150 + (h - 270 - reach) * .25, h - foot - reach));
+  return { w: W, h, s, kx, ky, lon0: EZ_LONS[0] - (W - span) / 2 / kx, lat0: EZ_LATS[0] + top / ky };
 }
 /* near enough to read, wide enough to hold both ends of the road just won */
 function ezZoom(w, h, a, b){
   const dx = Math.abs(a.lon - b.lon), dy = Math.abs(a.lat - b.lat), kx = Math.min(640, (w - 96) / Math.max(dx, .01), (h - 110) / Math.max(dy * 1.583, .01)), ky = kx * 1.583;
   return { w, h, s: 1, kx, ky, lon0: (a.lon + b.lon) / 2 - w / 2 / kx, lat0: (a.lat + b.lat) / 2 + (h - 16) / 2 / ky };
 }
-const ezAt = (V, x) => ({ x: (x.lon - V.lon0) * V.kx + (x.dx || 0) * V.s, y: (V.lat0 - x.lat) * V.ky + (x.dy || 0) * V.s });
+const ezAt = (V, x) => { const k = Math.max(V.s, .84); return { x: (x.lon - V.lon0) * V.kx + (x.dx || 0) * k, y: (V.lat0 - x.lat) * V.ky + (x.dy || 0) * k }; };
 function ezGeoPaths(V){
   const G = typeof window !== "undefined" && window.EGGEO;
   if(!G) return { nl: "", be: "", de: "", maas: "", rhine: "" };
@@ -408,8 +414,8 @@ function ezMapHTML(V, st, wins, o){
   for(const x of EZ_STOPS){
     const t = st[x.id], p = ezAt(V, x);
     if(p.x < -30 || p.x > V.w + 30 || p.y < -30 || p.y > V.h + 30) continue;
-    nodes += '<button class="eznd ' + t + ' lab-' + (x.lab || "b") + '" style="left:' + p.x.toFixed(1) + 'px;top:' + p.y.toFixed(1) + 'px" onclick="ezOpen(\'' + x.id + '\')" aria-label="' + esc(x.city + ", " + say[t] + (t === "won" ? " " + ezScore(wins[x.id]) : "")) + '">' +
-      ezPatch(x.slug, w) + (t === "home" ? '<span class="eztag home">Home</span>' : t === "won" ? '<span class="eztag">' + esc(ezScore(wins[x.id])) + '</span>' : "") + '<em>' + esc(x.city) + '</em></button>';
+    nodes += '<button class="eznd ' + t + ' lab-' + (x.lab || "b") + '" style="left:' + p.x.toFixed(1) + 'px;top:' + p.y.toFixed(1) + 'px' + (t === "won" ? ";" + ezGlowCss(ezCol(x.slug)) : "") + '" onclick="ezOpen(\'' + x.id + '\')" aria-label="' + esc(x.city + ", " + say[t] + (t === "won" ? " " + ezScore(wins[x.id]) : "")) + '">' +
+      ezPatch(x.slug, w) + (t === "home" ? '<span class="eztag home">Home</span>' : t === "won" ? '<span class="eztag">' + esc(ezScore(wins[x.id])) + '</span>' : "") + '<em>' + esc(x.short || x.city) + '</em></button>';
   }
   const f = ezAt(V, EZ_FINAL);
   nodes += '<button class="ezstar ' + (st.final || "locked") + '" style="left:' + f.x.toFixed(1) + 'px;top:' + f.y.toFixed(1) + 'px" onclick="ezOpen(\'final\')" aria-label="' + esc("The final, the Three-Country Point, " + say[st.final || "locked"]) + '">' + EZ_STAR + '</button>';
@@ -431,7 +437,7 @@ function ezDockHTML(me, st, left){
   if(n === "final") return '<button class="ezgo gold" onclick="ezOpen(\'final\')">' + EZ_STAR + '<span class="m"><small>The final</small><b>Euregio XI</b><i>At the Three-Country Point, Vaals</i></span><span class="go">Go</span></button>';
   if(n){
     const x = ezStop(n);
-    return '<button class="ezgo" onclick="ezOpen(\'' + n + '\')">' + ezPatch(x.slug, 46) + '<span class="m"><small>Next away day</small><b>' + esc(ezLook(x.slug).name) + '</b><i>' + esc(x.ground + ", " + x.city + " · " + ezKm(ezStop(home), x) + " km") + '</i></span><span class="go">Go</span></button>';
+    return '<button class="ezgo" style="' + ezGlowCss(ezCol(x.slug)) + '" onclick="ezOpen(\'' + n + '\')">' + ezPatch(x.slug, 46) + '<span class="m"><small>Next away day</small><b>' + esc(ezLook(x.slug).name) + '</b><i>' + esc(x.ground + ", " + x.city + " · " + ezKm(ezStop(home), x) + " km") + '</i></span><span class="go">Go</span></button>';
   }
   return '<div class="ezgo gold still">' + EZ_STAR + '<span class="m"><small>Euregio League</small><b>Champions</b><i>Tap any ground to play it again.</i></span></div>';
 }
@@ -440,20 +446,134 @@ function ezMapPage(){
   let w = 390, h = 844; try{ w = window.innerWidth || w; h = window.innerHeight || h; }catch(e){}
   const V = ezView(w, h), homeX = Math.round(ezAt(V, ezStop(me.home)).x);
   return '<div class="b6 step b6m b4page ezpage ezfull"><div class="b6band"></div><div class="ezscroll" id="ezscroll" data-home="' + homeX + '" onscroll="ezPanned(this)">' + ezMapHTML(V, st, wins, { labels: EZ_PLACES }) + '</div>' +
-    '<div class="b6body">' + b6MatchHead(n + " of " + ezTotal() + " won", "ezBack()", null, "Euregio League") + '</div>' +
+    '<div class="b6body">' + b6MatchHead(n + " of " + ezTotal() + " won" + (left ? " · " + left + " left today" : ""), "ezBack()", null, "Euregio League") + '</div>' +
     '<button class="ezas" onclick="ezPickOpen()" aria-label="' + esc("Playing as " + me.name + ". Change club") + '">' + (me.design ? "" : ezPatch(ezStop(me.home).slug, 18)) + esc(me.design ? clubInitials(me.design.name) : ezShort(me.name)) + ' ›</button><span class="ezpills">' + (PL_ON ? '<button class="ezmore" onclick="ezTableOpen()">Table</button>' : "") + '<button class="ezmore" onclick="ezTab()">Quiz &amp; clubs</button></span>' +
     '<button class="ezpan l" onclick="ezPan(-1)" aria-label="Pan the map west">‹</button><button class="ezpan r" onclick="ezPan(1)" aria-label="Pan the map east">›</button>' +
-    '<div class="ezdock">' + (left ? '<div class="ezleft">' + esc(ezLeftSay(left)) + '</div>' : "") + ezDockHTML(me, st, left) + '</div></div>';
+    '<div class="ezdock">' + ezDockHTML(me, st, left) + '</div></div>';
 }
 /* the map opens on home and stays where you left it, until you change club */
 function ezMapAfter(st){
   const el = st.querySelector && st.querySelector("#ezscroll");
   if(!el) return;
   el.scrollLeft = EZ_PAN != null ? EZ_PAN : Math.max(0, (+el.getAttribute("data-home") || 0) - el.clientWidth * EZ_OPEN_AT);
+  const map = el.querySelector(".ezmap");
+  if(map){
+    ezPlace(map);
+    /* the names are measured: once Archivo is in, again */
+    try{ if(document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => { if(map.isConnected){ ezPlace(map); if(EZ_PAN == null) ezEdges(el); } }); }catch(e){}
+  }
+  if(EZ_PAN == null) ezEdges(el);
   ezPanned(el, true);
 }
+/* WHERE A GROUND'S NAME AND SCORE GO (look/mls, round 3, fixes). The grounds sit at their real places, and on a smaller phone the ones in the east (Sittard,
+   Kerkrade, Aachen, home) are closer together than their names are long. So once the map is on screen each ground's name and score take a side: the first of
+   below, above, right and left (a ground drawn with lab "t" tries above first) that touches no other ground, ring, star, name or score, keeps out from under
+   the header's pills and off the dock, and stays on the map; failing that, the side that touches least. Measured on the page, so it holds at any size */
+/* where a country's or river's name may step to: these first, then (round 4) a finer grid, nearest first, for a narrow phone where none of them is clear
+   (on a 320 phone the Maas sits between the pan arrow and Liège's ring) */
+const EZ_LAB_STEPS = [[0, 0], [0, -22], [0, 22], [-36, 0], [36, 0], [-36, -22], [36, -22], [-36, 22], [36, 22], [0, -44], [0, 44]].concat(
+  Array.from({ length: 17 * 9 }, (_, i) => [(i % 17 - 8) * 6, (Math.floor(i / 17) - 4) * 11]).sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1])));
+function ezPlace(map){
+  try{
+    const nodes = [...map.querySelectorAll(".eznd")];
+    if(!nodes.length || !document.createRange) return;
+    const m = map.getBoundingClientRect(), page = map.closest(".ezfull");
+    const R = (r, p) => ({ l: r.left - m.left - (p || 0), t: r.top - m.top - (p || 0), r: r.right - m.left + (p || 0), b: r.bottom - m.top + (p || 0) });
+    const text = el => { const g = document.createRange(); g.selectNodeContents(el); return g.getBoundingClientRect(); };
+    const area = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+    const spot = n => { const c = n.getBoundingClientRect(), k = n.classList.contains("home") ? 30 : n.classList.contains("open") ? 26 : 23;   /* a ring is round: its corners are clear */
+      return R({ left: c.left - k, top: c.top - k, right: c.left + k, bottom: c.top + k }); };
+    const grounds = nodes.map(spot), stars = [...map.querySelectorAll(".ezstar")].map(s => R(s.getBoundingClientRect(), 6));
+    /* the bands the header and the dock hold on screen, as the map's own rows */
+    const pill = page && page.querySelector(".ezas"), dock = page && page.querySelector(".ezdock");
+    const top = pill ? pill.getBoundingClientRect().bottom - m.top + 2 : 0, foot = dock ? dock.getBoundingClientRect().top - m.top - 4 : m.height;
+    /* the screen's own edges where the ground itself is on screen, and the pan arrows standing at them */
+    const sc = map.parentNode, vx = sc ? sc.scrollLeft : 0, vw = sc ? sc.clientWidth : m.width;
+    const arrows = page ? [...page.querySelectorAll(".ezpan")].filter(a => a.getBoundingClientRect().height && getComputedStyle(a).display !== "none").map(a => R(a.getBoundingClientRect(), 2)) : [];
+    /* a name or score never straddles the screen's edge, and a ground that is on screen keeps its own on screen */
+    const lo = (on, b) => (on ? Math.max(0, vx - b.l) + Math.max(0, b.r - (vx + vw)) : 0) + (b.l < vx && b.r > vx ? Math.min(vx - b.l, b.r - vx) : 0) + (b.l < vx + vw && b.r > vx + vw ? Math.min(vx + vw - b.l, b.r - vx - vw) : 0);
+    const out = (b, on) => Math.max(0, top - b.t) * (b.r - b.l) + Math.max(0, b.b - foot) * (b.r - b.l) + (Math.max(0, -b.l) + Math.max(0, b.r - m.width) + lo(on, b)) * (b.b - b.t);
+    const sidesOf = n => n.classList.contains("lab-t") ? ["t", "b", "r", "l"] : ["b", "t", "r", "l"];
+    const put = (n, side) => { n.classList.remove("cap-b", "cap-t", "cap-r", "cap-l"); n.classList.add("cap-" + side); };
+    /* ground i's name and score on one side, and how much they touch: the other grounds, the star, the arrows, the names and scores given, the screen's edges */
+    const at = (i, side, others) => {
+      const n = nodes[i], g = grounds[i], on = g.r > vx && g.l < vx + vw;
+      put(n, side);
+      const parts = [], em = n.querySelector("em"), tag = n.querySelector(".eztag");
+      if(em) parts.push(R(text(em), 2));
+      if(tag) parts.push(R(tag.getBoundingClientRect(), 1));
+      let cost = 0;
+      for(const p of parts){
+        grounds.forEach((g, j) => { if(j !== i) cost += area(p, g); });
+        stars.forEach(s => { cost += area(p, s); });
+        others.forEach(q => { cost += area(p, q); });
+        arrows.forEach(a => { cost += area(p, a); });
+        cost += out(p, on) * 2;
+      }
+      return { side, cost, parts };
+    };
+    const caps = [];
+    nodes.forEach((n, i) => {
+      const others = caps.flatMap(c => c.parts);
+      let best = null;
+      for(const side of sidesOf(n)){
+        const t = at(i, side, others);
+        if(!best || t.cost < best.cost) best = t;
+        if(!t.cost) break;
+      }
+      put(n, best.side); caps[i] = best;
+    });
+    /* A SECOND LOOK (round 4): the first pass weighs a ground only against the ones before it, so one placed early can take the only side left to one placed
+       later (on a 320 phone, Venlo's name sat where Gladbach's score had to go, Gladbach being at the screen's edge). Now each ground that still touches
+       something tries its sides again against every other ground's, and moves only to a side that touches less; one that touches nothing stays put */
+    for(let round = 0; round < 2; round++) nodes.forEach((n, i) => {
+      const others = caps.filter((c, j) => j !== i).flatMap(c => c.parts), now = at(i, caps[i].side, others);
+      let best = now;
+      if(now.cost) for(const side of sidesOf(n)) if(side !== now.side){ const t = at(i, side, others); if(t.cost < best.cost) best = t; }
+      put(n, best.side); caps[i] = best;
+    });
+    const placed = caps.flatMap(c => c.parts);
+    /* the countries' and rivers' names are the map's own and make way: a step up, down or aside to where they touch nothing, the pan arrows included */
+    const taken = grounds.concat(placed, stars, arrows);
+    map.querySelectorAll(".ezlab").forEach(l => {
+      l.style.marginLeft = l.style.marginTop = "";
+      const r = R(text(l)); let best = null;
+      for(const [dx, dy] of EZ_LAB_STEPS){
+        const b = { l: r.l + dx, r: r.r + dx, t: r.t + dy, b: r.b + dy };
+        let cost = out(b, false) * 4; taken.forEach(q => { cost += area(b, q); });
+        if(!best || cost < best.cost) best = { dx, dy, cost };
+        if(!cost) break;
+      }
+      if(best.dx || best.dy){ l.style.marginLeft = best.dx + "px"; l.style.marginTop = best.dy + "px"; }
+    });
+  }catch(e){}
+}
+/* THE OPENING VIEW CUTS NO GROUND IN TWO (look/mls, round 3, fixes): where a ground's patch would sit across the left or the right edge, or under a pan
+   arrow, the view moves the least it can, either way and by at most under half the screen, until every patch is wholly in or wholly out; failing that, to
+   where the fewest are cut. The names and scores then keep to the screen themselves (ezPlace). An open ground's ring may show at an edge: that reads as
+   more of the road that way */
+function ezEdges(el){
+  try{
+    const cw = el.clientWidth, max = el.scrollWidth - cw, o = el.getBoundingClientRect().left - el.scrollLeft;
+    if(max <= 0) return;
+    const boxes = [], arrows = [...el.parentNode.querySelectorAll(".ezpan")].map(a => a.getBoundingClientRect()).filter(a => a.height);
+    el.querySelectorAll(".eznd .ezpatch").forEach(p => { const q = p.getBoundingClientRect(); if(q.width) boxes.push([q.left - o, q.right - o, q.top, q.bottom]); });
+    /* cut by an edge, or under a pan arrow (they stand at the edges, so a ground under one is as good as cut) */
+    const under = (l, r, t, b, x) => arrows.some(a => b > a.top && t < a.bottom && (a.left < 40 ? l < x + a.right && r > x : r > x + a.left && l < x + cw));
+    const cuts = x => boxes.filter(([l, r, t, b]) => (l < x && r > x) || (l < x + cw && r > x + cw) || under(l, r, t, b, x)).length;
+    const x0 = el.scrollLeft;
+    let best = x0, least = cuts(x0);
+    const scan = step => { for(let d = step; least && d <= cw * .45; d += step) for(const x of [x0 - d, x0 + d]) if(x >= 0 && x <= max){ const n = cuts(x); if(n < least){ best = x; least = n; } } };
+    scan(2);
+    /* then, should every second pixel still cut one, a pixel at a time (round 4): on a 320 phone the one view that cuts nothing, Sint-Truiden just in at the
+       left and Gladbach just in at the right, is under a pixel wide. A wider phone keeps the view it had */
+    if(least) scan(1);
+    el.scrollLeft = best;
+    ezPlace(el.querySelector(".ezmap"));
+  }catch(e){}
+}
 function ezPanned(el, quiet){
-  if(!quiet) EZ_PAN = el.scrollLeft;
+  if(!quiet){ EZ_PAN = el.scrollLeft; clearTimeout(ezPanned.t); ezPanned.t = setTimeout(() => { if(el.isConnected) ezPlace(el.querySelector(".ezmap")); }, 140); }
   const page = el.parentNode, max = el.scrollWidth - el.clientWidth;
   try{ page.classList.toggle("atw", el.scrollLeft < 8); page.classList.toggle("ate", el.scrollLeft > max - 8); }catch(e){}
 }
@@ -479,14 +599,32 @@ function ezTab(){ audio(); EZ_VIEW = "zone"; render(); try{ window.scrollTo(0, 0
 const ezFact = (k, v) => '<div class="ezfact"><small>' + esc(k) + '</small><b>' + esc(v) + '</b></div>';
 const ezScarfBand = (who, cell) => '<canvas class="ezscarf" data-who="' + esc(who) + '" data-cell="' + cell + '"></canvas>';
 const ezDecks = () => EZ_STOPS.map(x => ezClubBy(x.slug));
+/* THE MATCH HEADER (look/mls): b4Score, the one every match shares, with each side's patch as its badge and its code under it. b4Score takes a picture, so a
+   founded club's crest goes in as one, and the Euregio XI wear their gold star. b4Page reads the two clubs' glows from it (clubPair decides a clash) */
+const ezSvgUrl = svg => "data:image/svg+xml," + encodeURIComponent(svg);
+const ezPatchUrl = slug => { try{ return crestURL(slug, "patch", 150, ezLook(slug)) || null; }catch(e){ return null; } };
+function ezHeadSide(me){
+  if(me.design){ let f = null; try{ f = ezSvgUrl(clubCrestSVG(me.design, 60, { year: false })); }catch(e){} return { name: me.name, short: clubInitials(me.design.name), flag: f, club: me.design }; }
+  const slug = ezStop(me.home).slug, L = ezLook(slug);
+  return { name: L.name, short: L.code, flag: ezPatchUrl(slug), club: L };
+}
+function ezHead(me, id, score, label){
+  const final = id === "final", L = final ? null : ezLook(ezStop(id).slug);
+  const them = final ? { name: EZ_XI, short: "EUR", flag: ezSvgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#e9b84c" d="M12 2.2l2.9 6.2 6.8.8-5 4.6 1.4 6.7-6.1-3.4-6.1 3.4 1.4-6.7-5-4.6 6.8-.8z"/></svg>'), club: "#e9b84c" }
+    : { name: L.name, short: L.code, flag: ezPatchUrl(ezStop(id).slug), club: L };
+  try{ return b4Score({ home: ezHeadSide(me), away: them, score, label }); }catch(e){ return ""; }
+}
 function ezAwayHTML(){
   const s = ezStore(), me = ezSide(s), wins = ezWinsOf(s, me), home = ezStop(me.home), st = ezStates(me.home, wins), id = EZ_STOP, t = st[id], w = wins[id], final = id === "final", x = ezStop(id), left = ezLeft(s, dayKey()), play = ezPlayable(st, id);
   const name = final ? EZ_XI : ezLook(x.slug).name, n = ezWon(me.home, wins);
   const total = final ? ezDecks().reduce((a, c) => a + (bankClub(c.slug) || [0, 0, 0, 0])[3], 0) : (bankClub(x.slug) || [0, 0, 0, 0])[3];
   const line = !play ? (w ? "You won here on " + ezDateLong(w.t) + ". Every ground can be played again once the whole road is won." : "Win a ground next to " + x.city + " first.") : !left ? "That’s today’s two games. Two more at midnight." : "First to three, or ninety minutes and then penalties. Two games a day, win or lose.";
-  return b4Page({ title: final ? "The final" : "Away day", ctx: w ? ezScore(w) : final ? "Three-Country Point" : "Stop " + Math.min(n + 1, ezTotal()) + " of " + ezTotal(), back: "ezBack()", cls: "ezpage ezaway", body:
+  /* the MLS match preview (look/mls): both sides in the shared match header, its band in their two glows; before kick-off the pill is how good they are, a
+     ground already won shows how it went */
+  const head = w ? ezHead(me, id, [w.m, w.o], "Won" + (w.p ? " · " + w.p[0] + "–" + w.p[1] + " on penalties" : "")) : ezHead(me, id, ["", ""], (typeof AI_NAME !== "undefined" && AI_NAME[ezLevelOf(me.home, id)]) || "Away day");
+  return b4Page({ title: final ? "The final" : "Away day", ctx: w ? "Won already" : final ? "Three-Country Point" : "Stop " + Math.min(n + 1, ezTotal()) + " of " + ezTotal(), back: "ezBack()", cls: "ezpage ezaway", score: head, body:
+    b4SbNames({ name: me.name, sub: "Home in " + home.city }, { name, sub: final ? "Vaals" : x.city }) +
     '<div class="ezscarfrow">' + ezScarfBand(final ? "final" : x.slug, 4) + '</div>' +
-    '<div class="ezvs"><div class="ezside">' + ezCrest(me, 88) + '<b>' + esc(me.name) + '</b><small>Home in ' + esc(home.city) + '</small></div><span class="ezv">v</span><div class="ezside">' + (final ? '<span class="ezbigstar">' + EZ_STAR + '</span>' : ezPatch(x.slug, 80)) + '<b>' + esc(name) + '</b><small>' + esc(final ? "Vaals" : x.city) + '</small></div></div>' +
     '<div class="ezfacts">' + ezFact("Ground", x.ground) + ezFact("The road", ezKm(home, x) + " km from home") + ezFact("The questions", nf(total) + (final ? " from the whole region" : ", all on " + name)) + ezFact("Take home", final ? "The Euregio League trophy" : "Their scarf, for your Locker") + '</div>' +
     '<p class="ezline">' + esc(line) + '</p>' + (play ? '<div class="ezleft on' + (left ? "" : " none") + '">' + esc(ezLeftSay(left)) + '</div>' : "") +
     (play && left ? b4Btn(EZ_BUSY ? "One moment…" : "Kick off", "ezKick()", "gold") : play ? '<button class="b4btn gold" disabled>Back at midnight</button>' : b4Btn("Back to the map", "ezBack()", "gold")) });
@@ -579,7 +717,7 @@ function ezFullTime(){
     toast(line + (pens ? " on penalties" : "") + ". " + ezLeftSay(ezLeft(s, dayKey())) + ".");
     return ezMoments();
   }
-  EZW = { id, line: line + (pens ? " (" + pens[0] + "–" + pens[1] + " pens)" : "") };
+  EZW = { id, line: line + (pens ? " (" + pens[0] + "–" + pens[1] + " pens)" : ""), gf, ga, pens };
   EZ_VIEW = "won"; render();
   try{ window.scrollTo(0, 0); celebrate(3, { type: "matchWon" }); }catch(e){}
 }
@@ -590,7 +728,9 @@ function ezWonHTML(){
   const next = EZ_ROADS.concat([EZ_LAST]).flatMap(([a, b]) => a === id ? [b] : b === id ? [a] : []).map(ezStop).filter(n => st[n.id] === "home" || st[n.id] === "won").sort((a, b) => ezKm(a, x) - ezKm(b, x));
   let w = 390; try{ w = Math.min(window.innerWidth || w, 560); }catch(e){}
   const V = ezZoom(w - 32, 300, next[0] || home, x);
-  return b4Page({ title: (final ? "The Euregio" : x.city) + " is yours", ctx: W.line, back: "ezBack()", cls: "ezpage ezwon", body:
+  /* the result in the match header (look/mls): this game's score, or the one the road keeps when the page has nothing else */
+  const r = W.gf != null ? { m: W.gf, o: W.ga, p: W.pens } : wins[id] || null, pens = r && r.p ? " · " + r.p[0] + "–" + r.p[1] + " on penalties" : "";
+  return b4Page({ title: (final ? "The Euregio" : x.city) + " is yours", ctx: W.line, back: "ezBack()", cls: "ezpage ezwon", score: r ? ezHead(me, id, [r.m, r.o], "Full time" + pens) : "", body:
     '<div class="ezcard">' + ezMapHTML(V, st, wins, { cls: "zoom", patch: 50, noSoon: true, labels: EZ_PLACES.slice(0, 3) }) + '</div>' +
     (final ? '<div class="ezgift"><span class="ezbigstar">' + EZ_STAR + '</span><b>The Euregio League trophy is in your Locker</b></div>'
       : '<div class="ezgift">' + ezScarfBand(x.slug, 2) + '<b>Their scarf is in your Locker</b></div>') +
@@ -692,11 +832,20 @@ function ezWeekLeft(d){
   const h = Math.max(0, Math.ceil(((+d.resets_at || 0) - (+d.server_now || 0)) / 36e5));
   return h > 47 ? "New week in " + Math.ceil(h / 24) + " days" : h > 1 ? "New week in " + h + " hours" : "New week within the hour";
 }
+/* the table (look/mls round 3: MLS's standings, stdHTML in index.html): the place, the member's crest, the name, then
+   Pts and sideways P W L GD and the grounds won as dots; the leader in MLS's slate, the foot the wooden spoon, your
+   row the quiet white lift. The place is the server's for the tab (a shared place shows "=") */
 function ezTableRows(d, tab){
-  const n = (r, k) => +((r[tab] || {})[k]) || 0, rows = (d.rows || []).slice().sort((a, b) => n(a, "pos") - n(b, "pos"));
-  return b4Table(["Club", "P", "W", "L", "GD", "Pts"], rows.map(r => ({ me: !!r.me, cells: [
-    '<span class="ezname">' + ezRowCrest(r, 34) + '<span><b>' + esc(String(r.display_name || "")) + '</b>' + (r.me ? '<small>You</small>' : "") + ezDots((r[tab] || {}).stops) + '</span></span>',
-    n(r, "played"), n(r, "won"), n(r, "lost"), ezGd(n(r, "gd")), '<b class="ezpts">' + n(r, "pts") + '</b>'] })));
+  const n = (r, k) => +((r[tab] || {})[k]) || 0, rows = (d.rows || []).slice().sort((a, b) => n(a, "pos") - n(b, "pos")), tied = {};
+  rows.forEach(r => { const p = n(r, "pos"); tied[p] = (tied[p] || 0) + 1; });
+  const last = rows.reduce((m, r) => Math.max(m, n(r, "pos")), 0), played = rows.some(r => n(r, "played") > 0);
+  const zone = r => !played || last < 2 ? "" : n(r, "pos") === 1 ? "lead" : rows.length >= 3 && n(r, "pos") === last ? "spoon" : "";
+  return stdHTML({ label: "The table", key: "ez:" + tab, cls: "ez-std", head: "Club", nameW: 150,
+    zones: { lead: { label: "Top of the table", c: "lead", s: 1 }, spoon: { label: "The wooden spoon", c: "spoon", s: 1 } },
+    cols: [{ k: "pts", h: "Pts", b: true, w: 50, a: "points" }, { k: "p", h: "P", w: 44, a: "played" }, { k: "w", h: "W", w: 44, a: "won" }, { k: "l", h: "L", w: 44, a: "lost" },
+      { k: "gd", h: "GD", w: 52, a: "goal difference" }, { k: "dots", h: "Grounds", w: 150, a: "" }],
+    rows: rows.map(r => ({ pos: n(r, "pos") || null, tie: tied[n(r, "pos")] > 1, crest: ezRowCrest(r, 34), name: esc(String(r.display_name || "")), me: !!r.me, zone: zone(r),
+      vals: { pts: n(r, "pts"), p: n(r, "played"), w: n(r, "won"), l: n(r, "lost"), gd: ezGd(n(r, "gd")), dots: ezDots((r[tab] || {}).stops) } })) });
 }
 function ezTableHTML(){
   const T = EZT || {}, s = ezStore(), left = ezLeft(s, dayKey()), d = T.data;
@@ -715,11 +864,12 @@ function ezTableHTML(){
   const tab = T.tab === "all" ? "all" : "week", leagues = T.leagues || [], name = (d.league && d.league.name) || "Euregio League";
   const seg = (k, t) => '<button aria-pressed="' + (tab === k) + '" onclick="ezTableTab(\'' + k + '\')">' + t + '</button>';
   return page(name,
-    (leagues.length > 1 ? '<div class="ezleagues" role="group" aria-label="Your leagues">' + leagues.map(l => '<button aria-pressed="' + (l.id === T.league) + '" onclick="ezTablePick(\'' + esc(String(l.id)) + '\')">' + esc(String(l.name || "")) + '</button>').join("") + '</div>' : "") +
+    (leagues.length > 1 ? '<div class="ezleagues" role="group" aria-label="Your leagues">' + leagues.map(l => '<button class="tapchip" aria-pressed="' + (l.id === T.league) + '" onclick="ezTablePick(\'' + esc(String(l.id)) + '\')">' + esc(String(l.name || "")) + '</button>').join("") + '</div>' : "") +
     '<div class="lgseg lgseg2 ezseg" role="group" aria-label="The table">' + seg("week", "This week") + seg("all", "All time") + '</div>' +
-    '<div class="b6hdr ezh">Twelve away days, three points a win</div>' + ezTableRows(d, tab) +
+    ezTableRows(d, tab) +
     ((d.rows || []).length < 2 ? '<p class="ezline">Just you so far. Share the code and the table fills up.</p>' : "") +
-    '<p class="ezline">Everyone plays the same twelve grounds. A dot is a ground won.' + (tab === "week" ? " " + esc(ezWeekLeft(d)) + "." : "") + '</p>' + count + b4Btn("Back to the map", "ezBack()", "quiet"));
+    stdNotesHTML('<p>Twelve away days, three points a win. Everyone plays the same twelve grounds; a dot is a ground won.' + (tab === "week" ? " " + esc(ezWeekLeft(d)) + "." : "") + '</p>') +
+    count + b4Btn("Back to the map", "ezBack()", "quiet"));
 }
 function ezTableOpen(){
   audio();
@@ -787,13 +937,13 @@ function ezTableBack(){ LEAGUE_VIEW = null; ezTableOpen(); }
 /* ---------- the Zone: the second tab ---------- */
 function ezTile(slug, s){
   const L = ezLook(slug), n = Math.min(ezPasses(s, slug), 3), won = n >= 3;
-  return '<button class="eztile' + (won ? " won" : "") + '" style="--ec1:' + L.c1 + ';--ec2:' + L.c2 + '" onclick="ezClub(\'' + slug + '\')" aria-label="' + esc(L.name + (won ? ", Expert medal" : ", " + n + " of 3 passed")) + '">' +
+  return '<button class="eztile' + (won ? " won" : "") + '" style="--ec1:' + L.c1 + ';--ec2:' + L.c2 + ";" + ezGlowCss(ezCol(slug)) + '" onclick="ezClub(\'' + slug + '\')" aria-label="' + esc(L.name + (won ? ", Expert medal" : ", " + n + " of 3 passed")) + '">' +
     ezPatch(slug, 34) + '<span class="ezn"><b>' + esc(L.name) + '</b>' + (won ? '<small>Expert</small>' : ezPips(n)) + '</span></button>';
 }
 const ezPips = n => '<span class="ezpips" aria-hidden="true">' + [0, 1, 2].map(i => '<i' + (i < n ? ' class="on"' : "") + '></i>').join("") + '</span>';
 function ezHero(slug, s){
   const L = ezLook(slug), n = Math.min(ezPasses(s, slug), 3), won = n >= 3;
-  return '<button class="ezfav" style="--ec1:' + L.c1 + ';--ec2:' + L.c2 + '" onclick="ezClub(\'' + slug + '\')" aria-label="' + esc("Your club, " + L.name + (won ? ", Expert medal" : ", " + n + " of 3 passed")) + '">' + ezPatch(slug, 54) +
+  return '<button class="ezfav" style="--ec1:' + L.c1 + ';--ec2:' + L.c2 + ";" + ezGlowCss(ezCol(slug)) + '" onclick="ezClub(\'' + slug + '\')" aria-label="' + esc("Your club, " + L.name + (won ? ", Expert medal" : ", " + n + " of 3 passed")) + '">' + ezPatch(slug, 54) +
     '<span class="m"><small>Your club</small><b>' + esc(L.name) + '</b>' + (won ? '<i>Expert</i>' : ezPips(n)) + '</span><span class="go" aria-hidden="true">›</span></button>';
 }
 function ezZoneHTML(){
@@ -819,10 +969,10 @@ function ezRunHTML(){
   const opts = Q.o.map((t, i) => '<button class="h2opt' + (shown ? (i === Q.k ? " right" : i === EZ.pick ? " wrong" : " dim") : "") + '"' + (shown ? " disabled" : "") + ' onclick="ezAnswer(' + i + ')"><span class="k">' + "ABCD"[i] + '</span>' + esc(String(t)) + '</button>').join("");
   const clock = shown ? "" : '<div class="clock ezclock" id="clock" role="timer"><div class="bar"><i style="width:100%"></i></div><div class="digits">' + EZ_SECS + '.0</div></div>';
   const next = shown && !picks[EZ.i] ? b4Btn(EZ.i + 1 < EZ_N ? "Next question" : "See how you did", "ezNext()", "gold") : "";
-  return b4Page({ title: "Euregio Quiz", ctx: (EZ.i + 1) + " of " + EZ_N + " · " + EZ_WORD[Q.tier], back: "ezAskLeave()", leave: "ezAskLeave()", cls: "ezpage ez-run", body:
+  return b4Page({ title: "Euregio Quiz", ctx: (EZ.i + 1) + " of " + EZ_N + " · " + EZ_WORD[Q.tier], back: "ezAskLeave()", leave: "ezAskLeave()", cls: "ezpage ez-run qscreen qbare qfit", body:
     '<span hidden data-ezk="' + ezViewKey() + '"></span>' +
-    '<div class="ezdash"><span class="ezmark">' + (shown ? ezPatch(Q.slug, 26) : "") + '</span><span class="ezten" role="img" aria-label="' + right + ' right so far">' + Array.from({ length: EZ_N }, (_, i) => pip(i)).join("") + '</span><b>' + right + '<small>/' + EZ_N + '</small></b></div>' + clock +
-    '<div class="qcard ezq' + (shown ? "" : " qin") + '"><div class="qtext">' + esc(String(Q.q)) + '</div><div class="ezopts">' + opts + '</div>' +
+    '<div class="ezdash"><span class="ezmark">' + (shown ? ezPatch(Q.slug, 26) : "") + '</span><span class="ezten qpips dots" role="img" aria-label="' + right + ' right so far">' + Array.from({ length: EZ_N }, (_, i) => pip(i)).join("") + '</span><b>' + right + '<small>/' + EZ_N + '</small></b></div>' + clock +
+    '<div class="qcard ezq' + (shown ? "" : " qin") + '"><div class="qtext">' + esc(String(Q.q)) + '</div><div class="h2mc ezopts">' + opts + '</div>' +
       '<div class="ezsay" role="status">' + esc(EZ.say || "") + '</div></div>' + next });
 }
 function ezShow(){

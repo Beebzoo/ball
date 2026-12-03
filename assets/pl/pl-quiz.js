@@ -213,7 +213,7 @@ function clQzCard(id){
     '<small>A warm-up, the same six for all your mates.</small></span><span class="chev">›</span></button>';
 }
 function clQzPlayed(id, e){
-  return '<button class="cl-qz done" onclick="clQzOpen(' + id + ')"><span class="cl-qzn" aria-hidden="true"><b>' + qzScore(e) + '</b><small>OF ' + QZ_N + '</small></span>' +
+  return '<button class="cl-qz done" onclick="clQzOpen(' + id + ')"><span class="cl-qzn" aria-hidden="true"><b>' + qzScore(e) + '</b><small>of ' + QZ_N + '</small></span>' +
     '<span class="m"><small class="cl-kick">Matchday Quiz</small><b>' + clE(qzLine(qzScore(e))) + '</b>' + clQzPips(e) + '</span><span class="chev">›</span></button>';
 }
 /* for the home's Match Centre card (the strip, clStripSave): the line it may show, without loading any of this */
@@ -224,11 +224,11 @@ function clQzStrip(c){
   const o = c.open > 0 ? clQzOffer(c.card) : null;
   return o ? { id: c.card, say: o.say } : null;
 }
-/* a pip a question: gold right, plain wrong, and a ring on the one you're on */
+/* a pip a question: green right, coral wrong, white the one you're on (the shared .qpips) */
 function clQzPips(e, on){
   const m = qzMarks(e), right = qzScore(e);
-  return '<span class="cl-qzp" role="img" aria-label="' + right + ' right of ' + m.length + ' answered">' +
-    QZ_SLOTS.map((x, i) => '<i class="' + (m[i] === "1" ? "on" : m[i] === "0" ? "off" : i === on ? "cur" : "") + '"></i>').join("") + '</span>';
+  return '<span class="cl-qzp qpips" role="img" aria-label="' + right + ' right of ' + m.length + ' answered">' +
+    QZ_SLOTS.map((x, i) => '<i class="' + (m[i] === "1" ? "hit" : m[i] === "0" ? "miss" : i === on ? "cur" : "") + '"></i>').join("") + '</span>';
 }
 
 /* ---------- the go ---------- */
@@ -249,7 +249,7 @@ async function clQzOpen(id){
 function clQzPage(v){
   const id = v.card, k = CL.card[id], e = qzMine(id);
   const ctx = k ? clStr(k.card.label) + " · " + clSeriesName(k.card.series, k.card.series_name) : "";
-  const page = body => b4Page({ title: "Matchday Quiz", ctx, back: "clBack()", cls: "clpage cl-qzpage", body });
+  const page = body => b4Page({ title: "Matchday Quiz", ctx, back: "clBack()", cls: "clpage cl-qzpage qscreen", body });
   if(!k) return page('<div class="lgskel"></div>');
   if(qzDone(e) && !v.shown) return page(clQzResult(id, k, e));
   const o = QZ.offers[qzSeed(k)];
@@ -262,9 +262,10 @@ function clQzQuestion(Q, i, shown, e){
     (shown ? " disabled" : ' onclick="clQzPick(' + j + ')"') + '><span class="k">' + "ABCD"[j] + '</span><span class="t">' + clE(x) + '</span></button>').join("");
   const mark = Q.team ? clPatch(Q.team, 22) : Q.comp ? clBadge(Q.comp, 22) : "";
   const fresh = QZ.drawn !== Q.id; QZ.drawn = Q.id;
-  return '<div class="b4card dark cl-qzq' + (fresh ? " in" : "") + '"><div class="cl-qzh">' + clQzPips(e, i) + '<small>Question ' + (i + 1) + ' of ' + QZ_N + '</small></div>' +
-    '<div class="cl-qzfrom">' + mark + '<span>' + clE(Q.from) + '</span><small>' + clE(QZ_TIER[Q.tier] || "") + '</small></div><p class="cl-qzt">' + clE(Q.q) + '</p><div class="h2mc">' + opts + '</div>' +
-    (shown ? '<p class="cl-qzsay"><b>' + (shown.o === Q.k ? "Right." : "Unlucky.") + '</b>' + (Q.sub ? " " + clE(Q.sub) : "") + '</p>' : "") + '</div>' +
+  /* the MLS look (stream nov-a): the games' question screen, the bar of six over the shared question card (.qcard, .qtext) */
+  return '<div class="cl-qzh">' + clQzPips(e, i) + '<small>Question ' + (i + 1) + ' of ' + QZ_N + '</small></div>' +
+    '<div class="qcard cl-qzq' + (fresh ? " in" : "") + '"><div class="cl-qzfrom">' + mark + '<span>' + clE(Q.from) + '</span><small>' + clE(QZ_TIER[Q.tier] || "") + '</small></div><p class="qtext cl-qzt">' + clE(Q.q) + '</p><div class="h2mc">' + opts + '</div>' +
+    (shown ? '<p class="cl-qzsay"><b' + (shown.o === Q.k ? ' class="ok"' : "") + '>' + (shown.o === Q.k ? "Right." : "Unlucky.") + '</b>' + (Q.sub ? " " + clE(Q.sub) : "") + '</p>' : "") + '</div>' +
     (shown ? b4Btn(i < QZ_N - 1 ? "Next question ›" : "See your score ›", "clQzNext()") + clQzReportHTML(Q) : "");
 }
 /* the answer goes on the phone before anything else, so one play is one play */

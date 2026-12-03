@@ -2,10 +2,10 @@
    (_plans/look-and-feel.md §2): calm, the bars grow in with --ease-out and --stagger, nothing loud. */
 .mcpage .b4sb{margin-bottom:var(--sp-2)}
 .mc-names{display:flex;align-items:baseline;justify-content:center;gap:var(--sp-2);margin:0 0 var(--sp-2);text-align:center}
-.mc-names button{border:0;background:none;padding:2px 0;font:italic 900 var(--fs-section)/1.1 var(--th-hf),sans-serif;text-transform:uppercase;color:var(--th-ink);cursor:pointer}
-.mc-names i{font:italic 400 var(--fs-human)/1 var(--serif);color:var(--th-dim)}
+.mc-names button{border:0;background:none;padding:2px 0;font:800 var(--fs-section)/1.1 var(--th-hf),sans-serif;text-transform:uppercase;color:var(--th-ink);cursor:pointer}
+.mc-names i{font:400 var(--fs-human)/1 var(--serif);color:var(--th-dim)}
 .mc-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-2);margin-bottom:var(--sp-2)}
-.mc-note,.mc-none,.mc-fine{margin:var(--sp-1) 2px var(--sp-3);font:italic 400 var(--fs-meta)/1.4 var(--serif);color:var(--th-dim)}
+.mc-note,.mc-none,.mc-fine{margin:var(--sp-1) 2px var(--sp-3);font:400 var(--fs-meta)/1.4 var(--serif);color:var(--th-dim)}
 .mc-none{font-style:normal;font-family:var(--ui);font-weight:600}
 .mc-fine{margin-top:var(--sp-2)}
 /* the win chance fills from the left, once */
@@ -16,7 +16,7 @@
 .mc-form{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
 .mc-fcol{display:flex;flex-direction:column;gap:var(--sp-1);padding:var(--sp-3);border-radius:var(--r-row);background:var(--th-card);color:var(--th-card-ink)}
 .mc-fcol.away{align-items:flex-end;text-align:right}
-.mc-fcol b{font:italic 900 var(--fs-body)/1.15 var(--th-hf),sans-serif;text-transform:uppercase}
+.mc-fcol b{font:800 var(--fs-body)/1.15 var(--th-hf),sans-serif;text-transform:uppercase}
 .mc-fcol small{font:600 var(--fs-meta)/1.2 var(--ui);color:var(--th-card-dim)}
 .mc-fcol .cl-form{margin-top:var(--sp-1)}
 .mc-fcol .cl-form i{width:18px;height:18px;font-size:10px;line-height:18px;animation:mcPop var(--dur-pop) var(--ease-out) both}
@@ -29,7 +29,7 @@
 .mc-mirror{display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-4) var(--sp-3);border-radius:var(--r-card-2);background:var(--th-card);color:var(--th-card-ink);box-shadow:var(--depth-lift)}
 .mc-st{display:grid;grid-template-columns:62px 1fr 1fr 62px;grid-template-areas:"lab lab lab lab" "vh bh ba va";column-gap:6px;row-gap:5px;align-items:center}
 .mc-st small{grid-area:lab;text-align:center;font:700 var(--fs-kicker)/1.25 var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--th-card-dim)}
-.mc-st .v{display:flex;flex-direction:column;font:italic 900 22px/1 var(--th-hf),sans-serif;font-variant-numeric:tabular-nums;color:var(--th-card-ink)}
+.mc-st .v{display:flex;flex-direction:column;font:800 22px/1 var(--th-hf),sans-serif;font-variant-numeric:tabular-nums;color:var(--th-card-ink)}
 .mc-st .v.h{grid-area:vh;align-items:flex-start}
 .mc-st .v.a{grid-area:va;align-items:flex-end}
 .mc-st .v em{margin-top:3px;font:700 10.5px/1 var(--ui);font-style:normal;letter-spacing:.04em;color:var(--th-card-dim)}
@@ -44,7 +44,7 @@
 @keyframes mcGrow{from{transform:scaleX(0)}}
 @media (prefers-reduced-motion: reduce){ .mc-chance,.mc-st .bar i,.mc-fcol .cl-form i{animation:none} }
 /* ---------- phase 3: the story line, head to head, the report ---------- */
-.mc-story{margin:0 var(--sp-2) var(--sp-3);text-align:center;font:italic 400 var(--fs-human)/1.4 var(--serif);color:var(--th-ink)}
+.mc-story{margin:0 var(--sp-2) var(--sp-3);text-align:center;font:400 var(--fs-human)/1.4 var(--serif);color:var(--th-ink)}
 .mc-after{margin:calc(-1 * var(--sp-1)) 0 var(--sp-2);text-align:center;font:700 var(--fs-kicker)/1 var(--ui);letter-spacing:var(--ls-kicker);text-transform:uppercase;color:var(--th-dim)}
 .mc-h2hsum{margin:0 2px var(--sp-2);font:600 var(--fs-meta)/1.4 var(--ui);color:var(--th-dim)}
 .mc-h2hsum b{color:var(--th-ink)}
@@ -56,36 +56,226 @@
 .mc-meet.last .d small{color:var(--th-card-dim)}
 .mc-meet .t{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font:600 var(--fs-body)/1.2 var(--ui)}
 .mc-meet .t .w{font-weight:800}
-.mc-meet .t i{font:italic 900 var(--fs-body)/1 var(--th-hf),sans-serif;font-variant-numeric:tabular-nums}
+.mc-meet .t i{font:800 var(--fs-body)/1 var(--th-hf),sans-serif;font-variant-numeric:tabular-nums}
 .mc-meet .t small{flex-basis:100%;font:500 var(--fs-meta)/1.2 var(--ui);opacity:.8}
-/* the timeline: a line down the middle, the home side's moments left of it, the away side's right */
-.mc-tl{position:relative;display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-2) 0}
-.mc-tl::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--res-off-mark)}
-.mc-ev{position:relative;display:grid;grid-template-columns:1fr 52px 1fr;align-items:center;animation:mcPop var(--dur-pop) var(--ease-out) both;animation-delay:calc(var(--i, 0) * var(--stagger))}
-.mc-ev .min{justify-self:center;z-index:1;padding:3px 6px;border-radius:var(--r-chip);background:var(--th-card);color:var(--th-card-ink);font:italic 900 var(--fs-meta)/1 var(--th-hf),sans-serif;font-variant-numeric:tabular-nums}
-.mc-ev .side{display:flex;align-items:center;gap:6px;min-width:0}
-.mc-ev .side.h{justify-content:flex-end;text-align:right;flex-direction:row-reverse}
-.mc-ev .who{display:flex;flex-direction:column;min-width:0;font:600 var(--fs-meta)/1.25 var(--ui);color:var(--th-ink)}
-.mc-ev .who b{font-weight:800}
-.mc-ev .who small{font-weight:500;color:var(--th-dim)}
-.mc-ev .ic{flex:none;display:inline-flex}
-.mc-ev .ic .ic{width:16px;height:16px;margin:0}
-.mc-red{width:10px;height:14px;fill:var(--live)}
-.mc-ev.miss .who{color:var(--th-dim)}
 /* your league's calls */
 .mc-calls{display:flex;flex-direction:column;gap:var(--sp-1);margin-top:var(--sp-3)}
 .mc-call{display:grid;grid-template-columns:auto 1fr auto auto auto;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-row);background:var(--th-row);color:var(--th-row-ink)}
 .mc-call .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 var(--fs-body)/1.2 var(--ui)}
-.mc-call b{font:italic 900 18px/1 var(--th-hf),sans-serif;font-variant-numeric:tabular-nums}
+.mc-call b{font:800 18px/1 var(--th-hf),sans-serif;font-variant-numeric:tabular-nums}
 .mc-call em{min-width:34px;padding:4px 6px;border-radius:var(--r-chip);text-align:center;font:800 var(--fs-meta)/1 var(--ui);font-style:normal;background:var(--res-off);color:var(--res-off-ink)}
 .mc-call.exact em{background:var(--res-exact);color:var(--res-exact-ink)}
 .mc-call.right em{background:var(--res-right);color:var(--res-right-ink)}
 .mc-call.me{box-shadow:0 0 0 2px var(--th-acc) inset}
-.mc-called{margin:var(--sp-2) 2px 0;font:italic 900 var(--fs-body)/1.3 var(--th-hf),sans-serif;text-transform:uppercase;color:var(--th-acc-sh)}
-.mc-brave{margin:0 var(--sp-2) var(--sp-3);text-align:center;font:italic 400 var(--fs-human)/1.4 var(--serif);color:var(--th-ink)}
-@media (prefers-reduced-motion: reduce){ .mc-ev{animation:none} }
+.mc-called{margin:var(--sp-2) 2px 0;font:800 var(--fs-body)/1.3 var(--th-hf),sans-serif;text-transform:uppercase;color:var(--th-acc-sh)}
+.mc-brave{margin:0 var(--sp-2) var(--sp-3);text-align:center;font:400 var(--fs-human)/1.4 var(--serif);color:var(--th-ink)}
 
 /* MC v3: pages */
 /* the club page's "This season": the club against the league's average, the match page's mirror (mc.js, mcVsAvg); the average is never lit */
 .mc-st .v.avg{color:var(--th-card-dim)}
 .mc-st .v.avg em{text-transform:uppercase;letter-spacing:.08em}
+
+/* ---------- THE MLS LOOK (look/mls, phase 1B; ball-look-mls/plan.md §3): the match page ----------
+   Under b4Score's match header (index.html: the two clubs' glows, the badges, the score and its pill) the names as a
+   quiet line, then MLS's underlined tabs pinned to the top with a compact bar of the match once the header has scrolled
+   away (mcTabsHTML, mcSpy), and each part on its own: MLS's stat comparison bars in the two clubs' colours, growing from
+   the centre (--hc, --ac on .mc-mirror, from clPair) */
+.mcpage .b4sb{margin-bottom:6px}
+.mc-names{gap:8px;margin:0 0 6px}
+.mc-names button{font:500 15px/1.2 var(--ui);text-transform:none;color:var(--th-ink);opacity:.86}
+.mc-names i{font:400 14px/1 var(--ui);font-style:normal;color:var(--th-dim)}
+.mc-after{font:500 14px/1.2 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-band-ink,var(--th-ink))}
+.mc-note{text-align:center;font:400 14px/1.35 var(--ui)}
+.mc-story,.mc-brave{font:400 16px/1.45 var(--ui)}
+.mc-sticky{position:sticky;top:0;z-index:6;margin:8px -16px 4px;padding:0 16px;background:var(--th-page)}
+.mc-tabs.lgseg{margin:0;padding-top:4px;min-height:48px;align-items:center;border-bottom:1px solid var(--th-line)!important}
+.mc-mini{display:none;align-items:center;justify-content:center;gap:12px;height:56px;margin:0 -16px;padding:0 16px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--hc) 30%,var(--th-page)),var(--th-page) 50%,color-mix(in srgb,var(--ac) 30%,var(--th-page)))}
+.mc-sticky.stuck .mc-mini{display:flex}
+.mc-miniback{position:absolute;left:4px;width:44px;height:44px;border:0;background:none;color:var(--th-ink);font:400 32px/1 var(--ui);cursor:pointer}
+.mc-mside{display:flex;align-items:center;gap:10px}
+.mc-mside b{font:800 22px/1 var(--ui);font-stretch:var(--wide);font-variant-numeric:tabular-nums;color:var(--th-ink)}
+.mc-mpill{padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.42);font:700 14px/1 var(--ui);color:var(--th-ink);white-space:nowrap}
+.mc-mpill.time{background:none;box-shadow:inset 0 0 0 1.5px var(--th-outline)}
+.mc-sec{display:flex;flex-direction:column;gap:12px;scroll-margin-top:120px}
+.mc-sec>.b6hdr:first-child{margin-top:18px}
+/* the key over the bars: each side's badge and code */
+.mc-key{margin:0 2px 2px;font:700 15px/1 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-ink)}
+/* the mirror is MLS's stat bars: the figures bold at the ends, the label in the middle, two 3 px half tracks under them
+   meeting in the middle; each side's bar grows out from the centre in its club's colour. The rank stays small under its figure */
+.mc-mirror{gap:18px;padding:16px 12px 18px;border-radius:12px;box-shadow:none}
+.mc-st{grid-template-columns:64px 1fr 1fr 64px;grid-template-areas:"vh lab lab va" "bh bh ba ba";column-gap:4px;row-gap:9px}
+.mc-st small{font:400 15px/1.25 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-card-ink)}
+.mc-st .v{font:700 17px/1 var(--ui);color:var(--th-card-ink)}
+.mc-st .v em{font:400 12px/1 var(--ui);letter-spacing:0;color:var(--th-card-dim)}
+.mc-st .v.on{color:var(--th-card-ink)}
+.mc-st .bar{height:3px;border-radius:2px;background:var(--th-raised)}
+.mc-st .bar.h{margin-right:2px}
+.mc-st .bar.a{margin-left:2px}
+.mc-st .bar i,.mc-st .bar.on i{border-radius:2px}
+.mc-st .bar.h i{background:var(--hc,var(--th-ink))}
+.mc-st .bar.a i{background:var(--ac,var(--th-dim))}
+.mc-vsavg .mc-st .bar.a i{background:var(--th-dim)}
+.mc-st .v.avg,.mc-st .v.avg em{text-transform:none;letter-spacing:0}
+/* the win chance and the form: flat, sentence case */
+.mc-fcol{border-radius:12px}
+.mc-fcol b{font:700 16px/1.15 var(--ui);text-transform:none}
+.mc-fcol small{font:400 13px/1.2 var(--ui)}
+.mc-fine{font:400 13px/1.4 var(--ui)}
+/* head to head and the calls: flat rows */
+.mc-meet,.mc-meet.last,.mc-call{border-radius:12px;background:var(--th-card);color:var(--th-card-ink);box-shadow:none}
+.mc-meet.last{box-shadow:inset 0 0 0 1.5px var(--th-outline)}
+.mc-meet .d small,.mc-meet.last .d small{color:var(--th-card-dim)}
+.mc-call.me{box-shadow:inset 0 0 0 1.5px var(--th-ink)}
+.mc-call b{font-stretch:var(--wide)}
+.mc-called{font:700 16px/1.3 var(--ui);text-transform:none;color:var(--th-ink)}
+.mc-h2hsum{font:400 14px/1.4 var(--ui)}
+/* the charts' cards: flat on the dark */
+.mc-chart{border:0;border-radius:12px;background:var(--th-card);color:var(--th-card-ink);box-shadow:none}
+.mc-win{border:0;border-radius:12px;background:var(--th-card);color:var(--th-card-ink);box-shadow:none}
+.mc-win .mg{color:var(--pos)}
+
+/* ---------- ROUND 4: THE MATCH PAGE THE WAY MLS SHOWS ONE (look/mls round 4; mc.js; ball-look-mls/build-log.md) ----------
+   A tab shows its part and hides the rest; Overview's key events on a rail, the stats card with the possession ring and
+   the match info; Stats with MLS's grouped bars; Line-ups on a pitch. Tokens only. What grows on its first view is the
+   motion layer's (index.html MO_GROW: data-mo wait, go, done); only transform and opacity move, and the ring's arcs
+   along their dash. The held and growing states only exist without reduced motion (the low-end mode gets "done") */
+.mc-sec[hidden],.mc-lu[hidden]{display:none}
+.mc-sec{min-height:calc(100dvh - 120px)}
+.mc-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* the scorers under the header, each side's under its badge */
+.mc-scorers{display:grid;grid-template-columns:1fr 22px 1fr;align-items:start;gap:8px;margin:-2px 0 10px}
+.mc-scorers ul{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none;font:400 14px/1.3 var(--ui);color:var(--th-dim)}
+.mc-scorers ul.h{text-align:right}
+.mc-scorers b{font-weight:500;color:var(--th-ink)}
+.mc-scorers .ball{display:flex;justify-content:center;color:var(--th-dim)}
+.mc-scorers .ball .ic{width:16px;height:16px;margin:1px 0 0}
+/* MLS's pill (§5.4): a track, and a lighter thumb that slides to the side you pick */
+.mc-pill{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;width:min(100%,320px);height:52px;margin:4px auto 4px;padding:4px;box-sizing:border-box;border-radius:26px;background:var(--th-card)}
+.mc-pill::before{content:"";position:absolute;left:4px;top:4px;bottom:4px;width:calc(50% - 4px);border-radius:22px;background:var(--th-raised);transition:transform var(--dur-pop) var(--ease-out)}
+.mc-pill[data-on="a"]::before{transform:translateX(100%)}
+.mc-pill button{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;height:44px;padding:0 8px;border:0;border-radius:22px;background:none;font:500 16px/1 var(--ui);color:var(--th-ink);cursor:pointer}
+.mc-pill button[aria-pressed="false"]{color:var(--th-dim)}
+.mc-pill .cl-patch{flex:none;width:26px}
+html:not(.mo-on) .mc-pill::before{transition:none}
+/* KEY EVENTS: the rail (a disc with the moment's mark, the minute under it, a line joining them), the newest first */
+.mc-pbp{position:relative;display:flex;flex-direction:column;gap:14px;padding:4px 0 8px}
+.mc-pbp::before{content:"";position:absolute;left:21px;top:30px;bottom:30px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--th-card)}
+.mc-pbp:not(.all) .mc-ev.minor{display:none}
+.mc-pbp .mc-ev{position:relative;display:grid;grid-template-columns:42px 1fr;column-gap:14px;align-items:start}
+.mc-pbp .rail{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
+.mc-pbp .rail i{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--th-card);color:var(--th-ink)}
+.mc-pbp .rail i .ic{width:20px;height:20px;margin:0}
+.mc-pbp .mc-ev.k-miss .rail i{color:var(--th-dim)}
+.mc-pbp .rail em{display:flex;flex-direction:column;align-items:center;padding:2px 0;background:var(--th-page);font:700 16px/1.1 var(--ui);font-style:normal;font-variant-numeric:tabular-nums;color:var(--th-ink)}
+.mc-pbp .rail em small{font:700 13px/1.1 var(--ui);color:var(--th-dim)}
+.mc-pbp .c{min-width:0;padding:8px 0 2px}
+.mc-pbp .t{display:flex;align-items:center;gap:8px;min-height:24px}
+.mc-pbp .t b{font:700 18px/1.2 var(--ui);font-stretch:var(--wide);color:var(--th-ink)}
+.mc-pbp .t .cl-patch{flex:none;margin-left:auto}
+.mc-run{padding:4px 8px;border-radius:8px;background:var(--th-raised);font:700 14px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--th-ink)}
+.mc-pbp .d{display:flex;align-items:flex-start;gap:12px;margin-top:8px}
+.mc-pbp .d .sh{flex:none;width:34px}
+.mc-pbp .d p{margin:2px 0 0;font:400 15px/1.4 var(--ui);color:var(--th-dim)}
+.mc-pbp .d p b{font-weight:500;color:var(--th-ink)}
+.mc-pbp .mc-ev.goal .c{padding:12px 14px 14px;border-radius:12px;background:color-mix(in srgb,var(--tc) 16%,var(--th-card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 40%,transparent)}
+.mc-pbp .mc-ev.goal .d p{color:var(--th-card-ink)}
+.mc-pbp .mc-ev.mark{grid-template-columns:1fr;justify-items:center;row-gap:10px;padding:14px 12px;border-radius:12px;background:var(--th-card);text-align:center}
+.mc-pbp .mc-ev.mark>b{font:700 17px/1.2 var(--ui);font-stretch:var(--wide);color:var(--th-card-ink)}
+.mc-pbp .mc-ev.mark small{font:400 14px/1.2 var(--ui);color:var(--th-card-dim)}
+.mc-schip{display:inline-flex;align-items:center;gap:12px}
+.mc-schip i{padding:6px 12px;border-radius:8px;background:var(--th-raised);font:700 17px/1 var(--ui);font-style:normal;font-variant-numeric:tabular-nums;color:var(--th-ink)}
+.mc-tee{display:block;width:100%;height:auto;aspect-ratio:200/214}
+.mc-noshirt{display:grid;place-items:center;border-radius:8px;background:var(--th-raised);font:700 12px/1 var(--ui);color:var(--th-ink)}
+.mc-cardic{flex:none;width:14px;height:14px}
+.mc-cardic rect{stroke:var(--th-card);stroke-width:1}
+.mc-cardic .y{fill:var(--card-y)}
+.mc-cardic .r{fill:var(--live)}
+.mc-pbp .rail .mc-cardic,.mc-subic{width:20px;height:20px}
+.mc-subic .u{fill:var(--pos)}
+.mc-subic .d{fill:var(--neg)}
+.mc-keseg{margin-bottom:8px}
+.mc-evskel{height:220px}
+/* MATCH STATS: one card, the key over a hairline, the ring, the figures, the way on */
+.mc-scard{display:flex;flex-direction:column;gap:6px;padding:14px 12px 12px;border-radius:12px;background:var(--th-card);color:var(--th-card-ink)}
+.mc-scard .mc-key{margin:0;padding:0 2px 12px;border-bottom:1px solid var(--th-line)}
+.mc-mirror.in{padding:10px 0 6px;border-radius:0;background:none}
+.mc-donut{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px 2px 4px}
+.mc-donut>b{font:700 17px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--th-card-ink)}
+.mc-donut>b:last-child{text-align:right}
+.mc-donut .ring{position:relative;display:grid;place-items:center;width:150px;height:150px}
+.mc-donut svg{position:absolute;inset:0;width:100%;height:100%}
+.mc-donut .arc{fill:none;stroke-width:8}
+.mc-donut .arc.h{stroke:var(--hc)}
+.mc-donut .arc.a{stroke:var(--ac)}
+.mc-donut small{font:400 15px/1 var(--ui);color:var(--th-card-dim)}
+.mc-more{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:4px;border:0;border-radius:12px;background:var(--th-raised);font:500 17px/1 var(--ui);color:var(--th-ink);cursor:pointer}
+.mc-more span{font-size:22px;line-height:1;margin-top:-2px}
+/* MLS's grouped bars, scrolling sideways */
+.mc-vcard{padding:14px 0 12px;border-radius:12px;background:var(--th-card);color:var(--th-card-ink)}
+.mc-vbars{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 6px;border-radius:12px;outline-offset:-2px}
+.mc-vbars::-webkit-scrollbar{display:none}
+.mc-vg{flex:0 0 46%;min-width:132px;display:flex;flex-direction:column;align-items:center;gap:8px;scroll-snap-align:start}
+.mc-vg small{display:flex;align-items:flex-start;justify-content:center;min-height:2.6em;padding:0 6px;text-align:center;font:400 15px/1.3 var(--ui);color:var(--th-card-dim)}
+.mc-vg .pl{display:flex;align-items:flex-end;gap:8px;height:128px}
+.mc-vg .b{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:44px;height:100%}
+.mc-vg .b em{margin-bottom:6px;font:700 17px/1 var(--ui);font-style:normal;font-variant-numeric:tabular-nums;color:var(--th-card-ink)}
+.mc-vg .b i{display:block;width:100%;height:calc(var(--v) * .96px);border-radius:10px 10px 0 0;transform-origin:50% 100%}
+.mc-vg .b.h i{background:linear-gradient(180deg,var(--hc),color-mix(in srgb,var(--hc) 15%,transparent))}
+.mc-vg .b.a i{background:linear-gradient(180deg,var(--ac),color-mix(in srgb,var(--ac) 15%,transparent))}
+.mc-vg .base{display:flex;justify-content:space-around;width:96px;padding-top:6px;border-top:1px solid var(--th-line)}
+.mc-vg .base .cl-patch{width:22px}
+/* MATCH INFO: label and value, a hairline between */
+.mc-info{margin:0;padding:2px 14px;border-radius:12px;background:var(--th-card);color:var(--th-card-ink)}
+.mc-info div{display:grid;grid-template-columns:104px 1fr;gap:12px;padding:13px 0;border-bottom:1px solid var(--th-line)}
+.mc-info div:last-child{border-bottom:0}
+.mc-info dt{font:400 15px/1.35 var(--ui);color:var(--th-card-dim)}
+.mc-info dd{margin:0;font:400 15px/1.35 var(--ui);color:var(--th-card-ink);overflow-wrap:anywhere}
+/* LINE-UPS: the pill, the formation, the pitch, the lists */
+.mc-luseg{margin-top:16px}
+.mc-lu{display:flex;flex-direction:column;gap:12px}
+.mc-fmn{margin:10px 0 0;text-align:center;font:700 20px/1 var(--ui);font-stretch:var(--wide);font-variant-numeric:tabular-nums;color:var(--th-ink)}
+.mc-pitch{position:relative;width:100%;max-width:420px;margin:0 auto;aspect-ratio:340/420}
+.mc-pitchbg{position:absolute;inset:0;width:100%;height:100%}
+.mc-pitchbg .f{fill:var(--th-card)}
+.mc-pitchbg .l path{fill:none;stroke:var(--th-raised);stroke-width:2;vector-effect:non-scaling-stroke}
+.mc-pl{position:absolute;display:flex;justify-content:center;max-width:calc(96% / var(--n));transform:translate(-50%,-42%)}
+.mc-pi{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;max-width:100%}
+.mc-pl .sh{position:relative;display:block;width:clamp(32px,10.5vw,42px)}
+.mc-pl .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 13px/1.2 var(--ui);color:var(--th-ink)}
+.mc-pl .mk{position:absolute;top:-4px;right:-10px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.mc-pl .off{position:absolute;top:-4px;left:-9px;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--th-page);font:400 9px/1 var(--ui);color:var(--neg)}
+.mg{display:inline-flex;width:14px;height:14px;border-radius:50%;background:var(--th-page);color:var(--th-ink)}
+.mg .ic{width:14px;height:14px;margin:0}
+.mg.og{color:var(--neg)}
+.mc-lulist{display:flex;flex-direction:column}
+.mc-lr{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:14px;min-height:64px;padding:8px 2px;border-bottom:1px solid var(--th-line)}
+.mc-lr:last-child{border-bottom:0}
+.mc-lr.mgr{grid-template-columns:1fr}
+.mc-lr .n{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mc-lr .n b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 17px/1.2 var(--ui);color:var(--th-ink)}
+.mc-lr .n small{font:400 15px/1.2 var(--ui);color:var(--th-dim)}
+.mc-lr .x{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.mc-lr .mk{display:flex;gap:3px}
+.mc-lr .sw{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font:400 14px/1.2 var(--ui);color:var(--th-dim)}
+.mc-lr .sw i{font-style:normal;font-size:10px}
+.mc-lr .sw .up{color:var(--pos)}
+.mc-lr .sw .dn{color:var(--neg)}
+.mc-luempty{margin-top:16px}
+.mc-luskel{height:420px;margin-top:16px}
+/* the first view: the ring's arcs draw from the top, the bars rise from the baseline and then show their figures, the
+   men take their places one after another from the keeper up */
+@media (prefers-reduced-motion: no-preference){
+  .mc-donut[data-mo="wait"] .arc{stroke-dashoffset:var(--len)}
+  .mc-donut[data-mo="go"] .arc{animation:mcArc 700ms var(--ease-out) var(--mo-t,0ms) both}
+  .mc-vbars[data-mo="wait"] .b i{transform:scaleY(0)}
+  .mc-vbars[data-mo="wait"] .b em{opacity:0}
+  .mc-vbars[data-mo="go"] .b i{animation:mcGrowY 560ms var(--ease-out) both;animation-delay:calc(var(--mo-t,0ms) + var(--mo-i,0) * 60ms)}
+  .mc-vbars[data-mo="go"] .b em{animation:moFade 240ms var(--ease-out) both;animation-delay:calc(var(--mo-t,0ms) + var(--mo-i,0) * 60ms + 360ms)}
+  .mc-pitch[data-mo="wait"] .mc-pi{opacity:0;transform:translateY(6px) scale(.92)}
+  .mc-pitch[data-mo="go"] .mc-pi{animation:mcPlIn 380ms var(--ease-out) both;animation-delay:calc(var(--mo-t,0ms) + var(--mo-i,0) * 35ms)}
+}
+@keyframes mcArc{from{stroke-dashoffset:var(--len)}}
+@keyframes mcGrowY{from{transform:scaleY(0)}}
+@keyframes mcPlIn{from{opacity:0;transform:translateY(6px) scale(.92)}}
+@media (prefers-reduced-motion: reduce){ .mc-pill::before{transition:none} }

@@ -32,8 +32,12 @@
   /* the colours that aren't the ink: the light value is the fallback, mc-charts.css has the dark ones */
   const COL = { gold: "var(--mcc-gold,#c99a2e)", rest: "var(--mcc-rest,#8FB79E)", win: "var(--mcc-win,#2c7a48)",
     winInk: "var(--mcc-win-ink,#fff)", surf: "var(--mcc-surface,#F8F1DD)", ink: "currentColor" };
-  /* the axis labels: 11 px caps, the ink at 78% (5.8:1 on the cream card, 5.4:1 on the paper) */
-  const AX = ' font-size="11" font-weight="700" letter-spacing=".6" fill="currentColor" fill-opacity=".78"';
+  /* look/mls (phase 1B): the followed club, or the club whose page it is, in its own colour where the caller gives one
+     (o.fc: clubColours' data colour, lifted to read on a dark card), else the house gold as before */
+  const FC = o => o && typeof o.fc === "string" && /^#[0-9a-f]{6}$/i.test(o.fc) ? "var(--mcc-club," + o.fc + ")" : COL.gold;
+  /* the axis labels: 11 px, the ink at 78% (5.8:1 on the cream card, 5.4:1 on the paper). The MLS look (look/mls,
+     phase 3): in sentence case and not tracked, as MLS's column heads are; the abbreviations (MD, GD) stay as they are */
+  const AX = ' font-size="11" font-weight="600" fill="currentColor" fill-opacity=".78"';
   const LAB = ' font-size="12" fill="currentColor"';
 
   /* ---------- the data ---------- */
@@ -62,14 +66,16 @@
     if(w.length > 1){ const t = w.slice(0, -1).join(" ") + " " + w[w.length - 1][0] + "."; if(t.length <= 15) return t; }
     return s.slice(0, 13) + "…";
   }
-  /* about how wide a label is in Barlow Semi Condensed (no DOM to measure with) */
+  /* about how wide a label is (no DOM to measure with). The MLS look (look/mls, phase 3): in Archivo at normal width,
+     the charts' face now (var(--ui)), its advances read from the font: wider than Barlow Semi Condensed, the caps most
+     of all, which is how the zones' key came to run one name into the next */
   function tw(s, px, bold){
     let w = 0;
     for(const c of String(s)){
-      w += /[A-Z]/.test(c) ? (/[MW]/.test(c) ? .78 : /[IJ]/.test(c) ? .3 : .58) : /[0-9]/.test(c) ? .52 : /[mw]/.test(c) ? .74 :
-        /[iljtfr]/.test(c) ? .3 : /[ .,'·–\-:]/.test(c) ? .26 : .5;
+      w += /[A-Z]/.test(c) ? (/[MW]/.test(c) ? .9 : /I/.test(c) ? .28 : /[JL]/.test(c) ? .58 : .71) : /[0-9]/.test(c) ? .58 : /[mw]/.test(c) ? .8 :
+        /[ijl]/.test(c) ? .25 : /[tfr]/.test(c) ? .34 : /[ .,'·:]/.test(c) ? .27 : /[–\-]/.test(c) ? .42 : .54;
     }
-    return w * px * (bold ? 1.06 : 1);
+    return w * px * (bold ? 1.08 : 1);
   }
   const STEPS = [1, 2, 5, 10, 15, 20, 25, 50, 100];
   const niceStep = (span, most) => STEPS.find(s => span / s <= most) || Math.ceil(span / most);
@@ -171,7 +177,7 @@
       const lead = cur[0].key, last = mds[mds.length - 1];
       const ser = keys.map(k => { const T = cur.find(x => x.key === k);
         return { k, T, nm: nameOf(T, o), pts: by.map(b => b[k] ? b[k].pts : 0), role: k === fol ? "f" : k === lead ? "l" : "r" }; });
-      const colour = s => s.role === "f" ? COL.gold : s.role === "l" ? COL.ink : COL.rest;
+      const colour = s => s.role === "f" ? FC(o) : s.role === "l" ? COL.ink : COL.rest;
       /* the takeaway: who leads, by how much, after which matchday; and where your club is */
       const a = cur[0], b = cur[1];
       let label = a.pts > b.pts ? nameOf(a, o) + " lead by " + plural(a.pts - b.pts, "point") + " after matchday " + last
@@ -186,7 +192,7 @@
       const x1 = W - lw - 18;
       const mx = Math.max(3, ...ser.map(s => Math.max(...s.pts))), st = niceStep(mx, 4), top = Math.ceil(mx / st) * st;
       const lo = mds[0], X = md => x0 + (md - lo) / Math.max(1, last - lo) * (x1 - x0), Y = v => y1 - v / top * (y1 - y0);
-      let g = "", ax = txt(x0 - 6, y0 - 10, "PTS", ' text-anchor="end"');
+      let g = "", ax = txt(x0 - 6, y0 - 10, "Pts", ' text-anchor="end"');
       for(let v = 0; v <= top; v += st){ g += hline(x0, x1, Y(v), v ? .12 : .3); ax += txt(x0 - 6, Y(v) + 4, String(v), ' text-anchor="end"'); }
       mdTicks(lo, last, X).forEach((md, i) => { ax += txt(X(md), y1 + 16, (i ? "" : "MD ") + md, ' text-anchor="middle"'); });
       g += '<g' + AX + ">" + ax + "</g>";
@@ -209,7 +215,7 @@
       mds.forEach((md, i) => {
         const cx = X(md), list = ser.map(s => ({ s, v: s.pts[i] })).sort((p, q) => q.v - p.v || "frl".indexOf(p.s.role) - "frl".indexOf(q.s.role));
         const on = tline(cx, y0 - 4, y1) + list.map(r => tdot(cx, Y(r.v), colour(r.s))).join("") +
-          tipBox(cx, y0 - 4, "MATCHDAY " + md, list.map(r => [r.s.role === "r" ? COL.rest : colour(r.s), String(r.v), shortName(r.s.nm)]), 0, x1 + 4);
+          tipBox(cx, y0 - 4, "Matchday " + md, list.map(r => [r.s.role === "r" ? COL.rest : colour(r.s), String(r.v), shortName(r.s.nm)]), 0, x1 + 4);
         g += tapG(hitRect(Math.max(x0 - 8, cx - Math.max(half, 6)), y0 - 6, Math.max(half, 6) * 2, y1 - y0 + 12), on);
       });
       o.anim = animate(o, sigOf("race", rows, mds, fol));
@@ -219,14 +225,20 @@
 
   /* ---------- the zones: lines, not promises (match-centre-v3.md §3). Pages pass CL_ZONES[comp]: {cl: [1, 2],
      eu: [3, 4], po: [16], down: [17, 18]}, a [from, to] (or a single place) each; {at: [..], label} names one ---------- */
+  /* the third name is the zone's colour in the MLS look: the standings' own (--zone-top… in index.html, the colours
+     pl.css tints a table's rows with), so the chart and the table under it agree; l16 is the cups' Last 16 */
   const ZONE = {
-    cl: ["Champions League", "top"], ucl: ["Champions League", "top"], clq: ["CL qualifying", "top2"], cl2: ["CL qualifying", "top2"],
-    eu: ["Europe", "mid"], el: ["Europa League", "mid"], uel: ["Europa League", "mid"], ecl: ["Conference League", "mid"], conf: ["Conference League", "mid"],
-    up: ["Promotion", "top"], promo: ["Promotion", "top"], top: ["Last 16", "top"], r16: ["Last 16", "top"], direct: ["Last 16", "top"],
-    ko: ["Knockout play-off", "mid"], kpo: ["Knockout play-off", "mid"], po: ["Play-off", "low"], playoff: ["Play-off", "low"], pr: ["Play-off round", "mid"],
-    down: ["Relegation", "down"], rel: ["Relegation", "down"], out: ["Out", "down"] };
-  /* a zone's shading: gold for the top, sage for the next, the ink for the bottom (never red) */
+    cl: ["Champions League", "top", "top"], ucl: ["Champions League", "top", "top"], clq: ["CL qualifying", "top2", "top2"], cl2: ["CL qualifying", "top2", "top2"],
+    eu: ["Europe", "mid", "eu"], el: ["Europa League", "mid", "eu"], uel: ["Europa League", "mid", "eu"], ecl: ["Conference League", "mid", "ecl"], conf: ["Conference League", "mid", "ecl"],
+    up: ["Promotion", "top", "top"], promo: ["Promotion", "top", "top"], top: ["Last 16", "top", "top"], r16: ["Last 16", "top", "top"], direct: ["Last 16", "top", "top"], l16: ["Last 16", "top", "top"],
+    ko: ["Knockout play-off", "mid", "po"], kpo: ["Knockout play-off", "mid", "po"], po: ["Play-off", "low", "po"], playoff: ["Play-off", "low", "po"], pr: ["Play-off round", "mid", "po"],
+    down: ["Relegation", "down", "down"], rel: ["Relegation", "down", "down"], out: ["Out", "down", "down"] };
+  /* a zone's shading: gold for the top, sage for the next, the ink for the bottom (never red). In the MLS look
+     (mc-charts.css) each kind is the standings' zone colour instead, --mcc-z<kind>, and every band the same strength
+     (--mcc-za; the key's square --mcc-zk), so the old shading is only the fallback the earned themes keep */
   const TONE = { top: [COL.gold, .2], top2: [COL.gold, .1], mid: [COL.rest, .3], low: [COL.ink, .06], down: [COL.ink, .1] };
+  const ztone = (kind, mls) => { const t = TONE[kind] || TONE.low, z = mls || "down";
+    return ["var(--mcc-z" + z + "," + t[0] + ")", t[1], "fill-opacity:var(--mcc-za," + t[1] + ")", "fill-opacity:var(--mcc-zk," + Math.min(1, t[1] * 2.2) + ")"]; };
   function zonesOf(z, N){
     const out = [];
     if(!z || typeof z !== "object") return out;
@@ -234,10 +246,10 @@
       const v = z[k], at = Array.isArray(v) ? v : v && Array.isArray(v.at) ? v.at : v && Array.isArray(v.pos) ? v.pos : null;
       const ps = (at || []).map(Number).filter(x => isFinite(x) && x >= 1);
       if(!ps.length) continue;
-      const info = ZONE[k] || [k.charAt(0).toUpperCase() + k.slice(1), "low"];
+      const info = ZONE[k] || [k.charAt(0).toUpperCase() + k.slice(1), "low", "down"];
       const a = Math.max(1, Math.min(...ps)), b = Math.min(N, Math.max(...ps));
       if(a > N || b < a) continue;
-      out.push({ k, a, b, label: String((v && v.label) || info[0]), tone: TONE[(v && v.tone) || info[1]] || TONE.low });
+      out.push({ k, a, b, label: String((v && v.label) || info[0]), tone: ztone((v && v.tone) || info[1], info[2]) });
     }
     return out.sort((p, q) => p.a - q.a);
   }
@@ -261,13 +273,15 @@
         (zs.length ? " Shaded: " + zs.map(z => z.label + " " + z.a + (z.b > z.a ? "–" + z.b : "")).join(", ") + "." : "");
 
       const x0 = 26, x1 = W - 52, y0 = 12, y1 = 176;
-      /* the zones' key under the chart, wrapped when it doesn't fit on one line */
+      /* the zones' key under the chart, wrapped when it doesn't fit on one line. The MLS look (look/mls, phase 3): in
+         sentence case, each name measured in Archivo (tw) with room after it, so "Champions League" no longer runs into
+         "CL qualifying" at 390 px; a name that would cross the right edge starts the next line */
       let lx = x0 - 20, ly = y1 + 40, legend = "";
       for(const z of zs){
-        const w = 14 + tw(z.label.toUpperCase(), 11) + 12;
-        if(lx + w > W && lx > x0 - 20){ lx = x0 - 20; ly += 16; }
-        legend += '<rect x="' + n1(lx) + '" y="' + n1(ly - 9) + '" width="10" height="10" rx="2" style="fill:' + z.tone[0] + '" fill-opacity="' + Math.min(1, z.tone[1] * 2.2) + '"/>' +
-          txt(lx + 14, ly, z.label.toUpperCase(), AX);
+        const w = 15 + tw(z.label, 11, true) + 16;
+        if(lx + w - 16 > W && lx > x0 - 20){ lx = x0 - 20; ly += 18; }
+        legend += '<rect x="' + n1(lx) + '" y="' + n1(ly - 9) + '" width="10" height="10" rx="2" style="fill:' + z.tone[0] + ";" + z.tone[3] + '"/>' +
+          txt(lx + 15, ly, z.label, AX);
         lx += w;
       }
       let ax = "";
@@ -277,7 +291,10 @@
       let g = "";
       for(const z of zs){
         const a = Math.max(y0 - 6, Y(z.a) - step / 2), b = Math.min(y1 + 6, Y(z.b) + step / 2);
-        g += '<rect x="' + x0 + '" y="' + n1(a) + '" width="' + (x1 - x0) + '" height="' + n1(Math.max(2, b - a)) + '" style="fill:' + z.tone[0] + '" fill-opacity="' + z.tone[1] + '"/>';
+        g += '<rect x="' + x0 + '" y="' + n1(a) + '" width="' + (x1 - x0) + '" height="' + n1(Math.max(2, b - a)) + '" style="fill:' + z.tone[0] + ";" + z.tone[2] + '"/>';
+        /* the zone's own colour at full strength down its left edge, as MLS's standings mark a zone and as the key's
+           square shows it: the band stays quiet, the edge says which zone it is (look/mls, round 3, fixes) */
+        g += '<rect class="mcc-zedge" x="' + x0 + '" y="' + n1(a) + '" width="3" height="' + n1(Math.max(2, b - a)) + '" style="fill:' + z.tone[0] + ";" + z.tone[3] + '"/>';
       }
       const ticks = [1];
       for(let p = N <= 20 ? 5 : 10; p < N; p += N <= 20 ? 5 : 10) if((N - p) * step >= 14) ticks.push(p);
@@ -285,17 +302,17 @@
       for(const p of ticks){ g += hline(x0, x1, Y(p), .12); ax += txt(x0 - 6, Y(p) + 4, String(p), ' text-anchor="end"'); }
       mdTicks(lo, last, X).forEach((md, i) => { ax += txt(X(md), y1 + 18, (i ? "" : "MD ") + md, ' text-anchor="middle"'); });
       g += '<g' + AX + ">" + ax + "</g>";
-      const c = o.follow != null && o.follow === key ? COL.gold : COL.ink;
+      const c = o.fc ? FC(o) : o.follow != null && o.follow === key ? COL.gold : COL.ink;
       g += '<path class="mcc-ln" pathLength="1" d="' + ps.map((p, i) => (i ? "L" : "M") + n1(X(p.md)) + " " + n1(Y(p.pos))).join("") +
         '" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="stroke:' + c + '"/>';
       const ex = X(now.md), ey = Y(now.pos);
       g += dot(ex, ey, 4, c, "mcc-dot");
-      g += '<text class="mcc-lab" x="' + n1(ex + 9) + '" y="' + n1(ey + 1) + '"' + LAB + ' font-size="13" font-weight="800">' + esc(ord(now.pos).toUpperCase()) + "</text>" +
-        txt(ex + 9, ey + 13, plural(now.pts, "PT").toUpperCase(), AX + ' class="mcc-lab"');
+      g += '<text class="mcc-lab" x="' + n1(ex + 9) + '" y="' + n1(ey + 1) + '"' + LAB + ' font-size="13" font-weight="800">' + esc(ord(now.pos)) + "</text>" +
+        txt(ex + 9, ey + 13, plural(now.pts, "pt"), AX + ' class="mcc-lab"');
       const half = (x1 - x0) / Math.max(1, last - lo) / 2;
       ps.forEach(p => {
         const cx = X(p.md), on = tline(cx, y0 - 6, y1 + 4) + tdot(cx, Y(p.pos), c) +
-          tipBox(cx, Math.min(Y(p.pos) + 8, y1 - 34), "MATCHDAY " + p.md, [[null, ord(p.pos), plural(p.pts, "pt")]], 0, W);
+          tipBox(cx, Math.min(Y(p.pos) + 8, y1 - 34), "Matchday " + p.md, [[null, ord(p.pos), plural(p.pts, "pt")]], 0, W);
         g += tapG(hitRect(Math.max(x0 - 8, cx - Math.max(half, 6)), y0 - 8, Math.max(half, 6) * 2, y1 - y0 + 16), on);
       });
       o.anim = animate(o, sigOf("position", rows, mds, key));
@@ -321,12 +338,12 @@
 
       const rh = 17, hy = 22, H = hy + list.length * rh + 6, nx = 6, cx = 200, gx = W - 4, room = 80;
       const mx = Math.max(1, ...list.map(t => Math.max(t.gf, t.ga))), sc = v => v / mx * room;
-      let g = '<rect x="' + (cx - 6 - tw("CONCEDED", 11) - 16) + '" y="4" width="9" height="9" rx="2" style="fill:currentColor" fill-opacity=".35"/>' +
+      let g = '<rect x="' + (cx - 6 - tw("Conceded", 11, true) - 16) + '" y="4" width="9" height="9" rx="2" style="fill:currentColor" fill-opacity=".35"/>' +
         '<rect x="' + (cx + 6) + '" y="4" width="9" height="9" rx="2" style="fill:' + COL.win + '"/>' + vline(cx, hy - 2, H - 4, .3);
-      let ax = txt(cx - 6, 12, "CONCEDED", ' text-anchor="end"') + txt(cx + 20, 12, "SCORED") + txt(gx, 12, "GD", ' text-anchor="end"'), vals = "", nm = "", bars = "", taps = "";
+      let ax = txt(cx - 6, 12, "Conceded", ' text-anchor="end"') + txt(cx + 20, 12, "Scored") + txt(gx, 12, "GD", ' text-anchor="end"'), vals = "", nm = "", bars = "", taps = "";
       list.forEach((t, i) => {
         const y = hy + i * rh, by = y + 3.5, me = fol != null && t.key === fol, gd = t.gf - t.ga;
-        if(me) g += '<rect x="0" y="' + n1(y) + '" width="' + W + '" height="' + rh + '" rx="5" style="fill:' + COL.gold + '" fill-opacity=".2"/>';
+        if(me) g += '<rect x="0" y="' + n1(y) + '" width="' + W + '" height="' + rh + '" rx="5" style="fill:' + FC(o) + '" fill-opacity=".2"/>';
         nm += txt(nx, y + 12.5, shortName(nameOf(t, o)), me ? ' font-weight="800"' : "") + txt(gx, y + 12.5, sgn(gd), ' font-weight="800" text-anchor="end"');
         const lc = hbar(cx - 1, by, -sc(t.ga), 10, 4), rc = hbar(cx + 1, by, sc(t.gf), 10, 4);
         if(lc) bars += '<path class="mcc-bar l" d="' + lc + '" style="fill:currentColor" fill-opacity=".35"/>';
@@ -372,17 +389,17 @@
 
       const rh = key != null ? 26 : 22, bh = key != null ? 14 : 12, hy = 22, cx = 210, unit = 32, nx = 6;
       const H = hy + list.length * rh + 26, fol = o.follow != null ? o.follow : null;
-      let g = '<rect x="' + (cx - 6 - tw("HOME", 11) - 15) + '" y="4" width="9" height="9" rx="2" style="fill:currentColor"/>' +
+      let g = '<rect x="' + (cx - 6 - tw("Home", 11, true) - 15) + '" y="4" width="9" height="9" rx="2" style="fill:currentColor"/>' +
         '<rect x="' + (cx + 6) + '" y="4" width="9" height="9" rx="2" style="fill:' + COL.rest + '"/>';
-      let ax = txt(cx - 6, 12, "HOME", ' text-anchor="end"') + txt(cx + 20, 12, "AWAY"), vals = "", nm = "", taps = "";
+      let ax = txt(cx - 6, 12, "Home", ' text-anchor="end"') + txt(cx + 20, 12, "Away"), vals = "", nm = "", taps = "";
       const yb = hy + list.length * rh;
       for(const k of [1, 2, 3]){ g += vline(cx - k * unit, hy - 2, yb, .12) + vline(cx + k * unit, hy - 2, yb, .12);
         ax += txt(cx - k * unit, yb + 13, String(k), ' text-anchor="middle"') + txt(cx + k * unit, yb + 13, String(k), ' text-anchor="middle"'); }
       g += vline(cx, hy - 2, yb, .3);
-      ax += txt(cx, yb + 13, "0", ' text-anchor="middle"') + txt(nx, yb + 13, "PTS A GAME");
+      ax += txt(cx, yb + 13, "0", ' text-anchor="middle"') + txt(nx, yb + 13, "Pts a game");
       list.forEach((x, i) => {
         const y = hy + i * rh, by = y + (rh - bh) / 2, me = !x.avg && fol != null && x.key === fol, op = x.avg ? ' fill-opacity=".3"' : "";
-        if(me) g += '<rect x="0" y="' + n1(y) + '" width="' + W + '" height="' + rh + '" rx="5" style="fill:' + COL.gold + '" fill-opacity=".2"/>';
+        if(me) g += '<rect x="0" y="' + n1(y) + '" width="' + W + '" height="' + rh + '" rx="5" style="fill:' + FC(o) + '" fill-opacity=".2"/>';
         nm += txt(nx, by + bh - 1.5, x.avg ? "League average" : shortName(x.nm), me ? ' font-weight="800"' : x.avg ? ' font-weight="500" fill-opacity=".78"' : "");
         const lh = x.h != null ? hbar(cx - 1, by, -x.h * unit, bh, 4) : "", ra = x.a != null ? hbar(cx + 1, by, x.a * unit, bh, 4) : "";
         if(lh) g += '<path class="mcc-bar l" d="' + lh + '" style="fill:currentColor"' + op + "/>";
@@ -419,10 +436,10 @@
 
       const rh = 20, hy = 20, H = hy + list.length * rh + 4, px = W - 4, d0 = px - 40 - 4 * 19;
       /* the text attributes sit on groups, once, not on every label: a full league is 90 dots */
-      let g = "", ax = txt(d0 + 38, 12, "LAST 5", ' text-anchor="middle"') + txt(px, 12, "PTS", ' text-anchor="end"'), nm = "", dots = "", taps = "";
+      let g = "", ax = txt(d0 + 38, 12, "Last 5", ' text-anchor="middle"') + txt(px, 12, "Pts", ' text-anchor="end"'), nm = "", dots = "", taps = "";
       list.forEach((x, i) => {
         const y = hy + i * rh, cy = y + rh / 2, me = fol != null && x.t.key === fol;
-        if(me) g += '<rect x="0" y="' + n1(y) + '" width="' + W + '" height="' + rh + '" rx="5" style="fill:' + COL.gold + '" fill-opacity=".2"/>';
+        if(me) g += '<rect x="0" y="' + n1(y) + '" width="' + W + '" height="' + rh + '" rx="5" style="fill:' + FC(o) + '" fill-opacity=".2"/>';
         ax += txt(20, cy + 4, String(x.t.pos != null ? x.t.pos : i + 1), ' text-anchor="end"');
         nm += txt(28, cy + 4.5, shortName(x.nm), me ? ' font-weight="800"' : "") + txt(px, cy + 4.5, String(x.pts), ' font-weight="800" text-anchor="end"');
         const off = 5 - x.r.length;
@@ -505,7 +522,7 @@
     }catch(e){}
   }
 
-  const API = { race, position, goals, homeAway, form, sparkline, bigWins, shortName, ZONE, tap: mcChartsTap };
+  const API = { race, position, goals, homeAway, form, sparkline, bigWins, shortName, tw, ZONE, tap: mcChartsTap };
   if(root){ root.mcCharts = API; root.mcChartsTap = mcChartsTap; }
   if(typeof module === "object" && module && module.exports) module.exports = API;
 })(typeof window !== "undefined" ? window : this);

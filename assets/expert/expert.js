@@ -131,7 +131,6 @@ function expFill(){
 
 /* ---------- the medal ---------- */
 const EXP_INK = "#0a1f13", EXP_CREAM = "#f4ebd3", EXP_NIGHT = "#0b2416";
-const EXP_GOLD = ["#8a6107", "#fff2bf", "#f0c95e", "#c8961f", "#e9b84c", "#fff2bf", "#8a6107"];
 const expRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const expHex = c => "#" + c.map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
 const expMix = (a, b, t) => { const A = expRGB(a), B = expRGB(b); return expHex(A.map((v, i) => v + (B[i] - v) * t)); };
@@ -156,44 +155,36 @@ function expKit(L, col){
   return "";
 }
 const expStarD = (cx, cy, r) => { let d = ""; for(let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; d += (i ? "L" : "M") + (cx + q * Math.cos(a)).toFixed(2) + " " + (cy + q * Math.sin(a)).toFixed(2); } return d + "z"; };
-const expFit = name => Math.min(30, 180 / (String(name).length * .54));
-/* o: stars (how many of the three are lit, default all), mute (not won yet: the medal in steel, its stars still lit),
+/* the name on the plate: Archivo wide runs about .74 em a letter */
+const expFit = name => Math.min(26, 176 / (String(name).length * .74));
+/* THE MEDAL, flat (look/mls; ball-look-mls/brief-identity-art.md §4.8): the competition badges' family. A one-tone
+   gold rim, the ring in the club's colour with its words upright in Archivo, a flat disc (the kit faint, the
+   pitch's centre circle), BALL's printed patch, the name in white on the dark plate, three gold stars. Not won yet:
+   the same in steel.
+   o: stars (how many of the three are lit, default all), mute (not won yet: the medal in steel, its stars still lit),
    year (round the bottom of the ring), art (for the share picture: without the text and the patch, the canvas draws those) */
+const EXP_RIM = "#e9b84c", EXP_PLATE = "#111216", EXP_FACE = "Archivo, system-ui, sans-serif";
 function expMedalSVG(slug, px, o){
   o = o || {};
   const L = expLook(slug), T = expTones(L), C = 128, small = !o.art && px < 96, disc = small ? 112 : 89, id = "cx" + (++EXP_UID) + "-";
   const circle = (r, fill, extra) => '<circle cx="' + C + '" cy="' + C + '" r="' + r + '" fill="' + fill + '"' + (extra || "") + '/>';
-  const metal = (name, deg) => { const a = deg * Math.PI / 180, x1 = 50 - 50 * Math.cos(a), y1 = 50 - 50 * Math.sin(a);
-    return '<linearGradient id="' + id + name + '" x1="' + x1.toFixed(1) + '%" y1="' + y1.toFixed(1) + '%" x2="' + (100 - x1).toFixed(1) + '%" y2="' + (100 - y1).toFixed(1) + '%">' +
-      EXP_GOLD.map((c, i) => '<stop offset="' + (i / (EXP_GOLD.length - 1)).toFixed(2) + '" stop-color="' + c + '"/>').join("") + '</linearGradient>'; };
-  const M = "url(#" + id + "m)", MR = "url(#" + id + "r)";
-  const stars = o.stars == null ? EXP_DAYS : o.stars;
-  let defs = metal("m", 35) + metal("r", 215) + '<clipPath id="' + id + 'c"><circle cx="' + C + '" cy="' + C + '" r="' + disc + '"/></clipPath>' +
-    '<radialGradient id="' + id + 'v" cx="44%" cy="38%" r="64%"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".46"/></radialGradient>' +
-    '<linearGradient id="' + id + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
-    '<radialGradient id="' + id + 'l" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3c4" stop-opacity=".42"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>';
+  const stars = o.stars == null ? EXP_DAYS : o.stars, ink = T.ink === EXP_INK ? EXP_INK : "#ffffff", cyp = small ? 118 : 108;
+  let defs = '<clipPath id="' + id + 'c"><circle cx="' + C + '" cy="' + C + '" r="' + disc + '"/></clipPath>';
   if(o.mute) defs += '<filter id="' + id + 'g" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".04"/><feComponentTransfer><feFuncR type="linear" slope=".86" intercept=".1"/><feFuncG type="linear" slope=".86" intercept=".1"/><feFuncB type="linear" slope=".86" intercept=".11"/></feComponentTransfer></filter>';
   const steel = h => o.mute ? '<g filter="url(#' + id + 'g)">' + h + '</g>' : h;
-  let b = circle(125.2, EXP_INK) + circle(124, M) + circle(120.5, MR);
+  let b = circle(124, EXP_RIM);
   if(!small){
-    b += circle(117, T.ring) + '<g fill="none" stroke="' + (T.ink === EXP_INK ? EXP_INK : EXP_CREAM) + '" stroke-opacity=".32" stroke-width="1" stroke-dasharray="2.4 2.2">' + circle(113.6, "none").replace(' fill="none"', "") + circle(95.4, "none").replace(' fill="none"', "") + '</g>';
+    b += circle(118, T.ring);
     if(!o.art){
-      const top = "CLUB EXPERT", bottom = String(o.year || "THREE DAYS"), mid = 104.5, half = s => s.length * 8.7 / 2 / mid + .1;
-      const dots = [[-Math.PI / 2, half(top)], [Math.PI / 2, half(bottom)]].map(([a, h]) => [-1, 1].map(sg => '<circle cx="' + (C + mid * Math.cos(a + sg * h)).toFixed(1) + '" cy="' + (C + mid * Math.sin(a + sg * h)).toFixed(1) + '" r="2" fill="' + T.ink + '"/>').join("")).join("");
-      defs += '<path id="' + id + 'a" d="M' + (C - 100.2) + ' ' + C + 'A100.2 100.2 0 0 1 ' + (C + 100.2) + ' ' + C + '" fill="none"/><path id="' + id + 'b" d="M' + (C - 108.8) + ' ' + C + 'A108.8 108.8 0 0 0 ' + (C + 108.8) + ' ' + C + '" fill="none"/>';
-      const ring = (p, s) => '<text fill="' + T.ink + '" font-family="\'Barlow Semi Condensed\',sans-serif" font-weight="700" font-size="12.2" letter-spacing="2.4"><textPath href="#' + id + p + '" startOffset="50%" text-anchor="middle">' + esc(s) + '</textPath></text>';
-      b += ring("a", top) + ring("b", bottom) + dots;
+      const top = "Club Expert", bottom = String(o.year || "Three days");
+      defs += '<path id="' + id + 'a" d="M' + (C - 100.2) + ' ' + C + 'A100.2 100.2 0 0 1 ' + (C + 100.2) + ' ' + C + '" fill="none"/><path id="' + id + 'b" d="M' + (C - 109.6) + ' ' + C + 'A109.6 109.6 0 0 0 ' + (C + 109.6) + ' ' + C + '" fill="none"/>';
+      const ring = (p, s) => '<text fill="' + ink + '" font-family="' + EXP_FACE + '" font-weight="700" font-size="13" letter-spacing=".3"><textPath href="#' + id + p + '" startOffset="50%" text-anchor="middle">' + esc(s) + '</textPath></text>';
+      b += ring("a", top) + ring("b", bottom);
     }
-    b += circle(92, M);
+    b += circle(93, EXP_RIM);
   }
-  const rays = Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6 + .13, w = .11, cy = small ? 118 : 108;
-    return '<path d="M' + C + ' ' + cy + 'L' + (C + 190 * Math.cos(a - w)).toFixed(1) + ' ' + (cy + 190 * Math.sin(a - w)).toFixed(1) + 'L' + (C + 190 * Math.cos(a + w)).toFixed(1) + ' ' + (cy + 190 * Math.sin(a + w)).toFixed(1) + 'z"/>'; }).join("");
-  b += '<g clip-path="url(#' + id + 'c)">' + circle(disc + 2, T.base) + '<g opacity=".2">' + expKit(L, T.kit) + '</g>' +
-    '<g fill="#fff3c4" opacity=".09">' + rays + '</g>' +
-    '<g fill="none" stroke="' + EXP_CREAM + '" stroke-opacity=".24" stroke-width="1.6"><circle cx="' + C + '" cy="' + (small ? 118 : 108) + '" r="62"/><path d="M30 ' + (small ? 118 : 108) + 'H226"/></g>' +
-    '<ellipse cx="' + C + '" cy="' + (small ? 118 : 108) + '" rx="74" ry="78" fill="url(#' + id + 'l)"/>' + circle(disc, "url(#" + id + "v)") +
-    '<ellipse cx="' + C + '" cy="' + (C - disc * .55) + '" rx="' + (disc * .9) + '" ry="' + (disc * .55) + '" fill="url(#' + id + 's)"/></g>';
-  if(small) b += circle(disc, "none", ' stroke="' + EXP_INK + '" stroke-opacity=".35" stroke-width="1.5"');
+  b += '<g clip-path="url(#' + id + 'c)">' + circle(disc + 2, T.base) + '<g opacity=".22">' + expKit(L, T.kit) + '</g>' +
+    '<g fill="none" stroke="#ffffff" stroke-opacity=".14" stroke-width="1.6"><circle cx="' + C + '" cy="' + cyp + '" r="62"/><path d="M30 ' + cyp + 'H226"/></g></g>';
   b = steel(b);
   if(!o.art){
     const pw = small ? 158 : 118, ph = pw * 7 / 6, py = small ? 128 - ph / 2 - 2 : 42, u = expPatchURL(slug, px < 64 ? 96 : px < 150 ? 180 : 330);
@@ -201,14 +192,12 @@ function expMedalSVG(slug, px, o){
       : '<circle cx="' + C + '" cy="' + (small ? 124 : 104) + '" r="' + (small ? 66 : 48) + '" fill="' + L.c1 + '" stroke="' + L.c2 + '" stroke-width="5"/>';
   }
   if(!small && !o.art){
-    const up = L.name.toUpperCase(), size = expFit(up), h = 34, cy = 174, s = h / 2 * Math.tan(14 * Math.PI / 180), x0 = 33, x1 = 223, yT = cy - h / 2, yB = cy + h / 2;
-    const base = cy + size * .35, adj = up.length > 13 ? ' textLength="180" lengthAdjust="spacingAndGlyphs"' : "";
-    const t = (dx, fill) => '<text x="' + (C + dx) + '" y="' + (base + dx).toFixed(1) + '" text-anchor="middle" fill="' + fill + '"' + adj + ' font-family="\'Barlow Semi Condensed\',sans-serif" font-weight="900" font-style="italic" font-size="' + size.toFixed(1) + '">' + esc(up) + '</text>';
-    b += steel('<path d="M' + (x0 + s + 3) + ' ' + (yB + 3.2) + 'L' + (x1 - s + 3) + ' ' + (yB + 3.2) + 'L' + (x1 + s + 3) + ' ' + (yT + 3.2) + '" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="3"/>' +
-      '<path d="M' + (x0 + s) + ' ' + yT + 'L' + (x1 + s) + ' ' + yT + 'L' + (x1 - s) + ' ' + yB + 'L' + (x0 - s) + ' ' + yB + 'z" fill="#0b1a12" stroke="' + M + '" stroke-width="2.6"/>' + t(1.6, T.drop) + t(0, EXP_CREAM));
+    const up = L.name.toUpperCase(), size = expFit(up), cy = 174, adj = up.length > 13 ? ' textLength="176" lengthAdjust="spacingAndGlyphs"' : "";
+    b += steel('<rect x="34" y="' + (cy - 17) + '" width="188" height="34" rx="8" fill="' + EXP_PLATE + '"/>' +
+      '<text x="' + C + '" y="' + (cy + size * .36).toFixed(1) + '" text-anchor="middle" fill="#ffffff"' + adj + ' font-family="' + EXP_FACE + '" font-weight="800" font-stretch="semi-expanded" font-size="' + size.toFixed(1) + '">' + esc(up) + '</text>');
   }
   let lit = "";
-  if(!small) [0, 1, 2].forEach(i => { lit += '<path d="' + expStarD(C + (i - 1) * 20, 204, i === 1 ? 7.4 : 6.2) + '" fill="' + (i < stars ? M : "#000") + '"' + (i < stars ? ' stroke="#5c3f05" stroke-width=".6"' : ' fill-opacity=".34"') + '/>'; });
+  if(!small) [0, 1, 2].forEach(i => { lit += '<path d="' + expStarD(C + (i - 1) * 20, 206, i === 1 ? 7.4 : 6.2) + '" fill="' + (i < stars ? EXP_RIM : "#000") + '"' + (i < stars ? "" : ' fill-opacity=".34"') + '/>'; });
   return '<svg class="cxmedal" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="' + px + '" height="' + px + '" role="img" aria-label="' + esc(L.name + " Expert medal") + '"><defs>' + defs + '</defs>' + b + lit + '</svg>';
 }
 
@@ -250,7 +239,7 @@ function expTile(slug, s){
 function expHero(slug, s){
   const c = expClubOf(s, slug), won = expWon(c), st = expState(c, dayKey()), L = expLook(slug);
   const line = won ? "Expert since " + expDayLong(expMedalDay(c)) : st === "tomorrow" ? "Passed today. Back tomorrow." : expPasses(c) ? expPasses(c) + " of " + EXP_DAYS + " passed. Today’s test is open." : "Three passes for the medal.";
-  return '<button class="cxhero" onclick="expPick(\'' + slug + '\')">' + (won ? expMedalSVG(slug, 74) : expPatch(slug, 62)) +
+  return '<button class="cxhero" style="--cg:' + clubColours(L).glow + '" onclick="expPick(\'' + slug + '\')">' + (won ? expMedalSVG(slug, 74) : expPatch(slug, 62)) +
     '<span class="cxhm"><small>Your club</small><b>' + esc(L.name) + '</b><em>' + esc(line) + '</em>' + (won ? "" : expPips(c)) + '</span><span class="cxgo" aria-hidden="true">›</span></button>';
 }
 function expPickHTML(){
@@ -275,7 +264,7 @@ function expClubHTML(slug){
   else if(st === "tomorrow") act = '<div class="cxnext"><small>Passed today. Come back tomorrow</small><b>' + expCountdown() + '</b></div>' + b4Btn("Pick another club", "expBack()", "dark");
   else if(!deck) act = '<button class="b4btn gold" disabled>Loading the questions…</button>';
   else act = b4Btn("Take the test", "expStart('" + slug + "')", "gold");
-  return b4Page({ title: "Club Expert", ctx: L.name, back: "expBack()", cls: "cxpage cx-club", body:
+  return b4Page({ title: "Club Expert", ctx: L.name, back: "expBack()", cls: "cxpage cx-club", glow: [clubColours(L).glow], body:
     (won ? expShowBtn(slug, c) : '<div class="cxshow">' + expMedalSVG(slug, 216, { stars: n, mute: true }) + '</div>') +
     (won ? '<p class="cxwon"><b>' + esc(L.name) + ' Expert</b>Since ' + esc(expDayLong(expMedalDay(c))) + '</p>' : "") +
     expPath(c, today) +
@@ -288,13 +277,13 @@ function expClubHTML(slug){
 function expTestHTML(){
   const Q = EX.rows[EX.i], L = expLook(EX.slug), shown = EX.shown;
   const pip = i => '<i class="' + (i < EX.picks.length ? (EX.picks[i] ? "hit" : "miss") : i === EX.i ? "cur" : "") + (i === EXP_PASS - 1 ? " mark" : "") + '"></i>';
-  const opts = Q.o.map((t, i) => '<button class="h2opt' + (shown ? (i === Q.k ? " right" : i === EX.pick ? " wrong" : " dim") : "") + '"' + (shown ? " disabled" : "") + ' onclick="expAnswer(' + i + ')"><span class="k">' + "ABCD"[i] + '</span>' + esc(String(t)) + '</button>').join("");
-  return b4Page({ title: L.name, ctx: "Question " + (EX.i + 1) + " of " + EXP_N, back: "expAskLeave()", leave: "expAskLeave()", cls: "cxpage cx-test", body:
+  const opts = Q.o.map((t, i) => '<button class="h2opt' + (shown ? (i === Q.k ? " right" : i === EX.pick ? " wrong" : " dim") : "") + '"' + (shown ? " disabled" : "") + ' onclick="expAnswer(' + i + ')"><span class="k">' + "ABCD"[i] + '</span><span class="t">' + esc(String(t)) + '</span></button>').join("");
+  return b4Page({ title: L.name, ctx: "Question " + (EX.i + 1) + " of " + EXP_N, back: "expAskLeave()", leave: "expAskLeave()", cls: "cxpage cx-test qscreen", glow: [clubColours(L).glow], body:
     '<span hidden data-cxk="' + expTestKey() + '"></span>' +
-    '<div class="cxbar"><div class="cxten" role="img" aria-label="' + EX.right + ' right so far, ' + EXP_PASS + ' to pass">' + Array.from({ length: EXP_N }, (_, i) => pip(i)).join("") + '</div>' +
-      (shown ? '<div class="clock cxclock cxstop"><div class="bar"><i style="width:' + Math.round(100 * Math.max(0, EX.left) / EXP_SECS) + '%"></i></div><div class="digits">' + Math.max(0, EX.left).toFixed(1) + '</div></div>'
+    '<div class="cxbar"><div class="cxten qpips" role="img" aria-label="' + EX.right + ' right so far, ' + EXP_PASS + ' to pass">' + Array.from({ length: EXP_N }, (_, i) => pip(i)).join("") + '</div>' +
+      (shown ? '<div class="clock cxclock stop"><div class="bar"><i style="width:' + Math.round(100 * Math.max(0, EX.left) / EXP_SECS) + '%"></i></div><div class="digits">' + Math.max(0, EX.left).toFixed(1) + '</div></div>'
         : '<div class="clock cxclock" id="clock" role="timer"><div class="bar"><i style="width:100%"></i></div><div class="digits">' + EXP_SECS + '.0</div></div>') + '</div>' +
-    '<div class="qcard cxq' + (shown ? "" : " qin") + '"><div class="cxtier ' + Q.tier + '">' + EXP_TIER[Q.tier] + '</div><div class="qtext">' + esc(String(Q.q)) + '</div><div class="cxopts">' + opts + '</div>' +
+    '<div class="qcard cxq' + (shown ? "" : " qin") + '"><div class="cxtier ' + Q.tier + '">' + EXP_TIER[Q.tier] + '</div><div class="qtext">' + esc(String(Q.q)) + '</div><div class="h2mc cxopts">' + opts + '</div>' +
       (shown ? '<div class="cxsay">' + esc(EX.say) + '</div>' : "") + '</div>' +
     (shown ? '<div class="cxnextq">' + b4Btn(EX.i + 1 < EXP_N ? "Next question" : "See how you did", "expNext()", "gold") + '</div>' : "") });
 }
@@ -367,8 +356,8 @@ function expQrep(){
 /* ---------- the result ---------- */
 function expDoneHTML(){
   const D = EXD, s = expertStore(), c = expClubOf(s, D.slug), L = expLook(D.slug), left = EXP_DAYS - D.passes, won = expWon(c);
-  const ten = '<div class="cxten big" role="img" aria-label="' + D.right + ' of ' + EXP_N + ' right">' + D.picks.map(ok => '<i class="' + (ok ? "hit" : "miss") + '"></i>').join("") + '</div>';
-  const score = b4Score({ home: { name: L.name, color: L.c1 === "#ffffff" ? L.c2 : L.c1, flag: expPatchURL(D.slug, 120) }, score: D.right + "/" + EXP_N, label: D.pass ? "Pass " + Math.min(D.passes, EXP_DAYS) + " of " + EXP_DAYS : "Eight to pass" });
+  const ten = '<div class="cxten qpips big" role="img" aria-label="' + D.right + ' of ' + EXP_N + ' right">' + D.picks.map(ok => '<i class="' + (ok ? "hit" : "miss") + '"></i>').join("") + '</div>';
+  const score = b4Score({ home: { name: L.name, short: L.code, club: L, flag: expPatchURL(D.slug, 120) }, score: D.right + "/" + EXP_N, label: D.pass ? "Pass " + Math.min(D.passes, EXP_DAYS) + " of " + EXP_DAYS : "Eight to pass" });
   let body;
   if(won && D.pass){
     body = b4Q(esc(L.name) + " Expert", "Three passes on three different days. It’s yours.") + expShowBtn(D.slug, c) + ten + expPath(c, D.day, D.day) +
@@ -471,7 +460,7 @@ function expShareText(slug){
 /* the medal for the picture: the SVG's rim, ring and disc, then the patch, the plate and the lettering on the canvas, since
    text in an SVG image can't use the page's fonts */
 function expArc(x, str, cx, cy, r, top, size, track, ink){
-  x.font = "700 " + size + "px 'Barlow Semi Condensed', sans-serif"; x.fillStyle = ink; x.textAlign = "center"; x.textBaseline = "alphabetic";
+  x.font = "700 " + size + "px Archivo, sans-serif"; x.fillStyle = ink; x.textAlign = "center"; x.textBaseline = "alphabetic";
   const ch = [...str], ws = ch.map(k => x.measureText(k).width + track), total = ws.reduce((a, b) => a + b, 0) - track;
   let a = top ? -Math.PI / 2 - total / 2 / r : Math.PI / 2 + total / 2 / r;
   ch.forEach((k, i) => { const w = (ws[i] - track) / 2 / r, m = top ? a + w : a - w;
@@ -479,40 +468,45 @@ function expArc(x, str, cx, cy, r, top, size, track, ink){
     a += (top ? 1 : -1) * ws[i] / r; });
 }
 function expImage(src){ return new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; }); }
+/* THE SHARE PICTURE, in the MLS look (look/mls, phase 3): the share frame of index.html (shareFrame and its friends:
+   the page's dark, the logo, Archivo, sharePal's colours) with the club's own two colours glowing in the top corners,
+   the way its page glows; the medal as it is, its arcs and its name bar included (that is the medal's art); then the
+   line and its reason under it. The fonts and the logo's ball are asked for first, so the picture is right the first
+   time it is drawn (it is drawn ahead of the tap: expPic) */
 async function expCanvas(slug){
-  if(typeof document === "undefined" || !document.createElement) return null;
-  const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
-  const x = c.getContext && c.getContext("2d"); if(!x) return null;
+  if(typeof document === "undefined" || !document.createElement || typeof shareCanvas !== "function") return null;
+  const cv = shareCanvas(1080, 1350);
+  if(!cv) return null;
+  const { c, x } = cv, P = sharePal(), W = 1080, H = 1350;
   const S = expertStore(), rec = expClubOf(S, slug), L = expLook(slug), T = expTones(L), year = String(expMedalDay(rec) || dayKey()).slice(0, 4);
-  x.fillStyle = "#efe4c8"; x.fillRect(0, 0, 1080, 1350);
-  /* the band, the house's grass when it's on the phone */
-  x.save(); x.beginPath(); x.moveTo(0, 0); x.lineTo(1080, 0); x.lineTo(1080, 214); x.lineTo(0, 268); x.closePath(); x.clip();
-  x.fillStyle = "#123D24"; x.fillRect(0, 0, 1080, 300);
-  const grass = await expImage("assets/grass-match@2x.jpg");
-  if(grass){ x.drawImage(grass, 0, 0, 1080, 1080 * grass.height / grass.width); x.fillStyle = "rgba(5,20,10,.42)"; x.fillRect(0, 0, 1080, 300); }
-  x.restore();
-  x.textAlign = "center"; x.fillStyle = "#c99a2e"; x.font = "italic 900 104px 'Barlow Semi Condensed', sans-serif"; x.fillText("CLUB EXPERT", 544, 138);
-  x.fillStyle = "#F8F1DD"; x.fillText("CLUB EXPERT", 540, 134);
-  /* the medal, a 256 box scaled to 800 */
-  const size = 800, mx = 140, my = 262, k = size / 256, C = 128, svg = expMedalSVG(slug, size, { art: true, stars: EXP_DAYS });
+  await shareReady(); await shareImgReady(mdpBallURL());
+  const own = clubOf(slug) || L;
+  shareFrame(x, W, H, P, shareGlowOf([own.c1, own.c2]));
+  shareHead(x, W, P, year);
+  shareTitle(x, W, P, 262, "Club Expert", "Three tests on three different days");
+  /* the medal, a 256 box scaled to 720 */
+  const size = 720, mx = (W - size) / 2, my = 370, k = size / 256, C = 128, svg = expMedalSVG(slug, size, { art: true, stars: EXP_DAYS });
   const im = await expImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
-  x.save(); x.shadowColor = "rgba(18,61,36,.4)"; x.shadowBlur = 46; x.shadowOffsetY = 20; if(im) x.drawImage(im, mx, my, size, size); x.restore();
+  x.save(); x.shadowColor = "rgba(0,0,0,.5)"; x.shadowBlur = 46; x.shadowOffsetY = 20; if(im) x.drawImage(im, mx, my, size, size); x.restore();
   x.save(); x.translate(mx, my); x.scale(k, k);
-  expArc(x, "CLUB EXPERT", C, C, 100.2, true, 12.2, 2.4, T.ink); expArc(x, year, C, C, 108.8, false, 12.2, 2.4, T.ink);
+  /* the medal's own words, plate and name, as expMedalSVG draws them (look/mls: flat, Archivo) */
+  const ink = T.ink === EXP_INK ? EXP_INK : "#ffffff";
+  expArc(x, "Club Expert", C, C, 100.2, true, 13, .3, ink); expArc(x, year, C, C, 109.6, false, 13, .3, ink);
   const patch = document.createElement("canvas");
   try{ if(typeof Crests !== "undefined") Crests.patch(patch, clubOf(slug) || L, { size: 600 }); }catch(e){}
   if(patch.width > 300) x.drawImage(patch, C - 59, 42, 118, 118 * 7 / 6);
-  const up = L.name.toUpperCase(), h = 34, cy = 174, s = h / 2 * Math.tan(14 * Math.PI / 180), x0 = 33, x1 = 223, yT = cy - h / 2, yB = cy + h / 2;
-  x.beginPath(); x.moveTo(x0 + s, yT); x.lineTo(x1 + s, yT); x.lineTo(x1 - s, yB); x.lineTo(x0 - s, yB); x.closePath();
-  const g = x.createLinearGradient(30, 60, 226, 200); EXP_GOLD.forEach((col, i) => g.addColorStop(i / (EXP_GOLD.length - 1), col));
-  x.fillStyle = "#0b1a12"; x.fill(); x.strokeStyle = g; x.lineWidth = 2.6; x.stroke();
-  const fs = expFit(up), base = cy + fs * .35; x.textAlign = "center"; x.font = "italic 900 " + fs + "px 'Barlow Semi Condensed', sans-serif";
-  const wide = Math.min(1, 180 / x.measureText(up).width);
-  x.save(); x.translate(C, 0); x.scale(wide, 1); x.fillStyle = T.drop; x.fillText(up, 1.6, base + 1.6); x.fillStyle = EXP_CREAM; x.fillText(up, 0, base); x.restore();
+  const up = L.name.toUpperCase(), cy = 174;
+  x.beginPath(); if(x.roundRect) x.roundRect(34, cy - 17, 188, 34, 8); else x.rect(34, cy - 17, 188, 34);
+  x.fillStyle = EXP_PLATE; x.fill();
+  const fs = expFit(up), base = cy + fs * .36; x.textAlign = "center"; x.font = "800 " + fs + "px Archivo, sans-serif";
+  try{ x.fontStretch = "semi-expanded"; }catch(e){}
+  const wide = Math.min(1, 176 / x.measureText(up).width);
+  x.save(); x.translate(C, 0); x.scale(wide, 1); x.fillStyle = "#ffffff"; x.fillText(up, 0, base); x.restore();
+  try{ x.fontStretch = "normal"; }catch(e){}
   x.restore();
-  x.fillStyle = "#123D24"; x.font = "italic 900 58px 'Barlow Semi Condensed', sans-serif"; x.fillText(L.name.toUpperCase() + " EXPERT, 3 OF 3", 540, 1158);
-  x.fillStyle = "#3d4a38"; x.font = "italic 400 33px Lora, Georgia, serif"; x.fillText("Three tests on three different days", 540, 1212);
-  x.fillStyle = "#4f6b56"; x.font = "700 32px 'Barlow Semi Condensed', sans-serif"; x.fillText("ballquiz.app", 540, 1290);
+  const line = L.name + " expert, 3 of 3";
+  x.textAlign = "center"; x.fillStyle = P.ink; shareFit(x, line, W - 140, 800, 64, true, 34); x.fillText(line, W / 2, 1180);
+  shareFoot(x, W, H, P);
   return c;
 }
 /* the picture is drawn ahead of the tap: a share sheet has to open straight from it, and Safari won't wait for images */

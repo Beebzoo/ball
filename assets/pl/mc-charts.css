@@ -45,7 +45,7 @@
 .mcc-wd{font:700 var(--fs-kicker,11px)/1.25 var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--th-row-dim,#4f6b56)}
 .mcc-wm{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;min-width:0;font:600 var(--fs-body,15px)/1.2 var(--ui)}
 .mcc-wm .w{font-weight:800}
-.mcc-wm b{font:italic 900 var(--fs-body,15px)/1 var(--th-hf,'Barlow Semi Condensed'),sans-serif;font-variant-numeric:tabular-nums}
+.mcc-wm b{font:800 var(--fs-body,15px)/1 var(--th-hf,var(--ui)),sans-serif;font-variant-numeric:tabular-nums}
 
 /* the tap label (only ever seen with this file loaded, so its look is here, not in every chart's markup) */
 .mcc-tb{fill:var(--mcc-surface);stroke:currentColor;stroke-opacity:.22}
@@ -55,3 +55,19 @@
 .mcc-tk{fill:none;stroke-width:2;stroke-linecap:round}
 .mcc-td{stroke:var(--mcc-surface);stroke-width:2}
 .mcc-tl{stroke:currentColor;stroke-opacity:.35;stroke-width:1;shape-rendering:crispEdges}
+
+/* ---------- THE MLS LOOK (look/mls, phase 1B) ----------
+   Classic is MLS's dark now, so the charts take their dark set there too (the gold that reads on a dark card, a win
+   sage, the ring the card's own colour); the followed club, or the club whose page it is, is drawn in its own colour
+   when the caller gives one (o.fc in mc-charts.js, through --mcc-club) */
+/* phase 3: the rest from the tokens, no hex. The followed club with no colour of its own the one gold (--th-mark), the
+   rest the page's grey, a win and a goal scored MLS's green with its ink (--pos, --pos-ink). The zones of the position
+   chart are the standings' own colours (--zone-*, as pl.css tints a table's rows), every band at one strength and the
+   key's square full, as MLS's standings legend has them. A tap label's head is in sentence case, so it is not tracked */
+body:not([data-theme]) .mcc{--mcc-gold:var(--th-mark); --mcc-rest:var(--th-dim); --mcc-win:var(--pos); --mcc-win-ink:var(--pos-ink);
+  --mcc-ztop:var(--zone-top); --mcc-ztop2:var(--zone-top2); --mcc-zeu:var(--zone-eu); --mcc-zecl:var(--zone-ecl); --mcc-zpo:var(--zone-po); --mcc-zdown:var(--zone-down);
+  --mcc-za:.24; --mcc-zk:1; --mcc-surface:var(--mcc-bg,var(--th-card))}
+/* round 3, fixes: the bands a little stronger (.2 was faint on the dark card), each zone's edge in its full colour (mc-charts.js) */
+.mcc-th{letter-spacing:0}
+.mcc-wins li{background:var(--th-card);color:var(--th-card-ink)}
+.mcc-wd{letter-spacing:0;text-transform:none}

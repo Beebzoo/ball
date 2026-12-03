@@ -1,107 +1,94 @@
-/* BALL 4 · CLUB EXPERT (expert.js): cream paper, the grass band, gold. Tokens, not hex; the medal's metal is art and lives in the SVG. */
+/* BALL 4 · CLUB EXPERT (expert.js). The MLS look (look/mls, phase 2, stream nov-a; ball-look-mls/plan.md): flat dark cards, Archivo in
+   sentence case, and the club being tested lights the page (b4Page's glow, clubColours). The test is the shared question card and
+   answer rows (.h2opt) under a bar of ten and MLS's thin clock. Tokens, not hex; the medal's metal is art and lives in the SVG. */
 .cxpage .b6body{gap:10px}
-.cxlead{margin:0;font:italic 400 15px/1.4 'Lora',Georgia,serif;color:var(--th-ink);text-wrap:pretty}
+.cxlead{margin:0;font:400 15px/1.4 var(--ui);color:var(--th-dim);text-wrap:pretty}
 .cxmedal{display:block;flex:none;max-width:100%;height:auto}
 .cxpatch{display:block;flex:none;height:auto}
 
 /* ---------- the picker ---------- */
-.cx-pick .cxlead{text-align:center;padding:12px 10px 2px}
-.cxh{margin-top:12px;font-size:13px}
+.cx-pick .cxlead{text-align:center;padding:4px 6px 2px}
+.cxh{display:flex;align-items:center;gap:10px;margin-top:20px;font-size:18px}
 .cxh .cbadge{flex:none;margin:-4px 0}
-.cxh span{margin-left:auto;font:700 12px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.04em;color:var(--th-dim)}
+.cxh span{margin-left:auto;font:400 15px/1 var(--ui);font-stretch:100%;letter-spacing:0;color:var(--th-dim)}
 .cxgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.cxtile{display:flex;align-items:center;gap:9px;min-height:64px;padding:7px 9px 7px 10px;border-radius:12px;border:2px var(--th-edge-style) var(--th-edge);background:var(--th-row);color:var(--th-row-ink);
-  box-shadow:0 3px 0 rgba(18,61,36,.12);text-align:left;cursor:pointer;font:inherit;transition:transform .12s var(--ease-out)}
-.cxtile:active{transform:translateY(1px) scale(.985)}
-.cxtile.won{background:var(--th-card);color:var(--th-card-ink);border-color:var(--th-acc)}
+.cxtile{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 10px;border:0;border-radius:calc(12px * var(--th-round));background:var(--th-card);color:var(--th-card-ink);
+  box-shadow:none;text-align:left;cursor:pointer;font:inherit;transition:transform var(--dur-press) var(--ease-out)}
+.cxtile:active{transform:scale(.985)}
+.cxtile.won{box-shadow:inset 0 0 0 1.5px var(--th-ink)}
 .cxtart{flex:none;width:46px;display:grid;place-items:center}
-.cxtn{min-width:0;display:flex;flex-direction:column;gap:5px}
-.cxtn b{font:italic 900 15.5px/1.05 'Barlow Semi Condensed',sans-serif;overflow-wrap:anywhere}
-.cxtn small{font:800 10.5px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--th-acc)}
+.cxtn{min-width:0;display:flex;flex-direction:column;gap:6px}
+.cxtn b{font:700 15px/1.15 var(--ui);overflow-wrap:anywhere}
+.cxtn small{font:400 13px/1 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-card-dim)}
+/* the three passes: a short bar each, green once passed (MLS's progress, in the right answer's green) */
 .cxpips{display:inline-flex;gap:4px}
-.cxpips i{width:12px;height:7px;transform:skewX(-14deg);background:transparent;border:1.5px solid var(--th-row-dim);opacity:.55;box-sizing:border-box}
-.cxpips i.on{background:var(--th-acc);border-color:var(--th-acc2);opacity:1}
-.cxhero{display:flex;align-items:center;gap:13px;width:100%;padding:13px 12px 13px 14px;border-radius:16px;border:2px var(--th-edge-style) var(--th-edge);background:var(--th-card);color:var(--th-card-ink);
-  box-shadow:var(--th-lift);text-align:left;cursor:pointer;font:inherit}
-.cxhm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.cxhm small{font:800 11px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--th-acc)}
-.cxhm b{font:italic 900 28px/1 'Barlow Semi Condensed',sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
-.cxhm em{font:italic 400 13.5px/1.25 'Lora',Georgia,serif;color:var(--th-card-dim)}
+.cxpips i{width:16px;height:5px;border-radius:3px;background:var(--th-raised)}
+.cxpips i.on{background:var(--pos)}
+/* your club: a card lit from the left in its colour (--cg) */
+.cxhero{display:flex;align-items:center;gap:14px;width:100%;padding:14px 14px 14px 16px;border:0;border-radius:calc(12px * var(--th-round));color:var(--th-card-ink);
+  background:linear-gradient(90deg,var(--cg,var(--th-card)),var(--th-card) 78%);box-shadow:none;text-align:left;cursor:pointer;font:inherit}
+.cxhm{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.cxhm small{font:500 14px/1.2 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-card-ink);opacity:.85}
+.cxhm b{font:800 26px/1.05 var(--ui);font-stretch:var(--wide);letter-spacing:-.015em;text-transform:none;overflow-wrap:anywhere}
+.cxhm em{font:400 14px/1.3 var(--ui);font-style:normal;color:var(--th-card-ink);opacity:.85}
 .cxhero .cxpips{margin-top:3px}
-.cxhero .cxpips i{width:18px;height:8px;border-color:var(--th-card-dim)}
-.cxhero .cxpips i.on{border-color:var(--th-acc)}
-.cxgo{flex:none;font:900 26px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-acc)}
+.cxhero .cxpips i{width:22px;height:6px;background:rgba(255,255,255,.18)}
+.cxhero .cxpips i.on{background:var(--pos)}
+.cxgo{flex:none;font:400 30px/1 var(--ui);color:var(--th-card-ink)}
 
 /* ---------- a club's page ---------- */
 .cxshow{display:flex;justify-content:center;width:100%;margin:-4px 0 2px;padding:0;border:0;background:none}
-.cxshow .cxmedal{filter:drop-shadow(0 8px 14px rgba(18,61,36,.32))}
+.cxshow .cxmedal{filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
 .cxshow.won{cursor:pointer}
 .cx-club .cxlead{text-align:center;padding:0 8px}
-.cxwon{margin:0;text-align:center;font:italic 400 14px/1.3 'Lora',Georgia,serif;color:var(--th-dim)}
-.cxwon b{display:block;font:italic 900 28px/1.05 'Barlow Semi Condensed',sans-serif;text-transform:uppercase;color:var(--th-ink)}
-.cxpath{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0 0}
-.cxpath::before{content:"";position:absolute;left:16.6%;right:16.6%;top:19px;height:2px;background:repeating-linear-gradient(90deg,var(--th-row-dim) 0 5px,transparent 5px 10px);opacity:.5}
-.cxday{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
-.cxday>i{display:grid;place-items:center;width:40px;height:40px;box-sizing:border-box;border-radius:50%;border:2px dashed var(--th-row-dim);background:var(--th-page);color:var(--th-row-dim);font:italic 900 18px/1 'Barlow Semi Condensed',sans-serif}
-.cxday.next>i{border:2px solid var(--th-ink);color:var(--th-ink)}
-.cxday.done>i{border:2px solid var(--th-edge);background:var(--th-pill);color:var(--th-acc-ink);box-shadow:0 3px 0 var(--th-acc-sh)}
+.cxwon{margin:0;text-align:center;font:400 14px/1.3 var(--ui);color:var(--th-dim)}
+.cxwon b{display:block;margin-bottom:4px;font:800 26px/1.08 var(--ui);font-stretch:var(--wide);letter-spacing:-.015em;text-transform:none;color:var(--th-ink)}
+/* the three days, as MLS's onboarding steps: a passed day a green disc with its tick, the next one ringed white, the rest dashed */
+.cxpath{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0 0}
+.cxpath::before{content:"";position:absolute;left:16.6%;right:16.6%;top:19px;height:1px;background:repeating-linear-gradient(90deg,var(--th-outline) 0 5px,transparent 5px 10px)}
+.cxday{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;min-width:0}
+.cxday>i{display:grid;place-items:center;width:40px;height:40px;box-sizing:border-box;border-radius:50%;border:1.5px dashed var(--th-outline);background:var(--th-page);color:var(--th-dim);
+  font:700 17px/1 var(--ui);font-style:normal;font-variant-numeric:tabular-nums}
+.cxday.next>i{border:1.5px solid var(--th-ink);color:var(--th-ink)}
+.cxday.done>i{border:0;background:var(--pos);color:var(--pos-ink);box-shadow:none}
 .cxday>i .ic{width:20px;height:20px}
-.cxday b{font:800 13.5px/1.1 'Barlow Semi Condensed',sans-serif;color:var(--th-ink)}
-.cxday small{font:600 12px/1.1 'Barlow Semi Condensed',sans-serif;color:var(--th-dim)}
+.cxday b{font:700 14px/1.15 var(--ui);color:var(--th-ink)}
+.cxday small{font:400 13px/1.15 var(--ui);color:var(--th-dim)}
 .cxday.new>i{animation:cxPop .46s var(--ease-pop) .18s both}
-.cxrules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0 0;border-radius:14px;border:2px var(--th-edge-style) var(--th-edge);background:var(--th-card);color:var(--th-card-ink);overflow:hidden;box-shadow:var(--th-lift)}
-.cxrules span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px 10px;font:700 11.5px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.06em;color:var(--th-card-dim)}
-.cxrules span+span{border-left:1px solid rgba(248,241,221,.14)}
-.cxrules b{font:italic 900 31px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-acc-hi)}
-.cxnext{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 10px;border-radius:14px;border:2px var(--th-edge-style) var(--th-edge);background:var(--th-card);color:var(--th-card-ink);box-shadow:var(--th-lift)}
-.cxnext small{font:800 12px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--th-card-dim)}
-.cxnext b{font:italic 900 40px/1 'Barlow Semi Condensed',sans-serif;font-variant-numeric:tabular-nums;color:var(--th-acc-hi)}
+/* the rules as MLS's stat tiles: the figure over its label */
+.cxrules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 0;border:0;border-radius:calc(12px * var(--th-round));background:var(--th-card);color:var(--th-card-ink);overflow:hidden;box-shadow:none}
+.cxrules span{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 2px;font:400 13px/1.1 var(--ui);letter-spacing:0;color:var(--th-card-dim)}
+.cxrules span+span{border-left:1px solid var(--th-line)}
+.cxrules b{font:800 28px/1 var(--ui);font-stretch:var(--wide);font-variant-numeric:tabular-nums;color:var(--th-card-ink)}
+.cxnext{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 12px;border:0;border-radius:calc(12px * var(--th-round));background:var(--th-card);color:var(--th-card-ink);box-shadow:none}
+.cxnext small{font:400 14px/1.2 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-card-dim)}
+.cxnext b{font:800 36px/1 var(--ui);font-stretch:var(--wide);font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--th-card-ink)}
 
-/* ---------- the test ---------- */
-.cx-test .b6body{gap:9px}
-.cx-test.b6.b6m .b6band{height:136px!important}
-.cx-test .b6body>.b6stephead.m{height:124px;padding-top:calc(30px + env(safe-area-inset-top,0px))}
-.cx-test .b6stephead .b6backbtn{top:calc(26px + env(safe-area-inset-top,0px))}
-.cx-test .b6quit{top:calc(26px + env(safe-area-inset-top,0px))}
-.cx-test .b6stitle{font-size:30px}
-.cx-test .b6ctx{margin-top:8px}
-.cxbar{display:flex;flex-direction:column;gap:7px;margin-top:9px}
-.cxten{display:flex;gap:5px;justify-content:center;padding:0 3px}
-.cxten i{position:relative;flex:1 1 0;max-width:30px;height:11px;transform:skewX(-14deg);box-sizing:border-box;border:1.5px solid var(--th-row-dim);background:transparent;opacity:.6}
-.cxten i.cur{border-color:var(--th-ink);border-width:2px;opacity:1}
-.cxten i.hit{background:var(--th-pill);border-color:var(--th-acc2);opacity:1}
-.cxten i.miss{border-style:dashed;background:rgba(18,61,36,.14);opacity:.8}
+/* ---------- the test ----------
+   Ten short bars (white the one you're on, green right, coral wrong; a tick under the eighth, the pass mark), MLS's thin clock with
+   the seconds in an outlined pill, then the shared question card: the tier as its meta line, the shared answer rows */
+.cx-test .b6body{gap:10px}
+.cxbar{display:flex;flex-direction:column;gap:12px;margin-top:2px}
+/* the bar of ten and the clock are the shared question screen's (.qpips, .qscreen in index.html) */
+.cxten{justify-content:center}
+.cxten i{position:relative;flex:1 1 0}
 /* the pass mark: a tick under the eighth */
-.cxten i.mark::after{content:"";position:absolute;left:50%;bottom:-6px;width:2px;height:4px;background:var(--th-ink);opacity:.7}
-.cxten.big{margin:2px 0}
-.cxten.big i{height:15px;max-width:none;opacity:1}
-.cxclock{flex-direction:row;align-items:center;gap:10px}
-.cxclock .bar{flex:1;height:9px;background:rgba(18,61,36,.14);border-radius:0;transform:skewX(-14deg)}
-.cxclock .bar i{background:var(--th-pill);border-radius:0;transition:none}
-.cxclock .digits{min-width:46px;text-align:right;font:italic 900 24px/1 'Barlow Semi Condensed',sans-serif;font-variant-numeric:tabular-nums;color:var(--th-ink)}
-.cxclock.hot .digits{color:var(--th-acc-text)}
-.cxclock.hot .bar i{background:var(--th-acc2)}
-.cxclock.cxstop{opacity:.55}
-.cxq{border-radius:14px;border:2px var(--th-edge-style) var(--th-edge);padding:14px 13px 13px;gap:11px;box-shadow:var(--th-lift)}
-.cxq::before,.cxq::after{display:none}
-.cxtier{align-self:flex-start;transform:skewX(-14deg);padding:4px 10px 3px;background:rgba(255,255,255,.1);color:var(--th-card-dim);font:800 11px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.2em;text-transform:uppercase}
-.cxtier.extreme{background:var(--th-acc2);color:var(--th-acc-ink)}
-.cxtier.ball{background:var(--th-pill);color:var(--th-acc-ink)}
-.cxq .qtext{font:700 21px/1.24 'Barlow Semi Condensed',sans-serif;min-height:3.72em}
-.cxopts{display:flex;flex-direction:column;gap:7px}
-.cxopts .h2opt{min-height:48px;padding:9px 12px;font:700 16.5px/1.15 'Barlow Semi Condensed',sans-serif}
-.cxsay{font:italic 400 14px/1.3 'Lora',Georgia,serif;color:var(--th-acc-hi)}
+.cxten i.mark::after{content:"";position:absolute;left:50%;bottom:-7px;width:1.5px;height:4px;margin-left:-.75px;background:var(--th-dim)}
+.cxten.big{margin:4px 0}
+.cxten.big i{height:8px;border-radius:4px}
+.cxtier{align-self:flex-start;font:500 14px/1.3 var(--ui);letter-spacing:0;text-transform:none;color:var(--board-dim)}
+.cxtier.extreme,.cxtier.ball{color:var(--board-ink);font-weight:600}
+.cxq .qtext{min-height:3.9em}
+.cxsay{font:500 15px/1.35 var(--ui);color:var(--board-ink)}
 .cxnextq{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2;margin-top:2px}
-.cx-test .qrep{margin:-3px 0 0}
-.cx-test .qrep button,.cx-test .qrep span{color:var(--th-dim)}
 
 /* ---------- the result ---------- */
-.cx-done .sb-flag{height:34px;width:auto;object-fit:contain;border:0;box-shadow:none}
+.cx-done .sb-flag{height:44px;width:auto;object-fit:contain;border:0;box-shadow:none}
 
 /* ---------- the third pass ---------- */
 .cxmoment{overflow:auto;align-items:flex-start;transition-duration:.1s}
 .cxmoment .pgm-in{margin:auto;align-items:center;text-align:center;gap:10px}
-.cxmoment h2{font-size:clamp(36px,11.4vw,50px)}
+.cxmoment h2{font-size:clamp(32px,10vw,44px)}
 .cxmoment .b6cta,.cxmoment .b6dark{width:100%}
 .cxstrike{position:relative;display:grid;place-items:center;width:248px;height:248px;margin:0 0 8px}
 .cxstrike .cxmedal{position:relative;z-index:1;animation:cxStrike .62s var(--ease-pop) .12s both}
@@ -123,19 +110,23 @@
 .cxshelf .cxm{padding:0;border:0;background:none;font:inherit;cursor:pointer;min-width:0}
 .cxshelf .cxm b{overflow-wrap:anywhere}
 .cxmeh::after{order:1}
-.cxmeh button{order:2;margin:-16px 0 -16px auto;padding:16px 0 16px 8px;border:0;background:none;cursor:pointer;color:var(--th-acc-text);font:800 12px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.08em;text-transform:none}
+/* "Club Expert ›" on the section head: MLS's quiet "More ›" */
+.cxmeh button{order:2;margin:-16px 0 -16px auto;padding:16px 0 16px 8px;border:0;background:none;cursor:pointer;color:var(--th-dim);font:400 15px/1 var(--ui);font-stretch:100%;letter-spacing:0;text-transform:none}
 .cxmerow{display:flex;align-items:center;gap:8px;overflow:hidden}
 .cxmerow button{padding:0;border:0;background:none;cursor:pointer;min-height:44px}
-.cxmerow .cxall{margin-left:auto;font:800 13px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-acc-text);white-space:nowrap}
+.cxmerow .cxall{margin-left:auto;font:400 15px/1 var(--ui);color:var(--th-dim);white-space:nowrap}
 .cxsheet{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
 .cxsheet h2{margin:4px 0 0}
-.cxsheet p{margin:0}
+.cxsheet p{margin:0;color:var(--th-card-dim)}
 .cxsheet .b4btn{width:100%}
 .cxsheet .b4btn.quiet{color:var(--th-card-ink)}
 
 @media (max-height:700px){
   .cxstrike{width:176px;height:176px}
   .cxstrike .cxmedal{width:176px;height:176px}
+  .cxq{padding:12px;gap:8px}
+  .cxq .qtext{font-size:18px;min-height:0}
+  .cxopts .h2opt{min-height:48px;padding-top:6px;padding-bottom:6px;font-size:15px}
 }
 body.lowend .cxrays{animation:none}
 @media (prefers-reduced-motion:reduce){

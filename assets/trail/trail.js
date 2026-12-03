@@ -124,7 +124,7 @@ function trlRunHTML(){
   const M = TR.M, k = TR.k, shown = TR.shown, here = M.stops[M.walk[k]], nextYear = M.stops[M.walk[k + 1]].from;
   const opt = (o, i) => '<button class="h2opt trlopt' + (shown ? (o.right ? " right" : i === TR.pick ? " wrong" : " dim") : "") + '"' + (shown ? " disabled" : "") + ' onclick="trlAnswer(' + i + ')">' +
     '<span class="p">' + trlPatch(o.slug, 34) + '</span><span class="n">' + esc(o.name) + '</span></button>';
-  return b4Page({ title: "Transfer Trail", ctx: trlLevelName(TR.level) + " · " + TR.right + (TR.right === 1 ? " move" : " moves"), back: "trlAskLeave()", leave: "trlAskLeave()", cls: "trlpage trl-run", body:
+  return b4Page({ title: "Transfer Trail", ctx: trlLevelName(TR.level) + " · " + TR.right + (TR.right === 1 ? " move" : " moves"), back: "trlAskLeave()", leave: "trlAskLeave()", cls: "trlpage trl-run qfit", body:
     '<span hidden data-trk="' + trlKey() + '"></span>' +
     '<div class="trlmid"><div class="trlman"><small>Born ' + M.born + trlFlag(M.nat) + '</small><b>' + esc(M.n) + '</b></div>' +
     trlStrip(M, k, TR.fresh) +

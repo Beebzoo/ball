@@ -287,22 +287,29 @@ function ssnForm(ctx, res, n){
   return '<span class="snform">' + out.join("") + '</span>';
 }
 const ssnScoreLine = (ctx, m, y) => { const h = m.home ? ctx.club : m.opp, a = m.home ? m.opp : ctx.club; return esc(h) + " " + (m.home ? y.gf : y.ga) + "–" + (m.home ? y.ga : y.gf) + " " + esc(a); };
-/* THE TABLE: the house's dark card. Gold is you, the zones are a line down the left */
+/* THE TABLE (look/mls round 3: MLS's standings, stdHTML in index.html): the place, the patch, the club, then Pts
+   and sideways P W D L GD. The champions and the promotion places in MLS's slate, the drop in grey, a dashed line
+   where a zone ends; your club the quiet white lift. o.around: only the five rows around that place */
+const SSN_Z = { ch: { label: "Champions", c: "top", s: 1 }, up: { label: "Promotion", c: "top", s: 1 }, dn: { label: "Relegation", c: "down", s: 1 } };
 function ssnTableHTML(ctx, rows, run, o){
   o = o || {};
   const top = ssnIsTop(run), ups = new Set(ssnCanRise(ctx.land, rows).slice(0, 2).map(r => r.n)), n = rows.length;
-  const zone = (r, i) => !rows[0].p ? "" : top ? (i === 0 ? " ch" : i >= n - 2 ? " dn" : "") : (ups.has(r.n) ? " up" : "");
+  const zone = (r, i) => !rows[0].p ? "" : top ? (i === 0 ? "ch" : i >= n - 2 ? "dn" : "") : (ups.has(r.n) ? "up" : "");
   const shown = o.around != null ? rows.map((r, i) => [r, i]).filter(x => Math.abs(x[1] - Math.max(2, Math.min(n - 3, o.around))) <= 2) : rows.map((r, i) => [r, i]);
-  const gd = r => { const v = r.gf - r.ga; return (v > 0 ? "+" : "") + v; };
-  return '<div class="b4table sntable"><table><tr><th>#</th><th class="c">Club</th><th>P</th><th class="wdl">W</th><th class="wdl">D</th><th class="wdl">L</th><th>GD</th><th>Pts</th></tr>' +
-    shown.map(([r, i]) => '<tr class="' + (zone(r, i) + (r.n === ctx.club ? " me" : "")).trim() + '"><td>' + (i + 1) + '</td><td class="c"><span class="nm">' + ssnPatchOf(ctx.land, r.n, 18) + '<em>' + esc(r.n) + '</em></span></td><td>' + r.p + '</td><td class="wdl">' + r.w + '</td><td class="wdl">' + r.d + '</td><td class="wdl">' + r.l + '</td><td>' + gd(r) + '</td><td><b>' + r.pts + '</b></td></tr>').join("") +
-    '</table></div>';
+  const gd = r => { const v = r.gf - r.ga; return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v); };
+  return stdHTML({ label: "The table", key: "ssn:" + (o.around != null ? "around" : SSN_VIEW), cls: "sntable", head: "Club", pin: "crest", nameW: 132, zones: SSN_Z,
+    cols: [{ k: "pts", h: "Pts", b: true, w: 50, a: "points" }, { k: "p", h: "P", w: 44 }, { k: "w", h: "W", w: 44 }, { k: "d", h: "D", w: 44 }, { k: "l", h: "L", w: 44 }, { k: "gd", h: "GD", w: 52 }],
+    rows: shown.map(([r, i]) => ({ pos: i + 1, crest: ssnPatchOf(ctx.land, r.n, 34), name: esc(r.n), me: r.n === ctx.club, zone: zone(r, i),
+      vals: { pts: r.pts, p: r.p, w: r.w, d: r.d, l: r.l, gd: gd(r) } })) });
 }
-function ssnBoard(ctx, m, gf, ga, pop){
+/* a side for b4Score: its code, its patch, its club's colours (clubColours through the slug; the kit's colour when there is none) */
+const ssnSide = (land, n) => ({ name: n, short: ssnCode(land, n), club: ssnTeam(land, n).s || null, color: ssnColor(land, n), flag: ssnFlag(land, n) });
+/* THE MATCH HEADER (the MLS look): b4Score's, the home side on the left; the pill says which question of the three it is. The
+   score that just moved pops (data-pop: you, them, both; data-me: which side is yours) */
+function ssnBoard(ctx, m, gf, ga, pop, label){
   const h = m.home ? ctx.club : m.opp, a = m.home ? m.opp : ctx.club, gh = m.home ? gf : ga, ga2 = m.home ? ga : gf, you = m.home ? 0 : 1;
-  const side = (n, me) => '<div class="snb-t' + (me ? " me" : "") + '">' + ssnPatchOf(ctx.land, n, 40) + '<b>' + esc(n) + '</b></div>';
-  const num = (v, p) => '<b class="' + (p ? "pop" : "") + '">' + v + '</b>';
-  return '<div class="snboard" role="img" aria-label="' + esc(h) + " " + gh + ", " + esc(a) + " " + ga2 + '">' + side(h, you === 0) + '<div class="snb-s">' + num(gh, pop === (you === 0 ? "you" : "them") || pop === "both") + '<i>–</i>' + num(ga2, pop === (you === 1 ? "you" : "them") || pop === "both") + '</div>' + side(a, you === 1) + '</div>';
+  return '<div class="snsb" data-me="' + you + '"' + (pop ? ' data-pop="' + pop + '"' : "") + '>' +
+    b4Score({ home: ssnSide(ctx.land, h), away: ssnSide(ctx.land, a), score: [gh, ga2], label: label || "" }) + '</div>';
 }
 
 /* ---------- the picker ---------- */
@@ -322,7 +329,7 @@ function ssnPickable(div){
 function ssnPickHTML(){
   const fav = ssnFav(), lands = Object.keys(SSN_DATA.lands).sort((a, b) => ((fav && ssnDiv(fav.div).land === b) ? 1 : 0) - ((fav && ssnDiv(fav.div).land === a) ? 1 : 0));
   const tile = k => { const D = ssnDiv(k); return '<button class="snlg" onclick="ssnPickDiv(\'' + k + '\')">' + compBadge(D.quiz, 46) + '<span><b>' + esc(D.name) + '</b><small>' + D.sides.length + ' clubs</small></span></button>'; };
-  const hero = fav ? '<button class="snhero" onclick="ssnPickFav()">' + ssnPatch(fav.s, 58) + '<span><small>Your club</small><b>' + esc(fav.n) + '</b><em>' + esc(ssnDiv(fav.div).name) + '</em></span><i aria-hidden="true">›</i></button>' : "";
+  const hero = fav ? '<button class="snhero" style="--cg:' + clubColours(fav.s).glow + '" onclick="ssnPickFav()">' + ssnPatch(fav.s, 58) + '<span><small>Your club</small><b>' + esc(fav.n) + '</b><em>' + esc(ssnDiv(fav.div).name) + '</em></span><i aria-hidden="true">›</i></button>' : "";
   return b4Page({ title: "Season", ctx: "Pick your league", back: "ssnBack()", cls: "snpage sn-pick", body:
     '<p class="snlead">A whole season with your club. The real table, promotion and relegation, three questions a matchday.</p>' + hero +
     lands.map(l => { const L = SSN_DATA.lands[l]; return '<div class="b6hdr snh">' + esc(L.name) + '</div><div class="snlgs">' + tile(L.top) + tile(L.low) + '</div>'; }).join("") });
@@ -350,10 +357,11 @@ function ssnHubHTML(){
   const ready = ssnDecksIn(run), md = m.round + 1, live = run.live;
   const label = live ? "Carry on matchday " + md : "Play matchday " + md;
   const now = live ? ssnYoursSoFar(ctx, m, live) : null, you = ssnRank(t, run.club);
-  const fix = '<div class="snnext"><div class="snnk"><span>Matchday ' + md + ' of ' + ctx.rounds.length + '</span><span>' + (m.home ? "Home" : "Away") + '</span></div>' +
-    '<div class="snnm"><span class="me">' + ssnPatchOf(ctx.land, run.club, 52) + '<b>' + esc(run.club) + '</b></span><em>' + (now ? now.gf + "–" + now.ga : "v") + '</em><span>' + ssnPatchOf(ctx.land, m.opp, 52) + '<b>' + esc(m.opp) + '</b></span></div>' +
+  const cp = clubPair(ssnTeam(ctx.land, run.club).s, ssnTeam(ctx.land, m.opp).s);
+  const fix = '<div class="snnext" style="--hg:' + cp[0].glow + ';--ag:' + cp[1].glow + '"><div class="snnk"><span>Matchday ' + md + ' of ' + ctx.rounds.length + '</span><span>' + (m.home ? "Home" : "Away") + '</span></div>' +
+    '<div class="snnm"><span class="me">' + ssnPatchOf(ctx.land, run.club, 52) + '<b>' + esc(run.club) + '</b></span><em' + (now ? ' class="sc"' : "") + '>' + (now ? now.gf + "–" + now.ga : "v") + '</em><span>' + ssnPatchOf(ctx.land, m.opp, 52) + '<b>' + esc(m.opp) + '</b></span></div>' +
     '<div class="snnf">' + (k ? '<span class="snlast">' + ssnScoreLine(ctx, last, ssnYours(ctx, last, +res[k - 1])) + '</span>' + ssnForm(ctx, res) : '<span class="snlast">First match of the season. Three right can’t lose.</span>') + '</div></div>';
-  return b4Page({ title: run.club, ctx: ssnDivName(run.div) + " " + ssnYear(run.y) + (k ? " · " + ssnOrd(you) : ""), back: "ssnClose()", cls: "snpage sn-hub", body:
+  return b4Page({ title: run.club, ctx: ssnDivName(run.div) + " " + ssnYear(run.y) + (k ? " · " + ssnOrd(you) : ""), back: "ssnClose()", cls: "snpage sn-hub", glow: [cp[0].glow], body:
     fix + (ready ? b4Btn(label, "ssnPlay()", "gold") : '<button class="b4btn gold" disabled>Loading the questions…</button>') +
     '<div class="b6hdr snh">' + (k ? "The table" : "Everybody starts on nothing") + '</div>' + ssnTableHTML(ctx, t, run) + ssnKey(run) +
     b4Btn("Your seasons", "ssnBook()", "dark") + b4Btn("Start over with another club", "ssnAskOver()", "quiet") });
@@ -410,13 +418,14 @@ const ssnPlayKey = () => SN.m.round + "-" + SN.i + (SN.shown ? "s" : "q");
 function ssnPlayHTML(){
   const ctx = SN.ctx, m = SN.m, Q = SN.q, shown = SN.shown, D = ssnDiv(ctx.div);
   const pip = i => { const done = i < SN.i + (shown ? 1 : 0); return '<i class="' + (done ? (ssnBit(SN.pat, i) ? "hit" : "miss") : i === SN.i ? "cur" : "") + '"></i>'; };
-  const opts = Q.o.map((t, i) => '<button class="h2opt' + (shown ? (i === Q.k ? " right" : i === SN.pick ? " wrong" : " dim") : "") + '"' + (shown ? " disabled" : "") + ' onclick="ssnAnswer(' + i + ')"><span class="k">' + "ABCD"[i] + '</span>' + esc(String(t)) + '</button>').join("");
-  return b4Page({ title: "Matchday " + (m.round + 1), ctx: ssnDivName(ctx.div) + " " + ssnYear(SN.y), back: "ssnAskLeave()", leave: "ssnAskLeave()", cls: "snpage sn-play", body:
-    '<span hidden data-snk="' + ssnPlayKey() + '"></span>' + ssnBoard(ctx, m, SN.gf, SN.ga, SN.pop) +
-    '<div class="snbar"><div class="snpips" role="img" aria-label="Question ' + (SN.i + 1) + ' of ' + SSN_Q + '">' + [0, 1, 2].map(pip).join("") + '</div>' +
-      (shown ? '<div class="clock snclock snstop"><div class="bar"><i style="width:' + Math.round(100 * Math.max(0, SN.left) / SSN_SECS) + '%"></i></div><div class="digits">' + Math.max(0, SN.left).toFixed(1) + '</div></div>'
+  const opts = Q.o.map((t, i) => '<button class="h2opt' + (shown ? (i === Q.k ? " right" : i === SN.pick ? " wrong" : " dim") : "") + '"' + (shown ? " disabled" : "") + ' onclick="ssnAnswer(' + i + ')"><span class="k">' + "ABCD"[i] + '</span><span class="t">' + esc(String(t)) + '</span></button>').join("");
+  return b4Page({ title: "Matchday " + (m.round + 1), ctx: ssnDivName(ctx.div) + " " + ssnYear(SN.y), back: "ssnAskLeave()", leave: "ssnAskLeave()", cls: "snpage sn-play qscreen qfit",
+    score: ssnBoard(ctx, m, SN.gf, SN.ga, SN.pop, (SN.i + 1) + " of " + SSN_Q), body:
+    '<span hidden data-snk="' + ssnPlayKey() + '"></span>' +
+    '<div class="snbar"><div class="snpips qpips" role="img" aria-label="Question ' + (SN.i + 1) + ' of ' + SSN_Q + '">' + [0, 1, 2].map(pip).join("") + '</div>' +
+      (shown ? '<div class="clock snclock stop"><div class="bar"><i style="width:' + Math.round(100 * Math.max(0, SN.left) / SSN_SECS) + '%"></i></div><div class="digits">' + Math.max(0, SN.left).toFixed(1) + '</div></div>'
         : '<div class="clock snclock" id="clock" role="timer"><div class="bar"><i style="width:100%"></i></div><div class="digits">' + SSN_SECS + '.0</div></div>') + '</div>' +
-    '<div class="qcard snq' + (shown ? "" : " qin") + '"><div class="snabout">' + (SN.about ? "About " + esc(SN.about) : "Question " + (SN.i + 1) + " of " + SSN_Q) + '</div><div class="qtext">' + esc(String(Q.q)) + '</div><div class="snopts">' + opts + '</div></div>' +
+    '<div class="qcard snq' + (shown ? "" : " qin") + '"><div class="snabout">' + (SN.about ? "About " + esc(SN.about) : "Question " + (SN.i + 1) + " of " + SSN_Q) + '</div><div class="qtext">' + esc(String(Q.q)) + '</div><div class="h2mc snopts">' + opts + '</div></div>' +
     '<div class="snsay" role="status">' + esc(SN.say) + '</div>' });
 }
 function ssnAnswer(i){
@@ -448,8 +457,8 @@ function ssnReveal(i){
   SN.pop = ok ? (them ? "both" : "you") : them ? "them" : null;
   SN.say = ssnSayThird(ok, i < 0, them, m.opp, ssnEvents(ctx, m, run.live.p, third + 1).filter(e => e.third === third));
   try{ if(ok) fb.correct(null); else if(i >= 0) fb.wrong(null); else fb.run = 0; }catch(e){}
-  try{ a11ySay(SN.say); }catch(e){}
   render();
+  try{ a11ySay(SN.say); }catch(e){}   // after the redraw: b4Score tells a screen reader the score as it draws, and the goal comes after it
   clearTimeout(SSN_TIMER);
   SSN_TIMER = setTimeout(ssnAdvance, ok ? SSN_RIGHT_MS : SSN_WRONG_MS);
 }
@@ -495,7 +504,7 @@ function ssnVerdict(y, r, opp){
 }
 function ssnFullHTML(){
   const D = SND, run = seasonStore().run, ctx = ssnCtx(run), m = D.m, y = D.y, h = m.home ? ctx.club : m.opp, a = m.home ? m.opp : ctx.club;
-  const score = b4Score({ home: { name: h, short: ssnCode(ctx.land, h), color: ssnColor(ctx.land, h), flag: ssnFlag(ctx.land, h) }, away: { name: a, short: ssnCode(ctx.land, a), color: ssnColor(ctx.land, a), flag: ssnFlag(ctx.land, a) }, score: [m.home ? y.gf : y.ga, m.home ? y.ga : y.gf], label: "Full time · matchday " + (m.round + 1) });
+  const score = b4Score({ home: ssnSide(ctx.land, h), away: ssnSide(ctx.land, a), score: [m.home ? y.gf : y.ga, m.home ? y.ga : y.gf], label: "Full time" });
   const ev = ssnEvents(ctx, m, D.pat), n = run.res.length, next = ctx.mine[n];
   const line = e => '<span class="' + (e.you ? "you" : "") + '"><b>' + e.min + '’</b>' + esc(e.who || (e.you ? ctx.club : m.opp)) + '</span>';
   const others = ctx.rounds[m.round].filter(x => x[0] !== ctx.club && x[1] !== ctx.club);
@@ -535,7 +544,7 @@ function ssnWords(rec){
 }
 function ssnEndHTML(){
   const s = seasonStore(), run = s.run, ctx = ssnCtx(run), M = ssnMoves(run), rec = s.done.find(d => d.id === run.id + ":" + run.y), t = ssnTable(ctx, run.res), W = ssnWords(rec), next = ssnYear(run.y + 1);
-  const score = b4Score({ home: { name: run.club, color: ssnColor(ctx.land, run.club), flag: ssnFlag(ctx.land, run.club) }, score: ssnOrd(rec.pos), label: ssnDivName(run.div) + " " + ssnYear(run.y) });
+  const score = b4Score({ home: { name: run.club, club: ssnTeam(ctx.land, run.club).s || null, color: ssnColor(ctx.land, run.club), flag: ssnFlag(ctx.land, run.club) }, score: ssnOrd(rec.pos), label: ssnDivName(run.div) + " " + ssnYear(run.y) });
   const rec5 = [[rec.pts, "pts"], [rec.w, "won"], [rec.d, "drawn"], [rec.l, "lost"], [rec.gf + "–" + rec.ga, "goals"]];
   return b4Page({ title: "Final table", ctx: run.club + " " + ssnYear(run.y), back: "ssnClose()", score, cls: "snpage sn-end", body:
     b4Q(esc(W[0]), esc(W[1])) + '<div class="snrec">' + rec5.map(x => '<span><b>' + x[0] + '</b>' + x[1] + '</span>').join("") + '</div>' +

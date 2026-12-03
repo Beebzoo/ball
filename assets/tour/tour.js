@@ -60,7 +60,9 @@ const TOUR_AT = { es: [40, -4], fr: [47, 2], england: [53.2, -1.8], pt: [39.5, -
 /* a language with one country in it. English alone says nothing about where */
 const TOUR_LANG = { nl: "nl", de: "de", fr: "fr", es: "es", it: "it", pt: "pt", ja: "jp", pl: "pl", hr: "hr", da: "dk", no: "no", nb: "no", cs: "cz", el: "gr", tr: "tr", fa: "ir", id: "id", vi: "vn" };
 /* seven inks you'd find on a border post's desk, dark enough to read on the page */
-const TOUR_INKS = ["hsl(218,66%,33%)", "hsl(354,62%,38%)", "hsl(152,54%,24%)", "hsl(272,40%,36%)", "hsl(192,72%,24%)", "hsl(22,74%,34%)", "hsl(216,30%,22%)"];
+/* the inks (look/mls-art, brief §4.11): flat, and mid-tone, so a stamp reads 3:1 on the cream page today and on the
+   dark one the MLS look gives the passport */
+const TOUR_INKS = ["hsl(218,70%,56%)", "hsl(354,68%,56%)", "hsl(152,52%,38%)", "hsl(272,46%,60%)", "hsl(192,72%,38%)", "hsl(22,78%,48%)", "hsl(216,22%,52%)"];
 const TOUR_SHAPES = ["round", "box", "oval", "cut"];
 
 let TOUR = null, TOURD = null, TOUR_TIMER = null, TOUR_BUSY = null, TOUR_STOPS = null, TOUR_FAIL = false, TOUR_MAN = null, TOUR_PAGE = null;
@@ -298,8 +300,9 @@ function tourStamp(stop, rec, o){
   else inner = tourTxt(60, 33, tourFit(name, 92, 15.5), name, "n", ' text-anchor="middle"') + flag(36, 40, 48, 32) + tourTxt(60, 88, 12.5, date, "d", ' text-anchor="middle"') + tourTxt(60, 100, 8, "BALL", "k", ' text-anchor="middle"');
   return open + '<g' + tourInkAttr() + '>' + S.a + S.b + inner + '</g></svg>';
 }
-/* the worn edge of a real stamp is a filter, one per page; a slow phone goes without it */
-function tourInkAttr(){ try{ return lowEnd() ? "" : ' filter="url(#tourink)"'; }catch(e){ return ""; } }
+/* the worn edge of a real stamp was a filter; printed for the MLS look, the ink is flat everywhere (tourDefs stays, unused,
+   so a page that still writes it is harmless) */
+function tourInkAttr(){ return ""; }
 const tourDefs = () => '<svg class="tourdefs" width="0" height="0" aria-hidden="true"><defs><filter id="tourink" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">' +
   '<feTurbulence type="fractalNoise" baseFrequency=".62" numOctaves="3" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5.2 4.15" result="holes"/>' +
   '<feComposite in="SourceGraphic" in2="holes" operator="in" result="ink"/><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="9" result="w"/>' +
@@ -352,10 +355,10 @@ function tourBookHTML(){
   TOUR_PAGE = open;
   const tabs = [...new Set(pages.map(P => P.reg))];
   const tab = (r, i) => { const P = pages.findIndex(x => x.reg === r), list = order.filter(x => x.region === r.id), got = list.filter(x => (s.stamps || {})[x.cc]).length, on = open > 0 && pages[open - 1].reg === r;
-    return '<button class="tourtab' + (on ? " on" : "") + ((s.visas || {})[r.id] ? " gold" : "") + '" data-r="' + r.id + '" onclick="tourTurn(' + (P + 1) + ')" aria-pressed="' + on + '">' + esc(r.short) + '<small>' + got + '/' + list.length + '</small></button>'; };
+    return '<button class="tourtab tapchip' + (on ? " on" : "") + ((s.visas || {})[r.id] ? " gold" : "") + '" data-r="' + r.id + '" onclick="tourTurn(' + (P + 1) + ')" aria-pressed="' + on + '">' + esc(r.short) + '<small>' + got + '/' + list.length + '</small></button>'; };
   return b4Page({ title: "World Tour", ctx: n ? n + " of " + stops.length + " stamps" : stops.length + " stops", back: "tourBack()", cls: "tourpage tour-book", body:
     tourDefs() + tourNextHTML(stops, s, home) +
-    '<div class="tourtabs" role="group" aria-label="Regions"><button class="tourtab id' + (open ? "" : " on") + '" onclick="tourTurn(0)" aria-pressed="' + !open + '" aria-label="Your passport">' + tourGlobe() + '</button>' + tabs.map(tab).join("") + '</div>' +
+    '<div class="tourtabs" role="group" aria-label="Regions"><button class="tourtab tapchip id' + (open ? "" : " on") + '" onclick="tourTurn(0)" aria-pressed="' + !open + '" aria-label="Your passport">' + tourGlobe() + '</button>' + tabs.map(tab).join("") + '</div>' +
     '<div class="tourbook" id="tourbook" onscroll="tourTurned(this)">' + tourIdHTML(stops, s, home) + pages.map((P, i) => tourPageHTML(P, i + 1, s, { next: nx, home })).join("") + '</div>' +
     '<p class="tourlead">Ten questions, twenty seconds each. Seven right wins the stamp, and a miss costs nothing.</p>' +
     (n ? b4Btn("Share", "tourShare()", "dark") : "") });
@@ -375,6 +378,16 @@ function tourTurned(el){
   try{
     const r = i ? el.children[i].getAttribute("data-r") : null;
     document.querySelectorAll(".tourtabs .tourtab").forEach(t => { const on = i ? t.getAttribute("data-r") === r : t.classList.contains("id"); t.classList.toggle("on", on); t.setAttribute("aria-pressed", on); });
+  }catch(e){}
+  tourTabInView(true);
+}
+/* the regions are a strip of chips that runs off the side of a phone (look/mls): the open one stays where you can see it */
+function tourTabInView(move){
+  try{
+    const on = document.querySelector(".tourtabs .tourtab.on"), p = on && on.parentNode;
+    if(!p || p.scrollWidth <= p.clientWidth) return;
+    let still = !move; try{ still = still || reducedMotion(); }catch(e){}
+    p.scrollTo({ left: Math.max(0, on.offsetLeft - (p.clientWidth - on.offsetWidth) / 2), behavior: still ? "auto" : "smooth" });
   }catch(e){}
 }
 /* tapping a slot: what it's for, or what you did there */
@@ -397,10 +410,10 @@ function tourRunHTML(){
   const opts = Q.o.map((t, i) => '<button class="h2opt' + (shown ? (i === Q.k ? " right" : i === TOUR.pick ? " wrong" : " dim") : "") + '"' + (shown ? " disabled" : "") + ' onclick="tourAnswer(' + i + ')"><span class="k">' + "ABCD"[i] + '</span>' + esc(String(t)) + '</button>').join("");
   const clock = shown ? "" : '<div class="clock tourclock" id="clock" role="timer"><div class="bar"><i style="width:100%"></i></div><div class="digits">' + TOUR_SECS + '.0</div></div>';
   const next = shown && !picks[TOUR.i] ? b4Btn(TOUR.i + 1 < TOUR_N ? "Next question" : "See how you did", "tourNext()", "gold") : "";
-  return b4Page({ title: x.name, ctx: (TOUR.i + 1) + " of " + TOUR_N + " · " + TOUR_PASS + " to pass", back: "tourAskLeave()", leave: "tourAskLeave()", cls: "tourpage tour-run", body:
+  return b4Page({ title: x.name, ctx: (TOUR.i + 1) + " of " + TOUR_N + " · " + TOUR_PASS + " to pass", back: "tourAskLeave()", leave: "tourAskLeave()", cls: "tourpage tour-run qscreen qbare qfit", body:
     '<span hidden data-tourk="' + tourViewKey() + '"></span>' +
-    '<div class="tourdash"><img src="' + tourFlag(x.cc) + '" alt=""><span class="tourten" role="img" aria-label="' + right + ' right so far, ' + TOUR_PASS + ' to pass">' + Array.from({ length: TOUR_N }, (_, i) => pip(i)).join("") + '</span><b>' + right + '<small>/' + TOUR_PASS + '</small></b></div>' + clock +
-    '<div class="qcard tourq' + (shown ? "" : " qin") + '"><div class="qtext">' + esc(String(Q.q)) + '</div><div class="touropts">' + opts + '</div>' +
+    '<div class="tourdash"><img src="' + tourFlag(x.cc) + '" alt=""><span class="tourten qpips dots" role="img" aria-label="' + right + ' right so far, ' + TOUR_PASS + ' to pass">' + Array.from({ length: TOUR_N }, (_, i) => pip(i)).join("") + '</span><b>' + right + '<small>/' + TOUR_PASS + '</small></b></div>' + clock +
+    '<div class="qcard tourq' + (shown ? "" : " qin") + '"><div class="qtext">' + esc(String(Q.q)) + '</div><div class="h2mc touropts">' + opts + '</div>' +
       '<div class="toursay" role="status">' + esc(TOUR.say || "") + '</div></div>' + next });
 }
 function tourShow(){
@@ -490,7 +503,7 @@ function tourQrep(){
 }
 
 /* ---------- after a test ---------- */
-const tourTen = picks => '<span class="tourten big" role="img" aria-label="' + picks.filter(Boolean).length + ' of ' + TOUR_N + ' right">' + picks.map(p => '<i class="' + (p ? "hit" : "miss") + '"></i>').join("") + '</span>';
+const tourTen = picks => '<span class="tourten qpips dots big" role="img" aria-label="' + picks.filter(Boolean).length + ' of ' + TOUR_N + ' right">' + picks.map(p => '<i class="' + (p ? "hit" : "miss") + '"></i>').join("") + '</span>';
 /* the stop's own page, the empty slot waiting and then the stamp coming down on it; its gold visa after that, if it finished the region */
 function tourLandHTML(){
   const D = TOURD, stops = TOUR_STOPS, s = tourStore(), x = tourFind(D.cc), home = tourHome(stops), order = tourOrder(stops, home), pages = tourPages(order), i = pages.findIndex(P => P.stops.includes(x)), n = tourCount(stops, s);
@@ -558,7 +571,7 @@ function tourSettle(){
 }
 function tourAfter(st){
   if(TOUR_VIEW === "land") return tourLand(st);
-  if(TOUR_VIEW === "book"){ const el = st.querySelector("#tourbook"); try{ if(el) el.scrollLeft = (TOUR_PAGE | 0) * el.clientWidth; }catch(e){} }
+  if(TOUR_VIEW === "book"){ const el = st.querySelector("#tourbook"); try{ if(el) el.scrollLeft = (TOUR_PAGE | 0) * el.clientWidth; }catch(e){} tourTabInView(false); }
 }
 function tourRender(st){
   if(!TOUR_STOPS){

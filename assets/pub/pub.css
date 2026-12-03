@@ -1,135 +1,136 @@
-/* BALL 4 · PUB NIGHT (pub.js): cream paper, the grass band, gold, and a big dark card for the question. Tokens, not hex. */
+/* BALL 4 · PUB NIGHT (pub.js). The MLS look (look/mls, phase 2, stream nov-a; ball-look-mls/plan.md): flat dark cards, Archivo in
+   sentence case, MLS's chips (white when chosen, outlined when not). The phone is the quizmaster's card, read at arm's length in a dim
+   room, so the question and the answer stay big and white on one dark card. Tokens, not hex. */
 .pbpage .b6body{gap:10px}
-.pblead{margin:0;padding:6px 10px 2px;text-align:center;font:italic 400 15px/1.4 'Lora',Georgia,serif;color:var(--th-ink);text-wrap:pretty}
-.pbhint{margin:-2px 0 0;text-align:center;font:italic 400 13.5px/1.3 'Lora',Georgia,serif;color:var(--th-dim);text-wrap:pretty}
-.pbsum{margin:8px 0 0;text-align:center;font:700 14px/1.2 'Barlow Semi Condensed',sans-serif;color:var(--th-ink)}
+.pblead{margin:0;padding:4px 6px 2px;text-align:center;font:400 15px/1.4 var(--serif);color:var(--th-dim);text-wrap:pretty}
+.pbhint{margin:-2px 0 0;text-align:center;font:400 14px/1.35 var(--ui);color:var(--th-dim);text-wrap:pretty}
+.pbsum{margin:8px 0 0;text-align:center;font:600 15px/1.3 var(--ui);color:var(--th-ink)}
 .pbpage .b4btn:disabled{opacity:.45}
-.pbpage .b4table{margin:2px 0}
+.pbpage .b4table{margin-top:2px;margin-bottom:2px}
 .pbpage .b4table table{font-size:16px}
 .pbpage .b4table th:first-child,.pbpage .b4table td:first-child{width:20px}
 .pbpage .b4table th:nth-child(2),.pbpage .b4table td:nth-child(2){text-align:left}
-.pbpage .b4table td b{color:var(--th-acc-hi)}
+.pbpage .b4table td b{color:var(--th-ink)}
 .pb-final .b4q,.pb-resume .b4q{align-items:center;text-align:center}
 .b4btn.quiet.pbonsheet{color:var(--th-card-ink)}
 
 /* ---------- the set-up ---------- */
-.pb-setup .b6hdr{margin-top:6px}
-.pbseg button{min-width:0;padding:12px 2px;font-size:17px}
-.pbsmall button{font-size:15px;letter-spacing:.02em}
+.pb-setup .b6hdr{margin-top:10px}
+.pbseg button{min-width:0}
 .pbnames{margin:2px 0 0}
 .pbname{width:100%;font-size:16px}
-.pbgroup{display:flex;flex-direction:column;gap:6px}
-.pbgroup small{font:800 11px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--th-dim)}
-.pbths{display:flex;flex-wrap:wrap;gap:6px}
-.pbth{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 13px;border-radius:999px;border:2px var(--th-edge-style) var(--th-ink);background:var(--th-row);color:var(--th-ink);cursor:pointer;
-  font:700 16px/1 'Barlow Semi Condensed',sans-serif;transition:transform var(--dur-press) var(--ease-out)}
+.pbgroup{display:flex;flex-direction:column;gap:8px}
+.pbgroup small{font:400 14px/1.2 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-dim)}
+.pbths{display:flex;flex-wrap:wrap;gap:8px}
+/* a theme is MLS's filter chip: outlined, white once picked, its place in the night in a small black disc */
+.pbth{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--th-outline);background:none;color:var(--th-ink);cursor:pointer;
+  font:500 16px/1 var(--ui);box-shadow:none;transition:transform var(--dur-press) var(--ease-out)}
 .pbth:active{transform:scale(.96)}
-.pbth.on{background:var(--th-card);color:var(--th-card-ink);border-color:var(--th-acc)}
-.pbth i{display:grid;place-items:center;width:20px;height:20px;margin-left:-5px;border-radius:50%;background:var(--th-pill);color:var(--th-acc-ink);font:italic 900 13px/1 'Barlow Semi Condensed',sans-serif}
+.pbth.on{background:var(--th-pill);color:var(--th-acc-ink);border-color:transparent}
+.pbth i{display:grid;place-items:center;width:22px;height:22px;margin-left:-8px;border-radius:50%;background:var(--th-acc-ink);color:var(--th-pill);font:700 13px/1 var(--ui);font-style:normal}
 
 /* ---------- the break ---------- */
-.pbbreak{display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 16px 18px;border-radius:calc(16px * var(--th-round));border:2px var(--th-edge-style) var(--th-edge);background:var(--th-card);color:var(--th-card-ink);box-shadow:var(--th-lift);text-align:center}
-.pbbreak small{font:800 12px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--th-card-dim)}
-.pbbreak b{font:italic 900 clamp(34px,11vw,46px)/1.02 'Barlow Semi Condensed',sans-serif;text-transform:uppercase;color:var(--th-acc-hi);text-wrap:balance}
-.pbbreak em{font:italic 400 17px/1.3 'Lora',Georgia,serif;color:var(--th-card-ink);text-wrap:pretty}
-.pbswap{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0 2px;text-align:center}
-.pbswap b{font:italic 900 clamp(36px,12vw,48px)/1 'Barlow Semi Condensed',sans-serif;text-transform:uppercase;color:var(--th-ink)}
-.pbswap small{font:italic 400 15px/1.3 'Lora',Georgia,serif;color:var(--th-ink)}
-.pbagain{border-radius:12px;border:2px var(--th-edge-style) var(--th-ink);background:var(--th-row);color:var(--th-row-ink)}
-.pbagain summary{display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;font:800 15px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.04em;list-style:none}
+.pbbreak{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 16px 20px;border:0;border-radius:calc(12px * var(--th-round));background:var(--th-card);color:var(--th-card-ink);box-shadow:none;text-align:center}
+.pbbreak small{font:400 15px/1.2 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-card-dim)}
+.pbbreak b{font:800 clamp(30px,9.5vw,40px)/1.05 var(--ui);font-stretch:var(--wide);letter-spacing:-.015em;text-transform:none;color:var(--th-card-ink);text-wrap:balance}
+.pbbreak em{font:400 17px/1.35 var(--serif);font-style:normal;color:var(--th-card-dim);text-wrap:pretty}
+.pbswap{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0 2px;text-align:center}
+.pbswap b{font:800 clamp(32px,10vw,42px)/1.05 var(--ui);font-stretch:var(--wide);letter-spacing:-.015em;text-transform:none;color:var(--th-ink)}
+.pbswap small{font:400 16px/1.35 var(--ui);color:var(--th-dim)}
+/* all the answers again: a quiet card that opens */
+.pbagain{border:0;border-radius:calc(12px * var(--th-round));background:var(--th-card);color:var(--th-card-ink)}
+.pbagain summary{display:flex;align-items:center;justify-content:center;min-height:52px;cursor:pointer;font:600 16px/1 var(--ui);letter-spacing:0;list-style:none}
+.pbagain summary::after{content:"›";margin-left:8px;font:400 22px/1 var(--ui);color:var(--th-card-dim);transform:rotate(90deg);transition:transform var(--dur-press) var(--ease-out)}
+.pbagain[open] summary::after{transform:rotate(-90deg)}
 .pbagain summary::-webkit-details-marker{display:none}
-.pbagain ol{margin:0;padding:0 14px 12px 34px;display:flex;flex-direction:column;gap:9px}
-.pbagain li{font:700 15px/1.2 'Barlow Semi Condensed',sans-serif}
-.pbagain li span{display:block;font-weight:400;color:var(--th-row-dim)}
-.pbagain li b{font:800 italic 18px/1.15 'Barlow Semi Condensed',sans-serif}
-.pbj{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:6px;border-radius:50%;background:var(--th-pill);color:var(--th-acc-ink);font:italic 900 12px/1 'Barlow Semi Condensed',sans-serif;vertical-align:1px}
+.pbagain ol{margin:0;padding:4px 16px 14px 36px;display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--th-line);padding-top:14px}
+.pbagain li{font:500 15px/1.25 var(--ui)}
+.pbagain li span{display:block;font-weight:400;color:var(--th-card-dim)}
+.pbagain li b{font:700 18px/1.2 var(--ui);font-style:normal}
+.pbj{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:8px;border-radius:50%;background:var(--th-pill);color:var(--th-acc-ink);font:700 12px/1 var(--ui);font-style:normal;vertical-align:1px}
 
-/* the teams: a joker, or who got it. One tap each, a second takes it back */
-.pbwho{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.pbteam{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;min-height:50px;padding:6px 12px;border-radius:12px;border:2px var(--th-edge-style) var(--th-ink);background:var(--th-row);color:var(--th-ink);cursor:pointer;text-align:left;
-  font:700 16.5px/1.08 'Barlow Semi Condensed',sans-serif;transition:transform var(--dur-press) var(--ease-out)}
+/* the teams: a joker, or who got it. One tap each, a second takes it back: MLS's toggle, outlined, white when on */
+.pbwho{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pbteam{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;min-height:52px;padding:6px 14px;border-radius:calc(12px * var(--th-round));border:1px solid var(--th-outline);
+  background:none;color:var(--th-ink);cursor:pointer;text-align:left;font:700 17px/1.1 var(--ui);transition:transform var(--dur-press) var(--ease-out)}
 .pbteam:active{transform:scale(.97)}
 .pbteam span{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
-.pbteam i{flex:none;font:800 10.5px/1 'Barlow Semi Condensed',sans-serif;font-style:normal;letter-spacing:.1em;text-transform:uppercase}
-.pbteam.on{background:var(--th-pill);color:var(--th-acc-ink);border-color:var(--th-acc-sh)}
+.pbteam i{flex:none;font:600 13px/1 var(--ui);font-style:normal;letter-spacing:0;text-transform:none;color:var(--th-dim)}
+.pbteam.on{background:var(--th-pill);color:var(--th-acc-ink);border-color:transparent}
+.pbteam.on i{color:var(--th-acc-ink)}
 .pbteam.on.pop{animation:pbPop .26s var(--ease-pop) both}
 .pbteam:disabled{opacity:.55;cursor:default}
-.pbwho.tight{gap:5px}
-.pbwho.tight .pbteam{min-height:43px;font-size:15px;padding:4px 10px}
+.pbwho.tight{gap:6px}
+.pbwho.tight .pbteam{min-height:44px;font-size:16px;padding:4px 12px}
 
 /* ---------- a question: one screen, no scroll, big enough for arm's length in a dim room ---------- */
-body.b6paper #stage:has(.pb-play){padding-bottom:0}
-.pb-play .b6body{gap:9px;min-height:100dvh;box-sizing:border-box;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
-.pb-play.b6.b6m .b6band{height:112px!important}
-.pb-play .b6body>.b6stephead.m{height:100px;padding-top:calc(24px + env(safe-area-inset-top,0px))}
-.pb-play .b6stephead .b6backbtn{top:calc(20px + env(safe-area-inset-top,0px))}
-.pb-play .b6quit{top:calc(20px + env(safe-area-inset-top,0px))}
-.pb-play .b6stitle{font-size:26px}
-.pb-play .b6ctx{margin-top:6px}
-.pb-play .b6ctx span{letter-spacing:.1em}
-.pbcard{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:18px 18px;border-radius:calc(18px * var(--th-round));border:2px var(--th-edge-style) var(--th-edge);background:var(--th-card);color:var(--th-card-ink);box-shadow:var(--th-lift)}
-.pbtag{align-self:flex-start;padding:5px 9px 4px;border-radius:6px;background:rgba(248,241,221,.14);font:800 13px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--th-acc-hi)}
-.pbq{font:600 40px/1.12 'Barlow Semi Condensed',sans-serif;text-wrap:pretty;overflow-wrap:anywhere}
-.pbq.big{font-size:50px;line-height:1.08}
-.pbq.long{font-size:35px;line-height:1.14}
-.pbq.small{font-size:18px;line-height:1.2;font-weight:400;color:var(--th-card-dim)}
-.pba{font:italic 900 42px/1.02 'Barlow Semi Condensed',sans-serif;color:var(--th-acc-hi);overflow-wrap:anywhere;text-wrap:balance;animation:pbPop .34s var(--ease-pop) both}
-.pba.big{font-size:54px}
-.pba.long{font-size:32px;line-height:1.06}
-.pbfact{padding-top:12px;border-top:1px solid rgba(248,241,221,.22);font:italic 400 23px/1.3 'Lora',Georgia,serif;color:var(--th-card-ink);text-wrap:pretty;animation:pbIn .34s var(--ease-out) .08s both}
+.pb-play .b6body{gap:10px}
+.pbcard{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:20px 18px;border:0;border-radius:calc(16px * var(--th-round));background:var(--th-card);color:var(--th-card-ink);box-shadow:none}
+/* the theme's tag: MLS's outlined pill */
+.pbtag{align-self:flex-start;padding:7px 12px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--th-outline);font:600 14px/1 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-card-ink)}
+.pbq{font:700 38px/1.14 var(--ui);letter-spacing:-.01em;text-wrap:pretty;overflow-wrap:anywhere}
+.pbq.big{font-size:48px;line-height:1.08}
+.pbq.long{font-size:33px;line-height:1.16}
+.pbq.small{font-size:18px;line-height:1.3;font-weight:400;letter-spacing:0;color:var(--th-card-dim)}
+/* the answer, the one thing the host reads out: big and white, at the normal width so a long name keeps its word whole */
+.pba{font:800 40px/1.04 var(--ui);letter-spacing:-.01em;color:var(--th-card-ink);overflow-wrap:anywhere;hyphens:auto;text-wrap:balance;animation:pbPop .34s var(--ease-pop) both}
+.pba.big{font-size:48px}
+.pba.long{font-size:30px;line-height:1.08}
+.pbfact{padding-top:14px;border-top:1px solid var(--th-line);font:400 22px/1.35 var(--serif);color:var(--th-card-ink);text-wrap:pretty;animation:pbIn .34s var(--ease-out) .08s both}
 .pb-play.still .pba,.pb-play.still .pbfact{animation:none}
 .pbacts{display:flex;flex-direction:column;gap:8px}
-.pbacts .b4btn{margin:0;min-height:64px;font-size:26px}
-.pbquiet{align-self:center;min-height:36px;padding:0 12px;border:0;background:none;color:var(--th-ink);cursor:pointer;font:700 15px/1 'Barlow Semi Condensed',sans-serif;text-decoration:underline;text-underline-offset:3px}
-.pbclock{position:relative;display:flex;align-items:center;justify-content:center;min-height:36px;overflow:hidden;border-radius:10px;background:var(--th-row);color:var(--th-ink)}
+.pbacts .b4btn{margin:0;min-height:64px;font-size:24px}
+.pbquiet{align-self:center;min-height:44px;padding:0 12px;border:0;background:none;color:var(--th-dim);cursor:pointer;font:500 16px/1 var(--ui);text-decoration:none}
+/* the thirty seconds: the figure big and white, the time left as MLS's thin bar along the bottom */
+.pbclock{position:relative;display:flex;align-items:center;justify-content:center;min-height:44px;overflow:hidden;border-radius:12px;background:var(--th-card);color:var(--th-ink)}
 .pbclock[hidden]{display:none}
-.pbclock b{position:relative;z-index:1;font:italic 900 24px/1 'Barlow Semi Condensed',sans-serif;font-variant-numeric:tabular-nums}
-.pbclock i{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--th-acc);transform:scaleX(var(--left,0));transform-origin:left;transition:transform 1s linear}
+.pbclock b{position:relative;z-index:1;font:800 24px/1 var(--ui);font-stretch:var(--wide);font-variant-numeric:tabular-nums}
+.pbclock i{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--th-ink);transform:scaleX(var(--left,0));transform-origin:left;transition:transform 1s linear}
 
 /* ---------- the end ---------- */
-.pbpodium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:6px;margin:4px 0 2px}
+.pbpodium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;margin:4px 0 2px}
 .pbpodium.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.pbstep{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;text-align:center;animation:pbIn .4s var(--ease-out) both}
-.pbstep .n{max-width:100%;font:700 15px/1.08 'Barlow Semi Condensed',sans-serif;color:var(--th-ink);overflow-wrap:anywhere}
-.pbstep .p{font:italic 900 30px/1 'Barlow Semi Condensed',sans-serif;font-variant-numeric:tabular-nums;color:var(--th-ink)}
-.pbstep .blk{display:grid;place-items:center;align-self:stretch;border-radius:10px 10px 0 0;background:var(--th-card);color:var(--th-card-ink);font:italic 900 34px/1 'Barlow Semi Condensed',sans-serif}
+.pbstep{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center;animation:pbIn .4s var(--ease-out) both}
+.pbstep .n{max-width:100%;font:600 15px/1.15 var(--ui);color:var(--th-ink);overflow-wrap:anywhere}
+.pbstep .p{font:800 28px/1 var(--ui);font-stretch:var(--wide);font-variant-numeric:tabular-nums;color:var(--th-ink)}
+.pbstep .blk{display:grid;place-items:center;align-self:stretch;border-radius:12px 12px 0 0;background:var(--th-card);color:var(--th-card-ink);font:800 32px/1 var(--ui);font-stretch:var(--wide)}
 .pbstep.s1 .blk{height:112px;background:var(--th-pill);color:var(--th-acc-ink)}
 .pbstep.s2 .blk{height:82px}
 .pbstep.s3 .blk{height:58px}
-.pb-final .b4btn.quiet{color:var(--th-ink)}
-.pb-resume .b4btn.quiet{color:var(--th-ink)}
+.pb-final .b4btn.quiet{color:var(--th-dim)}
+.pb-resume .b4btn.quiet{color:var(--th-dim)}
 
 @keyframes pbPop{from{transform:scale(.8)}to{transform:none}}
 @keyframes pbIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 @media (max-height:700px){
-  .pb-play.b6.b6m .b6band{height:92px!important}
-  .pb-play .b6body>.b6stephead.m{height:82px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
-  .pb-play .b6stephead .b6backbtn,.pb-play .b6quit{top:calc(12px + env(safe-area-inset-top,0px))}
-  .pb-play .b6stitle{font-size:22px}
+  .pb-play .b6stephead{margin-bottom:8px!important}
+  .pb-play .b6body{gap:8px}
   .pbcard{padding:12px 14px;gap:8px}
   .pbq{font-size:29px}
   .pbq.big{font-size:34px}
   .pbq.long{font-size:26px}
   .pbq.small{font-size:16px}
-  .pba{font-size:33px}
-  .pba.big{font-size:40px}
-  .pba.long{font-size:26px}
+  .pba{font-size:32px}
+  .pba.big{font-size:38px}
+  .pba.long{font-size:25px}
   .pbfact{padding-top:8px;font-size:18px}
-  .pbacts .b4btn{min-height:54px;font-size:22px}
-  .pbteam{min-height:42px;font-size:15px}
-  .pbwho.tight .pbteam{min-height:36px;font-size:14px}
+  .pbacts .b4btn{min-height:54px;font-size:21px}
+  .pbteam{min-height:44px;font-size:15px}
+  .pbwho.tight .pbteam{min-height:38px;font-size:14px}
 }
 @media (max-height:600px){
+  .pb-play .b6ctx{display:none}
   .pb-play.shown .pbq.small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .pbwho.tight .pbteam{min-height:36px}
 }
 @media (max-width:359px){
   .pbq{font-size:26px}
   .pbq.big{font-size:32px}
   .pbq.long{font-size:23px}
-  .pba{font-size:28px}
-  .pba.big{font-size:36px}
-  .pba.long{font-size:23px}
+  .pba{font-size:27px}
+  .pba.big{font-size:34px}
+  .pba.long{font-size:22px}
   .pbfact{font-size:16px}
   .pbpage .b6stephead:has(.b6quit) .b6stitle{font-size:20px;text-wrap:nowrap;max-width:none}
 }

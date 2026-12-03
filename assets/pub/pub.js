@@ -377,7 +377,8 @@ function pbBreakGo(){
 
 /* ---------- a question ---------- */
 const pbTrk = () => "pb-" + PB.r + "-" + PB.q + (PB.shown ? "s" + PB.got[PB.r][PB.q] : "q");
-const pbFit = (t, a, b) => t.length <= a ? " big" : t.length > b ? " long" : "";
+/* the MLS look (stream nov-a): a word of twelve letters or more takes the small size, so a long name keeps its word whole */
+const pbFit = (t, a, b) => /\S{12,}/.test(t) ? " long" : t.length <= a ? " big" : t.length > b ? " long" : "";
 function pbPlayHTML(){
   const N = PB, R = N.rounds[N.r], row = R.rows[N.q], last = N.q + 1 >= R.rows.length, scoring = !N.paper && N.teams.length;
   const tag = row[5] ? '<span class="pbtag">' + esc(row[5]) + '</span>' : "";
@@ -389,7 +390,7 @@ function pbPlayHTML(){
     : '<div class="pbcard said"><div class="pbq small">' + esc(row[1]) + '</div><div class="pba' + pbFit(row[2], 18, 34) + '">' + esc(row[2]) + '</div><div class="pbfact">' + esc(row[3]) + '</div></div>' +
       '<div class="pbacts">' + (scoring ? '<div class="pbwho' + (N.teams.length > 4 ? " tight" : "") + '" role="group" aria-label="Who got it">' + N.teams.map(who).join("") + '</div>' : "") +
       b4Btn(last ? "End of the round" : "Next question", "pbNext()", "gold") + '</div>';
-  return b4Page({ title: R.name, ctx: "Round " + (N.r + 1) + " of " + N.rounds.length + " · Question " + (N.q + 1) + " of " + R.rows.length, back: "pbBack()", leave: "pbAskLeave()", cls: "pbpage pb-play" + (N.shown ? " shown" : "") + (PB_POP >= 0 ? " still" : ""), body:
+  return b4Page({ title: R.name, ctx: "Round " + (N.r + 1) + " of " + N.rounds.length + " · Question " + (N.q + 1) + " of " + R.rows.length, back: "pbBack()", leave: "pbAskLeave()", cls: "pbpage pb-play qfit" + (N.shown ? " shown" : "") + (PB_POP >= 0 ? " still" : ""), body:
     '<span hidden data-trk="' + pbTrk() + '"></span>' + card });
 }
 /* Show answer and Next sit in the same place, so a double tap on one mustn't also press the other */

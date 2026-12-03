@@ -251,6 +251,12 @@ function dbyFill(){
   step();
 }
 const dbyColor = L => L.c1 === "#ffffff" ? L.c2 : L.c1;
+/* THE MLS LOOK: the two clubs' colours (clubColours, and clubPair's clash rule when both are picked), player 0's first */
+function dbyPair(clubs){
+  const a = clubs[0] ? dbyLook(clubs[0]) : null, b = clubs[1] ? dbyLook(clubs[1]) : null;
+  return a && b ? clubPair(a, b) : [a ? clubColours(a) : null, b ? clubColours(b) : null];
+}
+const dbyGlow = clubs => { const c = dbyPair(clubs); return c[0] || c[1] ? [(c[0] || c[1]).glow, (c[1] || c[0]).glow] : null; };
 const dbySay = (t, o) => t.replace(/\{(\w+)\}/g, (m, k) => o[k]);
 
 /* ---------- the set-up ---------- */
@@ -274,9 +280,9 @@ function dbyInit(){
   DBS = { clubs };
   clubs.forEach(c => { if(c) dbyFetch(c); });
 }
-function dbySideHTML(i, name){
+function dbySideHTML(i, name, cc){
   const slug = DBS.clubs[i], L = slug ? dbyLook(slug) : null, raw = (partyRaw().names || [])[i];
-  return '<div class="dbyside"><button class="dbyclub' + (slug ? "" : " none") + '" onclick="dbyOpenPick(' + i + ')" aria-label="' + esc((slug ? "Change club, now " + L.name : "Pick a club") + ", " + name) + '">' +
+  return '<div class="dbyside"><button class="dbyclub' + (slug ? "" : " none") + '"' + (cc && cc[i] ? ' style="--cg:' + cc[i].glow + '"' : "") + ' onclick="dbyOpenPick(' + i + ')" aria-label="' + esc((slug ? "Change club, now " + L.name : "Pick a club") + ", " + name) + '">' +
     (slug ? dbyPatch(slug, 70) : '<span class="dbyempty" aria-hidden="true">?</span>') + '<b>' + esc(slug ? L.name : "Pick a club") + '</b>' + (slug ? '<small>Change</small>' : "") + '</button>' +
     '<input class="dbyname" maxlength="16" placeholder="Player ' + (i + 1) + '" aria-label="Player ' + (i + 1) + '" value="' + esc(String(raw || "")) + '" oninput="dbyName(' + i + ',this.value)"></div>';
 }
@@ -291,10 +297,10 @@ function dbyChipsHTML(){
 }
 const dbyRecLine = () => { const c = DBS.clubs; return c[0] && c[1] ? dbyLead(derbyStore(), partyNames().slice(0, 2), c) : ""; };
 function dbySetupHTML(){
-  const names = partyNames(), c = DBS.clubs, both = c[0] && c[1], title = both ? dbyDerby(c[0], c[1]) : null;
-  return b4Page({ title: "Derby Duel", ctx: "Two friends, one phone", back: "dbyBack()", cls: "dbypage dby-setup", body:
+  const names = partyNames(), c = DBS.clubs, both = c[0] && c[1], title = both ? dbyDerby(c[0], c[1]) : null, cc = dbyPair(c), glow = dbyGlow(c);
+  return b4Page({ title: "Derby Duel", ctx: "Two friends, one phone", back: "dbyBack()", cls: "dbypage dby-setup", glow: glow || undefined, body:
     '<p class="dbylead">Five questions each, all on the other one’s club. You’d better know your rival.</p>' +
-    '<div class="dbyface">' + dbySideHTML(0, names[0]) + '<span class="dbyvs" aria-hidden="true">v</span>' + dbySideHTML(1, names[1]) + '</div>' +
+    '<div class="dbyface">' + dbySideHTML(0, names[0], cc) + '<span class="dbyvs" aria-hidden="true">v</span>' + dbySideHTML(1, names[1], cc) + '</div>' +
     dbyChipsHTML() + (title ? '<div class="dbytitle">' + esc(title) + '</div>' : "") +
     '<div class="dbyrec" id="dbyrec">' + esc(dbyRecLine()) + '</div>' +
     (both ? b4Btn("Kick off", "dbyKick()", "gold") : '<button class="b4btn gold" disabled>Pick two clubs</button>') });
@@ -337,8 +343,8 @@ function dbyStrip(D, on){
   const s = dbyScore(D.picks, D.first), turn = D.cover || !D.shown;
   const pips = p => {
     const own = D.picks.filter((_, i) => dbyWho(D.first, i) === p), n = Math.max(DBY_EACH, own.length + (turn && dbyAt(D) === p ? 1 : 0));
-    return '<span class="dbypips">' + Array.from({ length: n }, (_, i) => '<i class="' + (i < own.length ? (own[i] ? "hit" : "miss") : i === own.length && turn && dbyAt(D) === p ? "cur" : "") + '"></i>').join("") + '</span>'; };
-  const side = p => '<div class="dbypl' + (p === on ? " on" : "") + '"><b>' + esc(D.names[p]) + '</b>' + pips(p) + '</div>';
+    return '<span class="dbypips qpips">' + Array.from({ length: n }, (_, i) => '<i class="' + (i < own.length ? (own[i] ? "hit" : "miss") : i === own.length && turn && dbyAt(D) === p ? "cur" : "") + '"></i>').join("") + '</span>'; };
+  const cc = dbyPair(D.clubs), side = p => '<div class="dbypl' + (p === on ? " on" : "") + '" style="--tc:' + cc[p].data + '"><b>' + esc(D.names[p]) + '</b>' + pips(p) + '</div>';
   return '<div class="dbystrip" role="img" aria-label="' + esc(D.names[0] + " " + s[0] + ", " + D.names[1] + " " + s[1]) + '">' + side(0) + '<div class="dbysc"><b>' + s[0] + '</b><s></s><b>' + s[1] + '</b></div>' + side(1) + '</div>';
 }
 /* what the cover says. In sudden death the second of a pair knows what the first did */
@@ -354,21 +360,21 @@ function dbyCoverLine(D){
 }
 function dbyCoverHTML(){
   const D = DBY, p = dbyAt(D), slug = D.clubs[1 - p], Q = dbyQ(D), L = dbyLook(slug);
-  return b4Page({ title: "Derby Duel", ctx: dbyCtx(D), back: "dbyAskLeave()", leave: "dbyAskLeave()", cls: "dbypage dby-cover", body:
+  return b4Page({ title: "Derby Duel", ctx: dbyCtx(D), back: "dbyAskLeave()", leave: "dbyAskLeave()", cls: "dbypage dby-cover qfit", glow: dbyGlow(D.clubs), body:
     dbyStrip(D, p) + '<div class="dbycover">' + b4Q("Give the phone to " + esc(D.names[p]), esc(dbyCoverLine(D))) +
-    '<div class="dbyart">' + dbyPatch(slug, 110) + '<b>' + esc(L.name) + '</b><i class="dbytier ' + Q.tier + '">' + DBY_TIER[Q.tier] + '</i></div>' +
+    '<div class="dbyart" style="--cg:' + dbyPair(D.clubs)[1 - p].glow + '">' + dbyPatch(slug, 110) + '<b>' + esc(L.name) + '</b><i class="dbytier ' + Q.tier + '">' + DBY_TIER[Q.tier] + '</i></div>' +
     b4Btn("I’m " + esc(D.names[p]) + " · show my question", "dbyUncover()", "gold") + '</div>' });
 }
 const dbyQKey = D => D.i + (D.shown ? "s" : "q");
 function dbyQHTML(){
   const D = DBY, p = dbyAt(D), Q = dbyQ(D), L = dbyLook(D.clubs[1 - p]), shown = D.shown;
-  const opts = Q.o.map((t, i) => '<button class="h2opt' + (shown ? (i === Q.k ? " right" : i === D.pick ? " wrong" : " dim") : "") + '"' + (shown ? " disabled" : "") + ' onclick="dbyAnswer(' + i + ')"><span class="k">' + "ABCD"[i] + '</span>' + esc(String(t)) + '</button>').join("");
-  const clock = shown ? '<div class="clock dbyclock dbystop"><div class="bar"><i style="width:' + Math.round(100 * Math.max(0, D.left) / DBY_SECS) + '%"></i></div><div class="digits">' + Math.max(0, D.left).toFixed(1) + '</div></div>'
+  const opts = Q.o.map((t, i) => '<button class="h2opt' + (shown ? (i === Q.k ? " right" : i === D.pick ? " wrong" : " dim") : "") + '"' + (shown ? " disabled" : "") + ' onclick="dbyAnswer(' + i + ')"><span class="k">' + "ABCD"[i] + '</span><span class="t">' + esc(String(t)) + '</span></button>').join("");
+  const clock = shown ? '<div class="clock dbyclock stop"><div class="bar"><i style="width:' + Math.round(100 * Math.max(0, D.left) / DBY_SECS) + '%"></i></div><div class="digits">' + Math.max(0, D.left).toFixed(1) + '</div></div>'
     : '<div class="clock dbyclock" id="clock" role="timer"><div class="bar"><i style="width:100%"></i></div><div class="digits">' + DBY_SECS + '.0</div></div>';
-  return b4Page({ title: D.names[p], ctx: dbyCtx(D), back: "dbyAskLeave()", leave: "dbyAskLeave()", cls: "dbypage dby-q", body:
+  return b4Page({ title: D.names[p], ctx: dbyCtx(D), back: "dbyAskLeave()", leave: "dbyAskLeave()", cls: "dbypage dby-q qscreen qfit", glow: dbyGlow(D.clubs), body:
     '<span hidden data-dbk="' + dbyQKey(D) + '"></span>' + dbyStrip(D, p) + clock +
     '<div class="qcard dbyq' + (shown ? "" : " qin") + '"><div class="dbyon">' + dbyPatch(D.clubs[1 - p], 30) + '<span><small>On</small><b>' + esc(L.name) + '</b></span><i class="dbytier ' + Q.tier + '">' + DBY_TIER[Q.tier] + '</i></div>' +
-      '<div class="qtext">' + esc(String(Q.q)) + '</div><div class="dbyopts">' + opts + '</div><div class="dbysay" role="status">' + esc(D.say || "") + '</div></div>' +
+      '<div class="qtext">' + esc(String(Q.q)) + '</div><div class="h2mc dbyopts">' + opts + '</div><div class="dbysay" role="status">' + esc(D.say || "") + '</div></div>' +
     (shown ? '<div class="dbynext">' + b4Btn(dbyNextLabel(D), "dbyNext()", "gold") + '</div>' : '<div class="dbynext off" aria-hidden="true"></div>') });
 }
 /* after this answer: the end, sudden death, or the phone goes across */
@@ -452,11 +458,11 @@ function dbyHead(D){
 }
 function dbyRows(D){
   const row = p => { const own = D.picks.filter((_, i) => dbyWho(D.first, i) === p);
-    return '<div class="dbyrow">' + dbyPatch(D.clubs[p], 30) + '<b>' + esc(D.names[p]) + '</b><span class="dbypips">' + own.map(ok => '<i class="' + (ok ? "hit" : "miss") + '"></i>').join("") + '</span></div>'; };
+    return '<div class="dbyrow">' + dbyPatch(D.clubs[p], 30) + '<b>' + esc(D.names[p]) + '</b><span class="dbypips qpips">' + own.map(ok => '<i class="' + (ok ? "hit" : "miss") + '"></i>').join("") + '</span></div>'; };
   return '<div class="dbyrows" role="img" aria-label="' + esc(D.names[0] + " " + D.score[0] + ", " + D.names[1] + " " + D.score[1]) + '">' + row(0) + row(1) + '</div>';
 }
 function dbyDoneHTML(){
-  const D = DBR, next = 1 - D.first, side = p => { const L = dbyLook(D.clubs[p]); return { name: D.names[p], color: dbyColor(L), flag: dbyPatchURL(D.clubs[p], 120) }; };
+  const D = DBR, next = 1 - D.first, side = p => { const L = dbyLook(D.clubs[p]); return { name: D.names[p], club: L, flag: dbyPatchURL(D.clubs[p], 120) }; };
   const score = b4Score({ home: side(0), away: side(1), score: D.score, label: D.sudden ? "After sudden death" : "Full time" });
   return b4Page({ title: "Derby Duel", ctx: dbyLook(D.clubs[0]).name + " v " + dbyLook(D.clubs[1]).name, back: "dbyBack()", score, cls: "dbypage dby-done", body:
     b4Q(dbyHead(D), esc(dbyTease(D))) + dbyRows(D) + (D.lead ? '<div class="dbyrec big">' + esc(D.lead) + '</div>' : "") +

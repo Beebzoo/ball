@@ -11,18 +11,17 @@
 .clpage .b6stitle{max-width:calc(100% - 92px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .clpage.cl-long .b6stitle{font-size:24px}
 @media (max-width:374px){ .clpage.cl-long .b6stitle{font-size:20px} }
-.cl-tsub{margin:0 2px 2px}
-.cl-kick{display:block;font:800 11px/1.2 'Barlow Semi Condensed',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--th-card-dim)}
-.cl-when{margin:4px 0 0;font:italic 400 15px/1.3 'Lora',Georgia,serif;color:var(--th-card-dim)}
-.cl-tag{display:inline-block;padding:4px 7px;border-radius:6px;font:800 10px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.cl-kick{display:block;font:800 11px/1.2 var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--th-card-dim)}
+.cl-when{margin:4px 0 0;font:400 15px/1.3 var(--serif);color:var(--th-card-dim)}
+.cl-tag{display:inline-block;padding:4px 7px;border-radius:6px;font:800 10px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
 .cl-tag.red{background:#b8261c;color:#fff}
 .cl-tag.gold{background:var(--th-acc);color:var(--th-acc-ink)}
 .cl-tag.ghost{background:rgba(18,61,36,.08);background:color-mix(in srgb,var(--th-ink) 8%,transparent);color:var(--th-dim)}
-.cl-wait{margin:8px 0 0;font:600 13px/1.3 'Barlow Semi Condensed',sans-serif;color:#b8261c}
+.cl-wait{margin:8px 0 0;font:600 13px/1.3 var(--ui);color:#b8261c}
 .b4card.dark .cl-wait{color:#ff9d8f}
-.cl-err{margin:6px 2px 0;font:600 14px/1.3 'Barlow Semi Condensed',sans-serif;color:#b8261c}
-.cl-sum{margin:10px 2px 0;font:500 14px/1.35 'Barlow Semi Condensed',sans-serif;color:var(--th-dim)}
-.cl-lead{margin:0 2px 6px;font:italic 400 16px/1.4 'Lora',Georgia,serif;color:var(--th-ink)}
+.cl-err{margin:6px 2px 0;font:600 14px/1.3 var(--ui);color:#b8261c}
+.cl-sum{margin:10px 2px 0;font:500 14px/1.35 var(--ui);color:var(--th-dim)}
+.cl-lead{margin:0 2px 6px;font:400 16px/1.4 var(--serif);color:var(--th-ink)}
 .cl-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .cl-two .b4btn{margin:0;font-size:17px}
 
@@ -30,98 +29,98 @@
 .cl-next{position:relative;overflow:hidden;padding:18px 16px 16px}
 .cl-next::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 0 58%,rgba(255,255,255,.04) 58%);pointer-events:none}
 .cl-top{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.cl-next h2{margin:6px 0 0;font:italic 900 34px/1 'Barlow Semi Condensed',sans-serif;text-transform:uppercase;color:var(--th-card-ink)}
+.cl-next h2{margin:6px 0 0;font:800 34px/1 var(--ui);text-transform:uppercase;color:var(--th-card-ink)}
 .cl-cd{text-align:right;flex:none}
-.cl-cd b{display:block;margin-top:5px;font:italic 900 28px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-acc1);font-variant-numeric:tabular-nums;white-space:nowrap}
-.cl-cd small{display:block;font:800 var(--fs-kicker)/1 'Barlow Semi Condensed',sans-serif;letter-spacing:var(--ls-kicker);text-transform:uppercase;color:var(--th-card-dim)}
+.cl-cd b{display:block;margin-top:5px;font:800 28px/1 var(--ui);color:var(--th-acc1);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cl-cd small{display:block;font:800 var(--fs-kicker)/1 var(--ui);letter-spacing:var(--ls-kicker);text-transform:uppercase;color:var(--th-card-dim)}
 .cl-pips{display:flex;gap:5px;margin:16px 0 8px}
 .cl-pips span{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.13)}
 .cl-pips span.on{background:linear-gradient(90deg,#f6d57c,#c99a2e)}
 .cl-pips span.pa{box-shadow:0 0 0 2px var(--th-card-ink)}
-.cl-prog{display:flex;justify-content:space-between;gap:10px;font:700 14px/1.2 'Barlow Semi Condensed',sans-serif;color:var(--th-card-dim)}
+.cl-prog{display:flex;justify-content:space-between;gap:10px;font:700 14px/1.2 var(--ui);color:var(--th-card-dim)}
 .cl-prog b{color:var(--th-card-ink)}
 .cl-prog span:last-child{text-align:right}
 .cl-none p{margin-top:8px}
 .cl-guest .b4btn.dark{border-color:rgba(255,255,255,.5)}
-.cl-guestnote{margin:12px 2px 0;font:500 13.5px/1.35 'Barlow Semi Condensed',sans-serif;color:var(--th-card-dim)}
+.cl-guestnote{margin:12px 2px 0;font:500 13.5px/1.35 var(--ui);color:var(--th-card-dim)}
 .cl-crew{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
 .cl-cs{display:flex;flex:none}
 .cl-cs>span{position:relative;margin-right:-6px;display:flex}
 .cl-cs>span.wait{opacity:.35;filter:grayscale(1)}
 .cl-cs>span.done::after{content:"";position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;border:2px solid #0b2416;
   background:#5fbf7f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6.2l2 2 4-4.4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/100%}
-.cl-crew small{font:600 13px/1.25 'Barlow Semi Condensed',sans-serif;color:var(--th-card-dim)}
+.cl-crew small{font:600 13px/1.25 var(--ui);color:var(--th-card-dim)}
 .cl-crew small b{color:var(--th-card-ink)}
 .cl-banner{display:flex;flex-direction:column;gap:4px;width:100%;margin:2px 0 4px;padding:14px 16px;text-align:left;cursor:pointer;border-radius:16px;border:2px solid var(--th-acc);
   background:radial-gradient(90% 120% at 50% 0%,rgba(255,240,190,.16),transparent 70%),#0b2416;color:var(--th-card-ink);box-shadow:var(--th-lift)}
 .cl-banner .cl-kick{color:var(--th-acc1)}
-.cl-banner b{font:italic 900 22px/1.05 'Barlow Semi Condensed',sans-serif;text-transform:uppercase}
-.cl-banner small{font:600 14px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-card-dim)}
+.cl-banner b{font:800 22px/1.05 var(--ui);text-transform:uppercase}
+.cl-banner small{font:600 14px/1 var(--ui);color:var(--th-card-dim)}
 
 /* ---------- your leagues ---------- */
 .cl-lrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;background:var(--th-row);color:var(--th-row-ink);
   border:2px var(--th-edge-style) var(--th-edge);border-radius:16px;box-shadow:var(--th-lift);padding:10px 12px 10px 10px;margin:4px 0 6px}
 .cl-pos{width:54px;height:54px;border-radius:12px;background:var(--th-card);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--th-acc1);flex:none}
-.cl-pos b{font:italic 900 24px/1 'Barlow Semi Condensed',sans-serif}
+.cl-pos b{font:800 24px/1 var(--ui)}
 .cl-pos sup{font-size:.55em;vertical-align:.7em}
-.cl-pos small{font:800 9px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.14em;color:var(--th-card-dim);margin-top:3px}
+.cl-pos small{font:800 9px/1 var(--ui);letter-spacing:.14em;color:var(--th-card-dim);margin-top:3px}
 .cl-lrow .m{flex:1;min-width:0}
-.cl-lrow .m b{display:block;font:italic 900 19px/1.05 'Barlow Semi Condensed',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cl-lrow .m small{display:block;font:500 13.5px/1.25 'Barlow Semi Condensed',sans-serif;color:var(--th-row-dim);margin-top:3px}
+.cl-lrow .m b{display:block;font:800 19px/1.05 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-lrow .m small{display:block;font:500 13.5px/1.25 var(--ui);color:var(--th-row-dim);margin-top:3px}
 .cl-lrow .st{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.cl-lrow .chev{font:700 24px/1 'Barlow Semi Condensed',sans-serif;color:#8a6a1e}
+.cl-lrow .chev{font:700 24px/1 var(--ui);color:#8a6a1e}
 .cl-empty{display:flex;flex-direction:column;gap:8px}
-.cl-empty b{font:italic 900 21px/1.05 'Barlow Semi Condensed',sans-serif}
-.cl-empty span{font:italic 400 14px/1.4 'Lora',Georgia,serif;color:#3d4a38}
+.cl-empty b{font:800 21px/1.05 var(--ui)}
+.cl-empty span{font:400 14px/1.4 var(--serif);color:#3d4a38}
 
 /* ---------- calling a match ---------- */
 .cl-jump{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:-2px 0 4px}
 .cl-jump button{width:30px;height:30px;border-radius:8px;cursor:pointer;background:rgba(18,61,36,.1);background:color-mix(in srgb,var(--th-ink) 10%,transparent);
-  border:2px solid transparent;font:800 12px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-dim)}
+  border:2px solid transparent;font:800 12px/1 var(--ui);color:var(--th-dim)}
 .cl-jump button.done{background:var(--th-card);color:var(--th-acc1)}
 .cl-jump button.cur{border-color:var(--th-acc2);background:var(--th-row);color:var(--th-ink)}
 .cl-jump button.ab{box-shadow:inset 0 0 0 2px var(--th-acc)}
 .cl-jump button.lk{opacity:.45}
 .cl-pick{padding:12px}
-.cl-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font:800 11px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--th-card-dim)}
+.cl-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font:800 11px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--th-card-dim)}
 .cl-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px;margin-top:10px}
 .cl-side{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
-.cl-side b{font:italic 900 19px/1.05 'Barlow Semi Condensed',sans-serif;text-transform:uppercase;color:var(--th-card-ink);overflow-wrap:anywhere}
-.cl-vsx{font:800 13px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--th-card-dim)}
+.cl-side b{font:800 19px/1.05 var(--ui);text-transform:uppercase;color:var(--th-card-ink);overflow-wrap:anywhere}
+.cl-vsx{font:800 13px/1 var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--th-card-dim)}
 .cl-patch{display:block;flex:none}
-.cl-nop{display:flex;align-items:center;justify-content:center;border-radius:8px 8px 45% 45%;font:italic 900 14px/1 'Barlow Semi Condensed',sans-serif;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.cl-nop{display:flex;align-items:center;justify-content:center;border-radius:8px 8px 45% 45%;font:800 14px/1 var(--ui);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
 .cl-wheels{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 2px}
 .cl-wheel{display:flex;flex-direction:column;align-items:center;gap:6px}
-.cl-wheel button{width:84px;height:38px;border:0;border-radius:12px;cursor:pointer;background:rgba(255,255,255,.08);color:var(--th-acc1);font:900 18px/1 'Barlow Semi Condensed',sans-serif}
+.cl-wheel button{width:84px;height:38px;border:0;border-radius:12px;cursor:pointer;background:rgba(255,255,255,.08);color:var(--th-acc1);font:900 18px/1 var(--ui)}
 .cl-wheel button:active{background:rgba(233,184,76,.3)}
 .cl-digit{position:relative;width:84px;height:84px;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.22) 50%,rgba(0,0,0,.5));border:2px solid rgba(255,255,255,.25);box-shadow:inset 0 6px 14px rgba(0,0,0,.5)}
-.cl-digit::before,.cl-digit::after{content:attr(data-p);position:absolute;left:0;right:0;text-align:center;font:italic 900 34px/1 'Barlow Semi Condensed',sans-serif;color:rgba(248,241,221,.16)}
+.cl-digit::before,.cl-digit::after{content:attr(data-p);position:absolute;left:0;right:0;text-align:center;font:800 34px/1 var(--ui);color:rgba(248,241,221,.16)}
 .cl-digit::before{top:-14px}
 .cl-digit::after{content:attr(data-n);bottom:-14px}
-.cl-digit b{font:italic 900 64px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-card-ink);text-shadow:0 3px 0 var(--th-acc2)}
+.cl-digit b{font:800 64px/1 var(--ui);color:var(--th-card-ink);text-shadow:0 3px 0 var(--th-acc2)}
 .cl-digit.unset b{font-size:40px;color:rgba(248,241,221,.2);text-shadow:none}
-.cl-dash{font:italic 900 40px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-card-dim)}
-.cl-read{margin-top:8px;min-height:20px;text-align:center;font:italic 400 15px/1.3 'Lora',Georgia,serif;color:var(--th-card-dim)}
-.cl-read b{font:italic 800 17px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-acc1)}
-.cl-qlab{display:flex;justify-content:space-between;margin:10px 2px 8px;font:800 11px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--th-dim)}
+.cl-dash{font:800 40px/1 var(--ui);color:var(--th-card-dim)}
+.cl-read{margin-top:8px;min-height:20px;text-align:center;font:400 15px/1.3 var(--serif);color:var(--th-card-dim)}
+.cl-read b{font:800 17px/1 var(--ui);color:var(--th-acc1)}
+.cl-qlab{display:flex;justify-content:space-between;margin:10px 2px 8px;font:800 11px/1 var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--th-dim)}
 .cl-qgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
-.cl-qgrid button{height:46px;border-radius:12px;cursor:pointer;background:var(--th-row);border:2px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.12);font:italic 900 20px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-ink)}
+.cl-qgrid button{height:46px;border-radius:12px;cursor:pointer;background:var(--th-row);border:2px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.12);font:800 20px/1 var(--ui);color:var(--th-ink)}
 .cl-qgrid button.sel{background:#123D24;color:var(--th-acc1);border-color:var(--th-acc)}
 .cl-act{display:flex;align-items:center;gap:10px;margin-top:12px}
 .cl-act .b4btn{margin:0;flex:1}
 .cl-arm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:72px;height:60px;flex:none;cursor:pointer;
   border-radius:16px;border:2px dashed rgba(18,61,36,.35);border-color:color-mix(in srgb,var(--th-ink) 35%,transparent);background:none}
 .cl-arm.on{border:2px solid var(--th-acc);background:rgba(233,184,76,.18)}
-.cl-arm small{font:800 12px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-ink)}
+.cl-arm small{font:800 12px/1 var(--ui);color:var(--th-ink)}
 .cl-c{display:inline-flex;width:40px;height:28px;border-radius:6px;align-items:center;justify-content:center;flex:none;transform:skewX(-8deg);
-  font:italic 900 17px/1 'Barlow Semi Condensed',sans-serif;color:#241B08;background:linear-gradient(180deg,#f6d57c,#c99a2e);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15),0 2px 0 #7a5a10}
+  font:800 17px/1 var(--ui);color:#241B08;background:linear-gradient(180deg,#f6d57c,#c99a2e);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15),0 2px 0 #7a5a10}
 .cl-c.sm{width:22px;height:17px;font-size:11px;margin-left:4px;box-shadow:0 1px 0 #7a5a10}
-.cl-armnote{margin:10px 4px 0;text-align:center;font:500 13px/1.35 'Barlow Semi Condensed',sans-serif;color:var(--th-dim)}
+.cl-armnote{margin:10px 4px 0;text-align:center;font:500 13px/1.35 var(--ui);color:var(--th-dim)}
 .cl-armnote b{color:var(--th-ink)}
 .cl-lock .cl-vs{opacity:.75}
-.cl-locked{margin-top:14px;text-align:center;font:800 13px/1.2 'Barlow Semi Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--th-acc1)}
-.cl-mycall{margin-top:6px;text-align:center;font:600 15px/1.3 'Barlow Semi Condensed',sans-serif;color:var(--th-card-dim)}
+.cl-locked{margin-top:14px;text-align:center;font:800 13px/1.2 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--th-acc1)}
+.cl-mycall{margin-top:6px;text-align:center;font:600 15px/1.3 var(--ui);color:var(--th-card-dim)}
 .cl-mycall b{color:var(--th-card-ink)}
 
 /* ---------- your calls ---------- */
@@ -130,24 +129,24 @@
 .cl-srow{display:grid;grid-template-columns:34px minmax(0,1fr) 54px minmax(0,1fr) 26px;align-items:center;gap:5px;width:100%;padding:9px 8px 9px 10px;
   border:0;border-bottom:1px solid rgba(255,255,255,.07);background:none;color:var(--th-card-ink);cursor:pointer;text-align:left}
 .cl-srow:last-child{border-bottom:0}
-.cl-srow .t{font:700 11px/1.15 'Barlow Semi Condensed',sans-serif;color:var(--th-card-dim)}
-.cl-srow .h,.cl-srow .a{display:flex;align-items:center;gap:5px;min-width:0;font:700 14px/1 'Barlow Semi Condensed',sans-serif}
+.cl-srow .t{font:700 11px/1.15 var(--ui);color:var(--th-card-dim)}
+.cl-srow .h,.cl-srow .a{display:flex;align-items:center;gap:5px;min-width:0;font:700 14px/1 var(--ui)}
 .cl-srow .a{justify-content:flex-end}
 .cl-srow .h>span,.cl-srow .a>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cl-srow .sc{text-align:center;padding:6px 0;border-radius:8px;background:rgba(0,0,0,.25);font:italic 900 22px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-acc1)}
+.cl-srow .sc{text-align:center;padding:6px 0;border-radius:8px;background:rgba(0,0,0,.25);font:800 22px/1 var(--ui);color:var(--th-acc1)}
 .cl-srow .sc.none{color:rgba(248,241,221,.3)}
 .cl-srow.armd{background:rgba(233,184,76,.13)}
 .cl-srow.lk{opacity:.6}
 .cl-who{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .cl-who>span{display:flex;align-items:center;gap:6px;min-height:34px;padding:0 10px 0 5px;border-radius:999px;background:var(--th-row);border:2px solid #fff;
-  font:700 13px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-row-ink)}
+  font:700 13px/1 var(--ui);color:var(--th-row-ink)}
 .cl-who>span.wait{opacity:.6;border-style:dashed;border-color:rgba(18,61,36,.25);border-color:color-mix(in srgb,var(--th-ink) 25%,transparent);background:transparent;color:var(--th-ink)}
 .cl-who.dark>span{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:var(--th-card-ink)}
-.cl-who.dark small{color:var(--th-card-dim);font:700 11px/1 'Barlow Semi Condensed',sans-serif}
+.cl-who.dark small{color:var(--th-card-dim);font:700 11px/1 var(--ui)}
 .cl-stamp{position:fixed;inset:0;z-index:90;display:grid;place-items:center;pointer-events:none;background:rgba(11,36,22,.35);animation:clfade 1.3s ease forwards}
-.cl-stamp b{font:italic 900 58px/1 'Barlow Semi Condensed',sans-serif;text-transform:uppercase;color:#241B08;background:linear-gradient(180deg,#f6d57c,#c99a2e);padding:12px 28px 10px;border-radius:8px;
+.cl-stamp b{font:800 58px/1 var(--ui);text-transform:uppercase;color:#241B08;background:linear-gradient(180deg,#f6d57c,#c99a2e);padding:12px 28px 10px;border-radius:8px;
   transform:skewX(-12deg) rotate(-7deg);box-shadow:0 0 0 5px rgba(248,241,221,.95),0 0 0 7px #7a5a10,0 18px 40px rgba(0,0,0,.45);animation:clslam 1.2s cubic-bezier(.2,1.4,.4,1) both}
-.cl-stamp b small{display:block;margin-top:6px;text-align:center;font:800 13px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.3em}
+.cl-stamp b small{display:block;margin-top:6px;text-align:center;font:800 13px/1 var(--ui);letter-spacing:.3em}
 .cl-stamp.calm,.cl-stamp.calm b{animation:none}
 @keyframes clslam{0%{opacity:0;transform:skewX(-12deg) rotate(-7deg) scale(2.2)}18%{opacity:1;transform:skewX(-12deg) rotate(-7deg) scale(.94)}28%{transform:skewX(-12deg) rotate(-7deg) scale(1)}100%{opacity:1}}
 @keyframes clfade{0%,80%{opacity:1}100%{opacity:0}}
@@ -155,55 +154,39 @@
 /* ---------- a new league, invite, join ---------- */
 /* a field is white with dark ink in every theme (a dark theme's ink is light) */
 .cl-input{width:100%;min-height:50px;box-sizing:border-box;padding:0 14px;border-radius:12px;border:2px solid #c9c2ad;background:#fff;color:#123D24;
-  font:italic 800 20px/1 'Barlow Semi Condensed',sans-serif}
+  font:800 20px/1 var(--ui)}
 .cl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
 .cl-chips button{min-height:34px;padding:0 12px;border-radius:999px;cursor:pointer;border:2px solid rgba(18,61,36,.25);border-color:color-mix(in srgb,var(--th-ink) 30%,transparent);
-  background:none;color:var(--th-ink);font:700 14px/1 'Barlow Semi Condensed',sans-serif}
+  background:none;color:var(--th-ink);font:700 14px/1 var(--ui)}
 .cl-series{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cl-series button:first-child{grid-column:1 / -1}
 .cl-series button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px 14px;border-radius:14px;cursor:pointer;text-align:left;
   border:2px solid rgba(18,61,36,.2);border-color:color-mix(in srgb,var(--th-ink) 20%,transparent);background:var(--th-row);color:var(--th-row-ink)}
-.cl-series button b{font:italic 900 19px/1 'Barlow Semi Condensed',sans-serif}
-.cl-series button small{font:500 13px/1.25 'Barlow Semi Condensed',sans-serif;color:var(--th-row-dim)}
+.cl-series button b{font:800 19px/1 var(--ui)}
+.cl-series button small{font:500 13px/1.25 var(--ui);color:var(--th-row-dim)}
 .cl-series button.on{border-color:var(--th-acc);background:var(--th-card);color:var(--th-card-ink);box-shadow:0 0 0 2px var(--th-acc)}
 .cl-series button.on small{color:var(--th-card-dim)}
-.cl-rules{margin:14px 2px 2px;font:500 14px/1.4 'Barlow Semi Condensed',sans-serif;color:var(--th-dim)}
+.cl-rules{margin:14px 2px 2px;font:500 14px/1.4 var(--ui);color:var(--th-dim)}
 .cl-rules b{color:var(--th-ink)}
 .cl-code b{letter-spacing:.14em}
 .cl-copy{min-height:44px;padding:0 18px;border-radius:999px;cursor:pointer;border:2px solid var(--th-edge);background:var(--th-card);color:var(--th-card-ink);
-  font:italic 900 16px/1 'Barlow Semi Condensed',sans-serif;text-transform:uppercase;box-shadow:0 3px 0 rgba(0,0,0,.14)}
+  font:800 16px/1 var(--ui);text-transform:uppercase;box-shadow:0 3px 0 rgba(0,0,0,.14)}
 .cl-join input{text-transform:uppercase}
-.cl-invited h2{margin:6px 0 0;font:italic 900 30px/1 'Barlow Semi Condensed',sans-serif;text-transform:uppercase;color:var(--th-card-ink)}
+.cl-invited h2{margin:6px 0 0;font:800 30px/1 var(--ui);text-transform:uppercase;color:var(--th-card-ink)}
 .cl-invited .cl-who{margin-top:12px}
 /* the landing of an invite: the football, the players, the next round, before the tap (the share stream, 2 Nov) */
 .cl-facts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
 .cl-facts span{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.08);min-width:0}
-.cl-facts small{font:800 var(--fs-kicker,10px)/1 'Barlow Semi Condensed',sans-serif;letter-spacing:var(--ls-kicker,.16em);text-transform:uppercase;color:var(--th-card-dim)}
-.cl-facts b{font:italic 900 17px/1.1 'Barlow Semi Condensed',sans-serif;color:var(--th-card-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-facts small{font:800 var(--fs-kicker,10px)/1 var(--ui);letter-spacing:var(--ls-kicker,.16em);text-transform:uppercase;color:var(--th-card-dim)}
+.cl-facts b{font:800 17px/1.1 var(--ui);color:var(--th-card-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* sharing the round or the table as a picture: quiet, under the thing itself */
 .cl-sharecard{margin-top:6px}
 .cl-sharetable{margin:-2px 0 8px}
 
 /* ---------- the table ---------- */
-.cl-table{padding:4px 0}
-.cl-trow{display:grid;grid-template-columns:44px 30px minmax(0,1fr) 38px 40px;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid rgba(18,61,36,.1)}
-.cl-trow:last-child{border-bottom:0}
-.cl-trow.hd{padding:8px 12px 6px;font:800 10px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--th-row-dim)}
-.cl-trow.hd span:nth-child(n+4){text-align:right}
-.cl-trow.me{background:rgba(233,184,76,.22)}
-.cl-trow .pos{display:flex;align-items:baseline;gap:3px;font:italic 900 19px/1 'Barlow Semi Condensed',sans-serif}
-.cl-trow .pos i{font:800 10px/1 'Barlow Semi Condensed',sans-serif;font-style:normal;color:#8a8f80}
-.cl-trow .nm{min-width:0}
-.cl-trow .nm b{display:flex;align-items:center;gap:4px;min-width:0;font:italic 900 16px/1.1 'Barlow Semi Condensed',sans-serif}
-.cl-trow .nm b .t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cl-trow .pos .tie{font:700 15px/1 'Barlow Semi Condensed',sans-serif;font-style:normal;margin-right:1px}
-.cl-trow .nm small{display:block;font:500 12px/1.2 'Barlow Semi Condensed',sans-serif;color:var(--th-row-dim)}
-.cl-trow .last{text-align:right;font:700 13px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-row-dim)}
-.cl-trow .pts{text-align:right;font:italic 900 20px/1 'Barlow Semi Condensed',sans-serif;font-variant-numeric:tabular-nums}
-.cl-trow .pos i.up{color:#2f8f52}.cl-trow .pos i.dn{color:#b8261c}.cl-trow .pos i.eq{color:#8a8f80}
 .cl-crown{display:inline-flex;align-items:center;gap:1px;flex:none}
-.cl-crown small{font:800 10px/1 'Barlow Semi Condensed',sans-serif;color:#8a6a1e}
-.cl-init{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:8px 8px 45% 45%;background:#2a4a36;color:#F8F1DD;font:italic 900 12px/1 'Barlow Semi Condensed',sans-serif}
+.cl-crown small{font:800 10px/1 var(--ui);color:#8a6a1e}
+.cl-init{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:8px 8px 45% 45%;background:#2a4a36;color:#F8F1DD;font:800 12px/1 var(--ui)}
 
 /* ---------- the calls are in ---------- */
 .clmoment .cl-flips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
@@ -211,15 +194,15 @@
 .cl-flip.open{opacity:1;animation:none}
 .cl-face{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px 9px;border-radius:12px;background:var(--th-card);border:2px solid #fff;color:var(--th-card-ink);box-shadow:var(--th-lift)}
 .cl-flip.me .cl-face{border-color:var(--th-acc)}
-.cl-face b{display:flex;align-items:center;font:italic 900 24px/1 'Barlow Semi Condensed',sans-serif}
-.cl-face small{max-width:100%;font:700 12px/1.1 'Barlow Semi Condensed',sans-serif;color:var(--th-card-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-face b{display:flex;align-items:center;font:800 24px/1 var(--ui)}
+.cl-face small{max-width:100%;font:700 12px/1.1 var(--ui);color:var(--th-card-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes clflip{0%{opacity:0;transform:rotateY(90deg)}100%{opacity:1;transform:none}}
 .cl-split{display:flex;height:30px;margin-top:16px;border-radius:8px;overflow:hidden;border:2px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.12)}
-.cl-split span{display:flex;align-items:center;justify-content:center;min-width:24px;font:italic 900 15px/1 'Barlow Semi Condensed',sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.cl-split span{display:flex;align-items:center;justify-content:center;min-width:24px;font:800 15px/1 var(--ui);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .cl-split span.d{background:#8a8f80}
-.cl-splitlab{display:flex;justify-content:space-between;margin-top:5px;font:800 10px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--th-dim)}
+.cl-splitlab{display:flex;justify-content:space-between;margin-top:5px;font:800 10px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--th-dim)}
 .cl-banter{margin-top:12px;padding-left:12px;border-left:3px solid var(--th-acc)}
-.cl-banter p{margin:0 0 6px;font:italic 400 15px/1.4 'Lora',Georgia,serif;color:var(--th-ink)}
+.cl-banter p{margin:0 0 6px;font:400 15px/1.4 var(--serif);color:var(--th-ink)}
 
 @media (prefers-reduced-motion: reduce){
   .cl-flip{opacity:1;animation:none}
@@ -233,44 +216,44 @@
 .cl-mrow{display:grid;grid-template-columns:26px 24px minmax(0,1fr) 26px 34px 34px;align-items:center;gap:7px;width:100%;padding:7px 12px;
   border:0;border-bottom:1px solid rgba(18,61,36,.1);background:none;color:var(--th-row-ink);cursor:pointer;text-align:left}
 .cl-mrow:last-child{border-bottom:0}
-.cl-mrow.hd{cursor:default;padding:8px 12px 6px;font:800 10px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--th-row-dim)}
-.cl-mrow>span:nth-child(n+4){text-align:right;font:700 14px/1 'Barlow Semi Condensed',sans-serif;font-variant-numeric:tabular-nums}
-.cl-mrow.hd>span:nth-child(n+4){font:800 10px/1 'Barlow Semi Condensed',sans-serif}
-.cl-mrow .pos{font:italic 900 17px/1 'Barlow Semi Condensed',sans-serif}
+.cl-mrow.hd{cursor:default;padding:8px 12px 6px;font:800 10px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--th-row-dim)}
+.cl-mrow>span:nth-child(n+4){text-align:right;font:700 14px/1 var(--ui);font-variant-numeric:tabular-nums}
+.cl-mrow.hd>span:nth-child(n+4){font:800 10px/1 var(--ui)}
+.cl-mrow .pos{font:800 17px/1 var(--ui)}
 .cl-mrow .nm{min-width:0;display:flex;flex-direction:column;gap:3px}
-.cl-mrow .nm b{font:italic 900 15px/1.1 'Barlow Semi Condensed',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cl-mrow>span.pts{font:italic 900 18px/1 'Barlow Semi Condensed',sans-serif}
+.cl-mrow .nm b{font:800 15px/1.1 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-mrow>span.pts{font:800 18px/1 var(--ui)}
 .cl-form{display:inline-flex;gap:2px}
-.cl-form i{width:13px;height:13px;border-radius:3px;font:800 8.5px/13px 'Barlow Semi Condensed',sans-serif;font-style:normal;text-align:center;color:#0b2416}
+.cl-form i{width:13px;height:13px;border-radius:3px;font:800 8.5px/13px var(--ui);font-style:normal;text-align:center;color:#0b2416}
 .cl-form i.w{background:#5fbf7f}.cl-form i.d{background:#c9c3a8}.cl-form i.l{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(18,61,36,.55);color:#0b2416}   /* a defeat is a ring, never red (HANDOVER §1) */
-.cl-side small{font:600 12px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-card-dim)}
+.cl-side small{font:600 12px/1 var(--ui);color:var(--th-card-dim)}
 .cl-mdnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0}
-.cl-mdnav b{font:italic 900 20px/1 'Barlow Semi Condensed',sans-serif;text-transform:uppercase;color:var(--th-ink)}
-.cl-mdnav button{width:44px;height:40px;border-radius:12px;cursor:pointer;border:2px solid var(--th-edge);background:var(--th-card);color:var(--th-card-ink);font:900 20px/1 'Barlow Semi Condensed',sans-serif}
+.cl-mdnav b{font:800 20px/1 var(--ui);text-transform:uppercase;color:var(--th-ink)}
+.cl-mdnav button{width:44px;height:40px;border-radius:12px;cursor:pointer;border:2px solid var(--th-edge);background:var(--th-card);color:var(--th-card-ink);font:900 20px/1 var(--ui)}
 .cl-mdnav button[disabled]{opacity:.35;cursor:default}
 .cl-mm{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);align-items:center;gap:6px;margin:4px 0;padding:8px 8px;border-radius:14px;
   background:var(--th-row);color:var(--th-row-ink);border:2px var(--th-edge-style) var(--th-edge);box-shadow:0 3px 0 rgba(0,0,0,.08)}
-.cl-mm button{display:flex;align-items:center;gap:6px;min-width:0;border:0;background:none;cursor:pointer;color:inherit;padding:0;font:700 14px/1.1 'Barlow Semi Condensed',sans-serif}
+.cl-mm button{display:flex;align-items:center;gap:6px;min-width:0;border:0;background:none;cursor:pointer;color:inherit;padding:0;font:700 14px/1.1 var(--ui)}
 .cl-mm button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cl-mm .h{justify-content:flex-end;text-align:right}
 .cl-mm .sc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;border-radius:9px;background:var(--th-card);color:var(--th-card-ink)}
-.cl-mm .sc b{font:italic 900 17px/1 'Barlow Semi Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.cl-mm .sc b{font:800 17px/1 var(--ui);font-variant-numeric:tabular-nums}
 .cl-mm .sc b.live{color:#ff8a7a}
-.cl-mm .sc small{font:800 9px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--th-card-dim)}
+.cl-mm .sc small{font:800 9px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--th-card-dim)}
 .cl-mm.done .sc b{color:var(--th-acc1)}
 .cl-clubhead{display:flex;align-items:center;gap:14px;padding:16px}
-.cl-clubhead h2{margin:4px 0 0;font:italic 900 28px/1 'Barlow Semi Condensed',sans-serif;text-transform:uppercase;color:var(--th-card-ink)}
+.cl-clubhead h2{margin:4px 0 0;font:800 28px/1 var(--ui);text-transform:uppercase;color:var(--th-card-ink)}
 .cl-clubhead .cl-form{margin-top:8px}
 .cl-crow{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;margin:3px 0;padding:8px 10px;border-radius:12px;cursor:pointer;
   border:2px var(--th-edge-style) var(--th-edge);background:var(--th-row);color:var(--th-row-ink);text-align:left}
-.cl-crow .t{font:700 11px/1.15 'Barlow Semi Condensed',sans-serif;color:var(--th-row-dim)}
-.cl-crow .o{display:flex;align-items:center;gap:7px;min-width:0;font:700 15px/1.1 'Barlow Semi Condensed',sans-serif}
+.cl-crow .t{font:700 11px/1.15 var(--ui);color:var(--th-row-dim)}
+.cl-crow .o{display:flex;align-items:center;gap:7px;min-width:0;font:700 15px/1.1 var(--ui)}
 .cl-crow .o>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cl-crow .r{min-width:46px;padding:6px 8px;border-radius:8px;text-align:center;font:italic 900 16px/1 'Barlow Semi Condensed',sans-serif;color:#fff}
+.cl-crow .r{min-width:46px;padding:6px 8px;border-radius:8px;text-align:center;font:800 16px/1 var(--ui);color:#fff}
 .cl-crow .r.w{background:#2f8f52}.cl-crow .r.d{background:#8a8f80}.cl-crow .r.l{background:#b8261c}
 .cl-crow .r.up{display:flex;flex-direction:column;gap:2px;background:var(--th-card);color:var(--th-card-ink)}
-.cl-crow .r.up b{font:italic 900 15px/1 'Barlow Semi Condensed',sans-serif}
-.cl-crow .r.up small{font:800 9px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--th-card-dim)}
+.cl-crow .r.up b{font:800 15px/1 var(--ui)}
+.cl-crow .r.up small{font:800 9px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--th-card-dim)}
 
 /* the front's way into the tables: nine competitions, two to a row */
 .cl-comps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
@@ -285,8 +268,8 @@
 .cl-compmedal .cbadge{width:104px;height:104px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
 .cl-comp .m{min-width:0}
 /* the name may take two lines (Champions League, Belgian Pro League); the row grows with it */
-.cl-comp b{display:block;font:italic 900 15px/1.05 'Barlow Semi Condensed',sans-serif;overflow-wrap:break-word}
-.cl-comp small{display:block;margin-top:2px;font:500 12px/1.2 'Barlow Semi Condensed',sans-serif;color:var(--th-row-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-comp b{display:block;font:800 15px/1.05 var(--ui);overflow-wrap:break-word}
+.cl-comp small{display:block;margin-top:2px;font:500 12px/1.2 var(--ui);color:var(--th-row-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* the match page (assets/pl/mc.js) opens from a match row's score and a club page's row; the opponent in a club page row opens its club */
 .cl-mm .sc.mcgo{border:0;justify-content:center;cursor:pointer}
 .cl-crow .o.clublink{cursor:pointer}
@@ -318,30 +301,6 @@
 .z-eu,.z-ecl{--z:var(--res-right)}
 .z-po,.z-ko{--z:var(--sage)}
 .z-down,.z-out{--z:rgba(18,61,36,.4);--z:color-mix(in srgb,var(--th-ink) 40%,transparent)}
-/* the table */
-.cl-ztable{padding:2px 0;overflow:hidden}
-.cl-zrow{position:relative;display:grid;grid-template-columns:22px 22px minmax(0,1fr) 20px 18px 18px 18px 28px 28px;align-items:center;column-gap:6px;width:100%;min-height:44px;
-  padding:0 10px 0 12px;border:0;border-top:1px solid rgba(18,61,36,.08);background:none;color:var(--th-row-ink);cursor:pointer;text-align:left;font-variant-numeric:tabular-nums}
-.cl-zrow:first-child{border-top:0}
-.cl-zrow.zb{border-top-color:rgba(18,61,36,.3);border-top-color:color-mix(in srgb,var(--th-ink) 30%,transparent)}
-.cl-zrow::before{content:"";position:absolute;left:3px;top:7px;bottom:7px;width:3px;border-radius:2px;background:var(--z,transparent)}
-.cl-zrow.hd{min-height:30px;cursor:default;font:800 10px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--th-row-dim)}
-.cl-zrow>span:nth-child(n+4){text-align:right;font:700 14px/1 var(--ui)}
-.cl-zrow.hd>span:nth-child(n+4){font:800 10px/1 var(--ui)}
-.cl-zrow .pos{text-align:center;font:italic 900 16px/1 var(--th-hf),sans-serif}
-.cl-zrow .nm{display:flex;flex-direction:column;gap:4px;min-width:0}
-.cl-zrow .nm b{font:800 15px/1.1 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cl-zrow .sub{display:flex;align-items:center;gap:8px;min-width:0}
-.cl-zrow>span.pts{font:italic 900 17px/1 var(--th-hf),sans-serif}
-.cl-zrow.fol{background:rgba(233,184,76,.16);box-shadow:inset 0 0 0 2px var(--th-acc)}
-.cl-zrow.fol>span.pts{color:var(--th-acc-sh)}
-.cl-zrow:not(.hd):active{background:rgba(18,61,36,.06)}
-.cl-spark{display:inline-flex;width:56px;height:14px;flex:none}
-.cl-spark svg{display:block;width:100%;height:100%}
-@media (max-width:399px){ .cl-spark{display:none} }
-.cl-zkey{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 4px 0;font:700 12px/1.2 var(--ui);color:var(--th-dim)}
-.cl-zkey span{display:inline-flex;align-items:center;gap:6px}
-.cl-zkey i{width:3px;height:14px;border-radius:2px;background:var(--z)}
 /* form, as dots: a win green, a draw light, a defeat a ring */
 .cl-dots{display:inline-flex;gap:3px;flex:none}
 .cl-dots i{width:7px;height:7px;border-radius:50%;box-sizing:border-box}
@@ -366,11 +325,11 @@
 .mc-lead1 .mc-fg{display:flex;flex-direction:column;align-items:center}
 .mc-shirt{display:block;width:96px;height:96px}
 .mc-shirt path{stroke:var(--th-card-ink);stroke-width:.7px;stroke-linejoin:round}
-.mc-shirt text{font:italic 900 8.6px/1 var(--th-hf),'Barlow Semi Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.mc-shirt text{font:800 8.6px/1 var(--th-hf),var(--ui);font-variant-numeric:tabular-nums}
 .mc-lead1 .mc-fg small{margin-top:2px;font:800 11px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--th-card-dim)}
 .mc-lead1 .who{display:flex;flex-direction:column;gap:7px;min-width:0}
 .mc-lead1 .cl-kick{color:var(--th-acc1)}
-.mc-lead1 .nm{font:italic 900 26px/1 var(--th-hf),sans-serif;text-transform:uppercase;color:var(--th-card-ink);overflow-wrap:anywhere}
+.mc-lead1 .nm{font:800 26px/1 var(--th-hf),sans-serif;text-transform:uppercase;color:var(--th-card-ink);overflow-wrap:anywhere}
 .mc-lead1 .club{display:flex;align-items:center;gap:7px;min-width:0;font:700 14px/1.1 var(--ui);color:var(--th-card-ink)}
 .mc-lead1 .club>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mc-lead1 .meta{font:600 12.5px/1.2 var(--ui);color:var(--th-card-dim)}
@@ -380,12 +339,12 @@
 .mc-lrow:first-child{border-top:0}
 .mc-lrow.hd{min-height:30px;cursor:default;font:800 10px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--th-row-dim)}
 .mc-lrow.hd>span:nth-last-child(-n+2){text-align:right}
-.mc-lrow .rk{text-align:center;font:italic 900 16px/1 var(--th-hf),sans-serif}
+.mc-lrow .rk{text-align:center;font:800 16px/1 var(--th-hf),sans-serif}
 .mc-lrow .nm{display:flex;flex-direction:column;gap:2px;min-width:0}
 .mc-lrow .nm b{font:800 15px/1.1 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mc-lrow .nm small{font:600 12px/1.1 var(--ui);color:var(--th-row-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mc-lrow .mp{text-align:right;font:700 14px/1 var(--ui);color:var(--th-row-dim)}
-.mc-lrow .mc-fg{text-align:right;font:italic 900 20px/1 var(--th-hf),sans-serif}
+.mc-lrow .mc-fg{text-align:right;font:800 20px/1 var(--th-hf),sans-serif}
 .mc-lrow.fol{background:rgba(233,184,76,.16);box-shadow:inset 0 0 0 2px var(--th-acc)}
 .mc-lrow:not(.hd):active{background:rgba(18,61,36,.06)}
 /* a club's own scorers: no rank or patch, goals and assists */
@@ -395,30 +354,19 @@
 .mc-more{margin-top:2px}
 /* the player sheet (the sheet is a dark card) */
 .mc-psheet{display:flex;flex-direction:column;gap:10px}
-#overlay .mc-psheet h2{margin:0;font:italic 900 30px/1 var(--th-hf),sans-serif;text-transform:uppercase;color:var(--th-card-ink)}
+#overlay .mc-psheet h2{margin:0;font:800 30px/1 var(--th-hf),sans-serif;text-transform:uppercase;color:var(--th-card-ink)}
 #overlay .mc-psheet .mc-psclub{display:flex;align-items:center;gap:8px;margin:0;font:700 15px/1.2 var(--ui);color:var(--th-card-ink)}
 .mc-psgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mc-psgrid span{display:flex;flex-direction:column;gap:5px;padding:10px;border-radius:10px;background:rgba(248,241,221,.08)}
-.mc-psgrid b{font:italic 900 26px/1 var(--th-hf),sans-serif;font-variant-numeric:tabular-nums;color:var(--th-card-ink)}
+.mc-psgrid b{font:800 26px/1 var(--th-hf),sans-serif;font-variant-numeric:tabular-nums;color:var(--th-card-ink)}
 .mc-psgrid small{font:800 10px/1.1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--th-card-dim)}
-#overlay .mc-psheet .mc-psline{margin:0;font:italic 400 15px/1.4 var(--serif);color:var(--th-card-ink)}
+#overlay .mc-psheet .mc-psline{margin:0;font:400 15px/1.4 var(--serif);color:var(--th-card-ink)}
 .mc-psheet .b4btn{margin-top:4px}
 
 /* the stats: each part under its heading, with one line in Lora on what to look at */
-.mc-cap{margin:2px 2px 8px;font:italic 400 14px/1.35 var(--serif);color:var(--th-dim)}
+.mc-cap{margin:2px 2px 8px;font:400 14px/1.35 var(--serif);color:var(--th-dim)}
 .mc-chart{padding:12px;border-radius:16px;border:2px solid var(--th-edge);background:var(--th-row);color:var(--th-row-ink);box-shadow:var(--depth-lift);overflow:hidden}
 .mc-chart svg{display:block;max-width:100%;height:auto}
-.mc-ha{padding:2px 0}
-.mc-harow{display:grid;grid-template-columns:22px 22px minmax(0,1fr) 44px 26px 44px 26px;align-items:center;column-gap:6px;width:100%;min-height:44px;padding:0 10px;
-  border:0;border-top:1px solid rgba(18,61,36,.08);background:none;color:var(--th-row-ink);cursor:pointer;text-align:left;font-variant-numeric:tabular-nums}
-.mc-harow:first-child{border-top:0}
-.mc-harow.hd{min-height:30px;cursor:default;font:800 10px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--th-row-dim)}
-.mc-harow>span:nth-child(n+4){text-align:right}
-.mc-harow .pos{text-align:center;font:italic 900 15px/1 var(--th-hf),sans-serif}
-.mc-harow .nm{font:800 14px/1.1 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mc-harow .rec{font:600 13px/1 var(--ui);color:var(--th-row-dim)}
-.mc-harow .pts{font:italic 900 16px/1 var(--th-hf),sans-serif}
-.mc-harow.fol{background:rgba(233,184,76,.16);box-shadow:inset 0 0 0 2px var(--th-acc)}
 .mc-wins{display:flex;flex-direction:column;gap:4px}
 .mc-win{display:grid;grid-template-columns:76px minmax(0,1fr) 34px;align-items:center;gap:8px;width:100%;min-height:48px;padding:6px 12px;border-radius:12px;cursor:pointer;
   text-align:left;border:2px solid var(--th-edge);background:var(--th-row);color:var(--th-row-ink);box-shadow:var(--depth-lift)}
@@ -426,8 +374,8 @@
 .mc-win .d small{font-weight:500;color:var(--th-row-dim)}
 .mc-win .t{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;min-width:0;font:600 14px/1.2 var(--ui)}
 .mc-win .t .w{font-weight:800}
-.mc-win .t i{font:italic 900 17px/1 var(--th-hf),sans-serif;font-variant-numeric:tabular-nums}
-.mc-win .mg{text-align:right;font:italic 900 18px/1 var(--th-hf),sans-serif;color:var(--res-right)}
+.mc-win .t i{font:800 17px/1 var(--th-hf),sans-serif;font-variant-numeric:tabular-nums}
+.mc-win .mg{text-align:right;font:800 18px/1 var(--th-hf),sans-serif;color:var(--res-right)}
 
 /* the club page: the dark head with Follow and the strip */
 .cl-v3 .cl-clubhead{display:block;padding:14px 14px 12px}
@@ -441,7 +389,7 @@
 .cl-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(248,241,221,.14)}
 .cl-strip>span{display:flex;flex-direction:column;gap:6px;min-width:0}
 .cl-strip small{font:800 10px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--th-card-dim);white-space:nowrap}
-.cl-strip b{font:italic 900 24px/1 var(--th-hf),sans-serif;color:var(--th-card-ink);font-variant-numeric:tabular-nums}
+.cl-strip b{font:800 24px/1 var(--th-hf),sans-serif;color:var(--th-card-ink);font-variant-numeric:tabular-nums}
 .cl-strip .cl-dots{margin-top:7px;gap:4px}
 .cl-strip .cl-dots i{width:10px;height:10px}
 .cl-skel-s{height:120px;margin:8px 0}
@@ -456,8 +404,8 @@
 .mc-abscol>b{font:800 11px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--th-row-dim)}
 .mc-abscol span{display:flex;flex-direction:column;gap:2px;min-width:0}
 .mc-abscol i{font:800 14px/1.15 var(--ui);font-style:normal}
-.mc-abscol small{font:italic 400 12.5px/1.25 var(--serif);color:var(--th-row-dim)}
-@media (prefers-reduced-motion: reduce){ .cl-zrow,.mc-lrow{transition:none} }
+.mc-abscol small{font:400 12.5px/1.25 var(--serif);color:var(--th-row-dim)}
+@media (prefers-reduced-motion: reduce){ .mc-lrow{transition:none} }
 /* MC v3: hub (_plans/match-centre-v3.md §1.2: Sofascore's density, BALL's materials). The tab's Matches and Tables,
    the pinned chips and their Edit sheet. Rows 44-52 px, names 15 px 800, meta 11-12 px caps, tabular numbers, scores
    900 italic; red only for Live; the followed club gold. Tokens first, so the themes reach it */
@@ -465,7 +413,7 @@
 .mch-chips{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 14px}
 .mch-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 6px;border-radius:999px;cursor:pointer;
   border:2px var(--th-edge-style,solid) var(--th-edge);background:var(--th-row);color:var(--th-row-ink);box-shadow:0 3px 0 rgba(16,48,30,.12);
-  font:800 13.5px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.02em;white-space:nowrap}
+  font:800 13.5px/1 var(--ui);letter-spacing:.02em;white-space:nowrap}
 .mch-chip .cbadge{width:28px;height:28px;flex:none}
 .mch-chip.on{background:var(--th-card);color:var(--th-card-ink);border-color:var(--th-acc);box-shadow:0 0 0 1px var(--th-acc),0 3px 0 rgba(16,48,30,.12)}
 .mch-chip.mch-editchip{padding:0 14px;background:transparent;box-shadow:none;border-style:dashed;
@@ -475,38 +423,38 @@
 /* Matches: the day, then a section per competition */
 .mch-days{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;margin:0 0 6px}
 .mch-dstep{width:44px;height:44px;border-radius:12px;cursor:pointer;border:2px var(--th-edge-style,solid) var(--th-edge);background:var(--th-card);
-  color:var(--th-card-ink);font:900 22px/1 'Barlow Semi Condensed',sans-serif}
+  color:var(--th-card-ink);font:900 22px/1 var(--ui)}
 .mch-dayl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0;border:0;background:none;color:var(--th-ink)}
 button.mch-dayl{cursor:pointer}
-.mch-dayl b{font:italic 900 24px/1 'Barlow Semi Condensed',sans-serif;text-transform:uppercase}
-.mch-dayl small{font:700 11px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--th-dim)}
+.mch-dayl b{font:800 24px/1 var(--ui);text-transform:uppercase}
+.mch-dayl small{font:700 11px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--th-dim)}
 .mch-sec{margin:0 0 10px}
 .mch-kick{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 2px;border:0;background:none;cursor:pointer;color:var(--th-ink);text-align:left}
 .mch-kick .cbadge{width:24px;height:24px;flex:none}
-.mch-kick b{flex:1;min-width:0;font:800 12px/1.1 'Barlow Semi Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mch-kick .mch-n{font:600 12px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-dim);font-variant-numeric:tabular-nums}
-.mch-kick .chev{font:700 20px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-acc2)}
+.mch-kick b{flex:1;min-width:0;font:800 12px/1.1 var(--ui);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mch-kick .mch-n{font:600 12px/1 var(--ui);color:var(--th-dim);font-variant-numeric:tabular-nums}
+.mch-kick .chev{font:700 20px/1 var(--ui);color:var(--th-acc2)}
 .mch-list{border-radius:16px;overflow:hidden;background:var(--th-row);color:var(--th-row-ink);border:2px var(--th-edge-style,solid) var(--th-edge);box-shadow:0 3px 0 rgba(16,48,30,.12)}
 .mch-row{display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);align-items:center;gap:6px;width:100%;min-height:48px;padding:5px 10px;
   border:0;border-top:1px solid rgba(16,48,30,.1);background:none;color:inherit;cursor:pointer;text-align:left}
 .mch-row:first-child{border-top:0}
 .mch-row .h,.mch-row .a{display:flex;align-items:center;gap:7px;min-width:0}
 .mch-row .h{justify-content:flex-end}
-.mch-row .n{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:800 15px/1.15 'Barlow Semi Condensed',sans-serif}
+.mch-row .n{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:800 15px/1.15 var(--ui)}
 .mch-row .h .n{text-align:right}
 .mch-row .c{display:flex;flex-direction:column;align-items:center;gap:3px;font-variant-numeric:tabular-nums}
-.mch-row .c b{font:italic 900 18px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.01em}
-.mch-row .c small{font:800 10.5px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--th-row-dim)}
+.mch-row .c b{font:800 18px/1 var(--ui);letter-spacing:.01em}
+.mch-row .c small{font:800 10.5px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--th-row-dim)}
 .mch-row .c b.live{padding:3px 6px;border-radius:6px;background:var(--live,#c8322b);color:var(--live-ink,#fff);
-  font:800 11px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+  font:800 11px/1 var(--ui);letter-spacing:.1em;text-transform:uppercase}
 /* full time: the side that lost steps back, the way the scores read */
 .mch-row.wh .a .n,.mch-row.wa .h .n{color:var(--th-row-dim);font-weight:600}
 .mch-row.mine{background:rgba(233,184,76,.18);box-shadow:inset 3px 0 0 var(--th-acc)}
-.mch-note{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:8px 2px 0;font:500 13.5px/1.35 'Barlow Semi Condensed',sans-serif;color:var(--th-dim)}
+.mch-note{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:8px 2px 0;font:500 13.5px/1.35 var(--ui);color:var(--th-dim)}
 .mch-note .cbadge{width:22px;height:22px;flex:none}
 .mch-note b{color:var(--th-ink);margin-right:4px}
 .mch-retry{min-height:44px;padding:0 8px;border:0;background:none;cursor:pointer;color:var(--th-ink);
-  font:800 12px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px}
+  font:800 12px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px}
 .mch-skel{height:220px}
 .mch-skel.sm{height:92px;margin:8px 0}
 .mch-none .b4btn{margin:4px 0 0}
@@ -518,26 +466,11 @@ button.mch-dayl{cursor:pointer}
 .mch-thead{display:flex;align-items:center;gap:9px;padding:6px 4px 6px 12px;border-bottom:1px solid rgba(16,48,30,.1)}
 .mch-thead .cbadge{width:28px;height:28px;flex:none}
 .mch-tn{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.mch-tn b{font:italic 900 18px/1.05 'Barlow Semi Condensed',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mch-tn small{font:700 11px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--th-row-dim)}
+.mch-tn b{font:800 18px/1.05 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mch-tn small{font:700 11px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--th-row-dim)}
 .mch-full{flex:none;min-height:44px;padding:0 10px;border:0;background:none;cursor:pointer;color:var(--th-ink);white-space:nowrap;
-  font:800 12px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}
-.mch-trow{display:grid;grid-template-columns:20px 22px minmax(0,1fr) 22px 30px 30px;align-items:center;gap:7px;width:100%;min-height:44px;padding:4px 12px;
-  border:0;border-top:1px solid rgba(16,48,30,.08);background:none;color:inherit;cursor:pointer;text-align:left}
-.mch-tcard.spark .mch-trow{grid-template-columns:20px 22px minmax(0,1fr) 56px 22px 30px 30px}
-.mch-trow.hd{min-height:0;padding:7px 12px 5px;border-top:0;cursor:default;font:800 10px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--th-row-dim)}
-.mch-trow>span:nth-last-child(-n+3){text-align:right;font:700 14px/1 'Barlow Semi Condensed',sans-serif;font-variant-numeric:tabular-nums}
-.mch-trow.hd>span:nth-last-child(-n+3){font:800 10px/1 'Barlow Semi Condensed',sans-serif}
-.mch-trow .pos{font:italic 900 16px/1 'Barlow Semi Condensed',sans-serif;font-variant-numeric:tabular-nums}
-.mch-trow .nm{display:flex;flex-direction:column;gap:4px;min-width:0}
-.mch-trow .nm b{font:800 15px/1.1 'Barlow Semi Condensed',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mch-trow>span.pts{font:italic 900 17px/1 'Barlow Semi Condensed',sans-serif}
-.mch-trow.mine{background:rgba(233,184,76,.2);box-shadow:inset 3px 0 0 var(--th-acc)}
-.mch-trow.mine>span.pts{color:var(--th-acc-sh)}
-.mch-trow .sp{display:flex;align-items:center}
-.mch-trow .sp svg{display:block;width:56px;height:auto;max-height:20px}
-.mch-gap{padding:0 12px;text-align:center;font:800 14px/1.2 'Barlow Semi Condensed',sans-serif;letter-spacing:.3em;color:var(--th-row-dim)}
-.mch-tempty{margin:0;padding:14px 12px;font:italic 400 14px/1.4 'Lora',Georgia,serif;color:var(--th-row-dim)}
+  font:800 12px/1 var(--ui);letter-spacing:.1em;text-transform:uppercase}
+.mch-tempty{margin:0;padding:14px 12px;font:400 14px/1.4 var(--serif);color:var(--th-row-dim)}
 /* the last five as dots: won, drawn, and lost as an open ring (not red: red is for live) */
 .mch-form{display:inline-flex;gap:3px}
 .mch-form i{width:8px;height:8px;border-radius:50%;box-sizing:border-box}
@@ -560,12 +493,12 @@ button.mch-dayl{cursor:pointer}
 .mch-erow{display:flex;align-items:center;gap:6px;border-top:1px solid rgba(255,255,255,.1)}
 .mch-pin{flex:1;display:flex;align-items:center;gap:10px;min-width:0;min-height:48px;padding:4px 2px;border:0;background:none;cursor:pointer;color:var(--th-card-ink);text-align:left}
 .mch-pin .cbadge{width:28px;height:28px;flex:none}
-.mch-pin b{flex:1;min-width:0;font:800 15px/1.15 'Barlow Semi Condensed',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mch-pin b{flex:1;min-width:0;font:800 15px/1.15 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mch-tick{display:flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border-radius:50%;box-sizing:border-box;border:2px solid rgba(255,255,255,.35)}
 .mch-erow.on .mch-tick{border-color:var(--th-acc);background:var(--th-acc);color:var(--th-acc-ink)}
 .mch-tick .ic{width:15px;height:15px;margin:0}
 .mch-up{flex:none;width:44px;height:44px;border-radius:12px;cursor:pointer;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);
-  color:var(--th-card-ink);font:900 13px/1 'Barlow Semi Condensed',sans-serif}
+  color:var(--th-card-ink);font:900 13px/1 var(--ui)}
 .mch-up[disabled]{opacity:.3;cursor:default}
 .mch-editsheet .b4btn{margin-top:16px}
 /* the club page: the rest of the results and fixtures behind a tap */
@@ -577,12 +510,6 @@ button.mch-dayl{cursor:pointer}
 .cl-srow .sc.none{color:rgba(248,241,221,.5)}
 .cl-digit.unset b{color:rgba(248,241,221,.4)}
 .cl-who>span.wait{opacity:.85}
-.cl-trow .pos i.eq{color:var(--th-dim)}
-.cl-trow .pos i.up{color:var(--res-right)}
-.cl-trow .pos i.dn{color:var(--th-ink)}   /* down is the ink, never the live red (HANDOVER §1: red is not for losing) */
-/* on a dark theme's rows the arrows read in the row's ink (the triangle and its label carry the meaning) */
-body[data-theme="floodlights"] .cl-trow .pos i,body[data-theme="tactics"] .cl-trow .pos i,body[data-theme="terraces"] .cl-trow .pos i,body[data-theme="rain"] .cl-trow .pos i,body[data-theme="hof"] .cl-trow .pos i,body[data-theme="bit16"] .cl-trow .pos i{color:var(--th-row-ink)}
-.cl-trow.me small,.cl-trow.me .last,.cl-trow.me .pos i{color:var(--th-row-ink)}
 .cl-lrow .chev{color:var(--th-acc-text)}
 /* a live score's box is the broadcast's near-black whatever the theme, so the live red reads on it */
 .cl-mm .sc:has(b.live){background:#0a1f13}
@@ -604,62 +531,62 @@ body[data-theme="floodlights"] .cl-trow .pos i,body[data-theme="tactics"] .cl-tr
 .cl-optic .ic{width:28px;height:28px;margin:0}
 .cl-optic .cbfan{transform:scale(.82)}
 .cl-opt .m{display:flex;flex-direction:column;gap:4px;min-width:0}
-.cl-opt .m b{font:italic 900 20px/1.05 'Barlow Semi Condensed',sans-serif}
-.cl-opt .m small{font:500 13.5px/1.3 'Barlow Semi Condensed',sans-serif;color:var(--th-row-dim)}
+.cl-opt .m b{font:800 20px/1.05 var(--ui)}
+.cl-opt .m small{font:500 13.5px/1.3 var(--ui);color:var(--th-row-dim)}
 .cl-optck{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;box-sizing:border-box;
   border:2px solid rgba(18,61,36,.25);border-color:color-mix(in srgb,var(--th-row-ink) 25%,transparent)}
 .cl-opt.on .cl-optck{border-color:var(--th-acc);background:var(--th-acc);color:var(--th-acc-ink)}
 .cl-optck .ic{width:16px;height:16px;margin:0}
 .cl-pane{display:flex;flex-direction:column;gap:8px;margin:-2px 4px 4px;padding:12px;border-radius:14px;
   background:rgba(18,61,36,.06);background:color-mix(in srgb,var(--th-ink) 6%,transparent)}
-.cl-panelab{font:800 11px/1.2 'Barlow Semi Condensed',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--th-dim)}
+.cl-panelab{font:800 11px/1.2 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:var(--th-dim)}
 .cl-cgroup{display:flex;flex-direction:column;gap:6px}
-.cl-cgroup>small{font:800 10px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--th-dim)}
+.cl-cgroup>small{font:800 10px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--th-dim)}
 .cl-cchips{display:flex;flex-wrap:wrap;gap:6px}
 .cl-cchip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 6px;border-radius:999px;cursor:pointer;
   background:var(--th-row);color:var(--th-row-ink);border:2px solid rgba(18,61,36,.18);border-color:color-mix(in srgb,var(--th-row-ink) 18%,transparent);
-  font:700 14px/1 'Barlow Semi Condensed',sans-serif}
+  font:700 14px/1 var(--ui)}
 .cl-cchip .cbadge{width:28px;height:28px;flex:none}
 .cl-cchip.on{border-color:var(--th-acc);box-shadow:0 0 0 1px var(--th-acc)}
 .cl-cchip i{display:flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--th-acc);color:var(--th-acc-ink)}
 .cl-cchip i .ic{width:12px;height:12px;margin:0}
 .cl-also{align-self:flex-start;min-height:44px;margin:-2px 4px 2px;padding:0 6px;border:0;background:none;cursor:pointer;
-  font:800 13px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--th-acc-text);text-decoration:underline;text-underline-offset:3px}
+  font:800 13px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--th-acc-text);text-decoration:underline;text-underline-offset:3px}
 .cl-search{position:relative}
-.cl-search .cl-input{padding-left:40px;font:700 18px/1 'Barlow Semi Condensed',sans-serif}
+.cl-search .cl-input{padding-left:40px;font:700 18px/1 var(--ui)}
 .cl-findic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#4f6b56;pointer-events:none}
 .cl-tres{display:flex;flex-direction:column}
 .cl-tres:empty{display:none}
 .cl-tpick{display:grid;grid-template-columns:28px minmax(0,1fr) 30px;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 8px;border:0;
   border-bottom:1px solid rgba(18,61,36,.1);border-bottom-color:color-mix(in srgb,var(--th-ink) 10%,transparent);background:none;cursor:pointer;text-align:left;color:var(--th-ink)}
 .cl-tpick .m{display:flex;flex-direction:column;gap:3px;min-width:0}
-.cl-tpick .m b{font:800 16px/1.1 'Barlow Semi Condensed',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cl-tpick .m small{font:700 11px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--th-dim)}
+.cl-tpick .m b{font:800 16px/1.1 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-tpick .m small{font:700 11px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--th-dim)}
 .cl-tadd{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--th-card);color:var(--th-acc1);
-  font:900 20px/1 'Barlow Semi Condensed',sans-serif}
+  font:900 20px/1 var(--ui)}
 .cl-tchips{display:flex;flex-wrap:wrap;gap:6px}
 .cl-tchip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px 0 6px;border-radius:999px;cursor:pointer;
-  background:var(--th-card);color:var(--th-card-ink);border:2px solid var(--th-acc);font:700 14px/1 'Barlow Semi Condensed',sans-serif}
+  background:var(--th-card);color:var(--th-card-ink);border:2px solid var(--th-acc);font:700 14px/1 var(--ui)}
 .cl-tchip .cl-patch{width:20px}
 .cl-tchip .ic{width:14px;height:14px;margin:0;opacity:.8}
 .cl-plan{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding:14px 16px}
-.cl-plan b{font:italic 900 20px/1.15 'Barlow Semi Condensed',sans-serif;color:var(--th-card-ink)}
-.cl-prev{font:italic 400 15px/1.35 'Lora',Georgia,serif;color:var(--th-card-dim)}
+.cl-plan b{font:800 20px/1.15 var(--ui);color:var(--th-card-ink)}
+.cl-prev{font:400 15px/1.35 var(--serif);color:var(--th-card-dim)}
 .cl-prev:empty{display:none}
 .cl-fromnote b{color:var(--th-ink)}
 /* the line under a league's name, on the table and the invite */
 .cl-leaguecalls{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 0 8px;padding:10px 12px;border-radius:12px;
   background:rgba(18,61,36,.06);background:color-mix(in srgb,var(--th-ink) 6%,transparent)}
 .cl-leaguecalls .cl-kick{width:100%;color:var(--th-dim)}
-.cl-leaguecalls b{flex:1 1 180px;min-width:0;font:italic 900 18px/1.15 'Barlow Semi Condensed',sans-serif;color:var(--th-ink)}
-.cl-change{min-height:44px;padding:0 4px;border:0;background:none;cursor:pointer;font:800 12px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.12em;
+.cl-leaguecalls b{flex:1 1 180px;min-width:0;font:800 18px/1.15 var(--ui);color:var(--th-ink)}
+.cl-change{min-height:44px;padding:0 4px;border:0;background:none;cursor:pointer;font:800 12px/1 var(--ui);letter-spacing:.12em;
   text-transform:uppercase;color:var(--th-acc-text);text-decoration:underline;text-underline-offset:3px}
-.cl-callsline{margin:8px 0 0;font:700 15px/1.3 'Barlow Semi Condensed',sans-serif;color:var(--th-card-ink)}
-.cl-callsline small{margin-right:4px;font:800 10px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--th-card-dim)}
+.cl-callsline{margin:8px 0 0;font:700 15px/1.3 var(--ui);color:var(--th-card-ink)}
+.cl-callsline small{margin-right:4px;font:800 10px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--th-card-dim)}
 /* a big card: the day in front of each day's first number, a heading a day on your calls, thinner pips */
 .cl-jump.days{gap:5px 4px}
-.cl-jday{display:flex;align-items:center;height:30px;padding:0 1px 0 6px;font:800 10px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--th-dim)}
-.cl-sday{padding:12px 10px 4px;font:800 11px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--th-acc1);
+.cl-jday{display:flex;align-items:center;height:30px;padding:0 1px 0 6px;font:800 10px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--th-dim)}
+.cl-sday{padding:12px 10px 4px;font:800 11px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--th-acc1);
   border-bottom:1px solid rgba(255,255,255,.07)}
 .cl-slip.days .cl-srow .t{padding-top:2px}
 .cl-pips.many{gap:2px}
@@ -674,51 +601,291 @@ body[data-theme="floodlights"] .cl-trow .pos i,body[data-theme="tactics"] .cl-tr
 @media (prefers-reduced-motion: reduce){ .mch-chev{transition:none} }
 
 /* ---------- the Matchday Quiz (assets/pl/pl-quiz.js) ---------- */
-/* the warm-up under a round: a cream row like your leagues', and once played your score in the dark square */
-.cl-qz{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 2px;padding:10px 12px 10px 10px;text-align:left;cursor:pointer;font:inherit;
-  background:var(--th-row);color:var(--th-row-ink);border:2px var(--th-edge-style) var(--th-edge);border-radius:16px;box-shadow:var(--th-lift)}
-.cl-qzi,.cl-qzn{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:54px;height:54px;border-radius:12px;background:var(--th-card);color:var(--th-acc1)}
-.cl-qzi .ic{width:28px;height:28px}
-.cl-qzn b{font:italic 900 26px/1 'Barlow Semi Condensed',sans-serif}
-.cl-qzn small{margin-top:3px;font:800 9px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.14em;color:var(--th-card-dim)}
+/* The MLS look (look/mls, phase 2, stream nov-a; ball-look-mls/plan.md). The warm-up under a round is an MLS list row on a flat card,
+   and once played your score in a raised square. The quiz itself is the games' own question screen: a short bar a question over the
+   shared question card (index.html's .qcard), its meta line the club or the competition it's about, and the shared answer rows (.h2opt) */
+.cl-qz{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;margin:12px 0 2px;padding:10px 14px 10px 10px;text-align:left;cursor:pointer;font:inherit;
+  background:var(--th-card);color:var(--th-card-ink);border:0;border-radius:calc(12px * var(--th-round));box-shadow:none}
+.cl-qzi,.cl-qzn{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:52px;border-radius:12px;background:var(--th-raised);color:var(--th-card-ink)}
+.cl-qzi .ic{width:26px;height:26px}
+.cl-qzn b{font:800 24px/1 var(--ui);font-stretch:var(--wide);font-variant-numeric:tabular-nums}
+.cl-qzn small{margin-top:4px;font:500 12px/1 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-card-ink);opacity:.8}
 .cl-qz .m{flex:1;min-width:0}
-.cl-qz .m .cl-kick{color:var(--th-row-dim);font-size:10.5px}
-.cl-qz .m b{display:block;margin-top:3px;font:italic 900 18px/1.08 'Barlow Semi Condensed',sans-serif}
-.cl-qz .m small:not(.cl-kick){display:block;margin-top:3px;font:500 13px/1.25 'Barlow Semi Condensed',sans-serif;color:var(--th-row-dim)}
-.cl-qz .chev{flex:none;font:700 24px/1 'Barlow Semi Condensed',sans-serif;color:var(--th-acc2)}
-.cl-qz.done .cl-qzp{margin-top:6px;max-width:150px}
+.cl-qz .m .cl-kick{font:400 13px/1.2 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-card-dim)}
+.cl-qz .m b{display:block;margin-top:3px;font:700 17px/1.2 var(--ui)}
+.cl-qz .m small:not(.cl-kick){display:block;margin-top:3px;font:400 13px/1.3 var(--ui);color:var(--th-card-dim)}
+.cl-qz .chev{flex:none;font:400 26px/1 var(--ui);color:var(--th-card-dim)}
+.cl-qz.done .cl-qzp{margin-top:8px;max-width:160px}
 .clpage .cl-qz{margin-top:14px}
-/* a pip a question: gold right, plain wrong, ringed on the one you're on */
-.cl-qzp{display:flex;gap:4px;flex:1;min-width:0}
-.cl-qzp i{flex:1;height:7px;border-radius:4px;background:var(--res-off-dark)}
-.cl-qzp i.on{background:linear-gradient(90deg,var(--th-acc-hi),var(--th-acc2))}
-.cl-qzp i.off{background:var(--res-off-dark-ink);opacity:.45}
-.cl-qzp i.cur{box-shadow:0 0 0 1.5px var(--th-card-ink)}
-.cl-qz .cl-qzp i{background:color-mix(in srgb,var(--th-row-ink) 14%,transparent)}
-.cl-qz .cl-qzp i.on{background:linear-gradient(90deg,var(--th-acc),var(--th-acc2))}
-.cl-qz .cl-qzp i.off{background:color-mix(in srgb,var(--th-row-ink) 38%,transparent);opacity:1}
-/* the question: on the board like Matchday's, its answers Matchday's own */
-.cl-qzq{padding:14px 14px 16px}
+/* a short bar a question: green right, coral wrong, white the one you're on (MLS's progress, in the games' right and wrong) */
+/* the bar and its states are the shared question screen's (.qpips in index.html) */
+.cl-qzp{flex:1;min-width:0}
+.cl-qzp i{flex:1}
+/* the question: the bar and where you are over the card, then the shared card and answer rows */
+.cl-qzh{display:flex;align-items:center;gap:12px;margin:2px 0 12px}
+.cl-qzh small{flex:none;font:400 14px/1 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-dim)}
+.cl-qzq{padding:16px;border:0}
 .cl-qzq.in{animation:clQzIn .3s var(--ease-pop) both}
 @keyframes clQzIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
-.cl-qzh{display:flex;align-items:center;gap:12px}
-.cl-qzh small{flex:none;font:800 11px/1 'Barlow Semi Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--th-card-dim)}
-.cl-qzfrom{display:flex;align-items:center;gap:8px;margin-top:14px;font:800 12px/1.2 'Barlow Semi Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--th-card-dim)}
+.cl-qzfrom{display:flex;align-items:center;gap:8px;margin:0;font:500 14px/1.2 var(--ui);letter-spacing:0;text-transform:none;color:var(--board-dim)}
 .cl-qzfrom .cl-patch{flex:none}
-.cl-qzfrom span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cl-qzfrom small{flex:none;margin-left:auto;font:inherit;color:var(--th-acc1)}
-.cl-qzt{margin:8px 0 0;font:700 21px/1.28 'Barlow Semi Condensed',sans-serif;color:var(--th-card-ink);text-wrap:balance}
-.cl-qzq .h2mc{margin-top:14px}
-.cl-qzsay{margin:12px 2px 0;font:italic 400 15px/1.4 'Lora',Georgia,serif;color:var(--th-card-dim)}
-.cl-qzsay b{font:800 15px/1.2 'Barlow Semi Condensed',sans-serif;color:var(--th-acc1)}
-.cl-qzpage .b4btn{margin-top:12px}
-.cl-qzpage .qrep{margin-top:4px}
-/* the result */
-.cl-qzres{padding:18px 16px 18px;text-align:center}
-.cl-qzbig{display:flex;align-items:baseline;justify-content:center;gap:10px;margin-top:10px;color:var(--th-acc1)}
-.cl-qzbig b{font:italic 900 84px/.95 'Barlow Semi Condensed',sans-serif;font-variant-numeric:tabular-nums}
-.cl-qzbig span{font:italic 900 28px/1 'Barlow Semi Condensed',sans-serif;text-transform:uppercase;color:var(--th-card-ink)}
-.cl-qzres .cl-when{margin-top:8px}
+.cl-qzfrom span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--board-ink)}
+.cl-qzfrom small{flex:none;margin-left:auto;font:inherit;color:var(--board-dim)}
+.cl-qzt{margin:0;text-wrap:balance}
+.cl-qzsay{margin:2px 0 0;font:400 15px/1.4 var(--ui);color:var(--board-dim)}
+.cl-qzsay b{font:600 15px/1.2 var(--ui);color:var(--board-ink)}
+.cl-qzsay b.ok{color:var(--pos-text)}
+.cl-qzpage .b4btn{margin-top:14px}
+.cl-qzpage .qrep{margin:4px 0}
+/* the result: MLS's stat tile, the score big over the line and the bar */
+.cl-qzres{padding:20px 16px;text-align:center}
+.cl-qzres>.cl-kick{font:400 14px/1.2 var(--ui);color:var(--th-card-dim)}
+.cl-qzbig{display:flex;align-items:baseline;justify-content:center;gap:10px;margin-top:10px;color:var(--th-card-ink)}
+.cl-qzbig b{font:800 76px/.95 var(--ui);font-stretch:var(--wide);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.cl-qzbig span{font:500 20px/1 var(--ui);text-transform:none;color:var(--th-card-dim)}
+.cl-qzres .cl-when{margin-top:10px}
 .cl-qzres .cl-qzp{margin:16px auto 2px;max-width:240px}
 @media (prefers-reduced-motion: reduce){ .cl-qzq.in{animation:none} }
-@media (max-width:374px){ .cl-qzpage .b6stitle{font-size:27px} }
+
+/* ---------- THE MLS LOOK (look/mls, phase 1B; ball-look-mls/plan.md §3): Call It and the Match Centre ----------
+   Last in this sheet, which loads after the app's own, so it wins by order. MLS's dark flat cards, no tracked caps,
+   white for what is chosen, a club's own colours where a club is on the screen (--hc, --ac, --hg, --ag from
+   clubColours/clPair in index.html: the data colour at full strength, the glow already mixed into the page) */
+.cl-kick,.cl-meta,.cl-qlab,.cl-locked,.cl-splitlab,.cl-sub button,.cl-pin,.cl-follow,.cl-strip small,.cl-mrow.hd,.mc-lrow.hd,.mch-kick b,.mch-row .c small,.mch-tn small,.mch-full,.mch-dayl small,.mch-retry,.cl-more,.cl-change,.cl-also,.cl-panelab,.cl-cgroup>small,.cl-jday,.cl-sday,.cl-cd small,.cl-pos small,.cl-facts small,.cl-callsline small,.cl-qzh small,.cl-qzfrom,.cl-tag,.mc-lead1 .mc-fg small,.mc-psgrid small,.mc-abscol>b,.cl-mm .sc small,.cl-crow .r.up small{
+  letter-spacing:0;text-transform:none}
+.cl-kick{font:500 14px/1.25 var(--ui);color:var(--th-card-dim)}
+.cl-tag{padding:5px 9px;border-radius:999px;font:600 12px/1 var(--ui)}
+.cl-tag.gold{background:var(--th-pill);color:var(--th-acc-ink)}
+.cl-next h2,.cl-banner b,.cl-invited h2,.cl-clubhead h2,.mc-lead1 .nm,#overlay .mc-psheet h2,.cl-mdnav b,.mch-dayl b{text-transform:none;font-stretch:var(--wide);letter-spacing:-.01em}
+.cl-next h2{font-size:28px}
+.cl-when,.cl-lead,.cl-read,.cl-banter p,.mc-cap,.cl-prev,.cl-qzsay{font-family:var(--ui)}
+
+/* THE CALLING CARD (MLS's next-match card): the two clubs' colours glow from its top corners and fade down into the card,
+   the kick-off in an outlined pill where "vs" was, the meta line in sentence case; the quick calls as MLS's chips, outlined
+   and white when chosen; the score steppers on dark surfaces; the armband as it was */
+.b4card.dark.cl-pick{position:relative;overflow:hidden;padding:14px 14px 16px;border:0;
+  background:radial-gradient(70% 85% at 0% 0%,var(--hg,transparent),transparent 72%),radial-gradient(70% 85% at 100% 0%,var(--ag,transparent),transparent 72%),var(--th-card)}
+.cl-meta{font:500 14px/1.2 var(--ui);color:var(--th-card-ink);opacity:.86}
+.cl-meta .cl-tag{opacity:1}
+.cl-vs{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;margin-top:14px}
+.cl-side b{font:700 19px/1.1 var(--ui);text-transform:none}
+.cl-side small{font:400 13px/1.2 var(--ui);color:rgba(255,255,255,.8)}   /* it sits on the clubs' glow: the grey is too faint there */
+.cl-vsx{align-self:start;margin-top:12px;padding:10px 14px;border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--th-outline);font:700 19px/1 var(--ui);
+  letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums;color:var(--th-card-ink)}
+.cl-vsx.sc{box-shadow:none;background:rgba(0,0,0,.42);font:800 24px/1 var(--ui);font-stretch:var(--wide)}
+.cl-vsx.live{box-shadow:none;background:var(--live);color:var(--live-ink);font-size:15px}
+.cl-wheels{gap:12px;margin-top:16px}
+.cl-wheel button{width:84px;height:40px;border-radius:12px;background:var(--th-raised);color:var(--th-card-ink);font:700 16px/1 var(--ui)}
+.cl-wheel button:active{background:var(--th-line)}
+.cl-digit{border:0;border-radius:12px;background:rgba(0,0,0,.42);box-shadow:none}
+.cl-digit::before,.cl-digit::after{color:rgba(255,255,255,.1);font-stretch:var(--wide)}
+.cl-digit b{font:800 60px/1 var(--ui);font-stretch:var(--wide);text-shadow:none;color:var(--th-card-ink)}
+.cl-digit.unset b{color:var(--th-card-dim)}
+.cl-dash{color:var(--th-card-dim)}
+.cl-read{font:400 15px/1.35 var(--ui);color:var(--th-card-dim)}
+.cl-read b{font:700 16px/1 var(--ui);color:var(--th-card-ink)}
+.cl-qlab{margin:18px 2px 10px;font:400 14px/1.2 var(--ui);color:var(--th-dim)}
+.cl-qgrid{gap:8px}
+.cl-qgrid button{height:44px;border-radius:999px;border:1px solid var(--th-outline);background:none;box-shadow:none;font:600 16px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--th-ink)}
+.cl-qgrid button.sel{background:var(--th-pill);color:var(--th-acc-ink);border-color:transparent}
+.cl-arm{border-radius:16px;border:1.5px dashed var(--th-outline)}
+.cl-arm.on{border:1.5px solid var(--th-mark);background:color-mix(in srgb,var(--th-mark) 14%,transparent)}
+.cl-armnote{font:400 14px/1.35 var(--ui)}
+.cl-locked{font:700 17px/1.2 var(--ui);color:var(--th-card-ink)}
+.cl-mycall{font:400 15px/1.3 var(--ui)}
+/* the jump row over the card: quiet dark chips, the one you're on white */
+.cl-jump button{border-radius:999px;border:1px solid transparent;background:var(--th-quiet);color:var(--th-dim);font:600 12px/1 var(--ui)}
+.cl-jump button.done{background:var(--th-raised);color:var(--th-ink)}
+.cl-jump button.cur{background:var(--th-pill);color:var(--th-acc-ink);border-color:transparent}
+.cl-jump button.ab{box-shadow:inset 0 0 0 1.5px var(--th-mark)}
+
+/* the front: the round's card and your leagues, flat; the pips white */
+.cl-next{border:0;background:var(--th-card)}
+.cl-next::before{display:none}
+.cl-cd b{font:800 26px/1 var(--ui);font-stretch:var(--wide);color:var(--th-card-ink)}
+.cl-cd small{font:400 13px/1 var(--ui)}
+.cl-pips span{height:4px;border-radius:2px;background:var(--th-raised)}
+.cl-pips span.on{background:var(--th-ink)}
+.cl-prog{font:500 14px/1.2 var(--ui)}
+.cl-banner{border:0;background:var(--th-card)}
+.cl-banner .cl-kick{color:var(--th-card-dim)}
+.cl-lrow,.cl-qz,.cl-comp,.cl-opt,.cl-series button{border:0;box-shadow:none;background:var(--th-card);color:var(--th-card-ink)}
+.cl-lrow .m small,.cl-qz .m small:not(.cl-kick),.cl-comp small,.cl-opt .m small{color:var(--th-card-dim)}
+.cl-pos,.cl-qzi,.cl-qzn{background:var(--th-raised);color:var(--th-card-ink)}
+.cl-pos b{font-stretch:var(--wide)}
+.cl-pos small{font:500 11px/1 var(--ui);color:rgba(255,255,255,.8)}
+.cl-lrow .chev,.cl-qz .chev{color:var(--th-card-dim)}
+.cl-opt.on,.cl-series button.on{box-shadow:inset 0 0 0 1.5px var(--th-ink)}
+.cl-opt.on .cl-optck{border-color:transparent;background:var(--th-pill);color:var(--th-acc-ink)}
+.cl-chips button,.cl-cchip{border:1px solid var(--th-outline);background:none;color:var(--th-ink);font:500 15px/1 var(--ui)}
+.cl-cchip.on{border-color:transparent;background:var(--th-pill);color:var(--th-acc-ink);box-shadow:none}
+.cl-cchip i{background:var(--th-acc-ink);color:var(--th-pill)}
+.cl-input{border:1px solid var(--th-line);background:var(--th-field);color:var(--th-field-ink);font-weight:600}
+.cl-findic{color:var(--th-dim)}
+.cl-pane,.cl-leaguecalls{background:var(--th-quiet)}
+.cl-who>span{border:0;background:var(--th-raised);color:var(--th-ink)}
+.cl-crew{border-top-color:var(--th-line)}
+
+/* STANDINGS (MLS's table; research/mls-style.md §5.7): no card, the rows the full width and 60 tall, a hairline between
+   them; the column heads quiet grey; the position grey and the points bold; a zone tints its rows in its colour and a
+   dashed line cuts it from the next (Champions League blue, the European places green, the play-offs sage, the drop
+   grey: never red). Your row (the friends' table) and the followed club a quiet white tint with a white mark */
+.z-cl,.z-l16,.z-up{--z:var(--zone-top)}
+.z-clq{--z:var(--zone-top2)}
+.z-eu{--z:var(--zone-eu)}
+.z-ecl{--z:var(--zone-ecl)}
+.z-po,.z-ko{--z:var(--zone-po)}
+.z-down,.z-out{--z:var(--zone-down)}
+.b4card.mc-leadlist{margin-left:-16px;margin-right:-16px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--th-ink)}
+.mc-lrow{min-height:60px;padding-left:16px;padding-right:16px;border-top:1px solid var(--th-line);color:var(--th-ink)}
+.mc-lrow:last-child{border-bottom:1px solid var(--th-line)}
+.mc-lrow.hd{min-height:36px;border-top:0;font:400 14px/1 var(--ui);color:var(--th-dim)}
+.mc-lrow.hd>span{font:400 14px/1 var(--ui)}
+.mc-lrow .rk{font:400 17px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--th-dim)}
+.mc-lrow .nm b{font:700 16px/1.15 var(--ui)}
+.mc-lrow .mc-fg{font:700 18px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--th-ink)}
+.mc-lrow .nm small,.mc-lrow .mp{font:400 13px/1.2 var(--ui);color:var(--th-dim)}
+.mc-lrow.fol{background:color-mix(in srgb,var(--th-ink) 8%,transparent);box-shadow:inset 3px 0 0 var(--th-ink)}
+.cl-crown small{color:var(--th-dim)}
+.cl-dots i.w,.b4card.dark .cl-dots i.w{background:var(--pos)}
+.cl-dots i.d,.b4card.dark .cl-dots i.d{background:var(--th-dim)}
+.cl-dots i.l,.b4card.dark .cl-dots i.l{border-color:var(--th-dim)}
+/* the leaders' number one: a club-tinted card, his figure on his shirt */
+.b4card.dark.mc-lead1{border:0;background:var(--th-card)}
+.mc-lead1 .cl-kick{color:var(--th-card-dim)}
+.mc-lead1 .nm{font-size:24px}
+
+/* MATCH CARDS (MLS's list card, research/mls-style.md §5.9): every match a 12-round card on the two clubs' colours, the
+   home colour at the left edge, the away colour at the right, a neutral middle; the kick-off in an outlined pill, the
+   score in a dark one, Live in the live red (never a running score). The side that lost steps back. The hub's
+   competition head is a quiet line with its medal */
+.mch-list{display:flex;flex-direction:column;gap:8px;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+.mch-row,.mch-row.mine,.cl-v3 .cl-mm,.cl-mm{min-height:68px;padding:10px 12px;border:0;border-radius:12px;box-shadow:none;color:var(--th-card-ink);
+  background:linear-gradient(90deg,color-mix(in srgb,var(--hc,transparent) 26%,var(--th-card)),var(--th-card) 50%,color-mix(in srgb,var(--ac,transparent) 26%,var(--th-card)))}
+.mch-row{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px}
+.mch-row:first-child{border-top:0}
+.mch-row .n,.cl-mm button span{font:700 16px/1.15 var(--ui)}
+.mch-row.wh .a .n,.mch-row.wa .h .n{color:var(--th-card-dim);font-weight:500}
+.mch-row .c,.cl-mm .sc{gap:4px;background:none;padding:0}
+.mch-row .c b,.cl-mm .sc b,.cl-v3 .cl-mm .sc b{min-width:62px;padding:9px 10px;border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--th-outline);text-align:center;
+  font:700 16px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--th-card-ink)}
+.mch-row.done .c b,.cl-mm.done .sc b{box-shadow:none;background:rgba(0,0,0,.42);font:800 18px/1 var(--ui);font-stretch:var(--wide)}
+.mch-row .c b.live,.cl-mm .sc b.live{box-shadow:none;background:var(--live);color:var(--live-ink);font:700 14px/1 var(--ui);letter-spacing:0;text-transform:none}
+.mch-row .c small,.cl-mm .sc small{font:400 12px/1 var(--ui);color:var(--th-card-dim)}
+.cl-mm .sc:has(b.live){background:none}
+.mch-row.mine,.cl-v3 .cl-mm.fol{box-shadow:inset 0 0 0 1.5px var(--th-ink)}
+.cl-v3 .cl-mm{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;margin:4px 0}
+.mch-kick{min-height:44px;padding:0}
+.mch-kick b{font:700 17px/1.15 var(--ui)}
+.mch-kick .mch-n{font:400 14px/1 var(--ui)}
+.mch-kick .chev{color:var(--th-dim)}
+/* a club page's rows: the opponent, the result as a chip (won green, drawn grey, lost a ring: never red) */
+.cl-crow,.cl-v3 .cl-crow{min-height:60px;border:0;border-radius:12px;background:var(--th-card);color:var(--th-card-ink)}
+.cl-crow .t{font:400 12px/1.25 var(--ui);color:var(--th-card-dim)}
+.cl-crow .o{font:700 16px/1.15 var(--ui)}
+.cl-crow .r,.cl-v3 .cl-crow .r{border-radius:10px;font:700 16px/1 var(--ui)}
+.cl-v3 .cl-crow .r.w{background:var(--pos);color:var(--pos-ink)}
+.cl-v3 .cl-crow .r.d{background:var(--th-raised);color:var(--th-card-ink)}
+.cl-v3 .cl-crow .r.l{background:none;color:var(--th-card-ink);box-shadow:inset 0 0 0 1.5px var(--th-outline)}
+.cl-crow .r.up{background:none;box-shadow:inset 0 0 0 1.5px var(--th-outline)}
+/* your calls: a slip of score rows on the card */
+.cl-srow{border-bottom-color:var(--th-line)}
+.cl-srow .sc{border-radius:10px;background:rgba(0,0,0,.35);font:800 20px/1 var(--ui);font-stretch:var(--wide);color:var(--th-card-ink)}
+.cl-srow .sc.none{color:var(--th-card-dim)}
+.cl-srow.armd{background:color-mix(in srgb,var(--th-mark) 12%,transparent)}
+.cl-srow.armd .t{color:var(--th-card-ink)}
+.cl-sday{font:600 14px/1 var(--ui);color:var(--th-card-dim);border-bottom-color:var(--th-line)}
+
+/* THE FIXTURE STRIP (research/mls-style.md §5.1): the day and the pinned competitions in one row of chips that scrolls
+   sideways; the day a pill with its arrows, a competition outlined with its medal, the one you filter on white */
+.mch-strip{display:flex;align-items:center;gap:8px;margin:-4px -16px 10px;padding:2px 16px 4px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 16px}
+.mch-strip::-webkit-scrollbar{display:none}
+.mch-strip .mch-days{display:flex;flex:none;gap:0;margin:0;align-items:center;border-radius:999px;background:var(--th-card);scroll-snap-align:start}
+.mch-strip .mch-dstep{width:44px;height:44px;border:0;border-radius:999px;background:none;color:var(--th-ink);font:500 22px/1 var(--ui)}
+.mch-strip .mch-dayl{flex-direction:row;gap:6px;min-height:44px;padding:0 2px;white-space:nowrap}
+.mch-strip .mch-dayl b{font:700 15px/1 var(--ui);letter-spacing:0}
+.mch-strip .mch-dayl small{font:400 13px/1 var(--ui);color:var(--th-dim)}
+.mch-chips{flex-wrap:nowrap;gap:8px;margin:-4px -16px 12px;padding:2px 16px 4px;overflow-x:auto;scrollbar-width:none}
+.mch-strip .mch-chips{display:contents}
+.mch-chips::-webkit-scrollbar{display:none}
+.mch-chip{flex:none;min-height:44px;padding:0 14px 0 6px;border:1px solid var(--th-outline);background:none;box-shadow:none;color:var(--th-ink);font:500 15px/1 var(--ui);scroll-snap-align:start}
+.mch-chip .cbadge{width:30px;height:30px}
+.mch-chip.on{background:var(--th-pill);color:var(--th-acc-ink);border-color:transparent;box-shadow:none}
+.mch-chip.mch-editchip{border-style:solid;border-color:var(--th-outline);padding:0 14px}
+/* the hub's table cards: flat, a quiet head with its medal */
+.mch-tcard{border:0;border-radius:12px;box-shadow:none;background:var(--th-card);color:var(--th-card-ink)}
+.mch-thead{background:none;border-bottom:1px solid var(--th-line)}
+.mch-tn b{font:700 18px/1.1 var(--ui);font-stretch:var(--wide)}
+.mch-tn small{font:400 13px/1 var(--ui)}
+.mch-thead .mch-full{font:500 14px/1 var(--ui);color:var(--th-card-dim)}
+.mch-form i.w{background:var(--pos)}
+.mch-form i.d{background:var(--th-dim)}
+
+/* THE COMPETITION PAGE: the medal on the glow, Pin a glass pill; the small tabs under the tabs a quiet row of chips */
+.cl-pin{border:1px solid var(--glass-line,rgba(255,255,255,.24));background:var(--glass,rgba(255,255,255,.16));color:var(--th-band-ink);font:600 14px/1 var(--ui)}
+.cl-pin.on{border-color:transparent;background:var(--th-pill);color:var(--th-acc-ink)}
+.cl-pin.on .ic{color:var(--th-acc-ink)}
+.cl-sub{gap:8px;border-bottom:0;margin:0 0 12px}
+.cl-sub button{min-height:44px;padding:0 16px;margin:0;border:1px solid var(--th-outline);border-radius:999px;font:500 15px/1 var(--ui);color:var(--th-ink)}
+.cl-sub button[aria-pressed="true"]{border-color:transparent;background:var(--th-pill);color:var(--th-acc-ink)}
+.cl-mdnav b{font-size:20px}
+.cl-mdnav button{border:0;border-radius:999px;background:var(--th-card);color:var(--th-ink);font:500 22px/1 var(--ui)}
+
+/* THE CLUB PAGE'S HERO (MLS's club header): the page glows in the club's colour (b4Page's glow), the head card takes
+   its tint from the top; Follow a glass pill, white when you follow; the strip's figures in the wide cut */
+.b4card.dark.cl-clubhead{border:0;padding:16px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--hc,var(--th-card)) 22%,var(--th-card)),var(--th-card) 75%)}
+.cl-chtop .cl-follow{border:1px solid var(--glass-line,rgba(255,255,255,.24));background:var(--glass,rgba(255,255,255,.16));font:600 14px/1 var(--ui)}
+.cl-chtop .cl-follow.on{border-color:transparent;background:var(--th-pill);color:var(--th-acc-ink)}
+.cl-strip{border-top-color:var(--th-line)}
+.cl-strip small{font:400 13px/1 var(--ui);color:var(--th-card-dim)}
+.cl-strip b{font:800 24px/1 var(--ui);font-stretch:var(--wide)}
+
+/* THE CALLS ARE IN: the calls as flat tiles, yours outlined white; how the league called it as MLS's thin split bar */
+.cl-face{border:0;background:var(--th-card);box-shadow:none}
+.cl-flip.me .cl-face{box-shadow:inset 0 0 0 1.5px var(--th-ink)}
+.cl-face b{font-stretch:var(--wide)}
+.cl-split{height:28px;margin-top:14px;border:0;border-radius:8px;box-shadow:none;gap:3px;background:none}
+.cl-split span{border-radius:6px;font:700 14px/1 var(--ui);text-shadow:none}
+.cl-split span.d{background:var(--th-raised);color:var(--th-ink)}
+.cl-splitlab{font:400 13px/1.2 var(--ui);color:var(--th-dim)}
+.cl-banter{border-left:2px solid var(--th-line)}
+.cl-banter p{font:400 15px/1.45 var(--ui)}
+
+/* the Matchday Quiz: its question on the board like Matchday's (index.html's .qcard), its pips the games' right and wrong (stream nov-a) */
+.cl-qzq{border:0;background:var(--board,var(--th-card))}
+.cl-qzfrom small{color:var(--board-dim)}
+.cl-qzbig{color:var(--th-card-ink)}
+.cl-qzbig b{font-stretch:var(--wide)}
+.cl-qzbig span{text-transform:none}
+/* a page's title is centred in its row (index.html's title row) and only cut short when it truly runs out of room */
+.clpage .b6stitle{display:block;max-width:100%;line-height:40px}
+/* form as squares (the match page): won green, drawn grey, lost an open ring, never red */
+.cl-form i{border-radius:4px;color:var(--th-card-ink)}
+.cl-form i.w{background:var(--pos);color:var(--pos-ink)}
+.cl-form i.d{background:var(--th-raised);color:var(--th-card-ink)}
+.b6 .cl-form i.l{background:none;box-shadow:inset 0 0 0 1.5px var(--th-dim);color:var(--th-card-ink)}
+.cl-v3 .b4card.dark.cl-clubhead h2{font-size:23px;line-height:1.1;text-wrap:balance}
+
+/* ---------- THE MLS LOOK, ROUND 2, SHELL2 (ball-look-mls/plan.md, phase 2): the rest of Call It's frame ----------
+   The front's league rows, the new-league form's club search, invite and join. Red is for live only, so "6 to
+   call" is MLS's white chip; the code a card in the wide cut; Copy a small white button. Last in this sheet, so it
+   wins by order. The Matchday Quiz's rules (cl-qz*) and the friends' tables are not touched here */
+.cl-tag.red{background:var(--th-pill);color:var(--th-acc-ink)}
+.cl-tag.ghost{background:none;box-shadow:inset 0 0 0 1px var(--th-outline);color:var(--th-card-dim)}
+.cl-pos small{font:400 12px/1 var(--ui)}
+.cl-crew small{font:400 14px/1.3 var(--ui)}
+.cl-crew small b{font-weight:600}
+/* the club search: MLS's picker rows, the competition a quiet line in sentence case, add a dark round button */
+.cl-tpick{min-height:56px;padding:6px 4px;border-bottom:1px solid var(--th-line);border-radius:0;background:none;color:var(--th-ink)}
+.cl-tpick .m b{font:600 16px/1.15 var(--ui)}
+.cl-tpick .m small{font:400 13px/1.2 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-dim)}
+.cl-tadd{width:32px;height:32px;background:var(--th-raised);color:var(--th-ink);font:400 20px/1 var(--ui)}
+.cl-tchip{border:1px solid var(--th-outline);background:none;color:var(--th-ink);font:500 14px/1 var(--ui)}
+/* invite and join: the code on a card, its label quiet, Copy white */
+.lgcode.cl-code{border:0;background:var(--th-card)}
+.cl-code b{letter-spacing:.08em}
+.cl-copy{min-height:40px;padding:0 16px;border:0;border-radius:10px;background:var(--th-pill);color:var(--th-acc-ink);font:600 15px/1 var(--ui);text-transform:none;box-shadow:none}
+.cl-invited h2{font:800 28px/1.1 var(--ui);font-stretch:var(--wide);letter-spacing:-.015em;text-transform:none}
+.cl-facts span{background:var(--th-raised)}
+.cl-facts small{font:400 12px/1.2 var(--ui)}

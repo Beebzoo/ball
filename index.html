@@ -607,10 +607,8 @@
   /* Your Club sets only its colours (THEME_CLUB_VARS) and took the rest from Classic: it keeps Classic's old gold */
   body[data-theme="club"],.thpv[data-theme="club"]{--th-pill:linear-gradient(180deg,#f6d57c,#c99a2e);--th-acc-hi:#f6d57c;--th-acc1:#f3cd6b;--th-acc:#e9b84c;--th-acc2:#c99a2e;
     --th-acc-ink:#241B08;--th-acc-sh:#7a5a10;--th-ctx-ink:#0a1f13;--th-pill-r:999px;--th-hf:'Barlow Semi Condensed'}
-  /* a theme dresses the wordmark too (Classic keeps its gold block) */
-  body[data-theme] .mdp .word,body[data-theme] .mdp .word .ch{text-shadow:var(--th-logo-shadow)!important}
-  body[data-theme] .mdp .tagbar{background:var(--th-acc);color:var(--th-acc-ink)}
-  body[data-theme] .mdp .lines i{background:linear-gradient(90deg,transparent,var(--th-acc))}
+  /* a theme dresses the logo's FOOTBALL QUIZ line in its own accent; the ball and the word are the logo, the same in every theme */
+  body[data-theme] .mdp .tagbar{color:var(--th-acc)}
   /* the band art, drawn by themeBandArt() into each band */
   .th-art{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
   .tha-fringe{position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--fr) 0 4px,transparent 4px 8px);opacity:.7}
@@ -1050,7 +1048,7 @@
   .tha-plaque{position:absolute;left:0;right:0;top:40px;text-align:center;font:800 10px/1 var(--ui);letter-spacing:0;color:#c9b98f}
   /* 16-Bit: pixels, square everything, Silkscreen at its one weight */
   body[data-theme="bit16"] .b6stitle,body[data-theme="bit16"] .b6q,body[data-theme="bit16"] .b6fix .m b,body[data-theme="bit16"] .b6tx b,body[data-theme="bit16"] .b6cta,
-  body[data-theme="bit16"] .b4q b,body[data-theme="bit16"] .b4btn,body[data-theme="bit16"] .mdp .word,body[data-theme="bit16"] .b6nm{font-family:'Silkscreen','Courier New',monospace;font-weight:400;font-style:normal;font-synthesis:none;letter-spacing:.02em}
+  body[data-theme="bit16"] .b4q b,body[data-theme="bit16"] .b4btn,body[data-theme="bit16"] .b6nm{font-family:'Silkscreen','Courier New',monospace;font-weight:400;font-style:normal;font-synthesis:none;letter-spacing:.02em}
   body[data-theme="bit16"] .b6band{clip-path:polygon(0 0,100% 0,100% 86%,80% 86%,80% 90%,60% 90%,60% 94%,40% 94%,40% 97%,20% 97%,20% 100%,0 100%)}
   .tha-px{position:absolute;background:#f4f4f4;opacity:.85}
 
@@ -5875,32 +5873,32 @@
   .mdp-slot{display:flex;justify-content:center;margin:0;padding:.3em 0 .7em .6em;font-size:min(18.5vw,104px);cursor:pointer;position:relative}
   .mdp{position:relative}
   .mdp .logo{position:relative;display:flex;align-items:center;white-space:nowrap}
-  .mdp .word{position:relative;display:flex;font:italic 900 1em/.86 'Barlow Semi Condensed','Arial Narrow',sans-serif;letter-spacing:.005em;color:var(--th-logo)}
-  .mdp .word .ch{display:inline-block}
-  .mdp .ballw{position:relative;width:.84em;height:.84em;flex:0 0 auto;margin-right:.08em;z-index:2}
-  .mdp .ballw .b,.mdp .ballw .gw{position:absolute;inset:0}
+  /* the new logo (look/mls-logo): the rendered ball and word as pictures, sized as on the canvas (LOGO) */
+  .mdp .ballw{position:relative;width:.84em;height:.84em;flex:0 0 auto;margin-right:.134em;z-index:2}
+  .mdp .ballw .b{position:absolute;inset:0}
   .mdp .ballw .m{filter:drop-shadow(.03em .07em .05em rgba(0,0,0,.55))}
-  .mdp .b svg{display:block;width:100%;height:100%;overflow:visible}
-  .mdp .lines{position:absolute;right:50%;top:50%;height:.6em;transform:translateY(-50%);width:1.7em;z-index:-1}
-  .mdp .lines i{position:absolute;right:0;height:.045em;border-radius:1em;background:linear-gradient(90deg,transparent,#e9b84c)}
-  .mdp .tagbar{position:absolute;left:1.05em;top:calc(100% + .06em);transform:skewX(-14deg);background:#e9b84c;color:#0a1f13;
-    font:800 .17em/1 'Barlow Semi Condensed','Arial Narrow',sans-serif;letter-spacing:.42em;text-transform:uppercase;
-    padding:.42em .9em .38em 1.1em;white-space:nowrap;box-shadow:.25em .25em 0 rgba(0,0,0,.35)}
-  .mdp .tagbar span{display:inline-block;transform:skewX(14deg)}
+  .mdp .b img{display:block;width:100%;height:100%;-webkit-user-drag:none;user-select:none}
+  .mdp .word{position:relative;display:block;width:2.1em;flex:0 0 auto}
+  .mdp .word img{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:none;filter:drop-shadow(.02em .04em .03em rgba(0,0,0,.45))}
+  .mdp .tagbar{position:absolute;left:0;right:0;top:calc(100% + .62em);display:flex;justify-content:center;color:var(--th-mark,#e9b84c);
+    font:700 .118em/1 Archivo,system-ui,sans-serif;font-stretch:112.5%;letter-spacing:.62em;text-transform:uppercase;white-space:nowrap}
+  .mdp .tagbar span{margin-right:-.62em}
+  .mdp.light .word img{filter:drop-shadow(.01em .02em .02em rgba(0,0,0,.18))}
+  .mdp.light .ballw .m{filter:drop-shadow(.02em .05em .05em rgba(0,0,0,.25))}
+  .mdp.light .tagbar{color:#8a6510}
   .mdp .flash{position:absolute;left:52%;top:46%;width:2.6em;height:2.6em;margin:-1.3em 0 0 -1.3em;border-radius:50%;pointer-events:none;opacity:0;
-    background:radial-gradient(circle,rgba(233,184,76,.55),rgba(233,184,76,0) 65%);z-index:-1}
+    background:radial-gradient(circle,rgba(233,184,76,.5),rgba(233,184,76,0) 65%);z-index:-1}
+  /* the kick-off: the ball rolls in from the left, the word lands, the gold flashes, the line under it wipes in */
   @media (prefers-reduced-motion:no-preference){
     .mdp.intro .ballw{animation:mdpBallIn .85s cubic-bezier(.15,.85,.3,1) both}
     .mdp.intro .ballw .m{animation:mdpRoll .85s cubic-bezier(.15,.85,.3,1) both}
-    .mdp.intro .ballw .gw,.mdp.intro .lines{animation:mdpFadeIn .5s .55s ease-out both}
-    .mdp.intro .ch{animation:mdpSlam .42s var(--ease-celebrate) both}
+    .mdp.intro .word img{animation:mdpSlam .46s .62s var(--ease-celebrate) both}
     .mdp.intro .tagbar{animation:mdpWipe .45s 1.05s cubic-bezier(.3,.9,.3,1) both}
     .mdp.intro .flash{animation:mdpFlash .7s .78s ease-out both}
   }
   @keyframes mdpBallIn{from{transform:translateX(-6em)}to{transform:none}}
   @keyframes mdpRoll{from{transform:rotate(-620deg)}to{transform:none}}
-  @keyframes mdpFadeIn{from{opacity:0}to{opacity:1}}
-  @keyframes mdpSlam{from{transform:translate(.5em,-.35em) scale(1.7);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+  @keyframes mdpSlam{from{transform:translate(.18em,-.12em) scale(1.35);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
   @keyframes mdpWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
   @keyframes mdpFlash{0%{opacity:0;transform:scale(.4)}25%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
   .b4banner{overflow:visible}
@@ -8680,7 +8678,6 @@
   .confetti i{--c:var(--th-acc)}
   /* low-end mode (§5.7, body.lowend): solid surfaces where there was a blur, nothing left to composite */
   body.lowend *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-  body.lowend .mdp .b.g{display:none}
   body.lowend .tha-smoke,body.lowend .b6tabglow{display:none}
   body.lowend ::view-transition-old(root),body.lowend ::view-transition-new(root){animation-duration:1ms}
   /* reduced motion, for everything above: the end frame, at once (the §2 tokens already shorten the rest) */
@@ -13277,7 +13274,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 3 Dec 2026 · the new look";
+const BUILD = "BALL 4 · 3 Dec 2026 · the new logo";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five
@@ -36021,21 +36018,13 @@ async function freshen(){
 }
 
 /* ============================== GAME FLOW ============================== */
-/* ---------- BALL 4: THE MAIN LOGO, MATCHDAY PRO ----------
-   The spec is _brand/logo/README.md and the reference build is
-   _brand/logo/wordmark/matchday-pro.html: the rolling logo ball with three
-   ghosts and gold speed lines, BALL in Barlow Semi Condensed 900 italic on a
-   gold 3D block, and the slanted FOOTBALL QUIZ bar. The kick-off intro plays
-   once per app open (mdpIntroShown), never on a menu re-render, and not at
-   all with reduced motion, which the CSS handles. */
-/* the MLS look (look/mls): the letters white and the outline the tab bar's near-black, so the logo sits on the dark;
-   the gold block stays (it is the logo), a shade under the gold Play so it is not the loudest gold on the screen.
-   Phase 3: the block's far end is a bronze, not a brown (#4d3604 at 1A): on the dark page and a club's glow the old
-   end sank into the background and the block read as a smudge of shadow; now it reads as gold all the way back, the
-   near-black outline keeping it off a yellow or a red glow. The share pictures draw the same logo from these
-   (mdpCanvas) */
+/* ---------- BALL 4: THE MAIN LOGO ----------
+   matchdayPro draws it (the name stays from Matchday Pro, the logo before; that one, with its ghosts, speed lines and
+   Barlow italic on a gold block, is in v87, commit 384f763, and in _brand/logo/). The kick-off intro plays once per app
+   open (mdpIntroShown), never on a menu re-render, and not at all with reduced motion, which the CSS handles. */
+/* the old logo's colours and its gold block (MDP, mdpShadows, mdpBlock): no longer the logo, but the year page's big
+   numbers still wear the block, and the share pictures take their white and gold from MDP */
 const MDP = {letter:"#ffffff", blockFrom:"#dcaa43", blockTo:"#7a5512", outline:"#09090c", bar:"#e9b84c", barInk:"#0a1f13"};
-const MDP_BALL = {cx:50, cy:50, R:48, palette:"cream", stitch:true, tx:-.16, ty:.2, spin:20};
 let mdpIntroShown = false;
 /* the gold block as a list, [dx, dy, blur, colour] in em, the first on top: mdpBlock writes it as a text-shadow, and
    mdpCanvas draws the same block on a share picture */
@@ -36053,67 +36042,47 @@ function mdpBlock(c){
   return mdpShadows(c).map(s => s[0].toFixed(3) + "em " + s[1].toFixed(3) + "em " + (s[2] ? String(s[2]).replace(/^0/, "") + "em" : "0") + " " + s[3]).join(",");
 }
 
-function mdpBall(yaw){
-  if(typeof Ball3D === "undefined") return ballSVG("");
-  return '<svg viewBox="0 0 100 100" aria-hidden="true">' + Ball3D.make(Object.assign({}, MDP_BALL, {yaw})) + '</svg>';
-}
+/* THE NEW LOGO (look/mls-logo, 3 Dec 2026): Martijn's pick from the rendered canvas, logo 03 "Gold edge". A white ball
+   with gold pentagons and BALL in Archivo wide with a fine gold edge, both ray-traced in Blender Cycles (the render kit
+   is tools/ball-render, outside the repo) and kept here as pictures. The word is white with its gold edge on the dark,
+   black with the same edge on a light page (matchdayPro({light:true})). As on the canvas: the ball .84em, a sixth of a
+   ball to the word, the word two and a half balls wide. The FOOTBALL QUIZ line sits under the word, in the gold.
+   MDP and its gold block stay: the year page's numbers still wear it (b4YrShadow) */
+const LOGO = { ball: "assets/brand/ball.webp", onDark: "assets/brand/word-white.webp", onLight: "assets/brand/word-black.webp", ar: 960 / 213,
+  ballEm: .84, gapEm: .134, wordEm: 2.1 };
 function matchdayPro(o){
   o = o || {};
-  const sh = mdpBlock(MDP);
-  let ghosts = '<span class="gw">';
-  for(let k = 3; k >= 1; k--) ghosts += '<span class="b g" style="transform:translateX(-' + (k*.2) + 'em);opacity:' +
-    (.32 - k*.08).toFixed(2) + ';filter:blur(' + (k*.012) + 'em)">' + mdpBall(28 - k*16) + '</span>';
-  ghosts += '</span>';
-  const lines = '<span class="lines">' + [1.5, 1.15, 1.35, .8].map((x, i) => '<i style="width:' + x + 'em;top:' +
-    (i*(.6/3) - .02).toFixed(3) + 'em;opacity:' + (i===1||i===2 ? 1 : .65) + '"></i>').join("") + '</span>';
-  const word = '<span class="word">' + "BALL".split("").map((ch, i) =>
-    '<span class="ch" style="text-shadow:' + sh + ';animation-delay:' + (.62 + i*.08).toFixed(2) + 's">' + ch + '</span>').join("") + '</span>';
   const tag = o.tagline === false ? "" : '<span class="tagbar"><span>Football quiz</span></span>';
-  return '<div class="mdp' + (o.intro ? ' intro' : '') + '"><div class="logo">' +
-    '<span class="ballw">' + lines + ghosts + '<span class="b m">' + mdpBall(28) + '</span></span>' + word + tag +
+  return '<div class="mdp' + (o.intro ? ' intro' : '') + (o.light ? ' light' : '') + '"><div class="logo">' +
+    '<span class="ballw"><span class="b m"><img src="' + LOGO.ball + '" alt="" width="384" height="384" decoding="async" draggable="false"></span></span>' +
+    '<span class="word"><img src="' + (o.light ? LOGO.onLight : LOGO.onDark) + '" alt="" width="960" height="213" decoding="async" draggable="false">' + tag + '</span>' +
     '</div>' + (o.intro ? '<span class="flash"></span>' : '') + '</div>';
 }
-/* THE LOGO ON A CANVAS (look/mls, phase 3: the share pictures). matchdayPro's logo as it is, drawn from the same MDP,
-   MDP_BALL and mdpShadows at a font size of em px: the speed lines, three ghosts and the ball (Ball3D's own SVG as an
-   image, a plain white ball until it has loaded), then BALL in Barlow Semi Condensed 900 italic on its gold block, a
-   letter at a time as the .ch spans paint it. left is the ball's left edge, cy the middle of the row (the word's line
-   box is centred on the ball, so its baseline sits .4em under the middle). Returns the right edge */
-function mdpBallURL(){
-  if(mdpBallURL.u === undefined){
-    try{ mdpBallURL.u = typeof Ball3D === "undefined" ? null : "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="240" height="240">' +
-      Ball3D.make(Object.assign({}, MDP_BALL, { yaw: 28 })) + '</svg>'); }catch(e){ mdpBallURL.u = null; }
-  }
-  return mdpBallURL.u;
-}
+/* THE LOGO ON A CANVAS (the share pictures): matchdayPro's logo at a font size of em px, the ball and the white word as
+   their pictures; until they have loaded (shareDraw draws again once they are here) a white ball with a gold ring and
+   BALL in Archivo 900, white with a gold edge. left is the ball's left edge, cy the middle of the row. Returns the
+   right edge */
 function mdpCanvas(x, left, cy, em){
-  const bs = .84 * em, bcx = left + bs / 2, by = cy - bs / 2;
-  [1.5, 1.15, 1.35, .8].forEach((w, i) => {
-    const y = cy - .3 * em + (i * .2 - .02) * em, x0 = bcx - w * em, g = x.createLinearGradient(x0, 0, bcx, 0);
-    g.addColorStop(0, shareRGBA(MDP.bar, 0)); g.addColorStop(1, MDP.bar);
-    x.globalAlpha = i === 1 || i === 2 ? 1 : .65; x.fillStyle = g; shareRound(x, x0, y, w * em, .045 * em, .0225 * em); x.fill();
-  });
-  x.globalAlpha = 1;
-  const im = shareImg(mdpBallURL());
-  if(im){
-    for(let k = 3; k >= 1; k--){ x.globalAlpha = .32 - k * .08; x.drawImage(im, left - k * .2 * em, by, bs, bs); }
-    x.globalAlpha = 1;
-    x.save(); x.shadowColor = "rgba(0,0,0,.55)"; x.shadowOffsetX = .03 * em; x.shadowOffsetY = .07 * em; x.shadowBlur = .1 * em;
-    x.drawImage(im, left, by, bs, bs); x.restore();
-  }else{
+  const bs = LOGO.ballEm * em, bcx = left + bs / 2, by = cy - bs / 2;
+  const ww = LOGO.wordEm * em, wh = ww / LOGO.ar, wx = left + bs + LOGO.gapEm * em;
+  const ball = shareImg(LOGO.ball), word = shareImg(LOGO.onDark);
+  x.save(); x.shadowColor = "rgba(0,0,0,.55)"; x.shadowOffsetX = .03 * em; x.shadowOffsetY = .07 * em; x.shadowBlur = .1 * em;
+  if(ball) x.drawImage(ball, left, by, bs, bs);
+  else{
     x.fillStyle = MDP.letter; x.beginPath(); x.ellipse(bcx, cy, bs / 2, bs / 2, 0, 0, Math.PI * 2); x.fill();
-    x.strokeStyle = MDP.bar; x.lineWidth = bs * .06; x.stroke();
+    x.shadowColor = "transparent"; x.strokeStyle = MDP.bar; x.lineWidth = bs * .05; x.stroke();
   }
-  x.font = "italic 900 " + em + "px 'Barlow Semi Condensed', 'Arial Narrow', sans-serif";
-  try{ if("fontStretch" in x) x.fontStretch = "normal"; }catch(e){}
-  x.textAlign = "left";
-  const sh = mdpShadows(MDP).filter(s => !s[2]), base = cy + .4 * em;
-  let wx = left + bs + .08 * em;
-  for(const ch of "BALL"){
-    for(let i = sh.length - 1; i >= 0; i--){ x.fillStyle = sh[i][3]; x.fillText(ch, wx + sh[i][0] * em, base + sh[i][1] * em); }
-    x.fillStyle = MDP.letter; x.fillText(ch, wx, base);
-    wx += x.measureText(ch).width + .005 * em;
+  x.restore();
+  if(word){
+    x.save(); x.shadowColor = "rgba(0,0,0,.5)"; x.shadowOffsetX = .02 * em; x.shadowOffsetY = .04 * em; x.shadowBlur = .06 * em;
+    x.drawImage(word, wx, cy - wh / 2, ww, wh); x.restore();
+  }else{
+    x.textAlign = "left";
+    shareFit(x, "BALL", ww, 900, Math.round(wh * 1.36), true, 8);
+    x.lineJoin = "round"; x.strokeStyle = MDP.bar; x.lineWidth = .045 * em;
+    x.strokeText("BALL", wx, cy + wh / 2); x.fillStyle = MDP.letter; x.fillText("BALL", wx, cy + wh / 2);
   }
-  return wx;
+  return wx + ww;
 }
 /* ---------- THE SHARE PICTURES IN THE MLS LOOK (look/mls, phase 3) ----------
    The pictures a game sends to WhatsApp (Daily Ball, Guess the player, Who is he?, Letter Box, Timeline, Club Expert,

@@ -9953,10 +9953,12 @@
   }
   /* MATCHDAY, FEATURED: the photo large and fading into the page, the title over it, Play and the quick match under it */
   .t3card.t3md.shfeat{display:block;margin-top:20px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--th-ink)}
-  .shfgo{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .shfgo{position:relative;display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .shfeat .shph{aspect-ratio:16/10}
   .shfeat .shph::after{background:linear-gradient(180deg,transparent 38%,color-mix(in srgb,var(--th-page) 62%,transparent) 66%,var(--th-page) 97%)}
-  .shfeat .shtx{margin-top:-78px;padding:0 16px;gap:6px}
+  /* the words sit on the photo's foot, so the card ends where the photo ends and Play · Quick match keep clear of it
+     (Martijn, 3 Dec 2026: a -78px pull on ~60px of words left the photo hanging over the buttons) */
+  .shfeat .shtx{position:absolute;left:0;right:0;bottom:18px;margin-top:0;padding:0 16px;gap:6px}
   .shfeat .shtl{font-size:30px;line-height:1.05;letter-spacing:-.02em}
   .shfeat .shln{font-size:16px}
   .shfact{display:flex;gap:10px;margin-top:16px}
@@ -13429,7 +13431,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 3 Dec 2026 · your games";
+const BUILD = "BALL 4 · 3 Dec 2026 · Matchday card";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five

@@ -13509,7 +13509,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 4 Dec 2026 · League pins";
+const BUILD = "BALL 4 · 4 Dec 2026 · 3D shirts";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five
@@ -14043,9 +14043,10 @@ function crestShirtSVG(cl, px, o){
   o = o || {}; px = +px || 96;
   const a = dressHex(cl.c1) || "#5a6470", b = dressHex(cl.c2) || (dressLum(a) > 200 ? "#151515" : "#ffffff");
   const pat = cl.p && cl.p !== "plain" ? cl.p : null, L = dressLum(a);
-  const shirt = kitShirtSVG({ body: a, p2: b, trim: b, pattern: pat }, { front: true, mini: px < 240, shadow: false });
+  const shirt = kitShirtSVG({ body: a, p2: b, trim: b, pattern: pat }, { front: true, mini: px < 240, shadow: false, sync: true });
   const edgeW = Math.max(3, Math.min(12, 700 / px)).toFixed(1);
-  const edge = L < 48 ? "rgba(255,255,255,.3)" : L > 214 ? "rgba(0,0,0,.2)" : "";
+  /* the 3D shirt is lit and carries its own edge of light: no drawn rim on it */
+  const edge = shirt.indexOf("s3img") > 0 ? "" : L < 48 ? "rgba(255,255,255,.3)" : L > 214 ? "rgba(0,0,0,.2)" : "";
   const rim = edge ? '<path d="' + kitBody(true, "crew") + '" fill="none" stroke="' + edge + '" stroke-width="' + edgeW + '" stroke-linejoin="round"/>' : "";
   const inner = shirt.replace(/^<svg [^>]*>/, '<svg x="2" y="9" width="104" height="111" viewBox="0 0 200 214">' + rim);
   const sz = o.w ? ' width="' + o.w + '" height="' + Math.round(o.w * 7 / 6) + '"' : "";
@@ -14067,7 +14068,8 @@ function artPatchSVG(cl, w, cls){
          outline), sleeve (a colour of their own, else the body's), collar: crew | v | polo}
      o  {back (default) or front, name, number, size (px; none when CSS sizes it), cls, mini (no mesh, folds or
          shadow: lists and trays), shadow, hanger, flag (an image url, back of the neck), crest (svg markup for the
-         chest, front), label, hero}
+         chest, front), label, hero, flat (always this drawing, never THE SHIRT IN 3D), sync (the 3D shirt's own
+         picture now, not the list size's first)}
    hero (round 4, the shirt rail): a shirt that fills the screen gets what a list size can't show. The inside of the
    collar at the back of the neck, side panels a shade down with their seams, the stitching of the hem and the sleeves,
    a rib in the cuffs and a finer mesh. Nothing else changes, so every caller without it draws as before.
@@ -14081,6 +14083,8 @@ const KIT_D = {
   sleeveL: "M74 14C68 28 56 52 43 70L29 92L6 80L18 46C23 35 31 26 44 22Z",
   sleeveR: "M126 14C132 28 144 52 157 70L171 92L194 80L182 46C177 35 169 26 156 22Z",
   cuffL: "M6 80L29 92L30.6 85.2L7.6 73.2Z", cuffR: "M194 80L171 92L169.4 85.2L192.4 73.2Z" };
+const KIT_HANGER = '<path d="M100 8V-12C100-30 118-30 118-18" fill="none" stroke="#9ba1b0" stroke-width="4" stroke-linecap="round"/>' +
+  '<path d="M26 34Q100-6 174 34" fill="none" stroke="#9ba1b0" stroke-width="6" stroke-linecap="round"/>';
 /* the outline with a front neckline cut into it */
 const kitBody = (front, collar) => front ? KIT_D.back.replace(KIT_D.neck.back, KIT_D.neck[collar] || KIT_D.neck.crew) : KIT_D.back;
 function kitPattern(p, c){
@@ -14111,6 +14115,8 @@ function kitShirtSVG(k, o){
   /* the ghost: the cut alone, for a shirt still to be found */
   if(/^rgba/.test(body)) return open + '<path d="' + D + '" fill="' + body + '" stroke="' + trim + '" stroke-width="3" stroke-linejoin="round"/>' +
     (num ? '<text x="100" y="146" text-anchor="middle" font-family="' + KIT_FONT + '" font-weight="700" font-size="92" fill="' + trim + '">' + esc(num) + '</text>' : "") + '</svg>';
+  /* the real cloth (THE SHIRT IN 3D, below) once its light has loaded; anything it can't do falls through to the drawing */
+  try{ if(SHIRT3D.on){ const s3 = shirt3dSVG(k, o, { n, front, body, collar, ink, trim, accent, sleeve, num, open }); if(s3) return s3; } }catch(e){}
   const neck = front ? (KIT_D.neck[collar] || KIT_D.neck.crew) : KIT_D.neck.back;
   /* the light, in the shirt's own box: across (the sides fall away), down (the hem darker), the underarms, the shoulder blades */
   const defs = '<clipPath id="' + id("c") + '"><path d="' + D + '"/></clipPath>' +
@@ -14123,8 +14129,7 @@ function kitShirtSVG(k, o){
       : '<pattern id="' + id("m") + '" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".55" fill="#000" fill-opacity=".09"/></pattern>') +
       '<radialGradient id="' + id("s") + '"><stop offset="0" stop-opacity=".5"/><stop offset="1" stop-opacity="0"/></radialGradient>' +
       '<filter id="' + id("f") + '" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.5"/></filter>');
-  const hanger = o.hanger ? '<path d="M100 8V-12C100-30 118-30 118-18" fill="none" stroke="#9ba1b0" stroke-width="4" stroke-linecap="round"/>' +
-    '<path d="M26 34Q100-6 174 34" fill="none" stroke="#9ba1b0" stroke-width="6" stroke-linecap="round"/>' : "";
+  const hanger = o.hanger ? KIT_HANGER : "";
   const shadow = !mini && o.shadow !== false ? '<ellipse cx="100" cy="202" rx="74" ry="9" fill="url(#' + id("s") + ')"/>' : "";
   /* soft folds, blurred: down from the underarms and across the small of the back */
   const folds = mini ? "" : '<g fill="none" stroke-linecap="round" filter="url(#' + id("f") + ')">' +
@@ -14172,6 +14177,234 @@ function kitShirtSVG(k, o){
       '<path d="' + D + '" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="3.2"/>' +
     '</g>' + collarBand + (front && o.crest ? print : "") + '</svg>';
 }
+/* ---------- THE SHIRT IN 3D (look/shirts-3d; Martijn, 4 Dec 2026, after three rounds of a real cloth simulation:
+   "ok lets put it in the app") ----------
+   One shirt was made in Blender on a body, its cloth hanging and creasing under its own weight, and rendered once
+   from the back and once from the front, at 660 px (a shirt that fills the screen) and at 264 (the lists). What is
+   kept is not the picture but its light (kit-lab/3d/shirt.py --passes, packed by kit-lab/3d/pack.py), per pixel:
+     <view>-<size>-l.webp  R the light falling on the cloth (D), G the shine on top of it (S), each 2 x (v/255)^2.2;
+                           B how much of the pixel is shirt
+     <view>-<size>-c.webp  where on the shirt the pixel is, flattened onto the 200 x 214 frame (10 bits across, 10 up:
+                           R and G the top eight, B's low four the last two of each) and, in B's high bits, its part:
+                           1 the side we look at, 2 the far side (inside the neck), 3 a sleeve, 4 a cuff, 5 the collar
+   A kit is painted flat once in that frame (its body, kitPattern, the name and number in the shirt font where round 3
+   printed them), looked up through each pixel's place and lit: colour (linear) x D + S. The picture is a JPEG with the
+   coverage as its mask, cached per kit, inside the same <svg> kitShirtSVG returns, so every caller and its CSS keep
+   working; a founded club's crest, a nation's flag and the hanger go on top as before. The drawing stays for what the
+   cloth hasn't got (a ghost, a v or polo neck from the front), off a page (the tests) and until the light is in. */
+const SHIRT3D = { maps: {}, cache: new Map(), on: false, loading: false, q: [], ids: new Map(), n: 0 };
+const S3_LIN = new Float32Array(256), S3_OUT = new Uint8Array(16384);
+for(let i = 0; i < 256; i++){ const c = i / 255; S3_LIN[i] = c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }
+for(let i = 0; i < 16384; i++){ const l = Math.min(1, i / 4095); S3_OUT[i] = Math.round(255 * (l <= .0031308 ? l * 12.92 : 1.055 * Math.pow(l, 1 / 2.4) - .055)); }
+/* one view and size, unpacked: the light, the place in the frame, the part, the cloth's pixels, the coverage as a mask
+   picture (white, its alpha the coverage, so it masks the same as luminance or alpha), and where the flag, the crest
+   and the floor are */
+function s3Map(Li, Ci){
+  const w = Li.width, h = Li.height, n = w * h, l = Li.data, c = Ci.data;
+  const D = new Float32Array(n), Sh = new Float32Array(n), U = new Float32Array(n), V = new Float32Array(n), P = new Uint8Array(n);
+  const dec = new Float32Array(256);
+  for(let i = 0; i < 256; i++) dec[i] = 2 * Math.pow(i / 255, 2.2);
+  const mk = document.createElement("canvas"); mk.width = w; mk.height = h;
+  const mx = mk.getContext("2d"), md = mx.createImageData(w, h), mdd = md.data;
+  let neck = 214, hem = 0, cloth = 0;
+  for(let i = 0, j = 0; i < n; i++, j += 4){
+    D[i] = dec[l[j]]; Sh[i] = dec[l[j + 1]];
+    mdd[j] = mdd[j + 1] = mdd[j + 2] = 255; mdd[j + 3] = l[j + 2];
+    const b = c[j + 2], X = (c[j] << 2) | ((b >> 2) & 3), Z = (c[j + 1] << 2) | (b & 3);
+    P[i] = b >> 4; U[i] = 100 - (X / 1023 * .64 - .32) * 280; V[i] = 198 - (Z / 1023 * .74 - .02) * 280;
+    if(P[i]) cloth++;
+    if(l[j + 2] > 128){
+      const fy = (Math.floor(i / w) + .5) / h * 214;
+      if(fy > hem) hem = fy;
+      if(P[i] === 1 && Math.abs(U[i] - 100) < 2 && fy < neck) neck = fy;
+    }
+  }
+  mx.putImageData(md, 0, 0);
+  const idx = new Uint32Array(cloth);
+  for(let i = 0, t = 0; i < n; i++) if(P[i]) idx[t++] = i;
+  /* the left chest (the wearer's), where kitShirtSVG puts a founded club's crest */
+  let best = 1e9, bi = -1;
+  const cu = 100 - .085 * 280, cv = 198 - .5 * 280;
+  for(let i = 0; i < n; i++){
+    if(P[i] !== 1) continue;
+    const d = (U[i] - cu) * (U[i] - cu) + (V[i] - cv) * (V[i] - cv);
+    if(d < best){ best = d; bi = i; }
+  }
+  const chest = bi < 0 ? [130, 58] : [(bi % w + .5) / w * 200, (Math.floor(bi / w) + .5) / h * 214];
+  return { w, h, D, S: Sh, U, V, P, idx, mask: mk.toDataURL("image/png"), neck, hem, chest };
+}
+/* kitPattern's markup on a canvas: rects, paths and a group's opacity are all it draws */
+function s3Draw(ctx, markup){
+  const al = [1], re = /<(\/?)(g|rect|path)\b([^>]*?)\/?>/g;
+  const at = (s, k) => { const m = new RegExp("\\b" + k + '="([^"]*)"').exec(s); return m ? m[1] : null; };
+  let t;
+  while((t = re.exec(markup))){
+    if(t[2] === "g"){ if(t[1]) al.pop(); else { const op = at(t[3], "opacity"); al.push(al[al.length - 1] * (op != null ? +op : 1)); } continue; }
+    ctx.globalAlpha = al[al.length - 1]; ctx.fillStyle = at(t[3], "fill") || "#000";
+    if(t[2] === "rect") ctx.fillRect(+at(t[3], "x") || 0, +at(t[3], "y") || 0, +at(t[3], "width") || 0, +at(t[3], "height") || 0);
+    else ctx.fill(new Path2D(at(t[3], "d") || ""));
+  }
+  ctx.globalAlpha = 1;
+}
+/* a line of the print, letter by letter as the round-3 shirt had it: centred on cx, its middle (half way between the
+   font's ascender and descender) on cy, ls between the letters, the outline under every letter's fill */
+function s3Text(ctx, s, cx, cy, fs, ls, weight, fill, stroke, sw){
+  ctx.font = weight + " " + fs + "px " + KIT_FONT;
+  ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.lineJoin = "round";
+  const ch = Array.from(s), adv = ch.map(c => ctx.measureText(c).width);
+  const total = adv.reduce((a, b) => a + b, 0) + ls * (ch.length - 1), base = cy + .4 * fs;
+  const each = f => { let x = cx - total / 2; ch.forEach((c, i) => { f(c, x); x += adv[i] + ls; }); };
+  if(sw > 0){ ctx.strokeStyle = stroke; ctx.lineWidth = sw; each((c, x) => ctx.strokeText(c, x, base)); }
+  ctx.fillStyle = fill; each((c, x) => ctx.fillText(c, x, base));
+}
+/* two scratch canvases, kept: the flat shirt (tc) and the lit picture (oc) */
+function s3Ctx(name, w, h){
+  let c = SHIRT3D[name];
+  if(!c) c = SHIRT3D[name] = document.createElement("canvas");
+  if(c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+  return c.getContext("2d", { willReadFrequently: true });
+}
+/* the lit picture of one kit on one map, as a JPEG data URL */
+function s3Paint(m, k, f, nm, num){
+  const T = m.w > 400 ? 4 : 1.6, tw = Math.ceil(200 * T), th = Math.ceil(214 * T);
+  const x = s3Ctx("tc", tw, th);
+  if(!x) return null;
+  const rgb = c => { x.fillStyle = "#000"; x.fillStyle = c || "#000"; const s = String(x.fillStyle);
+    if(s[0] === "#") return [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
+    const q = s.match(/[\d.]+/g) || [0, 0, 0]; return [+q[0], +q[1], +q[2]]; };
+  const pat = kitPattern(k.pattern, k.p2 || f.trim);
+  let base = null, pr = null;
+  if(pat){
+    x.setTransform(T, 0, 0, T, 0, 0); x.fillStyle = f.body; x.fillRect(0, 0, 200, 214); s3Draw(x, pat);
+    base = x.getImageData(0, 0, tw, th).data;
+  }
+  if(nm || num){
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, tw, th); x.setTransform(T, 0, 0, T, 0, 0);
+    if(nm){
+      /* kitShirtSVG's fitting, then round 3's size: the name a shade smaller, the number four fifths */
+      let fs = 17, ls = 2.4;
+      while(nm.length * .56 * fs + ls * (nm.length - 1) > 92 && fs > 7){ if(ls > .6) ls = Math.round((ls - .4) * 10) / 10; else fs -= .5; }
+      s3Text(x, nm, 100, 34.2, fs * .972, ls * .933, 600, f.ink, f.accent, k.pattern && f.accent !== f.ink ? 1.1 : 0);
+    }
+    if(num){
+      const two = num.length > 1;
+      s3Text(x, num, 100, nm ? 86 : 78, two ? 72.8 : 79, two ? -1.96 : 0, 700, f.ink, f.accent, f.accent === f.ink ? 0 : 2.6);
+    }
+    pr = x.getImageData(0, 0, tw, th).data;
+  }
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  const L = S3_LIN, bd = rgb(f.body), lin = c => [L[c[0]], L[c[1]], L[c[2]]], body = lin(bd);
+  /* each part's colour (linear) when it is one flat colour, null when it is looked up in the flat shirt */
+  const flat = [null, base || pr ? null : body, base ? null : body, f.sleeve ? lin(rgb(f.sleeve)) : base ? null : body, lin(rgb(k.cuff || f.trim)), lin(rgb(f.trim))];
+  const oc = s3Ctx("oc", m.w, m.h), out = oc.createImageData(m.w, m.h), o32 = new Uint32Array(out.data.buffer);
+  const P = m.P, U = m.U, V = m.V, D = m.D, S = m.S, idx = m.idx, Q = S3_OUT, row = tw * 4, xm = tw - 1.001, ym = th - 1.001;
+  for(let t = 0, nn = idx.length; t < nn; t++){
+    const i = idx[t], p = P[i], fc = flat[p];
+    let R, G, B;
+    if(fc){ R = fc[0]; G = fc[1]; B = fc[2]; }
+    else {
+      let tx = U[i] * T - .5, ty = V[i] * T - .5;
+      tx = tx < 0 ? 0 : tx > xm ? xm : tx; ty = ty < 0 ? 0 : ty > ym ? ym : ty;
+      const x0 = tx | 0, y0 = ty | 0, fx = tx - x0, fy = ty - y0;
+      const a = (y0 * tw + x0) * 4, a2 = a + 4, a3 = a + row, a4 = a3 + 4;
+      const w1 = (1 - fx) * (1 - fy), w2 = fx * (1 - fy), w3 = (1 - fx) * fy, w4 = fx * fy;
+      let r = bd[0], g = bd[1], b = bd[2];
+      if(base){
+        r = base[a] * w1 + base[a2] * w2 + base[a3] * w3 + base[a4] * w4;
+        g = base[a + 1] * w1 + base[a2 + 1] * w2 + base[a3 + 1] * w3 + base[a4 + 1] * w4;
+        b = base[a + 2] * w1 + base[a2 + 2] * w2 + base[a3 + 2] * w3 + base[a4 + 2] * w4;
+      }
+      if(pr && p === 1){
+        const q1 = pr[a + 3] * w1, q2 = pr[a2 + 3] * w2, q3 = pr[a3 + 3] * w3, q4 = pr[a4 + 3] * w4, pa = (q1 + q2 + q3 + q4) / 255;
+        if(pa > 0){
+          const k1 = 1 - pa;
+          r = r * k1 + (pr[a] * q1 + pr[a2] * q2 + pr[a3] * q3 + pr[a4] * q4) / 255;
+          g = g * k1 + (pr[a + 1] * q1 + pr[a2 + 1] * q2 + pr[a3 + 1] * q3 + pr[a4 + 1] * q4) / 255;
+          b = b * k1 + (pr[a + 2] * q1 + pr[a2 + 2] * q2 + pr[a3 + 2] * q3 + pr[a4 + 2] * q4) / 255;
+        }
+      }
+      R = L[r + .5 | 0]; G = L[g + .5 | 0]; B = L[b + .5 | 0];
+    }
+    const d = D[i], s = S[i];
+    o32[i] = 0xff000000 | Q[(B * d + s) * 4095 + .5 | 0] << 16 | Q[(G * d + s) * 4095 + .5 | 0] << 8 | Q[(R * d + s) * 4095 + .5 | 0];
+  }
+  oc.putImageData(out, 0, 0);
+  return oc.canvas.toDataURL("image/jpeg", .9);
+}
+/* the pictures painted, the most recently used last; 240 kept */
+function s3Got(ck){ const u = SHIRT3D.cache.get(ck); if(u){ SHIRT3D.cache.delete(ck); SHIRT3D.cache.set(ck, u); } return u || null; }
+function s3Put(ck, u){ if(u){ SHIRT3D.cache.set(ck, u); if(SHIRT3D.cache.size > 240) SHIRT3D.cache.delete(SHIRT3D.cache.keys().next().value); } return u; }
+/* the big pictures are painted one at a time when the page has a moment, and swapped into every copy on the page */
+function s3Queue(ck, run){
+  let id = SHIRT3D.ids.get(ck);
+  if(!id){ if(SHIRT3D.ids.size > 600) SHIRT3D.ids.clear(); id = ++SHIRT3D.n; SHIRT3D.ids.set(ck, id); }
+  if(!SHIRT3D.q.some(j => j.ck === ck)){ SHIRT3D.q.push({ ck, id, run }); if(SHIRT3D.q.length === 1) s3Next(); }
+  return id;
+}
+function s3Next(){
+  const go = () => {
+    const j = SHIRT3D.q[0];
+    if(!j) return;
+    let u = null;
+    try{ u = j.run(); }catch(e){}
+    SHIRT3D.q.shift();
+    if(u){ s3Put(j.ck, u); try{ document.querySelectorAll('image.s3img[data-s3="' + j.id + '"]').forEach(el => el.setAttribute("href", u)); }catch(e){} }
+    if(SHIRT3D.q.length) s3Next();
+  };
+  if(typeof requestIdleCallback === "function") requestIdleCallback(go, { timeout: 150 }); else setTimeout(go, 30);
+}
+/* kitShirtSVG's shirt on the cloth. f is what kitShirtSVG has worked out (n, front, body, collar, ink, trim, accent,
+   sleeve, num, open). null when the cloth can't: a v or polo neck from the front, o.flat (a picker of drawn options),
+   the light not in yet. A big shirt shows the list size's picture (a couple of ms) until its own is painted, unless
+   o.sync (a picture made once and kept, like crestURL's patch) */
+function shirt3dSVG(k, o, f){
+  if(!SHIRT3D.on || o.flat || (f.front && f.collar !== "crew")) return null;
+  const view = f.front ? "front" : "back", want = o.mini ? 264 : 660;
+  const key = view + "-" + (SHIRT3D.maps[view + "-" + want] ? want : 264), m = SHIRT3D.maps[key];
+  if(!m) return null;
+  const nm = f.front ? "" : String(o.name || "").toUpperCase(), num = f.front ? "" : f.num;
+  const kit = [f.body, k.p2 || "", k.pattern || "", f.trim, k.cuff || "", f.ink, f.accent, f.sleeve || "", nm, num].join("|");
+  const ck = key + "|" + kit;
+  let url = s3Got(ck), tag = "";
+  if(!url){
+    if(m.w > 400 && !o.sync){
+      const ck2 = view + "-264|" + kit;
+      url = s3Got(ck2) || s3Put(ck2, s3Paint(SHIRT3D.maps[view + "-264"], k, f, nm, num));
+      tag = ' data-s3="' + s3Queue(ck, () => s3Paint(m, k, f, nm, num)) + '"';
+    } else url = s3Put(ck, s3Paint(m, k, f, nm, num));
+  }
+  if(!url) return null;
+  const id = "s3m" + f.n, big = !o.mini && o.shadow !== false;
+  const defs = '<mask id="' + id + '" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="214"><image href="' + m.mask + '" width="200" height="214" preserveAspectRatio="none"/></mask>' +
+    (big ? '<radialGradient id="' + id + 's"><stop offset="0" stop-opacity=".5"/><stop offset="1" stop-opacity="0"/></radialGradient>' : "");
+  const shadow = big ? '<ellipse cx="100" cy="' + (m.hem - 3).toFixed(1) + '" rx="72" ry="8" fill="url(#' + id + 's)"/>' : "";
+  const flag = o.flag && !f.front ? '<rect x="91.5" y="' + (m.neck + 3).toFixed(1) + '" width="17" height="12" rx="1.8" fill="#fff"/><image href="' + esc(o.flag) + '" x="92.3" y="' + (m.neck + 3.8).toFixed(1) + '" width="15.4" height="10.4" preserveAspectRatio="none"/>' : "";
+  const crest = f.front && o.crest ? '<svg x="' + (m.chest[0] - 11).toFixed(1) + '" y="' + (m.chest[1] - 14.5).toFixed(1) + '" width="22" height="29" viewBox="0 -10 100 135">' + o.crest + '</svg>' : "";
+  return f.open + '<defs>' + defs + '</defs>' + (o.hanger ? KIT_HANGER : "") + shadow +
+    '<image class="s3img"' + tag + ' href="' + url + '" width="200" height="214" preserveAspectRatio="none" mask="url(#' + id + ')"/>' + flag + crest + '</svg>';
+}
+/* the light comes in after the first screen: the list size first, then the big one, each a redraw of a screen that
+   shows shirts at rest (home, the club pages); a screen mid-game picks it up at its next draw */
+function s3Redraw(){
+  try{ crestCache.clear(); }catch(e){}
+  try{ if(!S || S.phase === "setup" || /^c_/.test(S.phase || "")) render(); }catch(e){}
+}
+function s3Load(){
+  if(SHIRT3D.loading || typeof document === "undefined" || typeof Image === "undefined") return;
+  SHIRT3D.loading = true;
+  const img = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
+  const pix = im => { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0); return x.getImageData(0, 0, c.width, c.height); };
+  const one = key => Promise.all([img("assets/shirt3d/" + key + "-l.webp"), img("assets/shirt3d/" + key + "-c.webp")])
+    .then(([l, c]) => { SHIRT3D.maps[key] = s3Map(pix(l), pix(c)); });
+  const fonts = document.fonts && document.fonts.load
+    ? Promise.all([document.fonts.load("600 20px 'Barlow Semi Condensed'"), document.fonts.load("700 20px 'Barlow Semi Condensed'")]).catch(() => {})
+    : Promise.resolve();
+  fonts.then(() => Promise.all([one("back-264"), one("front-264")])).then(() => { SHIRT3D.on = true; s3Redraw(); })
+    .then(() => Promise.all([one("back-660"), one("front-660")])).then(() => s3Redraw())
+    .catch(() => {});
+}
+if(typeof window !== "undefined" && typeof Image !== "undefined") setTimeout(s3Load, 250);
 /* ---------- THE SHIRT RAIL (look/mls, round 4: ball-look-mls/plan.md "Round 4", item 2) ----------
    MLS's onboarding, "Select your favorite club" and "Customize jersey": one big shirt from the back in the middle, its
    neighbours smaller and dimmed, peeking in at both sides, and the club's glow behind it turning to the shirt in the
@@ -29399,7 +29632,7 @@ function clubKitAt(i){
 }
 /* the collars, each tile the front of your shirt with that neck */
 const clubCollarTiles = d => CLUB_COLLARS.map(c => clubTile("collar", c, c === "v" ? "V-neck" : clubCap(c),
-  clubKitSVG(Object.assign({}, d, { kit: Object.assign({}, d.kit, { collar: c }) }), 44), d.kit.collar === c, false)).join("");
+  clubKitSVG(Object.assign({}, d, { kit: Object.assign({}, d.kit, { collar: c }) }), 44, { flat: true }), d.kit.collar === c, false)).join("");
 /* save: never a locked item, never a bad name; the server hears it through the outbox */
 function clubSave(){
   audio();
@@ -32459,7 +32692,7 @@ function clubKitSVG(design, size, opts){
   const pat = k.pattern === "crest" ? d.crest.pattern : k.pattern, sleeve = d.colours[k.sleeve] || c3, ink = artInk(c1);
   const trim = sleeve !== c1 ? sleeve : c2, cuff = [c2, c3, c1].find(c => c !== sleeve) || c2;
   return kitShirtSVG({ body: c1, p2: c2, pattern: pat === "plain" ? null : pat, sleeve, trim, cuff, collar: k.collar, ink, accent: c2 !== ink ? c2 : trim },
-    { back, front: !back, name: back ? k.backname : "", number: back ? k.number : null, size, cls: "clubkit", mini: size < 60, hero: !!opts.hero,
+    { back, front: !back, name: back ? k.backname : "", number: back ? k.number : null, size, cls: "clubkit", mini: size < 60, hero: !!opts.hero, flat: !!opts.flat,
       label: d.name + " shirt, " + (back ? "back: " + k.backname + " " + k.number : "front"),
       crest: back ? null : clubCrestSVG(d, 24, { mini: true }).replace(/^<svg[^>]*>|<\/svg>$/g, "") });
 }

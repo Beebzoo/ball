@@ -119,6 +119,9 @@ function clTeam(t){
   const code = clStr((own && own.code) || name.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase());
   return { name, code, slug: e && e.s ? e.s : null, own, key: clStr(t && t.key) };
 }
+/* a club's three letters for a table (stdHTML's codes, look/standings2): its identity's own code, or nothing (the table
+   keeps its name): never letters made up from the name */
+const clTeamCode = t => { const T = clTeam(t); return clStr((T.own && T.own.code) || ""); };
 function clPatch(t, px){
   const T = clTeam(t);
   /* a club from clubs-identity.json waits for that file (it comes with the app); one of
@@ -1148,7 +1151,7 @@ function clPredTableHTML(t){
   const zone = clTZone(rows);
   /* the marks go on a line under the name, so a friend's name has the whole width */
   const marks = r => (sup[r.user_id] ? supMark() : "") + crown(r.crowns) + (late(r) ? '<span class="std-key" role="img" aria-label="joined later, started on ' + r.base + '">j</span>' : "");
-  const T = rows.map(r => ({ pos: r.pos, tie: tied[r.pos] > 1, move: r.prev == null ? null : r.prev - r.pos, crest: clCrest(r, 34), name: clE(r.display_name), me: !!r.me, zone: zone(r),
+  const T = rows.map(r => ({ pos: r.pos, tie: tied[r.pos] > 1, move: r.prev == null ? null : r.prev - r.pos, crest: clCrest(r, 36), name: clE(r.display_name), me: !!r.me, zone: zone(r),
     sub: marks(r) ? '<span class="std-keys">' + marks(r) + '</span>' : "",
     vals: { pts: r.pts, played: r.played, exact: r.exact, results: r.results, last: r.last, avg: avg(r) } }));
   const used = Object.keys(CL_TZONES).filter(k => T.some(r => r.zone === k));
@@ -1235,7 +1238,7 @@ function clQuizTableHTML(L){
   const zone = clTZone(T), form = rows.some(r => clStr((r[tab] || {}).form) !== "");
   const cols = [{ k: "pts", h: "Pts", b: true, w: 56, a: "points" }, { k: "played", h: "Played", w: 62, a: "played" }, { k: "daily", h: "Daily", w: 56, a: "from the Daily three" }]
     .concat(form ? [{ k: "form", h: "Form", w: 86, a: "" }] : []);
-  const R = rows.map((r, i) => ({ pos: T[i].pos, tie: tied[T[i].pos] > 1, crest: clCrest(r, 34), name: clE(r.display_name), me: !!r.me, zone: zone(T[i]),
+  const R = rows.map((r, i) => ({ pos: T[i].pos, tie: tied[T[i].pos] > 1, crest: clCrest(r, 36), name: clE(r.display_name), me: !!r.me, zone: zone(T[i]),
     sub: sup[r.user_id] ? '<span class="std-keys">' + supMark() + '</span>' : "",
     vals: { pts: nf(n(r, "pts")), played: n(r, "played"), daily: nf(n(r, "daily")), form: clStr((r[tab] || {}).form) ? clQtForm(r[tab].form) : "" } }));
   const used = Object.keys(CL_TZONES).filter(k => R.some(r => r.zone === k));
@@ -1357,7 +1360,7 @@ function clTgTableHTML(L){
   const zone = clTZone(T), form = rows.some(r => Array.isArray((r[tab] || {}).form) && r[tab].form.length > 0);
   const cols = [{ k: "pts", h: "Pts", b: true, w: 50, a: "points" }, { k: "played", h: "Played", w: 62, a: "played" }, { k: "wins", h: "Wins", w: 54, a: "wins" }]
     .concat(form ? [{ k: "form", h: "Form", w: 112, a: "" }] : []);
-  const R = rows.map((r, i) => ({ pos: T[i].pos, tie: tied[T[i].pos] > 1, crest: clCrest(r, 34), name: clE(r.display_name), me: !!r.me, zone: zone(T[i]),
+  const R = rows.map((r, i) => ({ pos: T[i].pos, tie: tied[T[i].pos] > 1, crest: clCrest(r, 36), name: clE(r.display_name), me: !!r.me, zone: zone(T[i]),
     sub: sup[r.user_id] ? '<span class="std-keys">' + supMark() + '</span>' : "",
     vals: { pts: n(r, "pts"), played: n(r, "played"), wins: n(r, "wins"), form: clTgForm((r[tab] || {}).form) } }));
   const used = Object.keys(CL_TZONES).filter(k => R.some(r => r.zone === k));
@@ -1730,10 +1733,12 @@ const CL_PIN_SVG = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="curr
   '<path d="M8.5 3h7"/><path d="M10 3v6l-3.5 4h11L14 9V3"/><line x1="12" y1="13" x2="12" y2="21"/></svg>';
 const clPinIco = () => typeof IPATHS !== "undefined" && IPATHS.pin ? ico("pin") : CL_PIN_SVG;
 const clPinned = id => { try{ return typeof mcPinned === "function" && !!mcPinned(id); }catch(e){ return false; } };
+/* look/standings2: Pin is a small round button on the bar over the title (stdPage's acts), the pin its only mark, white
+   when pinned; its word stays for a screen reader */
 function clPinHTML(id){
   if(typeof mcPinToggle !== "function") return "";
   const on = clPinned(id);
-  return '<button class="cl-pin' + (on ? " on" : "") + '" aria-pressed="' + on + '" onclick="clPinToggle(\'' + id + '\')">' + clPinIco() + '<span>' + (on ? "Pinned" : "Pin") + '</span></button>';
+  return '<button class="cl-pin' + (on ? " on" : "") + '" aria-pressed="' + on + '" onclick="clPinToggle(\'' + id + '\')">' + clPinIco() + '<span class="srsay">' + (on ? "Pinned" : "Pin") + '</span></button>';
 }
 function clPinToggle(id){ audio(); try{ mcPinToggle(id); }catch(e){} render(); }
 /* FOLLOW a club (the hub keeps it): its matches lead the Match Centre, its rows are gold */
@@ -1758,21 +1763,24 @@ const CL_COMP_TABS = [["table", "Table"], ["matches", "Matches"], ["leaders", "L
 function clCompPage(v){
   const C = CL_COMPS.find(c => c.id === v.comp) || CL_COMPS[0], m = clMcNeed(C.id), tab = CL_COMP_TABS.some(t => t[0] === v.tab) ? v.tab : "table";
   mcNeed();
-  /* the competition's medal on top, the full one with its ring, the pin beside it, then the switch */
-  const medal = clBadge(C.id, 104), pin = clPinHTML(C.id);
-  const seg = (medal || pin ? '<div class="cl-compmedal' + (pin ? " pin" : "") + '">' + medal + pin + '</div>' : "") +
-    '<div class="lgseg lgseg2 cl-mcseg cl-tabs" role="group" aria-label="' + clE(C.name) + '">' + CL_COMP_TABS.map(t =>
-    '<button aria-pressed="' + (tab === t[0]) + '" onclick="clMcTab(\'' + t[0] + '\')">' + t[1] + '</button>').join("") + '</div>';
-  if(!m) return b4Page({ title: C.name, ctx: CL.mcErr || "Loading…", back: "clBack()", cls: clTitleCls(C.name) + " cl-v3 brandglow", body: seg + (CL.mcErr ? "" : '<div class="lgskel"></div>') });
+  /* look/standings2: the top of MLS's Standings (stdPage, as the friends' tables). The back and Pin, a small round
+     button, on a row of their own; the competition's medal small beside its title; the season in a pill on the right.
+     The pill only says: the sync follows one season a competition (pl_competitions.season) and the page reads the
+     latest, so there is no other season to pick, no chevron and no sheet. Then the tabs, MLS's big bold words */
+  const tabs = { label: C.name, cur: tab, fn: "clMcTab", items: CL_COMP_TABS, cls: "cl-tabs" };
+  const page = (body, season) => stdPage({ title: C.name, back: "clBack()", badge: clBadge(C.id, 36), acts: clPinHTML(C.id), tabs, body,
+    pill: season ? { label: season, say: "Season " + season } : null, cls: clTitleCls(C.name) + " cl-v3 cl-comppage brandglow" });
+  if(!m) return page(CL.mcErr ? '<div class="lgempty"><b>' + clE(CL.mcErr) + '</b><span>Check the connection and try again.</span></div>'
+    : '<span class="srsay" role="status">Loading…</span><div class="lgskel"></div>');
   const rk = clMcCur(m, v), skel = '<div class="lgskel"></div>';
-  const ctx = tab === "matches" ? clRkLabel(rk) : tab === "leaders" ? "Leaders" : tab === "stats" ? "Stats" : clCupStage(C.id) ? "The league stage" : "The table";
   const body = tab === "matches" ? clMcMatchesHTML(C, m, rk)
     : tab === "leaders" ? (typeof mcLeadersHTML === "function" ? mcLeadersHTML(C, m, v) : skel)
     : tab === "stats" ? (typeof mcStatsTabHTML === "function" ? mcStatsTabHTML(C, m, v) : skel) : clMcTableHTML(C, m);
-  return b4Page({ title: C.name, ctx: ctx + " · " + clStr(m.season), back: "clBack()", cls: clTitleCls(C.name) + " cl-v3 brandglow", body: seg + body });
+  return page(body, clStr(m.season));
 }
-/* THE TABLE (look/mls round 3: MLS's standings, stdHTML in index.html). The place, the club's patch, its name, then
-   Pts and sideways P W D L GD, goals for and against, the last five as dots (a defeat a ring, never red) and, with the
+/* THE TABLE (look/mls round 3: MLS's standings, stdHTML in index.html; look/standings2: MLS's columns, PTS PPG GP W D L
+   GD GF GA FORM, and the club as its code). The place, the club's patch, its code (its name without one), then
+   PTS, points a game and sideways GP W D L GD, goals for and against, the last five as dots (a defeat a ring, never red) and, with the
    charts here on a screen of 400 px or more (as before), the season as a sparkline. The name goes under the patch as the figures scroll, as MLS's codes do;
    the place and the patch stay. Each zone tints its rows (MLS's slate for the top places, green for Europe, sage for
    a play-off, grey for the drop: never red) and a dashed line cuts it from the next; the followed club's row is the
@@ -1787,13 +1795,15 @@ function clMcTableHTML(C, m){
   const rows = T.map((t, i) => {
     const z = clZoneOf(C.id, i + 1, T.length), name = clTeam(t).name;
     if(z && !Z[z.k]) Z[z.k] = { label: z.label, c: CL_ZCOL[z.k] || "top", s: CL_ZSTR[z.k] || 1 };
-    return { pos: t.pos, crest: clPatch({ key: t.key, name: t.name }, 34), name: clE(name), me: t.key === fk, zone: z ? z.k : "", cls: t.key === fk ? "fol" : "",
+    return { pos: t.pos, crest: clPatch({ key: t.key, name: t.name }, 36), name: clE(name), code: clTeamCode(t), me: t.key === fk, zone: z ? z.k : "", cls: t.key === fk ? "fol" : "",
       go: "clClubGo('" + C.id + "','" + clE(t.key) + "')",
       say: clE(name) + ', ' + ordinal(t.pos) + ', ' + clPts(t.pts) + ', ' + t.p + ' played' + (z ? ", " + clE(z.label) : "") + (t.key === fk ? ", the club you follow" : ""),
-      vals: { pts: t.pts, p: t.p, w: t.w, d: t.d, l: t.l, gd: clGD(t.gf - t.ga), gf: t.gf, ga: t.ga, form: t.form.length ? clDots(t.form) : "", sp: charts ? clChart("sparkline", m, t.key) : "" } };
+      vals: { pts: t.pts, ppg: stdPPG(t.pts, t.p), p: t.p, w: t.w, d: t.d, l: t.l, gd: clGD(t.gf - t.ga), gf: t.gf, ga: t.ga, form: t.form.length ? clDots(t.form) : "", sp: charts ? clChart("sparkline", m, t.key) : "" } };
   });
-  const cols = [{ k: "pts", h: "Pts", b: true, w: 50, a: "points" }, { k: "p", h: "P", w: 44 }, { k: "w", h: "W", w: 44 }, { k: "d", h: "D", w: 44 }, { k: "l", h: "L", w: 44 },
-    { k: "gd", h: "GD", w: 52 }, { k: "gf", h: "GF", w: 46 }, { k: "ga", h: "GA", w: 46 }, { k: "form", h: "Form", w: 84 }].concat(charts ? [{ k: "sp", h: "Season", w: 104 }] : []);
+  const cols = [{ k: "pts", h: "Pts", b: true, w: 50, a: "points" }, { k: "ppg", h: "PPG", w: 52, a: "points a game" }, { k: "p", h: "GP", w: 46, a: "played" },
+    { k: "w", h: "W", w: 44, a: "won" }, { k: "d", h: "D", w: 44, a: "drawn" }, { k: "l", h: "L", w: 44, a: "lost" },
+    { k: "gd", h: "GD", w: 52, a: "goal difference" }, { k: "gf", h: "GF", w: 46, a: "goals for" }, { k: "ga", h: "GA", w: 46, a: "goals against" }, { k: "form", h: "Form", w: 84 }]
+    .concat(charts ? [{ k: "sp", h: "Season", w: 104 }] : []);
   const shown = CL_ZONE_ORDER.filter(k => Z[k]);
   return stdHTML({ label: C.name + ", the table", key: "mc:" + C.id, cls: "cl-std-mc", head: "Club", pin: "crest", nameW: 132, cols, rows, zones: Z }) +
     stdKeyHTML({ zones: Z, show: shown, head: cup ? "The league stage" : "Where the places lead" }) +
@@ -2481,7 +2491,7 @@ function mchTRow(id, m, t, F, spark){
   const gd = t.gf - t.ga, mine = !!F && F.comp === id && F.key === t.key, z = clZoneOf(id, t.pos, m.table.length);
   let sp = "";
   if(spark){ try{ sp = clStr(mcCharts.sparkline(m, t.key)); }catch(e){ sp = ""; } }
-  return { pos: t.pos, crest: clPatch({ key: t.key, name: t.name }, 34), name: clE(clTeam(t).name), me: mine, cls: "mch-srow" + (mine ? " mine" : ""), zone: z ? z.k : "",
+  return { pos: t.pos, crest: clPatch({ key: t.key, name: t.name }, 36), name: clE(clTeam(t).name), code: clTeamCode(t), me: mine, cls: "mch-srow" + (mine ? " mine" : ""), zone: z ? z.k : "",
     go: "clClubGo('" + id + "','" + clE(t.key) + "')", say: clE(clTeam(t).name) + ", " + ordinal(t.pos) + ", " + clPts(t.pts) + (mine ? ", the club you follow" : ""),
     sub: t.form.length ? mchForm(t.form) : "", vals: { pts: t.pts, p: t.p, gd: (gd > 0 ? "+" : "") + gd, sp } };
 }
@@ -2504,8 +2514,8 @@ function mchTableCard(id, m, F){
     /* the followed club below the top five: a gap (a quiet "···" row), then its row */
     if(me && !top.includes(me)) rows.push({ gap: true }, mchTRow(id, m, me, F, spark));
     rows.forEach(r => { const z = r.zone && clZoneOf(id, r.pos, T.length); if(z && !Z[z.k]) Z[z.k] = { label: z.label, c: CL_ZCOL[z.k] || "top", s: CL_ZSTR[z.k] || 1 }; });
-    body = stdHTML({ label: C.name + ", the top of the table", key: "mch:" + id, cls: "mch-std", head: "Club", pin: "crest", nameW: 124, zones: Z, rows,
-      cols: [{ k: "pts", h: "Pts", b: true, w: 50, a: "points" }, { k: "p", h: "P", w: 42 }, { k: "gd", h: "GD", w: 50 }].concat(spark ? [{ k: "sp", h: "Season", w: 100 }] : []) });
+    body = stdHTML({ label: C.name + ", the top of the table", key: "mch:" + id, cls: "mch-std", head: "Club", pin: "crest", nameW: 124, codeW: 64, zones: Z, rows,
+      cols: [{ k: "pts", h: "Pts", b: true, w: 50, a: "points" }, { k: "p", h: "GP", w: 46, a: "played" }, { k: "gd", h: "GD", w: 50, a: "goal difference" }].concat(spark ? [{ k: "sp", h: "Season", w: 100 }] : []) });
   }
   return '<section class="mch-tcard' + (spark ? " spark" : "") + (fold ? " folded" : "") + '">' + head + (fold ? "" : body) + '</section>';
 }

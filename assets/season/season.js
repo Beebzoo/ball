@@ -274,6 +274,9 @@ function ssnFill(){
 const ssnPatchOf = (land, n, w) => ssnPatch(ssnTeam(land, n).s, w);
 const ssnFlag = (land, n) => { const s = ssnTeam(land, n).s; return s ? crestURL(s, "patch", 120) : null; };
 const ssnCode = (land, n) => { const t = ssnTeam(land, n); return ((TEAMS[t.pool] || {})[n] || {}).abbr || (clubOf(t.s) || {}).code || n.slice(0, 3).toUpperCase(); };
+/* look/standings2: a side's three letters in the table (stdHTML's codes): its league file's abbr or its identity's code,
+   never letters cut from the name (a side with neither keeps its name) */
+const ssnTableCode = (land, n) => { const t = ssnTeam(land, n); return ((TEAMS[t.pool] || {})[n] || {}).abbr || (clubOf(t.s) || {}).code || ""; };
 const ssnPt = n => n + (n === 1 ? " pt" : " pts");
 const ssnDivName = k => ssnDiv(k).short || ssnDiv(k).name;
 const ssnColor = (land, n) => { const c = clubOf(ssnTeam(land, n).s) || {}; return (c.c1 === "#ffffff" ? c.c2 : c.c1) || "#123D24"; };
@@ -298,8 +301,9 @@ function ssnTableHTML(ctx, rows, run, o){
   const shown = o.around != null ? rows.map((r, i) => [r, i]).filter(x => Math.abs(x[1] - Math.max(2, Math.min(n - 3, o.around))) <= 2) : rows.map((r, i) => [r, i]);
   const gd = r => { const v = r.gf - r.ga; return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v); };
   return stdHTML({ label: "The table", key: "ssn:" + (o.around != null ? "around" : SSN_VIEW), cls: "sntable", head: "Club", pin: "crest", nameW: 132, zones: SSN_Z,
-    cols: [{ k: "pts", h: "Pts", b: true, w: 50, a: "points" }, { k: "p", h: "P", w: 44 }, { k: "w", h: "W", w: 44 }, { k: "d", h: "D", w: 44 }, { k: "l", h: "L", w: 44 }, { k: "gd", h: "GD", w: 52 }],
-    rows: shown.map(([r, i]) => ({ pos: i + 1, crest: ssnPatchOf(ctx.land, r.n, 34), name: esc(r.n), me: r.n === ctx.club, zone: zone(r, i),
+    cols: [{ k: "pts", h: "Pts", b: true, w: 50, a: "points" }, { k: "p", h: "P", w: 44, a: "played" }, { k: "w", h: "W", w: 44, a: "won" }, { k: "d", h: "D", w: 44, a: "drawn" },
+      { k: "l", h: "L", w: 44, a: "lost" }, { k: "gd", h: "GD", w: 52, a: "goal difference" }],
+    rows: shown.map(([r, i]) => ({ pos: i + 1, crest: ssnPatchOf(ctx.land, r.n, 36), name: esc(r.n), code: ssnTableCode(ctx.land, r.n), me: r.n === ctx.club, zone: zone(r, i),
       vals: { pts: r.pts, p: r.p, w: r.w, d: r.d, l: r.l, gd: gd(r) } })) });
 }
 /* a side for b4Score: its code, its patch, its club's colours (clubColours through the slug; the kit's colour when there is none) */

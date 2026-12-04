@@ -446,10 +446,11 @@ function ezMapPage(){
   let w = 390, h = 844; try{ w = window.innerWidth || w; h = window.innerHeight || h; }catch(e){}
   const V = ezView(w, h), homeX = Math.round(ezAt(V, ezStop(me.home)).x);
   return '<div class="b6 step b6m b4page ezpage ezfull"><div class="b6band"></div><div class="ezscroll" id="ezscroll" data-home="' + homeX + '" onscroll="ezPanned(this)">' + ezMapHTML(V, st, wins, { labels: EZ_PLACES }) + '</div>' +
-    '<div class="b6body">' + b6MatchHead(n + " of " + ezTotal() + " won" + (left ? " · " + left + " left today" : ""), "ezBack()", null, "Euregio League") + b4RulesHTML("euregio", { closed: true, at: "map" }) + '</div>' +
+    '<div class="b6body">' + b6MatchHead(n + " of " + ezTotal() + " won" + (left ? " · " + left + " left today" : ""), "ezBack()", null, "Euregio League") + '</div>' +
     '<button class="ezas" onclick="ezPickOpen()" aria-label="' + esc("Playing as " + me.name + ". Change club") + '">' + (me.design ? "" : ezPatch(ezStop(me.home).slug, 18)) + esc(me.design ? clubInitials(me.design.name) : ezShort(me.name)) + ' ›</button><span class="ezpills">' + (PL_ON ? '<button class="ezmore" onclick="ezTableOpen()">Table</button>' : "") + '<button class="ezmore" onclick="ezTab()">Quiz &amp; clubs</button></span>' +
     '<button class="ezpan l" onclick="ezPan(-1)" aria-label="Pan the map west">‹</button><button class="ezpan r" onclick="ezPan(1)" aria-label="Pan the map east">›</button>' +
-    '<div class="ezdock">' + ezDockHTML(me, st, left) + '</div></div>';
+    /* How to play at the foot of the map, under the next away day, shut */
+    '<div class="ezdock">' + ezDockHTML(me, st, left) + b4RulesHTML("euregio", "map") + '</div></div>';
 }
 /* the map opens on home and stays where you left it, until you change club */
 function ezMapAfter(st){
@@ -850,7 +851,7 @@ function ezTableRows(d, tab){
     zones: { lead: { label: "Top of the table", c: "lead", s: 1 }, spoon: { label: "The wooden spoon", c: "spoon", s: 1 } },
     cols: [{ k: "pts", h: "Pts", b: true, w: 50, a: "points" }, { k: "p", h: "P", w: 44, a: "played" }, { k: "w", h: "W", w: 44, a: "won" }, { k: "l", h: "L", w: 44, a: "lost" },
       { k: "gd", h: "GD", w: 52, a: "goal difference" }, { k: "dots", h: "Grounds", w: 150, a: "" }],
-    rows: rows.map(r => ({ pos: n(r, "pos") || null, tie: tied[n(r, "pos")] > 1, crest: ezRowCrest(r, 34), name: esc(String(r.display_name || "")), me: !!r.me, zone: zone(r),
+    rows: rows.map(r => ({ pos: n(r, "pos") || null, tie: tied[n(r, "pos")] > 1, crest: ezRowCrest(r, 36), name: esc(String(r.display_name || "")), me: !!r.me, zone: zone(r),
       vals: { pts: n(r, "pts"), p: n(r, "played"), w: n(r, "won"), l: n(r, "lost"), gd: ezGd(n(r, "gd")), dots: ezDots((r[tab] || {}).stops) } })) });
 }
 function ezTableHTML(){
@@ -958,9 +959,9 @@ function ezZoneHTML(){
   const stat = s.runs ? '<span class="ezbest"><b>' + (s.best | 0) + '<small>/' + EZ_N + '</small></b><i>Your best</i></span>' : "";
   return b4Page({ title: "Euregio Zone", ctx: "Three countries, " + list.length + " clubs", back: "ezBack()", cls: "ezpage ez-zone", body:
     '<section class="ezquiz" aria-label="Euregio Quiz"><div class="ezqtop"><div class="m"><small>Euregio Quiz</small><b>The whole region, easy to hard</b><i>Ten questions, twenty seconds each.</i></div>' + stat + '</div>' +
-      /* How to play in the quiz's own card, before the Play: never on a question, whose clock is running (rules-inline) */
-      b4RulesHTML("ezquiz", "zone") +
-      '<button class="b4btn gold" onclick="ezStart()"' + (EZ_BUSY ? " disabled" : "") + '>' + (EZ_BUSY ? "One moment…" : s.runs ? "Play again" : "Play") + '</button></section>' +
+      '<button class="b4btn gold" onclick="ezStart()"' + (EZ_BUSY ? " disabled" : "") + '>' + (EZ_BUSY ? "One moment…" : s.runs ? "Play again" : "Play") + '</button>' +
+      /* How to play in the quiz's own card, under its Play, shut: never on a question, whose clock is running (rules-inline) */
+      b4RulesHTML("ezquiz", "zone") + '</section>' +
     '<div id="eznight" class="ezslot">' + ezNightHTML() + '</div>' +
     '<div class="b6hdr ezh">The clubs<span>' + (medals ? medals + " of " + list.length + " medals" : "Club Expert") + '</span></div>' +
     (fav ? ezHero(fav, xs) : "") + '<div class="ezgrid">' + rest.map(c => ezTile(c.slug, xs)).join("") + '</div>' +

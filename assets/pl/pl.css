@@ -261,11 +261,9 @@
   border:2px var(--th-edge-style) var(--th-edge);background:var(--th-row);color:var(--th-row-ink);box-shadow:0 3px 0 rgba(0,0,0,.08)}
 .cl-comp .cl-mcico{display:flex;flex:none;width:34px;height:34px;align-items:center;justify-content:center;border-radius:9px;background:var(--th-card);color:var(--th-acc1)}
 .cl-comp .cl-mcico svg{width:20px;height:20px}
-/* each competition's own medal in place of the table icon; the full one on top of its page */
+/* each competition's own medal in place of the table icon (on its page, look/standings2: small beside the title, stdPage's badge) */
 .cl-comp .cl-mcico.badge{width:42px;height:42px;border-radius:50%;background:none}
 .cl-comp .cl-mcico.badge .cbadge{width:42px;height:42px}
-.cl-compmedal{display:flex;justify-content:center;margin:2px 0 12px}
-.cl-compmedal .cbadge{width:104px;height:104px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
 .cl-comp .m{min-width:0}
 /* the name may take two lines (Champions League, Belgian Pro League); the row grows with it */
 .cl-comp b{display:block;font:800 15px/1.05 var(--ui);overflow-wrap:break-word}
@@ -279,15 +277,13 @@
    Sofascore's density in BALL's materials: rows of 44–48 px, names 15 px 800, meta 12 px caps, tabular figures,
    points and scores in 900 italic. Cream cards with the white edge, dark green heads, gold only for the followed club
    and number one, the zones never red. House tokens only (the rgba fallbacks are --th-ink and --th-card-ink). */
-.cl-v3 .cl-compmedal{position:relative}
-.cl-v3 .cl-compmedal.pin{min-height:48px}
-.cl-v3 .cl-tabs button{min-height:44px;font-size:15px}
-/* Pin: a small pill beside the medal; pinned, the dark pill */
-.cl-pin{position:absolute;right:0;top:0;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 11px;border-radius:999px;cursor:pointer;
-  border:2px solid rgba(18,61,36,.28);border-color:color-mix(in srgb,var(--th-ink) 28%,transparent);background:transparent;color:var(--th-ink);
-  font:800 13px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase}
-.cl-pin .ic{width:18px;height:18px;margin:0}
-.cl-pin.on{border-color:var(--th-edge);background:var(--th-card);color:var(--th-card-ink);box-shadow:var(--depth-lift-dark)}
+.cl-v3 .cl-tabs button{min-height:44px}
+/* Pin (look/standings2): a small round button on the bar over the title, the pin its only mark (its word is for a screen
+   reader); pinned, the filled one. The look is the MLS block's, at the foot of this sheet */
+.cl-pin{position:relative;flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border-radius:999px;cursor:pointer;
+  border:2px solid rgba(18,61,36,.28);border-color:color-mix(in srgb,var(--th-ink) 28%,transparent);background:transparent;color:var(--th-ink)}
+.cl-pin .ic{width:20px;height:20px;margin:0}
+.cl-pin.on{border-color:var(--th-edge);background:var(--th-card);color:var(--th-card-ink)}
 .cl-pin.on .ic{color:var(--th-acc1)}
 /* the small tabs under the tabs */
 .cl-sub{display:flex;gap:2px;margin:0 0 8px;border-bottom:1px solid rgba(18,61,36,.16);border-bottom-color:color-mix(in srgb,var(--th-ink) 16%,transparent)}
@@ -821,8 +817,8 @@ button.mch-dayl{cursor:pointer}
 .mch-form i.w{background:var(--pos)}
 .mch-form i.d{background:var(--th-dim)}
 
-/* THE COMPETITION PAGE: the medal on the glow, Pin a glass pill; the small tabs under the tabs a quiet row of chips */
-.cl-pin{border:1px solid var(--glass-line,rgba(255,255,255,.24));background:var(--glass,rgba(255,255,255,.16));color:var(--th-band-ink);font:600 14px/1 var(--ui)}
+/* THE COMPETITION PAGE: Pin a glass disc on the glow, white when pinned (MLS's chosen); the small tabs under the tabs a quiet row of chips */
+.cl-pin{border:1px solid var(--glass-line,rgba(255,255,255,.24));background:var(--glass,rgba(255,255,255,.16));color:var(--th-band-ink)}
 .cl-pin.on{border-color:transparent;background:var(--th-pill);color:var(--th-acc-ink)}
 .cl-pin.on .ic{color:var(--th-acc-ink)}
 .cl-sub{gap:8px;border-bottom:0;margin:0 0 12px}

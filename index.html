@@ -510,6 +510,13 @@
     /* round 3: a friends' table's zones, MLS's two slates and a quiet grey (stdHTML tints a row 17% strong, 9% soft):
        the top of the table, the podium under it, and the wooden spoon at the foot */
     --zone-lead: var(--zone-top); --zone-podium: var(--zone-top); --zone-spoon: var(--zone-down);
+    /* look/standings2 (4 Dec 2026, research/mls-standings-ref.png, sampled): every table on MLS's blue-slate. The row's
+       slate (MLS's plain rows read #1b232e, its zones #212a36 and #202e3b-#253544), the figures' light blue-grey
+       (MLS's #cad6e2: 11:1 on the slate), and the sheen down each row, a few percent of white at its top */
+    --std-slate: #1c2430; --std-fig: #c8d2de;
+    /* the quiet words on a row (a sub line, a drop in places): lighter than --th-dim, so they keep 4.5:1 on a zone tint */
+    --std-dim: #b3bac6;
+    --std-sheen: linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 70%);
     --th-sheet: #2e2f38; --th-quiet: #232428; --th-raised: #3c3e40; --th-line: #393a3e;
     --th-outline: rgba(255,255,255,.2); --th-text3: #9ba1b0;
     --th-field: #232428; --th-field-ink: #ffffff;
@@ -603,7 +610,8 @@
   :where(body[data-theme],.thpv[data-theme]){--th-band-wash:linear-gradient(180deg,rgba(5,20,10,.45),rgba(5,20,10,.15) 45%,rgba(5,20,10,.35));
     --th-mark:var(--th-tab-on);--th-sheet:var(--th-card);--th-quiet:var(--th-row);--th-raised:var(--th-card);
     --th-line:color-mix(in srgb,var(--th-ink) 14%,transparent);--th-outline:color-mix(in srgb,var(--th-ink) 30%,transparent);
-    --th-text3:var(--th-dim);--th-field:var(--th-row);--th-field-ink:var(--th-row-ink)}
+    --th-text3:var(--th-dim);--th-field:var(--th-row);--th-field-ink:var(--th-row-ink);
+    --std-slate:color-mix(in srgb,var(--zone-top) 5%,var(--th-page));--std-fig:var(--th-ink);--std-dim:var(--th-dim);--std-sheen:none}
   /* Your Club sets only its colours (THEME_CLUB_VARS) and took the rest from Classic: it keeps Classic's old gold */
   body[data-theme="club"],.thpv[data-theme="club"]{--th-pill:linear-gradient(180deg,#f6d57c,#c99a2e);--th-acc-hi:#f6d57c;--th-acc1:#f3cd6b;--th-acc:#e9b84c;--th-acc2:#c99a2e;
     --th-acc-ink:#241B08;--th-acc-sh:#7a5a10;--th-ctx-ink:#0a1f13;--th-pill-r:999px;--th-hf:'Barlow Semi Condensed'}
@@ -6857,7 +6865,7 @@
   .ygmore{display:block;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:var(--r-card);background:var(--th-card);color:var(--th-card-ink);font:700 15px/1 var(--ui);cursor:pointer}
   .ygnote,.ygempty{margin:18px 2px 0;font:400 14px/1.45 var(--ui);color:var(--th-dim)}
   .ygpage .std{margin-top:14px}
-  .std-cr .ygph{width:34px;height:34px;border-radius:50%}
+  .std-cr .ygph{width:36px;height:36px;border-radius:50%}
   .std-cr .ygph .phi{width:100%;height:100%;max-width:none;max-height:none}
   .penfr small{display:block;margin-top:3px;font:600 11px/1.2 var(--ui);color:var(--th-dim)}
   .penfr{height:auto;min-height:44px;padding:6px 12px}
@@ -9373,7 +9381,12 @@
      Your row is a quiet white lift, no bar. The rows are one scroller with the heads, so the two never drift; it takes
      the keyboard's focus and its arrows. The name gives its width up to the figures (contain: inline-size), so a long
      name never widens the table: it ends in an ellipsis, and the whole of it is in the row's words */
-  .std,.std-legend{--std-row:color-mix(in srgb,var(--zone-top) 5%,var(--th-page));--std-line:color-mix(in srgb,var(--th-ink) 7%,transparent)}
+  /* look/standings2 (4 Dec 2026; research/mls-standings-ref.png, sampled): the whole table on MLS's blue-slate. Every row
+     is the slate (--std-slate) with the sheen down it (--std-sheen) and the hairline under it; a zone mixes its colour
+     in, quieter than round 3's (11% strong, 6% soft, 4% faint) and never red; the place and the figures are MLS's light
+     blue-grey 18 px (--std-fig), the bold figure white; the heads MLS's capitals at 15 px; the crest or shirt 36 px. A
+     worn theme's table is its page with the top zone at 5%, as round 3's was (the :where() rule up top) */
+  .std,.std-legend{--std-row:var(--std-slate);--std-line:color-mix(in srgb,var(--th-ink) 7%,transparent)}
   .std{--std-name:var(--std-nw,118px);margin:0 -16px;color:var(--th-ink);font-variant-numeric:tabular-nums}
   .std-scroll{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--th-line) transparent;outline:0}
   /* the keyboard's ring goes round the whole table (the rows would cover a ring of the scroller's own) */
@@ -9382,37 +9395,40 @@
   @media (pointer:coarse){ .std-scroll{scrollbar-width:none} .std-scroll::-webkit-scrollbar{display:none} }
   .std-in{width:max-content;min-width:100%}
   .std.fit .std-in{width:auto}
-  .std-row{position:relative;display:grid;align-items:center;width:100%;min-height:64px;margin:0;padding:0 8px 0 0;border:0;border-bottom:1px solid var(--std-line);border-radius:0;box-shadow:none;
-    background:color-mix(in srgb,var(--zc,transparent) var(--zp,0%),var(--std-row));color:var(--th-ink);text-align:left;font:400 17px/1.15 var(--ui);font-variant-numeric:tabular-nums;text-transform:none;letter-spacing:0}
+  .std-row{--std-bg:color-mix(in srgb,var(--zc,transparent) var(--zp,0%),var(--std-slate));
+    position:relative;display:grid;align-items:center;width:100%;min-height:64px;margin:0;padding:0 8px 0 0;border:0;border-bottom:1px solid var(--std-line);border-radius:0;box-shadow:none;
+    background:var(--std-sheen),var(--std-bg);color:var(--th-ink);text-align:left;font:400 18px/1.15 var(--ui);font-variant-numeric:tabular-nums;text-transform:none;letter-spacing:0}
   .std.pinname .std-row{grid-template-columns:minmax(calc(var(--std-lead) + var(--std-name)),1fr) var(--std-cols)}
   .std.pincrest .std-row{grid-template-columns:var(--std-lead) minmax(var(--std-name),1fr) var(--std-cols)}
   button.std-row{cursor:pointer;-webkit-tap-highlight-color:transparent}
   button.std-row:active{filter:brightness(1.18)}
-  .std-row.me{background:color-mix(in srgb,var(--th-ink) 9%,color-mix(in srgb,var(--zc,transparent) var(--zp,0%),var(--std-row)))}
+  .std-row.me{--std-bg:color-mix(in srgb,var(--th-ink) 9%,color-mix(in srgb,var(--zc,transparent) var(--zp,0%),var(--std-slate)))}
+  /* the cut between two zones: MLS's dashes, a quieter grey than the words (#5a626d in the ref) */
   .std-row.cut::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;z-index:2;pointer-events:none;
-    background:repeating-linear-gradient(90deg,var(--th-dim) 0 5px,transparent 5px 10px)}
+    background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--th-dim) 72%,transparent) 0 5px,transparent 5px 10px)}
   .std-gap{min-height:28px}
   .std-gap .std-rk{letter-spacing:.2em}
-  .std-hd{min-height:40px;border-bottom:0;background:var(--th-page);color:var(--th-dim)}
-  .std-hd .std-v,.std-hd .std-t,.std-hd .std-rk{font:400 14px/1.1 var(--ui);color:var(--th-dim)}
+  .std-hd{min-height:44px;border-bottom:0;background:var(--th-page);color:var(--th-dim)}
+  .std-hd .std-v,.std-hd .std-t,.std-hd .std-rk{font:400 15px/1.1 var(--ui);color:var(--th-dim)}
   .std-pin{position:sticky;left:0;z-index:1;align-self:stretch;display:flex;align-items:center;min-width:0;padding-left:16px;background:inherit}
   .std.pinname .std-pin{padding-right:10px}
   .std.pincrest .std-nm{padding-right:10px}
-  .std-rk{flex:0 0 32px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;font:400 17px/1 var(--ui);color:var(--th-dim)}
+  .std-rk{flex:0 0 32px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;font:400 18px/1 var(--ui);color:var(--std-fig)}
   .std-rk small{font-size:14px;margin-right:1px}
   .std-row.me .std-rk{color:var(--th-ink)}
   /* the lifted "me" row is too light for the quiet grey (3.7:1 on a zone): like its place, its sub line and a ▼ are in ink */
   .std-row.me .std-sub,.std-row.me .std-mv.dn{color:var(--th-ink)}
-  .std-mv{font:700 10px/1 var(--ui);font-style:normal;letter-spacing:0;color:var(--th-dim)}
+  .std-mv{font:700 10px/1 var(--ui);font-style:normal;letter-spacing:0;color:var(--std-dim)}
   .std-mv.up{color:var(--pos-text)}
-  .std-cr{flex:0 0 34px;height:40px;margin-right:10px;display:grid;place-items:center}
-  .std-cr>*{max-width:34px;max-height:40px}
-  .std-hd .std-cr.std-hl{overflow:visible;place-items:center start;white-space:nowrap;font:400 14px/1.1 var(--ui);color:var(--th-dim)}
-  .std-cr img{width:auto;height:auto;max-width:34px;max-height:38px}
-  .std-cr img.cup-stdflag{width:30px;height:21px;max-height:none;object-fit:cover;border-radius:3px}
+  /* the crest 36 px, as MLS's: a shirt (36 x 42, its drawing 35 x 37 inside) keeps its whole height */
+  .std-cr{flex:0 0 36px;height:44px;margin-right:10px;display:grid;place-items:center}
+  .std-cr>*{max-width:36px;max-height:44px}
+  .std-hd .std-cr.std-hl{overflow:visible;place-items:center start;white-space:nowrap;font:400 15px/1.1 var(--ui);color:var(--th-dim)}
+  .std-cr img{width:auto;height:auto;max-width:36px;max-height:44px}
+  .std-cr img.cup-stdflag{width:34px;height:23px;max-height:none;object-fit:cover;border-radius:3px}
   .std-nm{flex:1 1 0;min-width:0;contain:inline-size;display:flex;flex-direction:column;justify-content:center;gap:3px;align-self:stretch}
   .std-l{display:flex;align-items:center;gap:6px;min-width:0}
-  .std-sub{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 13px/1.2 var(--ui);color:var(--th-dim)}
+  .std-sub{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 13px/1.2 var(--ui);color:var(--std-dim)}
   .std-sub>.std-keys{gap:6px}
   /* the season's sparkline (the charts stream's): its "now" dot white here, the tab's line being the page's one gold */
   .std .mcc-spark .mcc-dot{fill:var(--th-ink)!important;stroke:var(--std-row)!important}
@@ -9423,14 +9439,16 @@
   #stage .mch-tcard .mch-tn small,#stage .mch-tcard .mch-full{color:var(--th-dim)}
   #stage .mch-tcard .mch-tempty{padding-left:0;padding-right:0}
   .std-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 17px/1.2 var(--ui)}
+  /* a club's code (STD_CODES): MLS's PHI, the figures' 18 px in 700 */
+  .std-t.code{font-size:18px;text-overflow:clip}
   .std-keys{flex:none;display:inline-flex;align-items:center;gap:4px;font:600 13px/1 var(--ui);color:var(--th-dim)}
   .std-keys .supmark{width:15px;height:15px;margin:0;font-size:9px;box-shadow:none}
   .std-keys .cl-crown,.std-lk .cl-crown{color:var(--th-ink);gap:1px}
   .std-keys .cl-crown svg{width:14px;height:11px}
   .std-keys .cl-crown small{font:700 11px/1 var(--ui);color:var(--th-dim)}
   .std-key{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:5px;background:color-mix(in srgb,var(--th-ink) 12%,transparent);color:var(--th-ink);font:700 12px/1 var(--ui)}
-  .std-v{text-align:center;white-space:nowrap;font:400 17px/1 var(--ui);color:var(--th-ink)}
-  .std-v.b{font-weight:700}
+  .std-v{text-align:center;white-space:nowrap;font:400 18px/1 var(--ui);color:var(--std-fig)}
+  .std-v.b{font-weight:700;color:var(--th-ink)}
   .std-v small{font-size:13px;color:var(--th-dim)}
   /* a pinned name (a friend's, a club's in a short table) may take two lines before it ends in an ellipsis: MLS's
      codes are three letters, a friend's club name is not (a club table's name scrolls, and keeps to one line) */
@@ -9469,7 +9487,22 @@
   .std-pill{position:relative}
   .std-pill::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
   .lgseg.lgseg2.std-tabs{margin-bottom:2px}
-  @media (max-width:374px){ .std-h1{font-size:24px} .std-h1.long{font-size:20px} .std-h1.longer{font-size:17px} .std-pill{padding:0 10px 0 12px;font-size:15px} }
+  /* look/standings2: MLS's tabs over a table are big bold words (the shared underlined tabs and their one sliding gold
+     line, MO.tabs; only bigger here), the open one white, the rest the quiet grey */
+  .lgseg.lgseg2.std-tabs button{min-height:44px;font-size:18px}
+  /* the back and the page's own small buttons (Pin) as a row over the title (stdPage's o.acts) */
+  .std-bar{display:flex;align-items:center;min-height:44px;margin:-6px 0 2px}
+  #stage .std-bar .b6backbtn{position:relative;top:0;left:0;flex:none;margin-left:-14px}
+  .std-acts{display:flex;align-items:center;gap:8px;margin-left:auto}
+  /* a competition's medal small on the left of its title, as MLS's shield beside Standings */
+  .std-head.badged{gap:12px}
+  .std-badge{flex:none;display:grid;place-items:center;width:36px;height:36px}
+  .std-badge>*{width:36px;height:36px}
+  /* a pill that only says (the one season there is): no chevron, no finger zone */
+  .std-pill.plain{padding:0 16px;cursor:default}
+  .std-pill.plain::after{display:none}
+  @media (max-width:374px){ .std-h1{font-size:24px} .std-h1.long{font-size:20px} .std-h1.longer{font-size:17px} .std-pill{padding:0 10px 0 12px;font-size:15px}
+    .lgseg.lgseg2.std-tabs button{font-size:17px} }
 
   /* THE HOME'S MATCH CENTRE CARD: the match it leads with on a two-club gradient (MLS's match card: the home colour at
      the left edge, the away colour at the right, a neutral middle), the time in an outlined pill, the score in a dark
@@ -10235,11 +10268,12 @@
   .hdmrow small{font:400 14px/1.2 var(--ui);color:var(--th-dim)}
   .hdmrow i{font-style:normal;font-size:24px;line-height:1;color:var(--th-dim)}
   .hdmrow:active{background:var(--th-raised)}
-  /* HOW TO PLAY ON A GAME'S FIRST SCREEN (_plans/rules-inline.md; b4RulesHTML): an MLS link row on a card, its chevron
-     turning down as the rules open in place under it. A real button, 48px (44 on a play screen, .slim), the whole width.
-     The height opens on the grid's row (0fr to 1fr) with html.mo-on, so reduced motion and the low-end mode just show it;
-     shut, the text is hidden from a screen reader and from the tab order too (visibility, after the close has run) */
-  .b4rules{margin:0 0 14px;border-radius:var(--r-card);background:var(--th-card);color:var(--th-card-ink)}
+  /* HOW TO PLAY AT THE FOOT OF A GAME'S SCREEN (_plans/rules-inline.md; b4RulesHTML): an MLS link row on a card, shut,
+     its chevron turning down as the rules open in place under it. A real button, 48px, the whole width, the last thing on
+     the page (a pinned go-on bar, .goon, stays after it). The height opens on the grid's row (0fr to 1fr) with html.mo-on,
+     so reduced motion and the low-end mode just show it; shut, the text is hidden from a screen reader and from the tab
+     order too (visibility, after the close has run) */
+  .b4rules{margin:4px 0 0;border-radius:var(--r-card);background:var(--th-card);color:var(--th-card-ink);scroll-margin-bottom:16px}
   .b4rtg{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;margin:0;padding:0 14px;border:0;border-radius:inherit;
     background:none;color:inherit;font:600 16px/1.2 var(--ui);font-stretch:normal;letter-spacing:0;text-transform:none;text-align:left;cursor:pointer}
   .b4rtg:active{background:var(--th-raised)}
@@ -10252,9 +10286,8 @@
   .b4rules.open .b4rbody{grid-template-rows:1fr;visibility:visible}
   .b4rbody>div{min-height:0;overflow:hidden}
   .b4rbody p{margin:0;padding:0 14px 14px 48px;font:400 15px/1.45 var(--ui);letter-spacing:0;text-transform:none;text-align:left;color:var(--th-card-dim)}
-  .b4rules.slim{margin-bottom:10px}
-  .b4rules.slim .b4rtg{min-height:44px;font-size:15px}
-  #overlay .b4rules{margin:0 0 14px;background:var(--th-raised)}
+  #overlay .b4rules{margin:14px 0 0;background:var(--th-raised)}
+  #stage .b4rules:has(+.goon){scroll-margin-bottom:110px}
   @media (max-width:359px){ .b4rbody p{padding-left:14px} }
   html.mo-on .b4rbody{transition:grid-template-rows .26s var(--ease-out),visibility 0s linear .26s}
   html.mo-on .b4rules.open .b4rbody{transition:grid-template-rows .26s var(--ease-out),visibility 0s}
@@ -13474,7 +13507,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 4 Dec 2026 · How to play + Together";
+const BUILD = "BALL 4 · 4 Dec 2026 · standings like MLS";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five
@@ -17793,8 +17826,20 @@ function b4Page(o){
   return '<div class="b6 step b6m b4page' + (o.band === "tall" ? " tall" : "") + (o.cls ? " " + o.cls : "") + (g && !o.glow ? " mlsmatch" : g ? " mlsclub" : "") + '"' +
     (g ? ' style="--glow-a:' + g[1] + ';--glow-b:' + g[2] + '"' : "") + '><div class="b6band"></div>' + (o.kick ? "" : shelfPhHTML()) + '<div class="b6body">' +
     b6MatchHead(o.ctx || "", o.back || null, o.leave || null, o.title || "") + (o.score || "") +
-    /* a game's first screen: How to play under the title (b4RulesHTML), above the game's own choices. o.rules is its B4_HOW key, or [key, options] */
-    (o.rules && !o.kick ? (Array.isArray(o.rules) ? b4RulesHTML(o.rules[0], o.rules[1]) : b4RulesHTML(o.rules)) : "") + (o.body || "") + '</div></div>';
+    /* a game's screen: How to play at its foot (b4RulesHTML), after the game's own choices. o.rules is its B4_HOW key, or [key, at] */
+    b4RulesFoot(o.body || "", o.rules && !o.kick ? (Array.isArray(o.rules) ? b4RulesHTML(o.rules[0], o.rules[1]) : b4RulesHTML(o.rules)) : "") + '</div></div>';
+}
+/* the How to play row at the foot of a screen's body: last, except a pinned go-on bar (.goon, goOn) that ends the body,
+   which stays the last thing so it still sticks to the bottom of the phone, one tap */
+function b4RulesFoot(body, row){
+  body = body || "";
+  if(!row) return body;
+  const i = body.lastIndexOf('<div class="goon');
+  if(i >= 0){
+    const tail = body.slice(i);
+    if(/<\/div>\s*$/.test(tail) && (tail.match(/<div\b/g) || []).length === (tail.match(/<\/div>/g) || []).length) return body.slice(0, i) + row + tail;
+  }
+  return body + row;
 }
 function b4Wrap(st, o){ st.innerHTML = b4Page(Object.assign({}, o, { body: (o && o.body != null) ? o.body : st.innerHTML })); }
 const b4Q = (title, sub) => '<div class="b4q"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : "") + '</div>';
@@ -17821,12 +17866,14 @@ function b4Table(cols, rows, o){
     rows: rows.map(r => ({ pos: ranked ? r.cells[0] : null, name: r.cells[lead - 1], vals: r.cells.slice(lead), me: !!r.me, cls: r.cls })) });
 }
 
-/* ---------- THE STANDINGS (look/mls round 3; research/mls-style.md §5.7, ref/standings*.webp) ----------
-   One table for every table in BALL, MLS's. No card: full-width rows 64 tall with a hairline between them; the
-   column heads a quiet grey line on the page; the place grey, a 34 px crest, the name bold; the bold figure (the
-   points) white 700, the rest white 400. The figures scroll sideways, the heads with them (one scroller, so the
-   two can't drift), under the place and the crest, which stay; the name stays too on a friends' table, and goes
-   under the crest on a club table, as MLS's codes do. A zone tints its rows and a dashed line cuts it from the
+/* ---------- THE STANDINGS (look/mls round 3; research/mls-style.md §5.7, ref/standings*.webp; look/standings2,
+   research/mls-standings-ref.png) ----------
+   One table for every table in BALL, MLS's. No card: full-width rows 64 tall on MLS's blue-slate with a sheen down
+   each and a hairline between them; the column heads MLS's capitals, a quiet grey line on the page; the place and
+   the figures 18 px in MLS's light blue-grey, a 36 px crest, the name bold (a club table's club by its code, PHI,
+   while STD_CODES is on); the bold figure (the points) white 700. The figures scroll sideways, the heads with them
+   (one scroller, so the two can't drift), under the place and the crest, which stay; the name stays too on a
+   friends' table, and goes under the crest on a club table, as MLS's codes do. A zone tints its rows and a dashed line cuts it from the
    next. Under it, as MLS: the key (marks and swatches), the notes and the link rows (stdKeyHTML, stdNotesHTML,
    stdLinksHTML), and for a page of its own the title row with a dropdown pill and underlined tabs (stdPage).
    spec: {
@@ -17836,9 +17883,11 @@ function b4Table(cols, rows, o){
      head    the name column's head ("Player", "Club")
      pin     "name" (default: the place, crest and name stay) or "crest" (the name scrolls away under the crest)
      nameW   the name column's least width in px (default 118); it takes what's spare when the figures fit
+     codeW   the same when every row is a club's code (default STD_CODE_W, 58)
      rank    false: no place column. crest: false: no crest column
      cols    [{k, h, w, b (the bold one), a (its words for a screen reader: "points")}], the figures in order
-     rows    [{pos, tie, move (up +n, down -n, 0 level, null new), crest, name (HTML), keys (HTML after the name), sub (a line under it),
+     rows    [{pos, tie, move (up +n, down -n, 0 level, null new), crest, name (HTML), code (a club's three letters: shown for
+               the name while STD_CODES is on), keys (HTML after the name), sub (a line under it),
                vals {k: text or HTML}, me, zone, cls, go (an onclick: the row is a button), say (its words)}; {gap: true} is
              a quiet ··· between the top and a row further down]
      zones   {k: {label, c: a --zone-* name (top, top2, eu, ecl, po, down, lead, podium, spoon), s: 1 strong, 2 soft}}
@@ -17848,12 +17897,43 @@ const stdZone = z => z ? ' style="--zc:var(--zone-' + (z.c || "top") + ');--zp:'
 const stdTxt = h => String(h == null ? "" : h).replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
 /* a row's words go into an attribute once: what came in escaped (a name through esc) is unescaped first, so "&" is said once */
 const stdDe = t => String(t).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, "&");
+/* MLS'S CODES (look/standings2, 4 Dec 2026): a club table names its clubs by their three letters, as MLS's PHI and CLT,
+   so more figures fit beside them; the row's words for a screen reader keep the whole name. ONE SWITCH: false, and
+   every club table has its full names back. A club table gives each row its code (the app's own: clubs-identity.json
+   through clTeam, a league file's abbr, a nation's); a people's table (Predictions, Quiz, Together, head to head, Quiz
+   week, the Euregio League) and Your games give none, and keep their names either way */
+let STD_CODES = true;     /* let, not const: _tests/standings-test.js turns it off to see the names come back */
+const STD_CODE_W = 58;   /* the name column when every row is a code: three letters at 18 / 700 */
+/* a table's codes, a row each ("" for a name). A club whose name is its letters goes by them (PSG, whose code is PAR;
+   PSV, AZ); two clubs with one code (Dundee and Dundee Utd are both DUN) take their own initials where they have them
+   (DUT); a club with no code of its own, or one still shared, keeps its name */
+function stdCodes(rows){
+  if(!STD_CODES) return rows.map(() => "");
+  const ok = c => /^[A-Z0-9]{2,4}$/.test(String(c || "")) ? String(c) : "";
+  const alt = r => {
+    const w = stdDe(stdTxt(r.name)).normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9 \-]/g, "").split(/[\s\-]+/).filter(Boolean);
+    if(w.length === 1) return ok(w[0].length <= 4 ? w[0] : "");
+    const ini = w.map(x => x[0]).join("").slice(0, 3);
+    return w.length < 2 ? "" : ok(ini.length === 3 ? ini : ini + w[w.length - 1].slice(1, 4 - ini.length));
+  };
+  const count = a => { const n = {}; a.forEach(c => { if(c) n[c] = (n[c] || 0) + 1; }); return n; };
+  const own = rows.map(r => r && !r.gap && ok(r.code) ? ok(stdTxt(r.name)) || ok(r.code) : ""), n = count(own);
+  const out = own.map((c, i) => c && n[c] > 1 ? alt(rows[i]) || c : c), m = count(out);
+  return out.map(c => c && m[c] === 1 ? c : "");
+}
+/* MLS's heads are capitals (PTS, GP, FORM): the words of a head, not its markup or an entity, go up */
+const stdCap = h => String(h == null ? "" : h).replace(/&[a-z0-9#]+;|<[^>]*>|[^&<]+/gi, x => x[0] === "&" || x[0] === "<" ? x : x.toUpperCase());
+/* MLS's PPG, points a game: one decimal (32 from 14 is 2.3), nothing before a game is played */
+const stdPPG = (pts, p) => +p > 0 ? (Math.round(+pts / +p * 10) / 10).toFixed(1) : "";
 function stdHTML(s){
   s = s || {};
   const cols = s.cols || [], rows = s.rows || [], Z = s.zones || {}, rank = s.rank !== false, crest = s.crest !== false;
   const pin = s.pin === "crest" && (rank || crest) ? "crest" : "name", go = rows.some(r => r.go), label = s.label || "The table", key = s.key || label;
-  const lead = 16 + (rank ? 32 : 0) + (crest ? 44 : 0);
-  const style = '--std-lead:' + lead + 'px;--std-nw:' + (+s.nameW || 118) + 'px;--std-cols:' + (cols.length ? cols.map(c => Math.max(36, +c.w || 48) + "px").join(" ") : "0px");
+  const lead = 16 + (rank ? 32 : 0) + (crest ? 46 : 0);
+  /* every row a code: the name column is the codes' own (s.codeW: wider, for a line under the codes); one by name, and
+     it keeps the table's width for names */
+  const codes = stdCodes(rows), nameW = codes.some(Boolean) && rows.every((r, i) => r.gap || codes[i]) ? +s.codeW || STD_CODE_W : (+s.nameW || 118);
+  const style = '--std-lead:' + lead + 'px;--std-nw:' + nameW + 'px;--std-cols:' + (cols.length ? cols.map(c => Math.max(36, +c.w || 48) + "px").join(" ") : "0px");
   const cell = r => go ? "" : ' role="' + r + '"';
   const zk = r => r && r.zone && Z[r.zone] ? r.zone : "";
   const mv = m => m == null ? "" : m > 0 ? '<i class="std-mv up" role="img" aria-label="up ' + m + '">▲' + m + '</i>' : m < 0 ? '<i class="std-mv dn" role="img" aria-label="down ' + (-m) + '">▼' + (-m) + '</i>'
@@ -17863,13 +17943,16 @@ function stdHTML(s){
     (pin === "crest" ? nm.replace('<span class="std-nm"', '<span class="std-nm"' + cell(role === "rowheader" ? "cell" : role)) : "");
   const hd = '<div class="std-row std-hd"' + (go ? ' aria-hidden="true"' : ' role="row"') + '>' +
     pinned('<span class="std-rk">#</span>', '<span class="std-cr std-hl">' + (s.head || "") + '</span>', '<span class="std-nm"><span class="std-t">' + (crest ? "" : s.head || "") + '</span></span>', "columnheader") +
-    cols.map(c => '<span class="std-v"' + cell("columnheader") + '>' + c.h + '</span>').join("") + '</div>';
+    cols.map(c => '<span class="std-v"' + cell("columnheader") + (go ? "" : ' aria-label="' + esc(c.a || stdTxt(c.h)) + '"') + '>' + stdCap(c.h) + '</span>').join("") + '</div>';
   const body = rows.map((r, i) => {
     if(r.gap) return '<div class="std-row std-gap" aria-hidden="true"><span class="std-pin"><span class="std-rk">···</span></span></div>';
     const z = zk(r), cut = i > 0 && !rows[i - 1].gap && z !== zk(rows[i - 1]);
     const vals = cols.map(c => { const v = r.vals ? r.vals[c.k] : null; return '<span class="std-v' + (c.b ? " b" : "") + '"' + cell("cell") + '>' + (v == null || v === "" ? "–" : v) + '</span>'; }).join("");
     const rk = '<span class="std-rk"><span>' + (r.pos == null || r.pos === "" ? "–" : (r.tie ? '<small>=</small>' : "") + r.pos) + '</span>' + mv(r.move) + '</span>';
-    const nm = '<span class="std-nm"><span class="std-l"><span class="std-t">' + (r.name || "") + '</span>' + (r.keys ? '<span class="std-keys">' + r.keys + '</span>' : "") + '</span>' +
+    /* a code is for the eye: a screen reader reading the table cell by cell hears the club's name (a tappable row says
+       it in its own words anyway) */
+    const nm = '<span class="std-nm"><span class="std-l">' + (codes[i] ? '<span class="std-t code" aria-hidden="true">' + codes[i] + '</span><span class="srsay">' + (r.name || "") + '</span>'
+      : '<span class="std-t">' + (r.name || "") + '</span>') + (r.keys ? '<span class="std-keys">' + r.keys + '</span>' : "") + '</span>' +
       (r.sub ? '<small class="std-sub">' + r.sub + '</small>' : "") + '</span>';
     const say = stdDe(r.say || [stdTxt(r.name), stdTxt(r.sub), r.pos != null && r.pos !== "" && rank ? (r.tie ? "joint " : "") + (isFinite(+r.pos) ? ordinal(+r.pos) : stdTxt(r.pos)) : "",
       r.move > 0 ? "up " + r.move : r.move < 0 ? "down " + (-r.move) : "",
@@ -17917,16 +18000,24 @@ const stdLinksHTML = (links, head) => (links = (links || []).filter(Boolean)).le
 /* a standings page of its own: MLS's title row (28 / 800 on the glow, the dropdown pill on the right), underlined tabs,
    then the body. The back button keeps .b6backbtn, which the phone's back reads (app-shell.md trap 7) */
 const STD_CHEV = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-const stdTabsHTML = t => '<div class="lgseg lgseg2 std-tabs" role="group" aria-label="' + esc(t.label || "Tables") + '">' + t.items.map(x =>
+const stdTabsHTML = t => '<div class="lgseg lgseg2 std-tabs' + (t.cls ? " " + t.cls : "") + '" role="group" aria-label="' + esc(t.label || "Tables") + '">' + t.items.map(x =>
   '<button aria-pressed="' + (t.cur === x[0]) + '" onclick="' + t.fn + '(\'' + x[0] + '\')">' + esc(x[1]) + '</button>').join("") + '</div>';
+/* look/standings2: the title row as MLS's Standings. o.badge: a medal small on the left of the title (the Match Centre's
+   competition). o.pill: a dropdown ({label, go, say}: the chevron, a sheet), or with no go a plain pill that only says
+   (the season, when there is one season to show: o.pill.say is its words). o.acts: small round buttons (Pin); with
+   them the back and the buttons are a row of their own over the title, as an iOS large title, so the title keeps the
+   width it needs */
 function stdPage(o){
   o = o || {};
   b6Paper(true);
   const t = String(o.title || "");
+  const back = o.back ? '<button class="b6backbtn" onclick="' + o.back + '" aria-label="Back">‹</button>' : "";
+  const pill = !o.pill ? "" : o.pill.go ? '<button class="std-pill" onclick="' + o.pill.go + '" aria-haspopup="dialog"' + (o.pill.say ? ' aria-label="' + esc(o.pill.say) + '"' : "") + '><span>' + esc(o.pill.label) + '</span>' + STD_CHEV + '</button>'
+    : '<span class="std-pill plain">' + (o.pill.say ? '<span class="srsay">' + esc(o.pill.say) + '</span><span aria-hidden="true">' : "<span>") + esc(o.pill.label) + '</span></span>';
   return '<div class="b6 step b6m b4page std-page' + (o.cls ? " " + o.cls : "") + '"><div class="b6band"></div><div class="b6body">' +
-    '<div class="std-head' + (o.back ? " back" : "") + '">' + (o.back ? '<button class="b6backbtn" onclick="' + o.back + '" aria-label="Back">‹</button>' : "") +
-    '<h1 class="std-h1' + (t.length > 22 ? " longer" : t.length > 13 ? " long" : "") + '">' + esc(t) + '</h1>' +
-    (o.pill ? '<button class="std-pill" onclick="' + o.pill.go + '" aria-haspopup="dialog"' + (o.pill.say ? ' aria-label="' + esc(o.pill.say) + '"' : "") + '><span>' + esc(o.pill.label) + '</span>' + STD_CHEV + '</button>' : "") + '</div>' +
+    (o.acts ? '<div class="std-bar">' + back + '<span class="std-acts">' + o.acts + '</span></div>' : "") +
+    '<div class="std-head' + (o.back && !o.acts ? " back" : "") + (o.badge ? " badged" : "") + '">' + (o.acts ? "" : back) + (o.badge ? '<span class="std-badge">' + o.badge + '</span>' : "") +
+    '<h1 class="std-h1' + (t.length > 22 ? " longer" : t.length > 13 ? " long" : "") + '">' + esc(t) + '</h1>' + pill + '</div>' +
     (o.tabs ? stdTabsHTML(o.tabs) : "") + (o.body || "") + '</div></div>';
 }
 /* THE MATCH HEADER (was the TV scoreboard), in the band: one side for a solo game, two for a match.
@@ -20078,7 +20169,7 @@ function dsRender(st){
   if(S.phase === "ds_choose"){
     const stake = dsStakes(sh);
     const shots = DS_SHOT_ORDER.filter(s => s !== "panenka" || (!sh.panenkaUsed && kick < 5));
-    st.innerHTML = b4RulesHTML("daily", { closed: true, at: "k" + kick }) + head + dsBoardHTML(sh) + last +
+    st.innerHTML = head + dsBoardHTML(sh) + last +
       (stake === "win" ? '<div class="dsbanner win">Score to win it</div>' : stake === "alive" ? '<div class="dsbanner alive">Score to stay alive</div>' : "") +
       '<div class="dsq">How do you take it?</div>' +
       '<div class="dsshots">' + shots.map(s => {
@@ -20087,7 +20178,9 @@ function dsRender(st){
           '<b>' + T.label + '</b><span class="st" aria-label="' + T.stars + ' star' + (T.stars === 1 ? "" : "s") + '">' + dsStar(T.stars) + '</span>' +
           '<small>' + esc(TIERS[tier].label) + ' question</small><em class="dskeep">' + esc(T.keeper) + '</em></button>';
       }).join("") + '</div>' +
-      '<button class="bigbtn ghost" onclick="toMenu()">Leave it for now</button>';
+      '<button class="bigbtn ghost" onclick="toMenu()">Leave it for now</button>' +
+      /* How to play at the foot, shut: the twelve seconds only start once a shot is picked */
+      b4RulesHTML("daily", "k" + kick);
     return;
   }
   if(S.phase === "ds_q"){
@@ -32017,7 +32110,7 @@ function renderLeague(st){
     body = stdHTML({ label: L.name + (tab === "week" ? ", this week" : ", all time"), key: "lg:" + L.id + ":" + tab, head: club ? "Club" : "Player", nameW: 150,
       cols: [{ k: "pts", h: "Pts", b: true, w: 52, a: "points" }, { k: "p", h: "P", w: 44, a: "played" }, { k: "gd", h: "GD", w: 52, a: "goal difference" }].concat(club ? [] : [{ k: "form", h: "Form", w: 86, a: "" }]),
       zones: Z, rows: rows.map((r, i) => ({ pos: r.pos, tie: tied[r.pos] > 1, me: !!r.me, zone: zone(r),
-        crest: club ? (r.club ? clubCrestSVG(r.club, 34, { mini: true }) : pennantMini(r.pennant, 26)) : pennantMini(r.pennant, 26),
+        crest: club ? (r.club ? clubCrestSVG(r.club, 36, { mini: true }) : pennantMini(r.pennant, 28)) : pennantMini(r.pennant, 28),
         name: esc(club ? r.display_name || r.username || "?" : r.username || "?"),
         sub: esc(club ? "@" + (r.username || "?") : r.rating ? divisionOf(r.rating).label : "Trialist"),
         go: club ? "leagueClubSheet(" + i + ")" : null,
@@ -34049,7 +34142,7 @@ function renderMain(){
 
     if(S.phase==="c_play"){
       const locked=S.career.locked.map(i=>S.players[i].name);
-      st.innerHTML = `${S.mode === "career" && !S.party ? b4RulesHTML("career", { closed: true, at: "c" + S.round }) : ""}
+      st.innerHTML = `
         <div class="kick">${ico(mgr?'clipboard':'route')}${mgr?"Manager Path":"Career Path"} · Round ${S.round}</div>
         ${head}
         ${route}
@@ -34071,7 +34164,8 @@ function renderMain(){
           ? `<button class="cpnext" onclick="cNext()">Next stop<kbd>Space</kbd></button>`
           : `<div class="hint" style="text-align:center">Full career on the table. Last chance…</div>`}
         <button class="cpquiet" onclick="cGiveUp()">Nobody knows, reveal it</button>
-        <div class="foot"><button class="cpquiet" onclick="askEnd()">Leave the match</button></div>`}`;
+        <div class="foot"><button class="cpquiet" onclick="askEnd()">Leave the match</button></div>`}
+        ${S.mode === "career" && !S.party ? b4RulesHTML("career", "c" + S.round) : ""}`;
       b6GameWrap(st, mgr ? "Manager Path" : "Career Path"); return;
     }
     if(S.phase==="c_who"){
@@ -35278,7 +35372,7 @@ function renderCup(st){
     /* THE GROUP PAGE (one-look): you and them with a VS, their form on a cream
        card, one gold Play, the table, abandon quiet. No Back button: the
        band's ‹ is the way back, and two of them was one too many (looks audit) */
-    st.innerHTML = b4RulesHTML("cup", "run") +
+    st.innerHTML =
       '<div class="cupvs"><div class="cupvsside" style="--kc:' + cupKit(c.nation) + '">' + (cupFlag(c.nation) ? '<img src="' + cupFlag(c.nation) + '" alt="">' : '') + '<b>' + esc(c.nation) + '</b><i>You</i></div>' +
         '<span class="cupvsx">VS</span>' +
         '<div class="cupvsside" style="--kc:' + cupKit(them) + '">' + (cupFlag(them) ? '<img src="' + cupFlag(them) + '" alt="">' : '') + '<b>' + esc(them) + '</b><i>' +
@@ -35287,7 +35381,8 @@ function renderCup(st){
       '<button class="b4btn gold" onclick="cupPlay()">Play ' + esc(them) + '</button>' +
       (c.round === "group" ? cupTableHTML(c) : cupChartHTML(c)) +
       cupResultsHTML(c) +
-      '<button class="b4btn quiet" onclick="askCupQuit()">Abandon the run</button>';
+      '<button class="b4btn quiet" onclick="askCupQuit()">Abandon the run</button>' +
+      b4RulesHTML("cup", "run");
     return;
   }
   st.innerHTML =
@@ -35322,7 +35417,7 @@ function cupPickScreen(st){
     JSON.stringify(side).replace(/"/g, "&quot;") + ')"' + (side === pick ? ' aria-pressed="true"' : "") + '>' +
     (cupFlag(side) ? '<img src="' + cupFlag(side) + '" alt="">' : '<span class="sw" style="background:' + cupKit(side) + '"></span>') +
     '<span>' + esc(side) + '</span>' + (side === pick ? '<i aria-hidden="true">✓</i>' : "") + '</button>';
-  st.innerHTML = b4RulesHTML("cup", "pick") +
+  st.innerHTML =
     '<div class="b4q"><b>Pick your country</b><small>Seven matches, saved as you go. The real groups, the real draw.</small></div>' +
     (cupYearsLive().length > 1
       ? '<div class="b6seg cupyears">' + cupYearsLive().map(y =>
@@ -35337,7 +35432,8 @@ function cupPickScreen(st){
         '<button class="b4btn gold" onclick="cupStart(' + JSON.stringify(pick).replace(/"/g, "&quot;") + ')">Play ' + esc(pick) + ' ›</button>'
       : "") +
     "ABCDEFGH".split("").filter(x => C.groups[x]).map(x =>
-      '<div class="b6hdr">Group ' + x + '</div><div class="cupgrid">' + C.groups[x].sides.map(card).join("") + '</div>').join("");
+      '<div class="b6hdr">Group ' + x + '</div><div class="cupgrid">' + C.groups[x].sides.map(card).join("") + '</div>').join("") +
+    b4RulesHTML("cup", "pick");
 }
 /* three words for how hard a side is, which is the same judgement as the level
    the computer plays them at */
@@ -35364,8 +35460,9 @@ function cupTableHTML(c){
   const rows = cupTable(c);
   return '<div class="b6hdr">Group ' + c.group + '</div>' + stdHTML({ label: "Group " + c.group, key: "cup", cls: "cup-std", head: "Team", nameW: 132,
     zones: { thru: { label: "Through to the knockouts", c: "top", s: 1 } },
-    cols: [{ k: "pts", h: "Pts", b: true, w: 50, a: "points" }, { k: "p", h: "P", w: 44 }, { k: "w", h: "W", w: 44 }, { k: "d", h: "D", w: 44 }, { k: "l", h: "L", w: 44 }, { k: "gd", h: "GD", w: 52 }],
-    rows: rows.map((r, i) => ({ pos: i + 1, crest: cupFlag(r.side) ? '<img class="cup-stdflag" src="' + cupFlag(r.side) + '" alt="">' : "", name: esc(r.side), me: r.side === c.nation, zone: i < 2 ? "thru" : "",
+    cols: [{ k: "pts", h: "Pts", b: true, w: 50, a: "points" }, { k: "p", h: "P", w: 44, a: "played" }, { k: "w", h: "W", w: 44, a: "won" }, { k: "d", h: "D", w: 44, a: "drawn" },
+      { k: "l", h: "L", w: 44, a: "lost" }, { k: "gd", h: "GD", w: 52, a: "goal difference" }],
+    rows: rows.map((r, i) => ({ pos: i + 1, crest: cupFlag(r.side) ? '<img class="cup-stdflag" src="' + cupFlag(r.side) + '" alt="">' : "", name: esc(r.side), code: (cupBook()[r.side] || {}).abbr || "", me: r.side === c.nation, zone: i < 2 ? "thru" : "",
       vals: { pts: r.pts, p: r.p, w: r.w, d: r.d, l: r.l, gd: (r.gf - r.ga > 0 ? "+" : r.gf - r.ga < 0 ? "−" : "") + Math.abs(r.gf - r.ga) } })) });
 }
 
@@ -37943,7 +38040,7 @@ function gtpRender(st){
   const misses = s.guesses.length;
   const rows = s.guesses.map(i => gtpCompare(P[i], P[secret]));
   const clues = gtpClue(P[secret], misses);
-  st.innerHTML = b4Page({ title: "Guess the player", ctx: "Daily · guess " + (misses + 1) + " of " + GTP_MAX, back: "gtpLeave()", leave: "gtpLeave()", cls: "gtppage", rules: ["gtp", { closed: true, at: "play" }],
+  st.innerHTML = b4Page({ title: "Guess the player", ctx: "Daily · guess " + (misses + 1) + " of " + GTP_MAX, back: "gtpLeave()", leave: "gtpLeave()", cls: "gtppage", rules: ["gtp", "play"],
     body: b4Q("Who is he?", "Green is a match. Gold is close: same continent, within three years, a club in common. The arrow points to his year.") + gtpTable(s, secret) +
       clues.map(c => '<div class="gtpnote"><b>Clue</b><span>' + esc(c) + '</span></div>').join("") +
       '<span class="gtpcap">Your scarf so far · it is what you share</span>' + gtpScarfHTML(rows) +
@@ -38542,9 +38639,7 @@ function listsStart(id, o){
     else LISTS_VIEW = { screen: "play", rules: !!o.rules };
     render(); try{ window.scrollTo({ top: 0 }); }catch(e){}
     if(!o.review && LSG.timed){ if(LISTS_TIMER) clearInterval(LISTS_TIMER); LISTS_TIMER = setInterval(listsClockTick, 250); }
-    /* the name box takes the focus, which scrolls to it, except while How to play is open on the board (today's Top 10, the
-       first time): then the page stays at the top so the rules can be read, and the box is a tap away */
-    setTimeout(() => { if(document.querySelector('#stage .b4rules.open')) return; const i = document.getElementById("lq"); if(i) i.focus(); }, 80);
+    setTimeout(() => { const i = document.getElementById("lq"); if(i) i.focus(); }, 80);
   }).catch(() => toast("That list didn't load. Check the connection and try again.", true));
 }
 function listsClockTick(){
@@ -38834,8 +38929,9 @@ function careerPartySheet(){
   try{ localStorage.setItem(ANSWER_KEY, "say"); }catch(e){}
   sheet('<h2>Who\'s playing?</h2>' +
     '<div class="partysheet">' + partyHTML() + '</div>' +
-    '<button class="bigbtn" onclick="closeSheet();b4Explain(\'career\', ()=>b4Go(\'career\',\'board\'))">Kick off</button>');
-  b4RulesInSheet("career", "party");
+    '<button class="bigbtn" onclick="closeSheet();b4Explain(\'career\', ()=>b4Go(\'career\',\'board\'))">Kick off</button>' +
+    /* How to play at the sheet's foot, under Kick off */
+    b4RulesHTML("career", "party"));
 }
 /* the party joins a match against the computer when Say it is chosen */
 function partyAttach(){
@@ -38983,7 +39079,7 @@ function simpleStepHTML(){
   const tile = q => { const Q = QUIZZES[q]; if(!Q) return ""; const ready = !!DECKS[mc ? q + "-mc" : q] || (q === "classic" && (mc ? DECKS["classic-mc"] : typeof BANK !== "undefined"));
     return '<button class="smq' + (p.quiz === q ? " on" : "") + '" style="--qa:' + (Q.ac || "#e9b84c") + '" aria-pressed="' + (p.quiz === q) + '" onclick="simpleSet(\'quiz\',\'' + q + '\')"' + (ready || Q.lazy ? "" : " disabled") + '>' +
       simpleIcon(q) + '<span>' + esc(q === "classic" ? "All football" : q === "women" ? "All women's football" : Q.view === "era" ? Q.years : Q.label) + '</span></button>'; };
-  return b6StepHead(0, 0, "Simple Ball") + b4RulesHTML("simple") +
+  return b6StepHead(0, 0, "Simple Ball") +
     '<div class="b6q">Questions, nothing else</div><div class="b6qs">Take turns: pick a level, answer, score its points. First to the target wins.</div>' +
     SIMPLE_GROUPS.map(([g, qs]) => '<div class="b6hdr">' + g + '</div>' + (qs ? '<div class="smqs">' + qs.map(tile).join("") + '</div>' : simpleFoldsHTML(p.quiz, tile))).join("") +
     '<div class="b6hdr">Who\'s playing</div><div class="b6seg b6ans smn" role="group" aria-label="How many players">' +
@@ -38995,7 +39091,7 @@ function simpleStepHTML(){
       '<button aria-pressed="' + mc + '" onclick="setAnswerPref(\'mc\')">Multiple choice</button><button aria-pressed="' + !mc + '" onclick="setAnswerPref(\'say\')">Say it</button></div>' +
     '<div class="b6hdr">Play to</div><div class="b6seg b6ans" role="group" aria-label="Target">' +
       [50, 100, 200].map(t => '<button aria-pressed="' + (p.target === t) + '" onclick="simpleSet(\'target\',' + t + ')">' + t + ' points</button>').join("") + '</div>' +
-    '<button class="b6cta" onclick="simpleStart()">Kick off ' + ico("play") + '</button>';
+    '<button class="b6cta" onclick="simpleStart()">Kick off ' + ico("play") + '</button>' + b4RulesHTML("simple");
 }
 function simpleStart(){
   const p = simplePrefs();
@@ -41472,9 +41568,9 @@ const hiloMissing = s => !!s && (s.mode === "wcaps" ? !CAPSW : s.mode === "apps"
 function hiloDeal(){ if(S.mode === "apps") S.hiloClub = HILO_CLUB.slug; S.cap = null; newCaps(); }
 function hiloCount(n){ audio(); const p = hiloKeepNames(); p.n = n; hiloSave(p); render(); }
 function hiloStepHTML(){
-  if(HILO_MODE === "apps" && !HILO_CLUB) return typeof hcPickerHTML === "function" ? hcPickerHTML() : b6StepHead(0, 0, "League games") + b4RulesHTML("hilo", "club") + '<div class="b6q">Which club?</div><div class="b6qs">Getting the clubs…</div>';
+  if(HILO_MODE === "apps" && !HILO_CLUB) return typeof hcPickerHTML === "function" ? hcPickerHTML() : b6StepHead(0, 0, "League games") + '<div class="b6q">Which club?</div><div class="b6qs">Getting the clubs…</div>' + b4RulesHTML("hilo", "club");
   const p = hiloPrefs(), st = STATS[HILO_MODE];
-  return b6StepHead(0, 0, st.label) + b4RulesHTML("hilo", "who") +
+  return b6StepHead(0, 0, st.label) +
     '<div class="b6q">Who\'s playing?</div><div class="b6qs">' + st.who +
       ' Take turns: keep going while you\'re right, a wrong one passes the phone.</div>' +
     '<div class="b6seg b6ans smn" role="group" aria-label="How many players">' +
@@ -41486,7 +41582,7 @@ function hiloStepHTML(){
     (p.n > 1 ? '<div class="b6hdr">Play to · points</div><div class="b6seg b6ans" role="group" aria-label="Play to">' +
       HILO_LIMITS.map(t => '<button aria-pressed="' + (p.t === t) + '" onclick="hiloLimit(' + t + ')">' + (t ? t : "No limit") + '</button>').join("") + '</div>' +
       '<div class="b6qs">A right answer is a point, five in a row ten more. First to the limit wins.</div>' : "") +
-    '<button class="b6cta" onclick="hiloStart()">Kick off ' + ico("play") + '</button>';
+    '<button class="b6cta" onclick="hiloStart()">Kick off ' + ico("play") + '</button>' + b4RulesHTML("hilo", "who");
 }
 function hiloStart(){
   const p = hiloKeepNames();
@@ -41765,11 +41861,11 @@ function b6Steps(){
     b6Opt(false, B6_ART.cards || "", "Simple Ball", '<small>Just questions and answers. One to six players, any quiz.</small>', "b4Pick('simple')", '<span class="go">›</span>') + '</div>';
   if(b4Step === "simple") return simpleStepHTML();
   if(b4Step === "hilo") return hiloStepHTML();
-  if(b4Step === "opp") return b6StepHead(1, steps, "Matchday") + b4RulesHTML("pitch", "opp") +
+  if(b4Step === "opp") return b6StepHead(1, steps, "Matchday") +
     '<div class="b6q">Who are you playing?</div><div class="b6qs">You take turns with the ball.</div><div class="b6opts">' +
     b6Opt(!b4Mate, B6_ART.cpu, "vs the computer", '<small>Play on your own against BALL\'s computer side.</small>', "b4Mate=false;render()") +
     b6Opt(b4Mate, B6_ART.friend, "vs a friend", '<small>Two players, one phone. Pass it back and forth.</small>', "b4Mate=true;render()") +
-    '</div>' + (b4Mate ? tgCtlHTML("mate") + p2CardHTML() : "") + answerSegHTML(!b4Mate) + '<button class="b6cta" onclick="b6Next()">Next ›</button>';
+    '</div>' + (b4Mate ? tgCtlHTML("mate") + p2CardHTML() : "") + answerSegHTML(!b4Mate) + '<button class="b6cta" onclick="b6Next()">Next ›</button>' + b4RulesHTML("pitch", "opp");
   if(b4Step === "lvl") return b6StepHead(2, steps, "Matchday") +
     '<div class="b6q">How good is the computer?</div><div class="b6qs">You can change it before every match.</div><div class="b6opts">' +
     LV.map((k, i) => b6Opt(setupAiLevel === k, b6Bars(i + 1), LVN[i] || esc(AI_LEVELS[k].label),
@@ -43252,9 +43348,9 @@ try{
    The front page explains nothing. The first tap on a game used to show one
    card saying what it is; since 3 Dec 2026 (Martijn: "it'd be better if that's
    on the next screen") the tap goes straight in, and the screen the game opens
-   on carries a How to play row under its title (b4RulesHTML, below). One text
-   per game, here: the row and the ≡ menu's How to play (b4HowTo) both read it.
-   _plans/rules-inline.md, game by game. */
+   on carries a How to play row at its foot, shut until it is tapped (4 Dec;
+   b4RulesHTML, below). One text per game, here: the row and the ≡ menu's How to
+   play (b4HowTo) both read it. _plans/rules-inline.md, game by game. */
 const B4_HOW = {
   pitch: ["Matchday", "You and the other side take turns with the ball. Tap a teammate to pass to him and answer a question to get it there. A short pass is an easy question, a long ball into the front line is a hard one. Get it wrong and they win the ball. From the front three you can shoot, and their keeper gets one question to stop it. First to three goals, or ninety minutes, then penalties."],
   simple: ["Simple Ball", "Just questions and answers, no pitch. One to six of you on one phone take turns: pick a level, answer, and score what that level pays. The harder the level, the more it's worth. Pick any quiz, answer from four or say it out loud, and the first to the target wins."],
@@ -43282,6 +43378,9 @@ const B4_HOW = {
   yr: ["Timeline", "A card comes up without its year. Put it in your row where it belongs: before, between or after the years you already have. Right, and it's yours; first to the target wins. Call the exact year too and get it right for a token, and spend tokens to skip a card, steal one from someone else's row or buy one outright. Play the computer, friends on one phone, or solo with three lives."],
   mdquiz: ["Matchday Quiz", "Six multiple-choice questions on the clubs in this round's matches: one easy, three normal, two hard. Everyone in the round gets the same six, so you can compare with your mates. One go a round, and an answer can't be taken back. It's a warm-up: it never counts in a league table."],
 };
+/* ball4-seen: which games' cards (until 3 Dec 2026) or rows (3 to 4 Dec) a player has met. Nothing writes it now; it stays
+   in players' saves (sync.js, the sign-out list), and the first match still reads its pitch: a player who met Matchday's
+   rules then never gets the guided first match (firstMatchDue) */
 const SEEN_KEY = "ball4-seen";
 function b4Seen(){ try{ return JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; }catch(e){ return {}; } }
 /* every caller's way into a game: straight in, no card first. A fresh visit for that game's row */
@@ -43293,44 +43392,28 @@ function b4Explain(k, go){
 }
 /* the old card's "Let's play" (until 3 Dec 2026). Nothing waits for it now; the shooters in _tools still call it after an open */
 function b4Understood(){}
-/* THE HOW TO PLAY ROW (_plans/rules-inline.md). An MLS link row under the first screen's title, a real button that
-   opens the game's B4_HOW text in place and closes it again. OPEN THE FIRST TIME you open that game (ball4-seen, which
-   follows the account), collapsed every time after; opening it by hand later changes nothing stored. o.closed: a game
-   that goes straight into play has it at the top of its first play screen, always collapsed, so the play never moves.
-   B4_RULES is this visit's state, per game, {open, at}. A visit starts on a tab's front screen (renderMain clears them
-   all) or at b4Explain (that game's). at is the screen the row first showed on this visit, so a game whose first screen
-   leads to another never shows it twice, and a play screen only has it on the first question. */
+/* THE HOW TO PLAY ROW (_plans/rules-inline.md). An MLS link row at the foot of the game's screen, after its own choices
+   (Martijn, 4 Dec 2026: "at the bottom of the page, and have it collapsed, and only when you click on it it opens up").
+   A real button that opens the game's B4_HOW text in place and closes it again. Always shut when a screen first draws it;
+   a tap opens it for that visit (a redraw keeps it) and nothing is stored. b4Page puts it at the foot of the body, before
+   a pinned go-on bar; a screen that draws itself puts it last. B4_RULES is this visit's state, per game, {open, at}.
+   A visit starts on a tab's front screen (renderMain clears them all) or at b4Explain (that game's). at is the screen
+   the row first showed on this visit, so a game whose first screen leads to another never shows it twice, and a play
+   screen only has it on the first question. */
 const B4_RULES = {};
-/* the games that had no row before it existed: somebody who has played one already isn't meeting it for the first time */
-const B4_KNOWN = {
-  tt: () => ttPrefs().played > 0, gw: () => gwPrefs().played > 0, dd: () => ddPrefs().played > 0, lb: () => lbPrefs().played > 0, yr: () => yrPrefs().played > 0,
-  cup: () => !!(cupRun() || (mine().cups || []).length), simple: () => localStorage.getItem(SIMPLE_KEY) != null,
-  ezquiz: () => (ezStore().runs | 0) > 0, mdquiz: () => !!localStorage.getItem("ball4-pl-quiz"),
-  top10: () => Object.keys(listsState().best).some(id => (listsEntry(id) || {}).kind === "top10") };
 function b4RulesFresh(k){ for(const x of Object.keys(B4_RULES)) if(!k || x === k) delete B4_RULES[x]; }
 const B4_RULES_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>';
-function b4RulesHTML(k, o){
-  o = typeof o === "string" ? { at: o } : (o || {});
+function b4RulesHTML(k, at){
   const H = B4_HOW[k];
   if(!H) return "";
-  let r = B4_RULES[k];
-  if(!r){
-    const s = b4Seen();
-    let known = !!s[k];
-    if(!known && B4_KNOWN[k]) try{ known = !!B4_KNOWN[k](); }catch(e){}
-    r = B4_RULES[k] = { open: !o.closed && !known, at: o.at || "" };
-    if(!s[k]){ s[k] = true; try{ localStorage.setItem(SEEN_KEY, JSON.stringify(s)); }catch(e){} }
-  }
-  if(o.at && r.at && o.at !== r.at) return "";
+  at = at || "";
+  const r = B4_RULES[k] || (B4_RULES[k] = { open: false, at });
+  if(at && r.at && at !== r.at) return "";
   const id = "b4r-" + k;
-  return '<div class="b4rules' + (r.open ? " open" : "") + (o.closed ? " slim" : "") + '" data-rules="' + k + '">' +
+  return '<div class="b4rules' + (r.open ? " open" : "") + '" data-rules="' + k + '">' +
     '<button type="button" class="b4rtg" aria-expanded="' + r.open + '" aria-controls="' + id + '" onclick="b4RulesToggle(\'' + k + '\',this)">' +
     '<span class="b4ric" aria-hidden="true">' + B4_RULES_IC + '</span><span class="b4rtx">How to play</span><i aria-hidden="true">›</i></button>' +
     '<div class="b4rbody" id="' + id + '"><div><p>' + H[1] + '</p></div></div></div>';
-}
-/* a sheet that is a game's first screen (Career Path with friends): the row under the sheet's title, once it is drawn */
-function b4RulesInSheet(k, at){
-  try{ const h = document.querySelector("#overlay .sheet h2"); if(h && h.insertAdjacentHTML) h.insertAdjacentHTML("afterend", b4RulesHTML(k, at)); }catch(e){}
 }
 /* in place, so the height can move (html.mo-on); the next draw of the screen keeps what was chosen */
 function b4RulesToggle(k, btn){
@@ -43342,6 +43425,11 @@ function b4RulesToggle(k, btn){
     btn.setAttribute("aria-expanded", String(open));
     const box = btn.closest(".b4rules");
     if(box) box.classList.toggle("open", open);
+    /* at the foot of a page the text opens below the fold: bring it up once it has opened (block nearest, so a row
+       already in view stays put) */
+    let mo = false;
+    try{ mo = document.documentElement.classList.contains("mo-on"); }catch(e){}
+    if(open && box && box.scrollIntoView) setTimeout(() => { try{ box.scrollIntoView({ block: "nearest", behavior: mo ? "smooth" : "auto" }); }catch(e){} }, mo ? 280 : 0);
   }catch(e){ render(); }
 }
 function b4HowTo(){

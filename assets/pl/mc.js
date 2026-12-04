@@ -805,10 +805,10 @@ function mcHomeAwayHTML(C, m, fk){
   if(!M || !T.length) return "";
   const rec = s => s.w + "-" + s.d + "-" + s.l;
   return stdHTML({ label: C.name + ", home and away", key: "mcha:" + C.id, cls: "mc-ha-std", head: "Club", pin: "crest", nameW: 124,
-    cols: [{ k: "hr", h: "Home", w: 72 }, { k: "hp", h: "Pts", b: true, w: 48 }, { k: "ar", h: "Away", w: 72 }, { k: "ap", h: "Pts", b: true, w: 48 }],
+    cols: [{ k: "hr", h: "Home", w: 72, a: "at home" }, { k: "hp", h: "Pts", b: true, w: 50, a: "points at home" }, { k: "ar", h: "Away", w: 72, a: "away" }, { k: "ap", h: "Pts", b: true, w: 50, a: "points away" }],
     rows: T.map(t => {
       const s = M.line(m.rows, t.key), nm = clTeam(t).name;
-      return { pos: t.pos, crest: clPatch(t, 34), name: clE(nm), me: t.key === fk, cls: t.key === fk ? "fol" : "", go: "clClubGo('" + C.id + "','" + clE(t.key) + "')",
+      return { pos: t.pos, crest: clPatch(t, 36), name: clE(nm), code: typeof clTeamCode === "function" ? clTeamCode(t) : "", me: t.key === fk, cls: t.key === fk ? "fol" : "", go: "clClubGo('" + C.id + "','" + clE(t.key) + "')",
         say: clE(nm) + ': at home ' + s.home.w + ' won, ' + s.home.d + ' drawn, ' + s.home.l + ' lost, ' + clPts(s.home.pts) + '; away ' + s.away.w + ' won, ' + s.away.d + ' drawn, ' + s.away.l + ' lost, ' + clPts(s.away.pts),
         vals: { hr: rec(s.home), hp: s.home.pts, ar: rec(s.away), ap: s.away.pts } };
     }) });

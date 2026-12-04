@@ -146,7 +146,9 @@ function fanLandsHTML(){
    goes past). The leader in MLS's slate. A row takes the Club Expert test */
 function fanRowHTML(r, mine, scope){
   const name = expLook(r.slug).name, medals = r.medals ? fanPlural(r.medals, "medal") : "", each = scope === "all" && r.fans >= FAN_MIN_FANS ? (r.all / r.fans).toFixed(1) + " a fan" : "";
-  return { pos: r.n ? r.place : null, tie: !!(r.n && r.joint), crest: expPatch(r.slug, 34), name: esc(name), sub: [medals, each].filter(Boolean).join(" · "), me: !!mine,
+  /* look/standings2: the club's three letters (stdHTML's codes): its identity's own, else its name */
+  const code = ((typeof clubOf === "function" && clubOf(r.slug)) || (typeof EXP_LOOKS !== "undefined" && EXP_LOOKS[r.slug]) || {}).code || "";
+  return { pos: r.n ? r.place : null, tie: !!(r.n && r.joint), crest: expPatch(r.slug, 36), name: esc(name), code, sub: [medals, each].filter(Boolean).join(" · "), me: !!mine,
     zone: r.n && r.place === 1 ? "lead" : "", cls: "fan-row", go: "fanTest('" + r.slug + "')",
     say: name + ", " + (r.n ? "place " + r.place + ", " + fanPlural(r.n, "pass", "passes") : "no passes yet") + ", " + fanPlural(r.fans, "fan") + (medals ? ", " + medals : "") + (each ? ", " + each : "") + ". Take the test",
     vals: { n: r.n, fans: r.fans } };

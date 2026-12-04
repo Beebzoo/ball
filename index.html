@@ -13171,8 +13171,10 @@ const PICTURE_MODES = {
 };
 const MODE_ROW = id => QUIZZES[id] || PICTURE_MODES[id] || null;
 /* BALL'S OWN COMPETITION BADGES (_brand/competitions, _plans/competition-badges): a struck medal per European cup,
-   World Cup, Euro and league, drawn once by build.js and shipped as WebP in assets/badges. A league's quiz key is its
-   badge id and a World Cup or Euro goes by its pool; the three cups have names of their own. */
+   World Cup and Euro, drawn once by build.js, and for every league its country's flag as an enamel pin in the logo's
+   gold, a "2" on a second tier (_brand/league-pins; Martijn, 4 Dec 2026: "the pin looks the classiest"), all shipped
+   as WebP in assets/badges. A league's quiz key is its badge id and a World Cup or Euro goes by its pool; the three
+   cups have names of their own. */
 const COMP_BADGE_CUP = { ucl: "champions", uel: "europa", uecl: "conference" };
 /* the international cups, for when their decks exist under these keys */
 const COMP_BADGE_INTL = new Set(["unl", "cnl", "copa", "afcon", "asiancup", "goldcup", "ofc", "asean"]);
@@ -13507,7 +13509,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 4 Dec 2026 · standings like MLS";
+const BUILD = "BALL 4 · 4 Dec 2026 · League pins";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five

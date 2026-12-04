@@ -23,7 +23,7 @@ const HC_PATTERN = { stripes: "stripes", hoops: "hoops", sash: "sash", band: "ba
 function hcKit(slug){
   const L = hcLook(slug), pattern = HC_PATTERN[L.p] || null, body = dressHex(L.c1) || "#123d24", trim = dressHex(L.c2) || "#f8f1dd";
   const far = Math.abs(dressLum(body) - dressLum(trim)) > 70;
-  return { kit: body, abbr: L.code, dress: { trim, trim2: trim, ink: !pattern && far ? trim : kitInk(body), pattern } };
+  return { kit: body, abbr: L.code, club: slug, dress: { trim, trim2: trim, ink: !pattern && far ? trim : kitInk(body), pattern } };
 }
 /* one club, in memory and the game's: every row a locker in that club's shirt */
 function hcTake(slug, rows){

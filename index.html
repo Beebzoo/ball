@@ -13509,7 +13509,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 4 Dec 2026 · 3D shirts";
+const BUILD = "BALL 4 · 4 Dec 2026 · city and club letters";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five
@@ -14043,7 +14043,7 @@ function crestShirtSVG(cl, px, o){
   o = o || {}; px = +px || 96;
   const a = dressHex(cl.c1) || "#5a6470", b = dressHex(cl.c2) || (dressLum(a) > 200 ? "#151515" : "#ffffff");
   const pat = cl.p && cl.p !== "plain" ? cl.p : null, L = dressLum(a);
-  const shirt = kitShirtSVG({ body: a, p2: b, trim: b, pattern: pat }, { front: true, mini: px < 240, shadow: false, sync: true });
+  const shirt = kitShirtSVG({ body: a, p2: b, trim: b, pattern: pat }, { front: true, mini: px < 240, shadow: false, sync: true, mono: cl.code || "" });
   const edgeW = Math.max(3, Math.min(12, 700 / px)).toFixed(1);
   /* the 3D shirt is lit and carries its own edge of light: no drawn rim on it */
   const edge = shirt.indexOf("s3img") > 0 ? "" : L < 48 ? "rgba(255,255,255,.3)" : L > 214 ? "rgba(0,0,0,.2)" : "";
@@ -14069,7 +14069,8 @@ function artPatchSVG(cl, w, cls){
      o  {back (default) or front, name, number, size (px; none when CSS sizes it), cls, mini (no mesh, folds or
          shadow: lists and trays), shadow, hanger, flag (an image url, back of the neck), crest (svg markup for the
          chest, front), label, hero, flat (always this drawing, never THE SHIRT IN 3D), sync (the 3D shirt's own
-         picture now, not the list size's first)}
+         picture now, not the list size's first), mono (a real club's letters, stitched on the chest: 3D, front) and
+         city (its home city above the name: 3D, back), THE CLUB'S OWN DETAILS below}
    hero (round 4, the shirt rail): a shirt that fills the screen gets what a list size can't show. The inside of the
    collar at the back of the neck, side panels a shade down with their seams, the stitching of the hem and the sleeves,
    a rib in the cuffs and a finer mesh. Nothing else changes, so every caller without it draws as before.
@@ -14264,8 +14265,35 @@ function s3Ctx(name, w, h){
   if(c.width !== w || c.height !== h){ c.width = w; c.height = h; }
   return c.getContext("2d", { willReadFrequently: true });
 }
-/* the lit picture of one kit on one map, as a JPEG data URL */
-function s3Paint(m, k, f, nm, num){
+/* THE CLUB'S OWN DETAILS (Martijn, 4 Dec 2026, from four logo-free options on the 3D cloth: "lets do the cities
+   above the name and the stitched monogram"). No crest, ever: a real one is the club's trademark. On the chest, where
+   a crest would sit, the club's letters in a stitched roundel (the wearer's left, a club colour that reads on the
+   cloth under it); on the back, the club's home city in small spaced caps under the collar, styled as the name below
+   it. The cloth's flat shirt is seen from the front reversed, so the front's letters are drawn mirrored. */
+function s3Mono(ctx, code, cands){
+  /* the colour: the first of the club's that reads on (nearly) all of the cloth under the roundel, a hoop's edge
+     included, else whichever reads on most of it */
+  const T = ctx.getTransform().a, u = 64, v = 58;
+  const bgs = [[0, 0]].concat(Array.from({ length: 8 }, (_, i) => [7 * Math.cos(i * Math.PI / 4), 7 * Math.sin(i * Math.PI / 4)])).map(([dx, dy]) => {
+    const d = ctx.getImageData(Math.round((u + dx) * T), Math.round((v + dy) * T), 1, 1).data;
+    return "#" + [d[0], d[1], d[2]].map(n => n.toString(16).padStart(2, "0")).join(""); });
+  const reads = c => bgs.filter(b => themeContrast(c, b) >= 2.4).length / bgs.length;
+  const all = cands.filter(Boolean).concat(["#ffffff", "#141414"]);
+  let col = all.find(c => reads(c) >= .8);
+  if(!col) col = all.slice().sort((a, b) => reads(b) - reads(a))[0];
+  ctx.save(); ctx.translate(u, v); ctx.scale(-1, 1);
+  ctx.strokeStyle = col; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(0, 0, 8.6, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = .45; ctx.setLineDash([.9, .6]); ctx.beginPath(); ctx.arc(0, 0, 7.2, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+  let fs = 6.6;
+  ctx.font = "700 " + fs + "px " + KIT_FONT;
+  const w = ctx.measureText(code).width;
+  if(w > 11.6){ fs = fs * 11.6 / w; ctx.font = "700 " + fs + "px " + KIT_FONT; }
+  ctx.fillStyle = col; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillText(code, 0, .35 * fs);
+  ctx.restore(); ctx.textAlign = "left";
+}
+/* the lit picture of one kit on one map, as a JPEG data URL. ex: {city (the back, above the name), mono (the chest)} */
+function s3Paint(m, k, f, nm, num, ex){
+  ex = ex || {};
   const T = m.w > 400 ? 4 : 1.6, tw = Math.ceil(200 * T), th = Math.ceil(214 * T);
   const x = s3Ctx("tc", tw, th);
   if(!x) return null;
@@ -14274,11 +14302,12 @@ function s3Paint(m, k, f, nm, num){
     const q = s.match(/[\d.]+/g) || [0, 0, 0]; return [+q[0], +q[1], +q[2]]; };
   const pat = kitPattern(k.pattern, k.p2 || f.trim);
   let base = null, pr = null;
-  if(pat){
+  if(pat || ex.mono){
     x.setTransform(T, 0, 0, T, 0, 0); x.fillStyle = f.body; x.fillRect(0, 0, 200, 214); s3Draw(x, pat);
+    if(ex.mono) s3Mono(x, ex.mono, [f.trim, k.p2, f.body, f.ink]);
     base = x.getImageData(0, 0, tw, th).data;
   }
-  if(nm || num){
+  if(nm || num || ex.city){
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, tw, th); x.setTransform(T, 0, 0, T, 0, 0);
     if(nm){
       /* kitShirtSVG's fitting, then round 3's size: the name a shade smaller, the number four fifths */
@@ -14289,6 +14318,15 @@ function s3Paint(m, k, f, nm, num){
     if(num){
       const two = num.length > 1;
       s3Text(x, num, 100, nm ? 86 : 78, two ? 72.8 : 79, two ? -1.96 : 0, 700, f.ink, f.accent, f.accent === f.ink ? 0 : 2.6);
+    }
+    if(ex.city){
+      /* under the collar, 54 wide at most: the spacing gives first, then the size */
+      const c = ex.city;
+      let fs = 4.4, ls = 1.1;
+      x.font = "700 " + fs + "px " + KIT_FONT;
+      const wide = () => x.measureText(c).width * fs / 4.4 + ls * (Array.from(c).length - 1);
+      while(wide() > 54 && fs > 3.2){ if(ls > .4) ls = Math.round((ls - .1) * 100) / 100; else fs -= .1; }
+      s3Text(x, c, 100, 19.5, fs, ls, 700, f.ink, f.accent, k.pattern && f.accent !== f.ink ? fs * .2 : 0);
     }
     pr = x.getImageData(0, 0, tw, th).data;
   }
@@ -14363,15 +14401,16 @@ function shirt3dSVG(k, o, f){
   const key = view + "-" + (SHIRT3D.maps[view + "-" + want] ? want : 264), m = SHIRT3D.maps[key];
   if(!m) return null;
   const nm = f.front ? "" : String(o.name || "").toUpperCase(), num = f.front ? "" : f.num;
-  const kit = [f.body, k.p2 || "", k.pattern || "", f.trim, k.cuff || "", f.ink, f.accent, f.sleeve || "", nm, num].join("|");
+  const ex = { city: f.front ? "" : String(o.city || "").toUpperCase(), mono: f.front && !o.crest ? String(o.mono || "").toUpperCase().slice(0, 4) : "" };
+  const kit = [f.body, k.p2 || "", k.pattern || "", f.trim, k.cuff || "", f.ink, f.accent, f.sleeve || "", nm, num, ex.city, ex.mono].join("|");
   const ck = key + "|" + kit;
   let url = s3Got(ck), tag = "";
   if(!url){
     if(m.w > 400 && !o.sync){
       const ck2 = view + "-264|" + kit;
-      url = s3Got(ck2) || s3Put(ck2, s3Paint(SHIRT3D.maps[view + "-264"], k, f, nm, num));
-      tag = ' data-s3="' + s3Queue(ck, () => s3Paint(m, k, f, nm, num)) + '"';
-    } else url = s3Put(ck, s3Paint(m, k, f, nm, num));
+      url = s3Got(ck2) || s3Put(ck2, s3Paint(SHIRT3D.maps[view + "-264"], k, f, nm, num, ex));
+      tag = ' data-s3="' + s3Queue(ck, () => s3Paint(m, k, f, nm, num, ex)) + '"';
+    } else url = s3Put(ck, s3Paint(m, k, f, nm, num, ex));
   }
   if(!url) return null;
   const id = "s3m" + f.n, big = !o.mini && o.shadow !== false;
@@ -14398,7 +14437,7 @@ function s3Load(){
   const one = key => Promise.all([img("assets/shirt3d/" + key + "-l.webp"), img("assets/shirt3d/" + key + "-c.webp")])
     .then(([l, c]) => { SHIRT3D.maps[key] = s3Map(pix(l), pix(c)); });
   const fonts = document.fonts && document.fonts.load
-    ? Promise.all([document.fonts.load("600 20px 'Barlow Semi Condensed'"), document.fonts.load("700 20px 'Barlow Semi Condensed'")]).catch(() => {})
+    ? Promise.all(["600", "700"].map(w => document.fonts.load(w + " 20px 'Barlow Semi Condensed'", "AZ09ĄĆČĎĘĚŁŃŇŐŘŚŠŞŢŤŰŮŹŻŽĞİ"))).catch(() => {})
     : Promise.resolve();
   fonts.then(() => Promise.all([one("back-264"), one("front-264")])).then(() => { SHIRT3D.on = true; s3Redraw(); })
     .then(() => Promise.all([one("back-660"), one("front-660")])).then(() => s3Redraw())
@@ -14443,7 +14482,7 @@ function jrGlow(it){
 }
 function jrArt(it){
   if(it.art) return it.art;
-  return kitShirtSVG(it.kit || {}, { name: it.name, number: it.number, front: !!it.front, hero: it.hero !== false, cls: "jrshirt", label: it.label || "" });
+  return kitShirtSVG(it.kit || {}, { name: it.name, number: it.number, front: !!it.front, hero: it.hero !== false, cls: "jrshirt", label: it.label || "", city: it.city || "", mono: it.mono || "" });
 }
 const JR_CHEV = d => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
   (d < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7") + '"/></svg>';
@@ -14592,6 +14631,7 @@ function dressKit(pool, side, away, own){
   const P = own ? { flags: "assets/natflags/", ext: ".png" } : POOLS[pool] || {};
   k.flagSrc = t.flag && P.flags ? P.flags + t.flag + (P.ext || "") : null;
   k.abbr = t.abbr || String(side || "").slice(0, 3).toUpperCase();
+  k.club = own && own.club ? own.club : null;
   return k;
 }
 /* the back of a shirt on a hanger: the shared shirt (kitShirtSVG) with the hanger, the name and the number, and the
@@ -14604,7 +14644,7 @@ function dressShirtSVG(kit, name, no, o){
   if(name.length > 10) name = name.split(/\s+/).pop();
   const p2 = k.pattern === "stripes" || k.pattern === "checks" || k.pattern === "pin" ? k.trim : k.trim2;
   return kitShirtSVG({ body: k.body, trim: k.trim, p2, pattern: k.pattern, ink: k.ink, accent: k.outline, collar: k.collar },
-    { name, number: no, hanger: o.hanger !== false, hero: !!o.hero, flag: k.flagSrc, cls: "drshirt" });
+    { name, number: no, hanger: o.hanger !== false, hero: !!o.hero, flag: k.flagSrc, cls: "drshirt", city: k.club ? clubCity(k.club) : "" });
 }
 /* one locker, one <button>. state: "q" | "win" | "lose". Round 4: a side of MLS's stage, the shirt big on its glow */
 function dressLockerHTML(p, side, state, st, away, opts){
@@ -29106,7 +29146,7 @@ function fycFavRail(k){
   let me = { backname: "", number: 10 }; try{ me = clubMine().kit; }catch(e){}
   const items = list.map(x => { const y = CLUBID[x], u = crestURL(x, "patch", 48);
     return { kit: { body: y.c1, p2: y.c2 || "#ffffff", trim: y.c2 || "#ffffff", pattern: y.p && y.p !== "plain" ? y.p : null }, name: me.backname, number: me.number,
-      title: y.name, label: y.name, glow: y, crest: u ? '<img src="' + u + '" alt="" width="28" height="33">' : "" }; });
+      city: clubCity(x), title: y.name, label: y.name, glow: y, crest: u ? '<img src="' + u + '" alt="" width="28" height="33">' : "" }; });
   return '<div class="fycfav">' + shirtRail({ id: "fav", items, at: list.indexOf(k), label: "The club you support", pick: "fycFavAt", crests: true, size: 220 }) + '</div>';
 }
 function fycFavAt(i){ const k = FYC_FAV_LIST[i]; if(k && FYC_EDIT && (FYC_EDIT.d.fav || {}).club !== k) fycFav("club", k); }
@@ -33322,6 +33362,10 @@ fetch("assets/question-ratings.json").then(r => r.ok ? r.json() : null).then(j =
    The rules are cNext / cSolo / cGuess / cJudge / cGiveUp / cAfter's, as they were. */
 let CLUBCC = null;
 fetch("assets/club-countries.json").then(r => r.ok ? r.json() : null).then(j => { if(j){ CLUBCC = j; if(S && /^c_/.test(S.phase || "")) render(); } }).catch(() => {});
+/* every club's home city (_tools/build-club-cities.js), printed above the name on its 3D shirt */
+let CLUBCITY = null;
+const clubCity = slug => (CLUBCITY && slug && CLUBCITY[slug]) || "";
+fetch("assets/club-cities.json").then(r => r.ok ? r.json() : null).then(j => { if(j){ CLUBCITY = j; if(!S || S.phase === "setup" || /^c_/.test(S.phase || "")) render(); } }).catch(() => {});
 const CC_HOME = { england: "England", scotland: "Scotland", wales: "Wales", "northern-ireland": "Northern Ireland", "republic-of-ireland": "Ireland" };
 let ccNames = null;
 function ccName(cc){

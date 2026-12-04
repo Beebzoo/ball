@@ -344,7 +344,7 @@ function ezPickHTML(){
   const road = id => { const n = ezWon(id === "own" ? "mvv" : id, (s.roads || {})[id]); return n ? n + " of " + total + " won" : ""; };
   let own = "";
   if(ezOwnOk()){ try{ const d = clubMine(); own = '<div class="b6hdr ezh">Your own club</div><div class="ezpicks one">' + row("own", '<span class="ezownc">' + clubCrestSVG(d, 40, { year: false }) + '</span>', d.name, road("own") || "Home in Maastricht", !first && me.as === "own", (() => { try{ return clubColours(d); }catch(e){ return null; } })()) + '</div>'; }catch(e){} }
-  return b4Page({ title: "Pick your club", ctx: "Euregio League", back: "ezBack()", cls: "ezpage ezpickp", body:
+  return b4Page({ title: "Pick your club", ctx: "Euregio League", back: "ezBack()", cls: "ezpage ezpickp", rules: ["euregio", "pick"], body:
     '<p class="ezline">Who do you take on the road? Their squad, their kit, and their town is home. Change it any time: each club keeps its own road.</p>' + own +
     '<div class="b6hdr ezh">A club on the map</div><div class="ezpicks">' + order.map(x => row(x.id, ezPatch(x.slug, 34), ezLook(x.slug).name, road(x.id) || "Home in " + x.city, !first && me.as === x.id, ezCol(x.slug))).join("") + '</div>' });
 }
@@ -446,7 +446,7 @@ function ezMapPage(){
   let w = 390, h = 844; try{ w = window.innerWidth || w; h = window.innerHeight || h; }catch(e){}
   const V = ezView(w, h), homeX = Math.round(ezAt(V, ezStop(me.home)).x);
   return '<div class="b6 step b6m b4page ezpage ezfull"><div class="b6band"></div><div class="ezscroll" id="ezscroll" data-home="' + homeX + '" onscroll="ezPanned(this)">' + ezMapHTML(V, st, wins, { labels: EZ_PLACES }) + '</div>' +
-    '<div class="b6body">' + b6MatchHead(n + " of " + ezTotal() + " won" + (left ? " · " + left + " left today" : ""), "ezBack()", null, "Euregio League") + '</div>' +
+    '<div class="b6body">' + b6MatchHead(n + " of " + ezTotal() + " won" + (left ? " · " + left + " left today" : ""), "ezBack()", null, "Euregio League") + b4RulesHTML("euregio", { closed: true, at: "map" }) + '</div>' +
     '<button class="ezas" onclick="ezPickOpen()" aria-label="' + esc("Playing as " + me.name + ". Change club") + '">' + (me.design ? "" : ezPatch(ezStop(me.home).slug, 18)) + esc(me.design ? clubInitials(me.design.name) : ezShort(me.name)) + ' ›</button><span class="ezpills">' + (PL_ON ? '<button class="ezmore" onclick="ezTableOpen()">Table</button>' : "") + '<button class="ezmore" onclick="ezTab()">Quiz &amp; clubs</button></span>' +
     '<button class="ezpan l" onclick="ezPan(-1)" aria-label="Pan the map west">‹</button><button class="ezpan r" onclick="ezPan(1)" aria-label="Pan the map east">›</button>' +
     '<div class="ezdock">' + ezDockHTML(me, st, left) + '</div></div>';
@@ -622,7 +622,7 @@ function ezAwayHTML(){
   /* the MLS match preview (look/mls): both sides in the shared match header, its band in their two glows; before kick-off the pill is how good they are, a
      ground already won shows how it went */
   const head = w ? ezHead(me, id, [w.m, w.o], "Won" + (w.p ? " · " + w.p[0] + "–" + w.p[1] + " on penalties" : "")) : ezHead(me, id, ["", ""], (typeof AI_NAME !== "undefined" && AI_NAME[ezLevelOf(me.home, id)]) || "Away day");
-  return b4Page({ title: final ? "The final" : "Away day", ctx: w ? "Won already" : final ? "Three-Country Point" : "Stop " + Math.min(n + 1, ezTotal()) + " of " + ezTotal(), back: "ezBack()", cls: "ezpage ezaway", score: head, body:
+  return b4Page({ title: final ? "The final" : "Away day", ctx: w ? "Won already" : final ? "Three-Country Point" : "Stop " + Math.min(n + 1, ezTotal()) + " of " + ezTotal(), back: "ezBack()", cls: "ezpage ezaway", score: head, rules: ["pitch", "ezaway"], body:
     b4SbNames({ name: me.name, sub: "Home in " + home.city }, { name, sub: final ? "Vaals" : x.city }) +
     '<div class="ezscarfrow">' + ezScarfBand(final ? "final" : x.slug, 4) + '</div>' +
     '<div class="ezfacts">' + ezFact("Ground", x.ground) + ezFact("The road", ezKm(home, x) + " km from home") + ezFact("The questions", nf(total) + (final ? " from the whole region" : ", all on " + name)) + ezFact("Take home", final ? "The Euregio League trophy" : "Their scarf, for your Locker") + '</div>' +
@@ -958,6 +958,8 @@ function ezZoneHTML(){
   const stat = s.runs ? '<span class="ezbest"><b>' + (s.best | 0) + '<small>/' + EZ_N + '</small></b><i>Your best</i></span>' : "";
   return b4Page({ title: "Euregio Zone", ctx: "Three countries, " + list.length + " clubs", back: "ezBack()", cls: "ezpage ez-zone", body:
     '<section class="ezquiz" aria-label="Euregio Quiz"><div class="ezqtop"><div class="m"><small>Euregio Quiz</small><b>The whole region, easy to hard</b><i>Ten questions, twenty seconds each.</i></div>' + stat + '</div>' +
+      /* How to play in the quiz's own card, before the Play: never on a question, whose clock is running (rules-inline) */
+      b4RulesHTML("ezquiz", "zone") +
       '<button class="b4btn gold" onclick="ezStart()"' + (EZ_BUSY ? " disabled" : "") + '>' + (EZ_BUSY ? "One moment…" : s.runs ? "Play again" : "Play") + '</button></section>' +
     '<div id="eznight" class="ezslot">' + ezNightHTML() + '</div>' +
     '<div class="b6hdr ezh">The clubs<span>' + (medals ? medals + " of " + list.length + " medals" : "Club Expert") + '</span></div>' +

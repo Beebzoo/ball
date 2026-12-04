@@ -246,7 +246,7 @@ function expPickHTML(){
   const s = expertStore(), P = expPicker(s), won = BANK_CLUBS.filter(r => expWon(expClubOf(s, r[0]))).length;
   const grid = list => '<div class="cxgrid">' + list.map(k => expTile(k, s)).join("") + '</div>';
   const league = k => compBadge(CLUB_LEAGUE[k], 26) || "";
-  return b4Page({ title: "Club Expert", ctx: won ? won + (won === 1 ? " medal" : " medals") : "Know your club", back: "expBack()", cls: "cxpage cx-pick", body:
+  return b4Page({ title: "Club Expert", ctx: won ? won + (won === 1 ? " medal" : " medals") : "Know your club", back: "expBack()", cls: "cxpage cx-pick", rules: ["expert", "pick"], body:
     '<p class="cxlead">Ten hard questions, eight to pass. Do it on three different days and the club’s medal is yours.</p>' +
     (P.fav ? expHero(P.fav, s) : "") +
     (P.going.length ? '<div class="b6hdr cxh">Your clubs</div>' + grid(P.going) : "") +
@@ -264,7 +264,7 @@ function expClubHTML(slug){
   else if(st === "tomorrow") act = '<div class="cxnext"><small>Passed today. Come back tomorrow</small><b>' + expCountdown() + '</b></div>' + b4Btn("Pick another club", "expBack()", "dark");
   else if(!deck) act = '<button class="b4btn gold" disabled>Loading the questions…</button>';
   else act = b4Btn("Take the test", "expStart('" + slug + "')", "gold");
-  return b4Page({ title: "Club Expert", ctx: L.name, back: "expBack()", cls: "cxpage cx-club", glow: [clubColours(L).glow], body:
+  return b4Page({ title: "Club Expert", ctx: L.name, back: "expBack()", cls: "cxpage cx-club", glow: [clubColours(L).glow], rules: ["expert", "club"], body:
     (won ? expShowBtn(slug, c) : '<div class="cxshow">' + expMedalSVG(slug, 216, { stars: n, mute: true }) + '</div>') +
     (won ? '<p class="cxwon"><b>' + esc(L.name) + ' Expert</b>Since ' + esc(expDayLong(expMedalDay(c))) + '</p>' : "") +
     expPath(c, today) +

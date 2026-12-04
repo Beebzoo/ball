@@ -251,7 +251,7 @@ function tmCard(R, s, level, fav){
 function tmPickHTML(){
   const s = tmStore(), level = TM_PLAN[s.level] ? s.level : "normal", fav = tmFavRoute(), tried = Object.keys(s.far || {}).length;
   const pill = l => '<button class="' + (l[0] === level ? "on" : "") + '" onclick="tmLevel(\'' + l[0] + '\')" aria-pressed="' + (l[0] === level) + '">' + l[1] + '</button>';
-  return b4Page({ title: "Time Machine", ctx: tried ? "Your furthest trips" : "Three lives, every decade", back: "tmBack()", cls: "tmpage tm-pick", body:
+  return b4Page({ title: "Time Machine", ctx: tried ? "Your furthest trips" : "Three lives, every decade", back: "tmBack()", cls: "tmpage tm-pick", rules: "tm", body:
     '<p class="tmlead">Five questions a decade, three lives for the whole trip. Get through them all and you’re home.</p>' +
     '<div class="tmlevels" role="group" aria-label="Level">' + TM_LEVELS.map(pill).join("") + '</div>' +
     tmRoutes().map(R => tmCard(R, s, level, R.id === fav)).join("") });

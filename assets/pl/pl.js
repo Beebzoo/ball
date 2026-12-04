@@ -26,7 +26,7 @@
    Copy rule (06-ux.md): no gambling words, ever. */
 
 var CL = { cards: null, card: {}, leagues: null, table: {}, board: {}, teams: null, skew: 0, err: null,
-  loading: false, at: 0, i: {}, idWait: 0, asked: {}, mc: {}, mcErr: null, sup: {}, qt: {}, qtBusy: {} };
+  loading: false, at: 0, i: {}, idWait: 0, asked: {}, mc: {}, mcErr: null, sup: {}, qt: {}, qtBusy: {}, tg: {}, tgBusy: {} };
 /* BALL Supporter (_plans/supporter.md; the door is in index.html): the organiser's league of 200, the mark on the table */
 const clSup = () => typeof SUP_SHOW !== "undefined" && SUP_SHOW;
 const clSupporter = () => typeof isSupporter === "function" && isSupporter();
@@ -1111,7 +1111,7 @@ async function clJoinPending(code){
 
 /* ---------- the table (look/mls round 3: MLS's standings, stdHTML in index.html) ----------
    The title row is the league's name with the switcher as its dropdown pill; the tabs are the handbook's two tables,
-   Predictions and Quiz, kept apart. Predictions: the place (with the move since the last round), the member's crest,
+   Predictions and Quiz, kept apart, and Together (024: the games a league plays on one phone). Predictions: the place (with the move since the last round), the member's crest,
    the name with its marks (round wins, a Supporter, a late start), then Pts, and sideways Played, Exact, Right,
    Last and Avg, each only when the server sends it. The top of the table and the podium in MLS's slates, the foot
    the wooden spoon in a quiet grey, dashed lines between. Then the key, the notes and the link rows: share the
@@ -1119,16 +1119,16 @@ async function clJoinPending(code){
 function clTablePage(v){
   const t = CL.table[v.league], known = (CL.leagues || []).find(l => l.id === v.league);
   const pill = { label: "Leagues", say: "Your leagues", go: "clLeagueSheet('" + clE(v.league) + "')" };
-  const tab = v.qt === "quiz" ? "quiz" : "pred", tabs = { label: "Which table", cur: tab, fn: "clTableTab", items: [["pred", "Predictions"], ["quiz", "Quiz"]] };
+  const tab = v.qt === "quiz" || v.qt === "tg" ? v.qt : "pred", tabs = { label: "Which table", cur: tab, fn: "clTableTab", items: [["pred", "Predictions"], ["quiz", "Quiz"], ["tg", "Together"]] };
   if(!t){
     if(!CL.err && clOnce("table:" + v.league, 10000)) clLoadTable(v.league);
     return stdPage({ title: (known && known.name) || "League", back: "clBack()", pill, tabs, cls: "clpage cl-std",
       body: CL.err ? '<div class="lgempty"><b>' + clE(CL.err) + '</b><span>Check the connection and try again.</span></div>' : '<div class="lgskel"></div>' });
   }
   const L = t.league;
-  return stdPage({ title: L.name, back: "clBack()", pill, tabs, cls: "clpage cl-std", body: tab === "quiz" ? clQuizTableHTML(L) : clPredTableHTML(t) });
+  return stdPage({ title: L.name, back: "clBack()", pill, tabs, cls: "clpage cl-std", body: tab === "quiz" ? clQuizTableHTML(L) : tab === "tg" ? clTgTableHTML(L) : clPredTableHTML(t) });
 }
-function clTableTab(k){ audio(); const v = clV(); if(!v) return; v.qt = k === "quiz" ? "quiz" : "pred"; try{ haptic("select"); }catch(e){} render(); }
+function clTableTab(k){ audio(); const v = clV(); if(!v) return; v.qt = k === "quiz" || k === "tg" ? k : "pred"; try{ haptic("select"); }catch(e){} render(); }
 /* a friends' table's zones: only once someone is ahead. The leader(s) on top; from five players the podium under
    them; from three the wooden spoon at the foot (a shared last place shares it) */
 const CL_TZONES = { lead: { label: "Top of the table", c: "lead", s: 1 }, podium: { label: "The podium", c: "podium", s: 2 }, spoon: { label: "The wooden spoon", c: "spoon", s: 1 } };
@@ -1248,6 +1248,127 @@ function clQuizTableHTML(L){
   return chips + you + (rows.length < 2 ? '<div class="lgempty"><b>Just you so far</b><span>Share the code and the table fills up. Every game counts, for everyone.</span></div>' : "") +
     stdHTML({ label: L.name + ", quiz, " + (tab === "week" ? "this week" : "the season"), key: "qt:" + L.id + ":" + tab, head: "Player", nameW: 140, cols, rows: R, zones: CL_TZONES }) +
     stdKeyHTML({ keys, zones: CL_TZONES, show: used, head: "Top and bottom" }) + stdNotesHTML(notes) + links;
+}
+/* TOGETHER (_plans/together.md; the server is 024_together.sql's tg_table): the third table, for the games a league
+   plays round one phone. Before a game someone picks the league above the players and taps who's playing (index.html,
+   tgCtlHTML); at full time the places come here. 1st 3, 2nd 2, 3rd 1, the rest 0, and last always 0 (two players: 3
+   and 0; three: 3, 2, 0); a shared place shares the points of the places it covers, rounded down. This week (Monday to
+   Sunday, Amsterdam) and Season (from 1 July) in chips, as the Quiz table; then Pts, Played, Wins (outright firsts) and
+   Form (the last five places, the newest on the right). Only members who played in that span are on it, with a line for
+   the rest. Under it the recent games together: the game, who won, every member's place, who recorded it and when, and
+   Remove for whoever recorded it or played in it. Honest when there is nothing: before 024 runs, offline, nobody played
+   together yet, nobody this week; a game still waiting in the outbox says so */
+const CL_TG_STALE = 60000;
+async function clTgLoad(league){
+  if(CL.tgBusy[league]) return;
+  CL.tgBusy[league] = true;
+  const was = CL.tg[league] || {};
+  try{
+    const d = await clRpc("tg_table", { p_league: league });
+    CL.tg[league] = d.ok ? { d, at: Date.now() } : { d: was.d, at: Date.now(), err: d.code === "slow_down" ? "slow" : d.code === "not_member" ? "gone" : "off" };
+  }catch(e){ CL.tg[league] = { d: was.d, at: Date.now(), err: clQtNoFn(e) ? "soon" : "off" }; }
+  CL.tgBusy[league] = false;
+  clRedraw();
+}
+/* a result played together reached the server (index.html's outbox): a Together table on screen asks again */
+try{ document.addEventListener("ball:together", () => { Object.keys(CL.tg).forEach(k => { CL.tg[k].at = 0; }); clRedraw(); }); }catch(e){}
+function clTgTab(k){ audio(); const v = clV(); if(!v) return; v.tgtab = k === "season" ? "season" : "week"; try{ haptic("select"); }catch(e){} render(); }
+/* a game's name: the shelf's (playGameLook), and for the ones played inside a match, their own */
+const CL_TG_GAME = { simple: "Simple Ball", classic: "Let's Ball", matchday: "Matchday", career: "Career Path", hilo: "Higher or Lower" };
+const clTgGame = g => { try{ const s = playGameLook(g); if(s && s.name) return s.name; }catch(e){} return CL_TG_GAME[g] || "A game"; };
+const CL_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const clTgWhen = ms => { const t = +ms || 0, d = new Date(t); return clNow() - t < 6 * 864e5 ? clDay(t) : d.getDate() + " " + CL_MON[d.getMonth()]; };
+/* the last five places, oldest first: a box each with the place in it; an outright win green, a shared first sand, last red */
+function clTgForm(f){
+  f = (Array.isArray(f) ? f : []).slice(-5);
+  if(!f.length) return "";
+  const cls = x => +x.p === 1 ? (x.eq ? "d" : "w") : +x.p >= +x.of ? "l" : "";
+  return '<span class="cl-tgform" role="img" aria-label="' + clE("Form: " + f.map(x => (x.eq ? "joint " : "") + ordinal(+x.p) + " of " + x.of).join(", ")) + '">' +
+    f.map(x => '<i class="' + cls(x) + '">' + (+x.p || "") + '</i>').join("") + '</span>';
+}
+/* one game played together: the game and when, who won, each member's place, who recorded it, and Remove where it's theirs */
+function clTgGameHTML(g, league){
+  const P = Array.isArray(g.players) ? g.players : [], top = P.filter(p => +p.place === 1), out = P.filter(p => !p.user_id).length;
+  const nm = p => p && p.user_id ? clE(p.display_name || "A member") : "someone outside the league";
+  const names = top.map(nm);
+  const head = !names.length ? "Played" : names.length === 1 ? names[0] + " won" : names.slice(0, -1).join(", ") + " and " + names[names.length - 1] + " shared first";
+  const line = P.filter(p => p.user_id).map(p => '<span>' + (p.eq ? "=" : "") + ordinal(+p.place) + ' ' + clE(p.display_name || "A member") + '</span>').join("") +
+    (out ? '<span>' + out + ' from outside the league</span>' : "");
+  const by = g.by ? (g.by.me ? "you" : clE(g.by.display_name || "a member")) : "a player who has left";
+  return '<div class="cl-tgg"><div class="cl-tgg-top"><b>' + clE(clTgGame(g.game)) + '</b><small>' + clE(clTgWhen(g.at)) + '</small></div>' +
+    '<div class="cl-tgg-win">' + head.replace(/^someone/, "Someone") + '</div><div class="cl-tgg-pl">' + line + '</div>' +
+    '<div class="cl-tgg-by"><span>Recorded by ' + by + '</span>' + (g.mine ? '<button class="cl-tgrm" onclick="clTgRemoveAsk(\'' + clE(g.id) + '\',\'' + clE(league) + '\')" aria-label="' +
+      clE("Remove this game of " + clTgGame(g.game) + ", " + clTgWhen(g.at)) + '">Remove</button>' : "") + '</div></div>';
+}
+function clTgRemoveAsk(id, league){
+  audio();
+  sheet('<h2>Remove this game?</h2><p class="pgsheetp">It comes off the Together table for everyone in the league. Whoever recorded a game, and anyone who played in it, can take a wrong one off.</p>' +
+    '<div class="cl-two">' + b4Btn("Remove it", "closeSheet();clTgRemove('" + clE(id) + "','" + clE(league) + "')", "gold") + b4Btn("Keep it", "closeSheet()", "dark") + '</div>');
+}
+async function clTgRemove(id, league){
+  audio();
+  try{
+    const d = await clRpc("tg_remove", { p_result: id });
+    if(d.ok) toast("Taken off the Together table.");
+    else toast(d.code === "not_found" ? "That game is off the table already." : d.code === "not_yours" ? "Only whoever recorded it, or played in it, can take it off."
+      : d.code === "slow_down" ? "That's a lot at once. Try again in a while." : "That didn't work. Try again in a moment.", d.code !== "not_found");
+  }catch(e){ toast("Not available right now. Check the connection and try again.", true); }
+  if(CL.tg[league]) CL.tg[league].at = 0;
+  clTgLoad(league);
+}
+function clTgTableHTML(L){
+  const v = clV(), tab = v.tgtab === "season" ? "season" : "week", S = CL.tg[L.id];
+  if(!S || (S.at || 0) < Date.now() - CL_TG_STALE) clTgLoad(L.id);
+  const chips = '<div class="cl-qtchips" role="group" aria-label="Which Together table">' + [["week", "This week"], ["season", "Season"]].map(x =>
+    '<button class="tapchip" aria-pressed="' + (tab === x[0]) + '" onclick="clTgTab(\'' + x[0] + '\')">' + x[1] + '</button>').join("") + '</div>';
+  const links = stdLinksHTML([{ label: "Invite friends", sub: "Code " + clE(clCode(L.code)), go: "clInviteFrom('" + clE(L.id) + "')" }], "The league");
+  const empty = (b, t) => '<div class="lgempty cl-qtnone"><b>' + clE(b) + '</b><span>' + clE(t) + '</span></div>';
+  const pts = '<p><b>Pts</b> 1st 3, 2nd 2, 3rd 1, last always 0 (two players: 3 and 0). A shared place shares its points, rounded down: a draw of two is 1 each.</p>' +
+    '<p>A game counts when two or more members play it.</p>';   // 024's too_few_members, Martijn's rule of 3 Dec evening
+  const wait = (() => { try{ return outboxLoad().filter(x => x && x.kind === "together" && x.payload && x.payload.league === L.id).length; }catch(e){ return 0; } })();
+  const waiting = wait ? '<p class="cl-qtline">' + (wait === 1 ? "A game played together on this phone is" : wait + " games played together on this phone are") +
+    ' still to be sent: ' + (wait === 1 ? "it lands" : "they land") + ' here once the phone is online.</p>' : "";
+  const d = S && S.d;
+  if(!d){
+    if(!S) return chips + waiting + '<div class="lgskel"></div>';
+    return chips + waiting + ({ soon: empty("The Together table starts soon", "Soon a game you play round one phone can count for the league: pick the league above the players, tap who's playing, and the places land here."),
+      slow: empty("One moment", "That's a lot of looks at the table. Try again in a while."),
+      gone: empty("You're not in this league any more", "Its Together table is for its members.") }[S.err] ||
+      empty("Not available right now", "Check the connection and try again.")) + links;
+  }
+  const all = d.rows || [], n = (r, k) => +((r[tab] || {})[k]) || 0, recent = Array.isArray(d.recent) ? d.recent : [];
+  const rows = all.filter(r => n(r, "played") > 0).sort((a, b) => n(a, "ord") - n(b, "ord"));
+  const yet = all.length - rows.length, guests = +d.guests || 0, sup = CL.sup[L.id] || {};
+  const linked = (() => { try{ return !!acct().linked; }catch(e){ return false; } })();
+  const you = linked ? "" : '<p class="cl-qtline">You\'re here as a guest: sign in and you can play for the league too.</p>';
+  const when = tab === "week" ? "This week runs Monday to Sunday, Amsterdam time, and " + clQtWeekLeft(d) + "." : "The season runs from 1 July" + (d.season ? " (" + clE(clStr(d.season).replace("-", "–")) + ")" : "") + ".";
+  const who = [yet ? yet + " member" + (yet === 1 ? " hasn't" : "s haven't") + " played together " + (tab === "week" ? "this week" : "this season") + " yet" : "",
+    guests ? guests + " guest" + (guests === 1 ? " isn't" : "s aren't") + " on the table until they sign in" : ""].filter(Boolean).join(" · ");
+  const recentHTML = recent.length ? b4Sec("Recent games together") + '<div class="cl-tgrecent">' + recent.map(g => clTgGameHTML(g, L.id)).join("") + '</div>' : "";
+  if(!rows.length){
+    const before = tab === "week" && all.some(r => +((r.season || {}).played) > 0);
+    return chips + waiting + you + empty(before ? "Nobody has played together this week" : "Nobody has played together yet",
+        before ? "The week starts every Monday. The season so far is under Season."
+          : "Playing round one phone? Above the players, pick this league under Play for a league and tap two or more members. Pub Night, Derby Duel, Tiki-Taka-Toe: every game you play together counts.") +
+      stdNotesHTML(pts + '<p>' + when + '</p>') + recentHTML + links;
+  }
+  const T = rows.map(r => ({ pos: (r[tab] || {}).pos == null ? null : n(r, "pos") }));
+  const tied = {}; T.forEach(r => { tied[r.pos] = (tied[r.pos] || 0) + 1; });
+  const zone = clTZone(T), form = rows.some(r => Array.isArray((r[tab] || {}).form) && r[tab].form.length > 0);
+  const cols = [{ k: "pts", h: "Pts", b: true, w: 50, a: "points" }, { k: "played", h: "Played", w: 62, a: "played" }, { k: "wins", h: "Wins", w: 54, a: "wins" }]
+    .concat(form ? [{ k: "form", h: "Form", w: 112, a: "" }] : []);
+  const R = rows.map((r, i) => ({ pos: T[i].pos, tie: tied[T[i].pos] > 1, crest: clCrest(r, 34), name: clE(r.display_name), me: !!r.me, zone: zone(T[i]),
+    sub: sup[r.user_id] ? '<span class="std-keys">' + supMark() + '</span>' : "",
+    vals: { pts: n(r, "pts"), played: n(r, "played"), wins: n(r, "wins"), form: clTgForm((r[tab] || {}).form) } }));
+  const used = Object.keys(CL_TZONES).filter(k => R.some(r => r.zone === k));
+  const keys = [form ? ['<span class="cl-tgform"><i class="w">1</i><i class="d">1</i><i class="l">4</i></span>', "The last five places, the newest on the right: won it, a shared first, last"] : null,
+    rows.some(r => sup[r.user_id]) ? [supMark(), "A BALL Supporter"] : null];
+  const notes = pts + '<p><b>Played</b> the games played together for the league. <b>Wins</b> the outright firsts.' + (form ? ' <b>Form</b> the last five places.' : "") + '</p>' +
+    '<p>' + when + ' Level on points: more wins, then a shared place.</p>' + (who ? '<p>' + who + '.</p>' : "") +
+    '<p>Every game says who recorded it. Whoever recorded a game, and anyone who played in it, can remove a wrong one.</p>';
+  return chips + waiting + you +
+    stdHTML({ label: L.name + ", together, " + (tab === "week" ? "this week" : "the season"), key: "tg:" + L.id + ":" + tab, head: "Player", nameW: 140, cols, rows: R, zones: CL_TZONES }) +
+    stdKeyHTML({ keys, zones: CL_TZONES, show: used, head: "Top and bottom" }) + stdNotesHTML(notes) + recentHTML + links;
 }
 /* the dropdown pill: your prediction leagues, where you stand in each, and a way into another */
 function clLeagueSheet(cur){

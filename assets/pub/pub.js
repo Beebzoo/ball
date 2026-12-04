@@ -218,7 +218,7 @@ function pbThemesHTML(){
     PB_GROUPS.map(g => '<div class="pbgroup"><small>' + esc(g[1]) + '</small><div class="pbths">' + PBK.themes.filter(t => t.g === g[0]).map(chip).join("") + '</div></div>').join("");
 }
 function pbSetupHTML(){
-  const c = PBS, head = { title: "Pub Night", ctx: "Set the night up", back: "pbClose()", cls: "pbpage pb-setup" };
+  const c = PBS, head = { title: "Pub Night", ctx: "Set the night up", back: "pbClose()", cls: "pbpage pb-setup", rules: ["pub", "setup"] };
   if(!PBK) return b4Page(Object.assign(head, { ctx: "One moment" }));
   const left = c.rounds - c.themes.length;
   const pickHint = !c.pick ? (c.rounds >= 4 ? "A new mix every night, and the last round is the Surprise round." : "A new mix every night.")
@@ -242,6 +242,7 @@ function pbStart(){
   if(!PBK || !PBS) return;
   const c = PBS, s = pubStore(), mine = pbClub();
   PB = pbBuild(PBK, c, s, null, mine ? mine.name : null);
+  if(!c.paper && typeof tgTake === "function") PB.tg = tgTake("pub", PB.teams.map(T => T.n));   // Together: which teams are league members (index.html)
   s.cfg = { rounds: c.rounds, per: c.per, level: c.level, paper: c.paper, n: c.n };
   s.names = c.names.map(n => String(n || "").trim());
   s.last = PB.rounds.map(R => R.t);
@@ -261,7 +262,7 @@ function pbResumeHTML(){
   if(!N){ pbSetupOpen(); return pbSetupHTML(); }
   const B = N.teams.length ? pbBoard(N, Math.min(N.r, N.rounds.length)) : [], lead = B.length && B[0].pts ? B.filter(x => x.rank === 1) : [];
   const sub = pbWhere(N) + (lead.length === 1 ? ". " + lead[0].n + " lead on " + lead[0].pts + "." : ".");
-  return b4Page({ title: "Pub Night", ctx: "Your night’s still going", back: "pbClose()", cls: "pbpage pb-resume", body:
+  return b4Page({ title: "Pub Night", ctx: "Your night’s still going", back: "pbClose()", cls: "pbpage pb-resume", rules: ["pub", "resume"], body:
     b4Q("Carry on where you left off?", esc(sub)) + '<div class="pbbreak"><small>' + esc(N.r < N.rounds.length ? "Up next" : "Last orders") + '</small><b>' + esc(N.r < N.rounds.length ? N.rounds[N.r].name : "The final scores") + '</b></div>' +
     b4Btn("Carry on", "pbCarryOn()", "gold") + b4Btn("Start a new night", "pbAskNew()", "quiet") });
 }
@@ -452,6 +453,7 @@ function pbFinal(){
   /* Your games (index.html, playLog): the night, once (kept on the night, which is saved), no XP and nobody's result */
   if(!PB.pl){ PB.pl = 1; try{ const B = PB.paper || !PB.teams.length ? [] : pbBoard(PB), top = B.filter(x => x.rank === 1);
     playLog({ game: "pub", xp: 0, label: pbPlural(PB.rounds.length, "round") + " · " + pbPlural(pbQuestions(PB), "question") + (top.length === 1 ? " · " + top[0].n + " won" : "") }); }catch(e){} }
+  if(!PB.paper && PB.teams.length && typeof tgSend === "function") try{ const B = pbBoard(PB); tgSend(PB, "pub", PB.teams.map((T, t) => (B.find(x => x.t === t) || {}).pts || 0)); }catch(e){}   // Together, once (PB.tgSent is kept with the night)
   pbTo("final");
   if(!PB.paper && PB.teams.length) try{ celebrate(3, { type: "pubWin", n: 80 }); ching(); }catch(e){}
 }
@@ -494,4 +496,5 @@ function pbRender(st){
   /* something landing while a question is up calls render(): the question stays where it is, and so does the clock */
   if(PUB_VIEW === "play" && PB){ try{ if(st.querySelector("[data-trk='" + pbTrk() + "']")){ b6Paper(true); return; } }catch(e){} }
   st.innerHTML = PUB_VIEW === "play" ? pbPlayHTML() : PUB_VIEW === "break" ? pbBreakHTML() : PUB_VIEW === "final" ? pbFinalHTML() : PUB_VIEW === "resume" ? pbResumeHTML() : pbSetupHTML();
+  if(PUB_VIEW === "setup" && PBS && !PBS.paper && typeof tgPlace === "function") tgPlace(st, ".pbnames", "pub");   // Together: play for a league, above the teams (index.html)
 }

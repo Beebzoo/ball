@@ -115,7 +115,7 @@ function trlPickHTML(){
   const card = l => { const best = trlBest(s, l[0]), runs = trlRuns(s, l[0]);
     return '<button class="trllvl ' + l[0] + '" onclick="trlStart(\'' + l[0] + '\')"' + (TRL_BUSY === l[0] ? " disabled" : "") + '><span class="m"><b>' + l[1] + '</b><small>' + esc(TRL_BUSY === l[0] ? "One moment…" : l[2]) + '</small></span>' +
       '<span class="r"><b>' + (runs ? best : "–") + '</b><small>Best</small></span></button>'; };
-  return b4Page({ title: "Transfer Trail", ctx: any ? "Your best runs" : "Pick a level", back: "trlBack()", cls: "trlpage trl-pick", body:
+  return b4Page({ title: "Transfer Trail", ctx: any ? "Your best runs" : "Pick a level", back: "trlBack()", cls: "trlpage trl-pick", rules: "trail", body:
     '<p class="trllead">Follow a player’s career, move by move. Where did he go next? One wrong step ends the run.</p>' + TRL_LEVELS.map(card).join("") });
 }
 

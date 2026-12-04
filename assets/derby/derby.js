@@ -298,7 +298,7 @@ function dbyChipsHTML(){
 const dbyRecLine = () => { const c = DBS.clubs; return c[0] && c[1] ? dbyLead(derbyStore(), partyNames().slice(0, 2), c) : ""; };
 function dbySetupHTML(){
   const names = partyNames(), c = DBS.clubs, both = c[0] && c[1], title = both ? dbyDerby(c[0], c[1]) : null, cc = dbyPair(c), glow = dbyGlow(c);
-  return b4Page({ title: "Derby Duel", ctx: "Two friends, one phone", back: "dbyBack()", cls: "dbypage dby-setup", glow: glow || undefined, body:
+  return b4Page({ title: "Derby Duel", ctx: "Two friends, one phone", back: "dbyBack()", cls: "dbypage dby-setup", glow: glow || undefined, rules: "derby", body:
     '<p class="dbylead">Five questions each, all on the other one’s club. You’d better know your rival.</p>' +
     '<div class="dbyface">' + dbySideHTML(0, names[0], cc) + '<span class="dbyvs" aria-hidden="true">v</span>' + dbySideHTML(1, names[1], cc) + '</div>' +
     dbyChipsHTML() + (title ? '<div class="dbytitle">' + esc(title) + '</div>' : "") +
@@ -425,6 +425,7 @@ function dbyFinish(){
   derbySave(s);
   /* Your games (index.html, playLog): no XP and nobody's result (two friends on one phone), but it was played */
   try{ playLog({ game: "derby", xp: 0, label: D.names[0] + " " + score[0] + "–" + score[1] + " " + D.names[1] + (sudden ? " · sudden death" : "") }); }catch(e){}
+  try{ if(typeof tgSend === "function") tgSend(D, "derby", score); }catch(e){}   // Together: the result, for a league
   try{ tlmEvent("derby_done", { sudden: sudden ? 1 : 0, draw: R.w == null ? 1 : 0, margin: Math.abs(score[0] - score[1]) }); }catch(e){}
   DBR = { names: D.names, clubs: D.clubs, first: D.first, picks: D.picks, score, w: R.w, sudden, spin: D.spin, lead: dbyLead(s, D.names, D.clubs), meets: (r => r.w[0] + r.w[1] + r.d)(dbyRec(s, D.names, D.clubs)) };
   DBY = null; DBY_VIEW = "done";
@@ -495,6 +496,7 @@ function dbyStart(names, clubs, first){
   s.last = { n: names.slice(), c: clubs.slice() }; derbySave(s);
   try{ wakeLock(); }catch(e){}
   DBY = { names, clubs, first, key, rows, i: 0, picks: [], cover: true, shown: false, pick: null, say: "", left: DBY_SECS, spin: Math.floor(Math.random() * 1e6) };
+  if(typeof tgTake === "function") DBY.tg = tgTake("derby", names);   // Together: who of the two plays for a league (index.html)
   DBR = null; DBY_VIEW = "duel";
   render();
   try{ window.scrollTo(0, 0); }catch(e){}
@@ -541,5 +543,6 @@ function dbyRender(st){
   if(!DBS) dbyInit();
   st.innerHTML = DBY_VIEW === "duel" ? (DBY.cover ? dbyCoverHTML() : dbyQHTML()) : DBY_VIEW === "done" ? dbyDoneHTML() : DBY_VIEW === "pick" ? dbyPickHTML() : dbySetupHTML();
   dbyFill();
+  if(DBY_VIEW === "setup" && typeof tgPlace === "function") tgPlace(st, ".dbyface", "derby");   // Together: play for a league, above the two sides (index.html)
   if(!CLUBID && (DBY_VIEW === "pick" || DBY_VIEW === "setup")) setTimeout(() => { if(DBY_VIEW === "pick" || DBY_VIEW === "setup") render(); }, 600);
 }

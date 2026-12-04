@@ -9280,6 +9280,24 @@
   .tapchip{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border:1px solid var(--th-outline);border-radius:999px;background:none;
     color:var(--th-ink);font:500 15px/1 var(--ui);letter-spacing:0;text-transform:none;white-space:nowrap;cursor:pointer;box-shadow:none}
   .tapchip:is(.on,[aria-pressed="true"]){background:var(--th-pill);color:var(--th-acc-ink);border-color:transparent}
+  /* TOGETHER'S "PLAY FOR A LEAGUE" (tgCtlHTML), right above a game's players: the leagues as a strip of chips, then the
+     league's members as chips that wrap, each with its crest (BALL's own, never a real one) and, once in, its place */
+  .tgctl{margin:4px 0 2px}
+  .tgchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px -2px 0;padding:0 2px 2px}
+  .tgchips::-webkit-scrollbar{display:none}
+  .tgwho{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .tgm{max-width:100%;padding:0 14px 0 8px}
+  .tgm b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+  .tgcr{flex:none;display:inline-flex;align-items:center;justify-content:center}
+  .tgcr svg{display:block}
+  .tginit{border-radius:8px 8px 45% 45%;background:var(--sage);color:var(--pos-ink);font:800 11px/1 var(--ui)}
+  .tgm i{flex:none;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--th-acc-ink);color:var(--th-acc);font:700 13px/22px var(--ui);font-style:normal;text-align:center}
+  .tgnote{margin:8px 0 0;font:400 14px/1.4 var(--ui);color:var(--th-dim)}
+  .tgnote.tgfew{font-weight:500;color:var(--th-ink)}   /* fewer than two members in: it would not count yet */
+  #overlay .sheet .tgctl .tapchip{color:var(--th-card-ink);border-color:var(--th-card-dim)}
+  #overlay .sheet .tgctl .tapchip[aria-pressed="true"]{color:var(--th-acc-ink);border-color:transparent}
+  #overlay .sheet .tgnote{color:var(--th-card-dim)}
+  #overlay .sheet .tgnote.tgfew{color:var(--th-card-ink)}
   /* A NAMES LINE UNDER THE MATCH HEADER (b4SbNames, after b4Score): each side's full name over a quiet line, under its own
      badge, as MLS lists the scorers under each side */
   .b4sbnames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:-8px 0 2px;text-align:center}
@@ -10217,6 +10235,31 @@
   .hdmrow small{font:400 14px/1.2 var(--ui);color:var(--th-dim)}
   .hdmrow i{font-style:normal;font-size:24px;line-height:1;color:var(--th-dim)}
   .hdmrow:active{background:var(--th-raised)}
+  /* HOW TO PLAY ON A GAME'S FIRST SCREEN (_plans/rules-inline.md; b4RulesHTML): an MLS link row on a card, its chevron
+     turning down as the rules open in place under it. A real button, 48px (44 on a play screen, .slim), the whole width.
+     The height opens on the grid's row (0fr to 1fr) with html.mo-on, so reduced motion and the low-end mode just show it;
+     shut, the text is hidden from a screen reader and from the tab order too (visibility, after the close has run) */
+  .b4rules{margin:0 0 14px;border-radius:var(--r-card);background:var(--th-card);color:var(--th-card-ink)}
+  .b4rtg{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;margin:0;padding:0 14px;border:0;border-radius:inherit;
+    background:none;color:inherit;font:600 16px/1.2 var(--ui);font-stretch:normal;letter-spacing:0;text-transform:none;text-align:left;cursor:pointer}
+  .b4rtg:active{background:var(--th-raised)}
+  .b4ric{flex:none;width:22px;height:22px;color:var(--th-card-ink)}
+  .b4ric svg{display:block;width:100%;height:100%}
+  .b4rtx{flex:1;min-width:0}
+  .b4rtg>i{flex:none;width:20px;font:400 24px/1 var(--ui);font-style:normal;text-align:center;color:var(--th-card-dim)}
+  .b4rules.open .b4rtg>i{transform:rotate(90deg)}
+  .b4rbody{display:grid;grid-template-rows:0fr;visibility:hidden}
+  .b4rules.open .b4rbody{grid-template-rows:1fr;visibility:visible}
+  .b4rbody>div{min-height:0;overflow:hidden}
+  .b4rbody p{margin:0;padding:0 14px 14px 48px;font:400 15px/1.45 var(--ui);letter-spacing:0;text-transform:none;text-align:left;color:var(--th-card-dim)}
+  .b4rules.slim{margin-bottom:10px}
+  .b4rules.slim .b4rtg{min-height:44px;font-size:15px}
+  #overlay .b4rules{margin:0 0 14px;background:var(--th-raised)}
+  @media (max-width:359px){ .b4rbody p{padding-left:14px} }
+  html.mo-on .b4rbody{transition:grid-template-rows .26s var(--ease-out),visibility 0s linear .26s}
+  html.mo-on .b4rules.open .b4rbody{transition:grid-template-rows .26s var(--ease-out),visibility 0s}
+  html.mo-on .b4rtg>i{transition:transform .2s var(--ease-out)}
+  @media (prefers-reduced-motion:reduce){ .b4rbody,.b4rtg>i{transition:none!important} }
 </style>
 </head>
 <body>
@@ -13431,7 +13474,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 3 Dec 2026 · club shirts";
+const BUILD = "BALL 4 · 4 Dec 2026 · How to play + Together";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five
@@ -15223,6 +15266,7 @@ function recordMatch(){
   putHistory(h);
   cloudPush(rec);          // only does anything if a crew name is set
   playMatch();             // Your games: this match, once, with the XP its summary gave
+  tgMatch(rec.id);         // Together: a game played for a league, once (024)
 }
 
 // aggregate the log into a table; names matched case-insensitively so
@@ -17748,7 +17792,9 @@ function b4Page(o){
     : /<div class="b4sb[^"]*"[^>]*\sdata-glow="(#[0-9a-f]{6}),(#[0-9a-f]{6})"/.exec((o.score || "") + String(o.body || "").slice(0, 6000));
   return '<div class="b6 step b6m b4page' + (o.band === "tall" ? " tall" : "") + (o.cls ? " " + o.cls : "") + (g && !o.glow ? " mlsmatch" : g ? " mlsclub" : "") + '"' +
     (g ? ' style="--glow-a:' + g[1] + ';--glow-b:' + g[2] + '"' : "") + '><div class="b6band"></div>' + (o.kick ? "" : shelfPhHTML()) + '<div class="b6body">' +
-    b6MatchHead(o.ctx || "", o.back || null, o.leave || null, o.title || "") + (o.score || "") + (o.body || "") + '</div></div>';
+    b6MatchHead(o.ctx || "", o.back || null, o.leave || null, o.title || "") + (o.score || "") +
+    /* a game's first screen: How to play under the title (b4RulesHTML), above the game's own choices. o.rules is its B4_HOW key, or [key, options] */
+    (o.rules && !o.kick ? (Array.isArray(o.rules) ? b4RulesHTML(o.rules[0], o.rules[1]) : b4RulesHTML(o.rules)) : "") + (o.body || "") + '</div></div>';
 }
 function b4Wrap(st, o){ st.innerHTML = b4Page(Object.assign({}, o, { body: (o && o.body != null) ? o.body : st.innerHTML })); }
 const b4Q = (title, sub) => '<div class="b4q"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : "") + '</div>';
@@ -19668,7 +19714,7 @@ function dsStop(){ if(dsTimer){ clearInterval(dsTimer); dsTimer = null; } }
 function dailyStart(){
   audio();
   try{ G3D.load(); }catch(e){}
-  if(!DECKS["classic-mc"] || !dsTierOrder("easy")) return toast("The daily is still loading, give it a second.", true);
+  if(!DECKS["classic-mc"] || !dsTierOrder("easy")) return dsWait();
   const day = dayKey();
   let sh = dsToday() || dsNew(day);
   /* LEAVING WITH A QUESTION SHOWING IS A MISS. Otherwise a reload is a free
@@ -19683,6 +19729,24 @@ function dailyStart(){
   S = freshState(["You"], false, "classic", 0, "daily", true);
   if(sh.done){ S.phase = "ds_done"; return render(); }
   dsNextKick(sh);
+}
+/* THE DAILY BEFORE ITS QUESTIONS HAVE LANDED (_plans/rules-inline.md, 3 Dec 2026). A first tap used to land on the
+   rules card, and the questions came down while it was read; with the card gone the tap goes to the Daily's own page,
+   One moment, and the shootout starts by itself once they're here (they're among the first decks a boot asks for).
+   Gone home in the meantime, it gives up quietly; after ten seconds it says so */
+let DS_WAIT_T = null;
+function dsWait(){
+  if(!(S && S.play === "daily" && S.phase === "ds_wait")){ S = freshState(["You"], false, "classic", 0, "daily", true); S.phase = "ds_wait"; render(); }
+  clearTimeout(DS_WAIT_T);
+  let n = 0;
+  const tick = () => {
+    DS_WAIT_T = null;
+    if(!(S && S.play === "daily" && S.phase === "ds_wait")) return;
+    if(DECKS["classic-mc"] && dsTierOrder("easy")) return dailyStart();
+    if(++n >= 40){ S = null; render(); return toast("The daily didn't load. Check the connection and try again.", true); }
+    DS_WAIT_T = setTimeout(tick, 250);
+  };
+  DS_WAIT_T = setTimeout(tick, 250);
 }
 /* the opponent's kick of this round, then the player's choice */
 function dsNextKick(sh){
@@ -20002,6 +20066,7 @@ function dcPick(i){
 /* a guest founds a club and picks there; a club without one goes straight to who you support */
 function dcPickClub(){ audio(); if(fycTrial()) return openFyc(); toMenu(); fycEdit("fav", { from: "home" }); }
 function dsRender(st){
+  if(S.phase === "ds_wait"){ st.innerHTML = b4Page({ title: "Daily Ball", ctx: "One moment", back: "toMenu()", cls: "b4daily", kick: "daily" }); return; }
   const sh = dsToday();
   if(!sh){ st.innerHTML = '<div class="h2big">The daily is not ready.</div><button class="bigbtn ghost" onclick="toMenu()">Back</button>'; return; }
   const D = dsDay(sh.date), kick = sh.kicks.length;
@@ -20013,7 +20078,7 @@ function dsRender(st){
   if(S.phase === "ds_choose"){
     const stake = dsStakes(sh);
     const shots = DS_SHOT_ORDER.filter(s => s !== "panenka" || (!sh.panenkaUsed && kick < 5));
-    st.innerHTML = head + dsBoardHTML(sh) + last +
+    st.innerHTML = b4RulesHTML("daily", { closed: true, at: "k" + kick }) + head + dsBoardHTML(sh) + last +
       (stake === "win" ? '<div class="dsbanner win">Score to win it</div>' : stake === "alive" ? '<div class="dsbanner alive">Score to stay alive</div>' : "") +
       '<div class="dsq">How do you take it?</div>' +
       '<div class="dsshots">' + shots.map(s => {
@@ -29034,6 +29099,8 @@ const FYC_STASH_KEYS = ["ball4-prog", "ball4-club", "ball4-best", "ball4-mine", 
   "ball4-euregio",
   /* the home's Match Centre card, from the account's pins and club */
   "ball4-mc-strip", "ball4-pl-strip",
+  /* Together: the leagues and members for Play for a league, and who sat where (another account mustn't see them) */
+  "ball4-tg",
   /* Your games: the log of every finished game (playLog) */
   "ball4-plays"];
 const FYC_STASH_ACCT = ["founded", "fav", "marketing", "replayed", "clubSeen", "clubRenamed", "fycAsked", "reported", "mky", "favPending"];
@@ -29567,6 +29634,7 @@ function legalRender(st){
       H("Who sees what") + P("League mates see your club name, crest, kit, scarf, @username, level and rating. Under 16, others see you as “Player NNNN” and your club stays private. Reports are anonymous. Fanbase Battle's public table shows totals per club only: passes, medals and fans, never a name.") +
       H("The Euregio League") + P("If you're in a league with friends, each Euregio League game you finish goes to the server: the day, the ground, the club you played as, the score and who won. League mates see your totals, not your games one by one. In no league, nothing is kept.") +
       H("The league Quiz table") + P("If you're signed in and in a league with friends, each game you finish (which game, when, the score and the XP) goes to the server so league mates can see the Quiz table. Kept 400 days; as a guest or in no league, nothing is kept.") +
+      H("Playing together") + P("Play a game on one phone for a league and the result goes to the server for its Together table: the game, when, which members played, their places and scores, and who recorded it. Typed names stay on the phone. Kept 400 days.") +
       H("Emails") + P("Only the sign-in link, unless you ticked “Tell me about new modes”. You can switch that off any time in Settings.") +
       H("Your data, your call") + P("Export everything from Settings → Export my data. Delete your account in Settings: that removes your profile, club, matches, leagues and reports from the server.") +
       H("Crash reports and usage events") + P("If the app breaks it sends us the error, the build and a coarse browser label; a few events are counted (first open, a match done). Each carries a random id for this install, never your account, and is deleted after 180 days.") +
@@ -30796,7 +30864,9 @@ function qrepSend(){
    No network, or the SQL not installed yet: kept for next time. */
 const OUTBOX_RPC = { import: ["import_local", "payload"], match: ["submit_match", "p"], daily: ["submit_daily", "p"],
   answers: ["submit_answers", "rows"], pennant: ["set_pennant", "design"], club: ["set_club", "design"], local: ["submit_local", "p"],
-  plays: ["qt_report", "p_plays"] };
+  plays: ["qt_report", "p_plays"], together: ["tg_report", "p_result"] };
+/* the two that never hold up the rest: the Quiz table's games (023) and a game played together for a league (024) */
+const outboxLater = k => k === "plays" || k === "together";
 function outboxLoad(){ try{ const q = JSON.parse(localStorage.getItem(OUTBOX_KEY) || "[]"); return Array.isArray(q) ? q : []; }catch(e){ return []; } }
 function outboxSave(q){ try{ localStorage.setItem(OUTBOX_KEY, JSON.stringify(q.slice(-300))); }catch(e){} }
 function outboxPush(kind, payload, id){
@@ -30820,34 +30890,34 @@ async function outboxFlush(){
   outboxBusy = true;
   /* THE QUIZ TABLE'S GAMES (plays) never hold up the rest: when their function isn't on the server yet (023 not
      run), the phone is offline or the server says slow down, they stay queued for a later flush and the matches,
-     dailies and the rest behind them still go */
+     dailies and the rest behind them still go. A game played together for a league (together, 024) is the same */
   let playsWait = false;
   try{
     for(let guard = 0; guard < 400; guard++){
-      const q = outboxLoad(), it = playsWait ? q.find(x => x.kind !== "plays") : q[0];
+      const q = outboxLoad(), it = playsWait ? q.find(x => !outboxLater(x.kind)) : q[0];
       if(!it) break;
       const map = OUTBOX_RPC[it.kind];
       if(!map){ outboxDrop(it, "unknown"); continue; }
       let r;
       try{ r = await c.rpc(map[0], { [map[1]]: it.payload }); }
-      catch(e){ if(it.kind === "plays"){ playsWait = true; continue; } break; }   // offline: try later
+      catch(e){ if(outboxLater(it.kind)){ playsWait = true; continue; } break; }   // offline: try later
       if(r.error){
         /* a missing function or a 5xx is the server not being ready, not the
            match being wrong: keep it, but give up on one that fails five
            times so a bad payload cannot block the queue for ever. A batch of
            plays sent with no network costs no try */
-        const off = it.kind === "plays" && typeof navigator !== "undefined" && navigator.onLine === false;
+        const off = outboxLater(it.kind) && typeof navigator !== "undefined" && navigator.onLine === false;
         if(!off) it.tries = (it.tries || 0) + 1;
         const q2 = outboxLoad(), k = q2.findIndex(x => x.id === it.id);
         if(k >= 0){ q2[k].tries = it.tries; outboxSave(q2); }
         if(it.tries >= 5 && it.kind !== "import") { outboxDrop(it, "error"); continue; }
-        if(it.kind === "plays"){ playsWait = true; continue; }
+        if(outboxLater(it.kind)){ playsWait = true; continue; }
         break;
       }
       const d = r.data || {};
       if(d.ok === false){
         if(d.code === "not_signed_in") break;
-        if(d.code === "slow_down" && it.kind === "plays"){ playsWait = true; continue; }
+        if(d.code === "slow_down" && outboxLater(it.kind)){ playsWait = true; continue; }
         if(d.code === "already" && it.kind === "import"){ outboxDone(it, d); continue; }
         outboxDrop(it, d.code || "rejected"); continue;
       }
@@ -30870,6 +30940,8 @@ function outboxDone(it, d){
     if(it.kind === "match" && d.scarf) progScarf(d.scarf, true);
   }catch(e){}
   if(d.profile) acctTake(d.profile);
+  /* a result played together is on the server: a Together table on screen asks again */
+  if(it.kind === "together") try{ document.dispatchEvent(new CustomEvent("ball:together", { detail: { league: it.payload && it.payload.league } })); }catch(e){}
 }
 try{ window.addEventListener("online", () => { if(!ACCT.ready || !ACCT.server) acctBoot(); else outboxFlush(); }); }catch(e){}
 
@@ -30907,6 +30979,254 @@ function qtQueue(rec){
   return outboxPush("plays", [row], "plays:" + row.id);
 }
 try{ document.addEventListener("ball:played", e => { try{ qtQueue(e && e.detail); }catch(err){} }); }catch(e){}
+
+/* ---------- TOGETHER: A GAME ON ONE PHONE, PLAYED FOR A LEAGUE (024_together.sql; _plans/together.md) ----------
+   Martijn, 3 Dec 2026: "If you're playing on just one phone, you can say the quiz is for this group, and the people in
+   that group are then part of the quiz, so the results stay in a table somewhere for that group." The group is a Call It
+   league (018's custom leagues); there is no new kind of group. On the player screen of every game a group plays on one
+   phone, right above the players, sits "Play for a league" (tgCtlHTML): only for a signed-in player in a league, and only
+   once 024 is on the server. Pick the league and its members come up as chips; a tap puts one in the next free player
+   place under their league name, a second tap takes them off again. Anyone else plays under a typed name and isn't on
+   the table. At kick-off the game keeps who sat where (tgTake: a place counts while it still carries the member's name);
+   at full time tgSend puts the places, the scores, the game and when into the outbox as one "together" result for
+   tg_report. It waits for the network as the Quiz table's games do, and is dropped quietly if the server says no.
+   ball4-tg is this account's cache: its leagues with their members (pl_my_leagues, tg_table's rows) and, per game, the
+   league picked and who sat where. Never synced, put away at sign-out. */
+const TG_KEY = "ball4-tg", TG_STALE = 10 * 60000, TG_RETRY = 60000, TG_MIN_MEMBERS = 2;   // two members in a game, or it doesn't count (Martijn, 3 Dec evening)
+const TG = { busy: false, at: 0 };
+function tgRaw(){ try{ const t = JSON.parse(localStorage.getItem(TG_KEY) || "null"); return t && typeof t === "object" ? t : {}; }catch(e){ return {}; } }
+function tgSave(t){ try{ localStorage.setItem(TG_KEY, JSON.stringify(t)); }catch(e){} }
+const tgUid = () => { try{ return acct().id || null; }catch(e){ return null; } };
+/* this account's cache: another account's, on the same phone, counts for nothing */
+function tgMine(){
+  const t = tgRaw(), u = tgUid();
+  if(!u || t.uid !== u) return { uid: u, leagues: [], sel: {}, at: 0 };
+  t.leagues = Array.isArray(t.leagues) ? t.leagues : [];
+  t.sel = t.sel && typeof t.sel === "object" ? t.sel : {};
+  return t;
+}
+/* who can play for a league: signed in (no guest, no trial), 16 or over once the profile says so, in a league whose
+   members this phone knows, and 024 on the server */
+function tgOn(){
+  if(!qtSends()) return false;
+  try{ if(ACCT.profile && ACCT.profile.age_ok !== true) return false; }catch(e){}
+  const t = tgMine();
+  return !t.soon && t.leagues.some(L => Array.isArray(L.members) && L.members.length > 0);
+}
+const tgNoFn = e => !!e && (e.code === "PGRST202" || e.status === 404 || /could not find the function/i.test(String(e.message || "")));
+/* the leagues and their members, from the server: once it is ten minutes old, a minute after a try that failed. Before
+   024 runs tg_table isn't there: the cache says so (soon) and the control stays away, since nothing could be saved */
+async function tgRefresh(force){
+  if(TG.busy || !qtSends()) return;
+  const now = Date.now();
+  if(!force && (now - (tgMine().at || 0) < TG_STALE || now - TG.at < TG_RETRY)) return;
+  if(typeof navigator !== "undefined" && navigator.onLine === false) return;
+  const c = sbClient(); if(!c || !c.rpc) return;
+  TG.busy = true; TG.at = now;
+  let changed = false;
+  try{
+    const r = await c.rpc("pl_my_leagues", {});
+    const d = r && !r.error ? r.data || {} : null;
+    if(d && d.ok){
+      const t = tgMine(), was = JSON.stringify([t.leagues, !!t.soon]), out = [];
+      let soon = false;
+      for(const l of (d.leagues || []).filter(x => x && x.id).slice(0, 12)){
+        const old = t.leagues.find(x => x.id === l.id);
+        let members = old && Array.isArray(old.members) ? old.members : [];
+        if(!soon){
+          try{
+            const q = await c.rpc("tg_table", { p_league: l.id });
+            if(q && q.error){ if(tgNoFn(q.error)) soon = true; }
+            else if(q && q.data && q.data.ok) members = (q.data.rows || []).filter(m => m && m.user_id).map(m =>
+              ({ user_id: String(m.user_id), display_name: String(m.display_name || "").slice(0, 40), club: m.club || null, me: !!m.me }));
+          }catch(e){ if(tgNoFn(e)) soon = true; }
+        }
+        out.push({ id: String(l.id), name: String(l.name || "").slice(0, 60), members });
+      }
+      t.uid = tgUid(); t.leagues = out; t.soon = soon; t.at = Date.now();
+      changed = JSON.stringify([t.leagues, !!t.soon]) !== was;
+      tgSave(t);
+    }
+  }catch(e){}
+  TG.busy = false;
+  if(changed) tgRedraw();
+}
+/* the leagues came in: draw the player screen again, unless a name is being typed there */
+function tgRedraw(){
+  try{
+    if(!document.querySelector("[data-tg]")) return;
+    const a = document.activeElement;
+    if(a && /^(INPUT|TEXTAREA)$/.test(a.tagName || "")) return;
+    const box = document.querySelector(".partysheet");
+    if(box && box.querySelector("[data-tg]")) box.innerHTML = partyHTML(); else render();
+  }catch(e){}
+}
+const tgNm = (m, len) => String((m && m.display_name) || "").trim().slice(0, len || 16);
+const tgSame = (a, b) => { const x = String(a || "").trim().toLowerCase(); return x !== "" && x === String(b || "").trim().toLowerCase(); };
+const tgBlank = s => { s = String(s || "").trim(); return !s || /^player \d+$/i.test(s) || /^you$/i.test(s); };
+const tgPad = (a, n) => Array.from({ length: Math.max(0, n | 0) }, (_, i) => String((a || [])[i] || ""));
+const tgMerge = (old, names) => { const all = Array.isArray(old) ? old.slice() : []; names.forEach((v, i) => { all[i] = v; }); return all; };
+/* EACH GAME'S PLAYER PLACES: how many, their names as typed ("" for none), where they are kept, how the screen is drawn
+   again. keep() first takes the names still in the boxes, for the games that read them only at kick-off */
+const TG_SEATS = {
+  party: { len: 16, max: () => partyMax(), get: () => { const n = partyNames().length; return { n, names: tgPad(partyRaw().names, n) }; },
+    put: (n, names) => { const p = partyRaw(); p.n = Math.max(2, n); p.names = tgMerge(p.names, names); partySave(p); },
+    draw: () => { const box = document.querySelector(".partysheet"); if(box) box.innerHTML = partyHTML(); else render(); } },
+  simple: { len: 16, max: () => 6, get: () => { const p = simplePrefs(); return { n: p.n, names: tgPad(p.names, p.n) }; },
+    put: (n, names) => { const p = simplePrefs(); p.n = Math.max(1, Math.min(6, n)); p.names = tgMerge(p.names, names); try{ localStorage.setItem(SIMPLE_KEY, JSON.stringify(p)); }catch(e){} },
+    draw: () => render() },
+  hilo: { len: 16, max: () => 6, keep: () => hiloKeepNames(), get: () => { const p = hiloPrefs(); return { n: p.n, names: tgPad(p.names, p.n) }; },
+    put: (n, names) => { const p = hiloPrefs(); p.n = Math.max(1, Math.min(6, n)); p.names = tgMerge(p.names, names); hiloSave(p); }, draw: () => render() },
+  /* Matchday against a friend: two places and no boxes, so the names are kept here, with the places */
+  mate: { len: 16, max: () => 2, get: () => ({ n: 2, names: tgPad((tgMine().sel.mate || {}).names, 2) }),
+    put: (n, names) => { const t = tgMine(), s = t.sel.mate || (t.sel.mate = {}); s.names = tgPad(names, 2); t.uid = tgUid(); tgSave(t); }, draw: () => render() },
+  tt: { len: 16, max: () => 2, get: () => ({ n: 2, names: tgPad(ttPrefs().names, 2) }),
+    put: (n, names) => { const p = ttPrefs(); p.names = tgPad(names, 2).map((v, i) => v.trim() || "Player " + (i + 1)); ttSavePrefs(p); }, draw: () => render() },
+  gw: { len: 16, max: () => 2, keep: () => gwKeepNames(), get: () => ({ n: 2, names: tgPad(gwPrefs().names, 2) }),
+    put: (n, names) => { const p = gwPrefs(); p.names = tgPad(names, 2); gwSave(p); }, draw: () => render() },
+  lb: { len: 16, max: () => 6, keep: () => lbKeepNames(), get: () => { const p = lbPrefs(); return { n: p.n, names: tgPad(p.names, p.n) }; },
+    put: (n, names) => { const p = lbPrefs(); p.n = Math.max(2, Math.min(6, n)); p.names = tgMerge(p.names, names).slice(0, 6); lbSave(p); }, draw: () => render() },
+  yr: { len: 16, max: () => 6, keep: () => yrKeepNames(), get: () => { const p = yrPrefs(); return { n: p.n, names: tgPad(p.names, p.n) }; },
+    put: (n, names) => { const p = yrPrefs(); p.n = Math.max(2, Math.min(6, n)); p.names = tgMerge(p.names, names).slice(0, 6); yrSave(p); }, draw: () => render() },
+  derby: { len: 16, max: () => 2, get: () => ({ n: 2, names: tgPad(partyRaw().names, 2) }),
+    put: (n, names) => { tgPad(names, 2).forEach((v, i) => setPartyName(i, v)); }, draw: () => render() },
+  pub: { len: 22, max: () => 8, get: () => typeof PBS !== "undefined" && PBS ? { n: PBS.n, names: tgPad(PBS.names, PBS.n) } : { n: 0, names: [] },
+    put: (n, names) => { if(typeof PBS === "undefined" || !PBS) return; PBS.n = Math.max(2, Math.min(8, n)); PBS.names = tgMerge(PBS.names, names).slice(0, 8); }, draw: () => render() } };
+/* the places as they stand: a member's id where the place still carries their name, else null */
+function tgSeats(ctx, t, g){
+  const A = TG_SEATS[ctx]; if(!A) return [];
+  t = t || tgMine(); g = g || A.get();
+  const s = t.sel[ctx] || {}, L = t.leagues.find(l => l.id === s.league), seen = {};
+  return Array.from({ length: g.n }, (_, i) => {
+    const u = (s.seats || [])[i], m = u && L && (L.members || []).find(x => x.user_id === u);
+    if(!m || seen[u] || !tgSame(g.names[i], tgNm(m, A.len))) return null;
+    seen[u] = 1; return u;
+  });
+}
+function tgCrest(m, px){
+  if(m && m.club){ try{ return '<span class="tgcr" aria-hidden="true">' + clubCrestSVG(m.club, px, { mini: true }) + '</span>'; }catch(e){} }
+  const n = String((m && m.display_name) || "").replace(/[^A-Za-z0-9 ]/g, "").trim().split(/\s+/).map(w => w[0] || "").join("").slice(0, 2).toUpperCase() || "?";
+  return '<span class="tgcr tginit" aria-hidden="true" style="width:' + px + 'px;height:' + px + 'px">' + esc(n) + '</span>';
+}
+/* THE CONTROL: the leagues as chips; under the one picked, its members, each with the number of the place they took */
+function tgCtlHTML(ctx){
+  if(!TG_SEATS[ctx] || !qtSends()) return "";
+  try{ tgRefresh(); }catch(e){}
+  if(!tgOn()) return '<div class="tgctl" data-tg="' + ctx + '" hidden></div>';
+  const t = tgMine(), s = t.sel[ctx] || {}, L = t.leagues.filter(l => Array.isArray(l.members) && l.members.length), cur = L.find(l => l.id === s.league) || null;
+  const seats = cur ? tgSeats(ctx, t) : [];
+  const chip = l => '<button class="tapchip" aria-pressed="' + (!!cur && cur.id === l.id) + '" onclick="tgLeague(\'' + ctx + '\',\'' + esc(l.id) + '\')">' + esc(l.name) + '</button>';
+  const who = m => { const at = seats.indexOf(m.user_id);
+    return '<button class="tapchip tgm" aria-pressed="' + (at >= 0) + '" aria-label="' + esc(m.display_name + (at >= 0 ? ", playing as player " + (at + 1) : ", not playing")) +
+      '" onclick="tgTap(\'' + ctx + '\',\'' + esc(m.user_id) + '\')">' + tgCrest(m, 26) + '<b>' + esc(m.display_name) + '</b>' + (at >= 0 ? '<i aria-hidden="true">' + (at + 1) + '</i>' : "") + '</button>'; };
+  const members = cur ? cur.members.slice().sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0) || String(a.display_name).localeCompare(String(b.display_name))) : [];
+  const few = !!cur && seats.filter(Boolean).length < TG_MIN_MEMBERS;   // a member against typed names alone doesn't count (024: too_few_members)
+  return '<section class="tgctl" data-tg="' + ctx + '" aria-label="Play for a league"><div class="b6hdr">Play for a league</div>' +
+    '<div class="tgchips" role="group" aria-label="Which league">' + L.map(chip).join("") + '</div>' +
+    (cur ? '<div class="tgwho" role="group" aria-label="' + esc("Who's playing, from " + cur.name) + '">' + members.map(who).join("") + '</div>' +
+      (few ? '<p class="tgnote tgfew">Pick two or more members for it to count.</p>' : "") +
+      '<p class="tgnote">Tap who\'s playing and the result goes on the Together table of ' + esc(cur.name) + '. Anyone else plays under a typed name and isn\'t on it.</p>'
+      : '<p class="tgnote">Pick a league and the result goes on its Together table.</p>') + '</section>';
+}
+/* on a screen drawn whole (b4Page), the control goes in right above its players */
+function tgPlace(st, sel, ctx){
+  try{
+    if(!st || !st.querySelector) return;
+    const el = st.querySelector(sel); if(!el) return;
+    const html = tgCtlHTML(ctx); if(html) el.insertAdjacentHTML("beforebegin", html);
+  }catch(e){}
+}
+/* a league picked, or picked again to play for none. A name already typed that is a member's is theirs at once */
+function tgLeague(ctx, id){
+  audio();
+  const A = TG_SEATS[ctx]; if(!A) return;
+  try{ if(A.keep) A.keep(); }catch(e){}
+  const t = tgMine(), g = A.get(), s = t.sel[ctx] || (t.sel[ctx] = {});
+  if(s.league === id){ s.league = null; s.seats = []; }
+  else{
+    const L = t.leagues.find(l => l.id === id); if(!L) return;
+    const used = {};
+    s.league = id;
+    s.seats = g.names.map(nm => { const m = (L.members || []).find(x => !used[x.user_id] && tgSame(nm, tgNm(x, A.len))); if(!m) return null; used[m.user_id] = 1; return m.user_id; });
+  }
+  t.uid = tgUid(); tgSave(t);
+  try{ haptic("select"); }catch(e){}
+  A.draw();
+}
+/* a member tapped: into a place that already has their name, else (the phone's own player) the first place, else the
+   first empty one, else one more place, else the first place with a typed name. Tapped again, they are taken off */
+function tgTap(ctx, uid){
+  audio();
+  const A = TG_SEATS[ctx]; if(!A) return;
+  try{ if(A.keep) A.keep(); }catch(e){}
+  const t = tgMine(), s = t.sel[ctx] || {}, L = t.leagues.find(l => l.id === s.league), m = L && (L.members || []).find(x => x.user_id === uid);
+  if(!m) return;
+  const g = A.get(), names = g.names.slice(), seats = tgSeats(ctx, t, g);
+  let n = g.n;
+  const at = seats.indexOf(uid);
+  if(at >= 0){ seats[at] = null; names[at] = ""; }
+  else{
+    const nm = tgNm(m, A.len), me = (() => { try{ return acct().username || ""; }catch(e){ return ""; } })();
+    let i = seats.findIndex((u, k) => !u && tgSame(names[k], nm));
+    if(i < 0 && m.me && n > 0 && !seats[0] && (tgBlank(names[0]) || tgSame(names[0], me))) i = 0;
+    if(i < 0) i = seats.findIndex((u, k) => !u && tgBlank(names[k]));
+    if(i < 0 && n < A.max()){ i = n++; names.push(""); seats.push(null); }
+    if(i < 0) i = seats.findIndex(u => !u);
+    if(i < 0) return toast("Every place is taken: tap someone off first.");
+    seats[i] = uid; names[i] = nm;
+  }
+  s.seats = seats; t.sel[ctx] = s; t.uid = tgUid(); tgSave(t);
+  A.put(n, names);
+  try{ haptic("select"); }catch(e){}
+  A.draw();
+}
+/* KICK-OFF: the game's own names, in its order. Who of them is a member, playing for which league; null when nobody is */
+function tgTake(ctx, names){
+  try{
+    if(!tgOn() || !Array.isArray(names) || names.length < 2) return null;
+    const A = TG_SEATS[ctx], t = tgMine(), s = t.sel[ctx] || {}, L = t.leagues.find(l => l.id === s.league);
+    if(!A || !L) return null;
+    const seen = {}, ids = names.map((nm, i) => {
+      const u = (s.seats || [])[i], m = u && (L.members || []).find(x => x.user_id === u);
+      if(!m || seen[u] || !tgSame(nm, tgNm(m, A.len))) return null;
+      seen[u] = 1; return u;
+    });
+    return ids.filter(Boolean).length >= TG_MIN_MEMBERS ? { league: L.id, name: L.name, ids } : null;   // two members or it doesn't count
+  }catch(e){ return null; }
+}
+/* Matchday against a friend: the members picked take their places' names on the scoreboard, then kick-off as above */
+function tgMate(){
+  if(!S || !S.players || S.players.length !== 2) return null;
+  const t = tgMine(), g = TG_SEATS.mate.get(), seats = tgSeats("mate", t, g);
+  seats.forEach((u, i) => { if(u && g.names[i]) S.players[i].name = g.names[i]; });
+  return tgTake("mate", S.players.map(p => p.name));
+}
+/* FULL TIME: one result, once. scores as the game shows them; keys (higher is better) decide the places when the score
+   alone doesn't (a shoot-out, a forfeit). Level is a shared place: 1, 1, 3 */
+function tgPlaces(keys){ const k = keys.map(v => +v || 0); return k.map(x => 1 + k.filter(y => y > x).length); }
+function tgSend(holder, game, scores, keys){
+  try{
+    const T = holder && holder.tg;
+    if(!T || holder.tgSent || !qtSends() || !Array.isArray(T.ids) || T.ids.length < 2 || T.ids.filter(Boolean).length < TG_MIN_MEMBERS || !Array.isArray(scores) || scores.length !== T.ids.length) return false;
+    const places = tgPlaces(keys || scores);
+    const id = String(holder.tgId || "tg-" + playId()).replace(/[^A-Za-z0-9_.:-]/g, "_").slice(0, 64);
+    holder.tgSent = 1; holder.tgId = id;
+    const players = T.ids.map((u, i) => ({ user_id: u || null, place: places[i], score: isFinite(+scores[i]) && scores[i] !== null ? Math.round(+scores[i]) : null }));
+    return outboxPush("together", { id, league: T.league, game: String(game || "classic").toLowerCase().slice(0, 24), at: Date.now(), players }, "tg:" + id);
+  }catch(e){ return false; }
+}
+/* a match (S) at full time, from recordMatch: the party's own tally against the computer, else the players' scores,
+   level ones split by a shoot-out */
+const tgGameOfS = () => S.simple ? "simple" : /^(caps|goals|apps|wcaps)$/.test(S.mode) ? "hilo" : S.mode === "career" ? "career" : isPitch(S.play) ? "matchday" : "classic";
+function tgMatch(id){
+  try{
+    if(!S || !S.tg || S.ez || S.tgSent) return;
+    if(!S.tgId && id) S.tgId = "m-" + id;
+    if(S.party && isPitch(S.play)) return tgSend(S, tgGameOfS(), S.party.names.map((n, i) => +S.party.pts[i] || 0));
+    const sc = S.players.map(p => +p.score || 0);
+    tgSend(S, tgGameOfS(), sc, sc.map((v, i) => v * 1000 + (S.pens ? +S.pens[i] || 0 : 0)));
+  }catch(e){}
+}
 
 /* ---------- linking ---------- */
 const acctRedirect = () => { try{ return location.origin + location.pathname; }catch(e){ return undefined; } };
@@ -33373,6 +33693,8 @@ function renderMain(){
   BN.stop(); G3.stop();
   try{ if(dsAnim){ dsAnim.stop(); dsAnim = null; } }catch(e){}
   b6Screen();
+  /* a tab's own front screen ends every game's visit: the next way in decides its How to play row afresh (b4RulesHTML) */
+  try{ if(b6RootOf(b6ScreenKey())) b4RulesFresh(); }catch(e){}
   try{ document.body.classList.remove("b6paper"); const tb = document.getElementById("b6tabs"); if(tb) tb.hidden = true; }catch(e){}
   renderBug(); mpRenderBar(); save();
   /* THE COMPUTER PLAYS AFTER THE SCREEN IS DRAWN, so the human sees what it is
@@ -33727,7 +34049,7 @@ function renderMain(){
 
     if(S.phase==="c_play"){
       const locked=S.career.locked.map(i=>S.players[i].name);
-      st.innerHTML = `
+      st.innerHTML = `${S.mode === "career" && !S.party ? b4RulesHTML("career", { closed: true, at: "c" + S.round }) : ""}
         <div class="kick">${ico(mgr?'clipboard':'route')}${mgr?"Manager Path":"Career Path"} · Round ${S.round}</div>
         ${head}
         ${route}
@@ -34956,7 +35278,7 @@ function renderCup(st){
     /* THE GROUP PAGE (one-look): you and them with a VS, their form on a cream
        card, one gold Play, the table, abandon quiet. No Back button: the
        band's ‹ is the way back, and two of them was one too many (looks audit) */
-    st.innerHTML =
+    st.innerHTML = b4RulesHTML("cup", "run") +
       '<div class="cupvs"><div class="cupvsside" style="--kc:' + cupKit(c.nation) + '">' + (cupFlag(c.nation) ? '<img src="' + cupFlag(c.nation) + '" alt="">' : '') + '<b>' + esc(c.nation) + '</b><i>You</i></div>' +
         '<span class="cupvsx">VS</span>' +
         '<div class="cupvsside" style="--kc:' + cupKit(them) + '">' + (cupFlag(them) ? '<img src="' + cupFlag(them) + '" alt="">' : '') + '<b>' + esc(them) + '</b><i>' +
@@ -35000,7 +35322,7 @@ function cupPickScreen(st){
     JSON.stringify(side).replace(/"/g, "&quot;") + ')"' + (side === pick ? ' aria-pressed="true"' : "") + '>' +
     (cupFlag(side) ? '<img src="' + cupFlag(side) + '" alt="">' : '<span class="sw" style="background:' + cupKit(side) + '"></span>') +
     '<span>' + esc(side) + '</span>' + (side === pick ? '<i aria-hidden="true">✓</i>' : "") + '</button>';
-  st.innerHTML =
+  st.innerHTML = b4RulesHTML("cup", "pick") +
     '<div class="b4q"><b>Pick your country</b><small>Seven matches, saved as you go. The real groups, the real draw.</small></div>' +
     (cupYearsLive().length > 1
       ? '<div class="b6seg cupyears">' + cupYearsLive().map(y =>
@@ -37106,6 +37428,7 @@ function ttFullTime(){
   try{ const a = t.score[0] | 0, b = t.score[1] | 0, res = t.forfeit != null ? (t.forfeit === 0 ? "L" : "W") : a > b ? "W" : a < b ? "L" : "D";
     playLog({ game: "tt", xp: t.xp.xp, score: a, result: res, label: (res === "W" ? "Won " : res === "D" ? "Drew " : "Lost ") + a + "–" + b + " v " + String((t.players[1] || {}).name || "Player 2") +
       (t.forfeit != null ? " · forfeit" : "") }); }catch(e){}
+  tgSend(t, "tt", [t.score[0] | 0, t.score[1] | 0], t.forfeit != null ? [t.forfeit === 0 ? 0 : 1, t.forfeit === 0 ? 1 : 0] : null);   // Together
 }
 
 /* ---------- the screens ---------- */
@@ -37119,6 +37442,7 @@ function ttKickOff(again){
   ttLoad(p.theme).then(() => {
     if(!TT_DATA.grids[p.theme] || !TT_DATA.grids[p.theme].length) throw new Error("empty");
     ttNew({ theme: p.theme, level: p.level, clock: p.clock, players: p.names.map((n, i) => ({ name: n, kit: kits[i] })) });
+    TT.tg = tgTake("tt", p.names);   // Together: who of the two captains plays for a league
     TT_VIEW = "play";
     try{ $("#toast").classList.remove("show"); }catch(e){}
     if(TT.level !== TT.asked) toast(TT_THEMES[p.theme].n + " has no " + TT_LEVELS[TT.asked].n + " grids, so it's " + TT_LEVELS[TT.level].n + ".");
@@ -37133,7 +37457,7 @@ function ttLeave(){ stopTimer(); TT = null; TT_VIEW = null; goHome(); }
 function ttBackToSetup(){ stopTimer(); TT = null; TT_VIEW = "setup"; render(); }
 
 function ttRender(st){
-  if(!TT || TT_VIEW === "setup"){ stopTimer(); return ttSetupScreen(st); }
+  if(!TT || TT_VIEW === "setup"){ stopTimer(); ttSetupScreen(st); return tgPlace(st, ".ttteams", "tt"); }   // Together: play for a league, right above the two captains
   if(TT.phase === "full"){ stopTimer(); return ttFullScreen(st); }
   ttPlayScreen(st);
   if(TT.phase === "play" && TT.clock) startTimer(TT.clock, () => { closeSheet(); ttTimeout(); render(); }, "tt:" + TT.boardNo + ":" + TT.moves);
@@ -37366,8 +37690,7 @@ function ttSetupScreen(st){
       seg("The grid", Object.keys(TT_THEMES).map(k => btn(p.theme === k, "ttSet('theme','" + k + "')", TT_THEMES[k].n, TT_THEMES[k].sub))).replace('class="ttseg"', 'class="ttseg many"') +
       seg("Level", Object.keys(TT_LEVELS).map(k => btn(p.level === k, "ttSet('level','" + k + "')", TT_LEVELS[k].n, TT_LEVELS[k].sub))) +
       seg("Clock", [[10, "10 s", "blitz"], [20, "20 s", "normal"], [0, "None", "relaxed"]].map(c => btn(p.clock === c[0], "ttSet('clock'," + c[0] + ")", c[1], c[2]))) +
-      '<p class="ttrules">Name a player who played for both to claim a square; three in a row is a goal. Once a match you can <b>tackle</b> a square with a rarer name, and a rare pick (under 10%) <b>locks</b> its square.</p>' +
-      b4Btn("Kick off " + ico("play"), "ttKickOff()", "gold") });
+      b4Btn("Kick off " + ico("play"), "ttKickOff()", "gold"), rules: "tt" });
 }
 function ttFullScreen(st){
   const t = TT;
@@ -37620,7 +37943,7 @@ function gtpRender(st){
   const misses = s.guesses.length;
   const rows = s.guesses.map(i => gtpCompare(P[i], P[secret]));
   const clues = gtpClue(P[secret], misses);
-  st.innerHTML = b4Page({ title: "Guess the player", ctx: "Daily · guess " + (misses + 1) + " of " + GTP_MAX, back: "gtpLeave()", leave: "gtpLeave()", cls: "gtppage",
+  st.innerHTML = b4Page({ title: "Guess the player", ctx: "Daily · guess " + (misses + 1) + " of " + GTP_MAX, back: "gtpLeave()", leave: "gtpLeave()", cls: "gtppage", rules: ["gtp", { closed: true, at: "play" }],
     body: b4Q("Who is he?", "Green is a match. Gold is close: same continent, within three years, a club in common. The arrow points to his year.") + gtpTable(s, secret) +
       clues.map(c => '<div class="gtpnote"><b>Clue</b><span>' + esc(c) + '</span></div>').join("") +
       '<span class="gtpcap">Your scarf so far · it is what you share</span>' + gtpScarfHTML(rows) +
@@ -38040,7 +38363,7 @@ function listsShelfScreen(st){
       '<span class="meta">' + listsArt(c.art) + ' ' + (k === "top10" ? c.size + " to find · 3 chances" : c.size + " to find · " + Math.floor(c.clock / 60) + ":" + String(c.clock % 60).padStart(2, "0")) + '</span></button>'; };
   /* NO PICKING (Martijn, 21 Oct 2026): two lists a day, the same for everyone,
      and the last ten days below them to catch up on. No catalogue to choose from. */
-  st.innerHTML = b4Page({ title: "The Lists", ctx: "Two new lists every day", back: "listsLeave()", cls: "lspage",
+  st.innerHTML = b4Page({ title: "The Lists", ctx: "Two new lists every day", back: "listsLeave()", cls: "lspage", rules: ["lists", "shelf"],
     body: '<div class="lstoday">' + day("top10") + day("all") + '</div>' +
       b4Btn("Play today's lists", "listsToday()", "gold") +
       '<div class="lsyest"><span>Missed a day? Play yesterday\'s, then keep going back, up to ' + LISTS_BACK + ' days.</span>' +
@@ -38093,7 +38416,7 @@ function listsClubsScreen(st){
     .map(k => [k, BANK_CLUBS.filter(r => r[2] === k && r[0] !== fav && I[r[0]])]).filter(l => l[1].length);
   const open = V.land || (lands[0] || [])[0];
   const tile = r => '<button class="lstile" onclick="listsOpenClub(\'' + r[0] + '\')"><span class="art">' + listsPatch(r[0], 30) + '</span><b>' + esc(r[1]) + '</b><small>' + listsCount(I[r[0]].length) + '</small></button>';
-  st.innerHTML = b4Page({ title: "Club lists", ctx: fav ? "Your club first" : "Pick a club", back: "listsHome()", cls: "lspage",
+  st.innerHTML = b4Page({ title: "Club lists", ctx: fav ? "Your club first" : "Pick a club", back: "listsHome()", cls: "lspage", rules: ["lists", "clubs"],
     body: (fav ? '<div class="lsrows">' + listsRow(listsPatch(fav, 30), "Your club", listsClubName(fav) + " · " + listsCount(I[fav].length), "listsOpenClub('" + fav + "')") + '</div>' : "") +
       '<div class="lsrows">' + lands.map(([k, rows]) => listsRow(compBadge(CLUB_LEAGUE[k], 26) || "", (QUIZZES[CLUB_LEAGUE[k]] || {}).label || k, rows.length + " clubs", "LISTS_VIEW.land='" + k + "';render()") +
         (k === open ? '<div class="lsgrid">' + rows.map(tile).join("") + '</div>' : "")).join("") + '</div>' });
@@ -38101,7 +38424,7 @@ function listsClubsScreen(st){
 function listsClubScreen(st){
   const V = LISTS_VIEW, pool = listsClubIndex()[V.club] || [];
   const shelf = ([name, fams]) => { const ls = pool.filter(c => fams.includes(c.fam)); return ls.length ? listsShelfHTML(ls, ls.slice(0, V.more ? 240 : 6), name) : ""; };
-  st.innerHTML = b4Page({ title: listsClubName(V.club), ctx: listsCount(pool.length), back: "listsOpenClubs()", cls: "lspage", body: LISTS_CLUB_SHELVES.map(shelf).join("") });
+  st.innerHTML = b4Page({ title: listsClubName(V.club), ctx: listsCount(pool.length), back: "listsOpenClubs()", cls: "lspage", rules: ["lists", "club"], body: LISTS_CLUB_SHELVES.map(shelf).join("") });
 }
 function listsWomenScreen(st){
   const pool = listsWomen();
@@ -38180,6 +38503,9 @@ function listsToday(){
   const s = listsState(), D = listsDaily(dayKey());
   const k = !(s.daily.top10 && s.daily.top10.done) && D.top10 ? "top10" : !(s.daily.all && s.daily.all.done) && D.all ? "all" : null;
   if(!k) return toast("Both of today's lists are played. Back tomorrow, or pick one from the shelf.");
+  /* today's Top 10 (today's three, the raised Play) goes straight onto its board, How to play on it (rules-inline, 3 Dec
+     2026); no clock there, so the row costs nothing. Name them all keeps its sheet: Kick off or Untimed is a choice */
+  if(k === "top10"){ audio(); LISTS_NAV = { kind: k, back: 0 }; closeSheet(); return listsStart(D[k], { daily: true, resume: true, rules: true }); }
   listsIntro(D[k], true);
 }
 /* THE INTRO SHEET: what it is, the clock, your best, one line of rules */
@@ -38213,10 +38539,12 @@ function listsStart(id, o){
     listsNew(list, c, { daily: o.daily, untimed: o.untimed || (resume && resume.untimed), found: resume ? resume.found : o.review && prev ? prev.found : null,
       deep: resume ? resume.deep : null, left: resume ? resume.left : null, balls: resume ? resume.balls : o.review && prev ? prev.balls : null });
     if(o.review){ LSG.done = true; LSG.daily = true; LSG.result = { found: LSG.found.length, total: list.members.length, medal: prev.medal, deep: (prev.deep || []).length, left: 0, balls: prev.balls != null ? prev.balls : 3, review: true }; LISTS_VIEW = { screen: "full" }; }
-    else LISTS_VIEW = { screen: "play" };
+    else LISTS_VIEW = { screen: "play", rules: !!o.rules };
     render(); try{ window.scrollTo({ top: 0 }); }catch(e){}
     if(!o.review && LSG.timed){ if(LISTS_TIMER) clearInterval(LISTS_TIMER); LISTS_TIMER = setInterval(listsClockTick, 250); }
-    setTimeout(() => { const i = document.getElementById("lq"); if(i) i.focus(); }, 80);
+    /* the name box takes the focus, which scrolls to it, except while How to play is open on the board (today's Top 10, the
+       first time): then the page stays at the top so the rules can be read, and the box is a tap away */
+    setTimeout(() => { if(document.querySelector('#stage .b4rules.open')) return; const i = document.getElementById("lq"); if(i) i.focus(); }, 80);
   }).catch(() => toast("That list didn't load. Check the connection and try again.", true));
 }
 function listsClockTick(){
@@ -38348,6 +38676,7 @@ function listsTopScreen(st){
   };
   const lastMiss = g.misses[g.misses.length - 1];
   st.innerHTML = b4Page({ title: "Top 10", ctx: g.daily ? "Today's list" : "From the shelf", leave: "listsShelf()", cls: "lspage lsplay lstop",
+    rules: LISTS_VIEW && LISTS_VIEW.rules ? ["top10", "play"] : null,
     score: '<div class="lssb">' + listsSide() + '<div class="lsmid"><b>' + g.found.length + '/' + items.length + '</b><small>found</small></div><div class="lssbt b">' + listsBalls(g.balls) + '</div></div>',
     body: b4Q(esc(g.list.title), "A name outside the ten costs a ball." + (g.list.asOf ? " " + (/^\d/.test(g.list.asOf) ? "As of " : "") + esc(g.list.asOf) + "." : "")) +
       '<div class="lstv b4card dark">' + items.map(row).join("") + '</div>' +
@@ -38487,6 +38816,7 @@ const partyHTML = () => {
   return '<div class="b6hdr">Who\'s playing</div><div class="b6seg b6ans" role="group" aria-label="How many players">' +
     [2, 3, 4, 5, 6].map(n => '<button aria-pressed="' + (names.length === n) + '" onclick="setPartyCount(' + n + ')">' + n + '</button>').join("") +
     (SUP_SHOW ? '<button aria-pressed="' + (names.length > PARTY_FREE) + '" onclick="partyMore()">' + (names.length > PARTY_FREE ? names.length : "7+") + '</button>' : "") + '</div>' +
+    tgCtlHTML("party") +
     '<div class="partynames">' + names.map((n, i) => '<input class="partyname" maxlength="16" placeholder="Player ' + (i + 1) + '" aria-label="Player ' + (i + 1) + '" value="' +
       esc(String(raw[i] || "")) + '" onchange="setPartyName(' + i + ',this.value)">').join("") + '</div>';
 };
@@ -38502,9 +38832,10 @@ const answerSegHTML = party => '<div class="b6hdr">How you answer</div><div clas
 function careerPartySheet(){
   audio();
   try{ localStorage.setItem(ANSWER_KEY, "say"); }catch(e){}
-  sheet('<h2>Who\'s playing?</h2><p>Whoever knows the player shouts the name first. Tap who it was, then see if they were right: the pot if so, minus two and out of that career if not. Ten careers.</p>' +
+  sheet('<h2>Who\'s playing?</h2>' +
     '<div class="partysheet">' + partyHTML() + '</div>' +
     '<button class="bigbtn" onclick="closeSheet();b4Explain(\'career\', ()=>b4Go(\'career\',\'board\'))">Kick off</button>');
+  b4RulesInSheet("career", "party");
 }
 /* the party joins a match against the computer when Say it is chosen */
 function partyAttach(){
@@ -38525,6 +38856,7 @@ function b4Go(mode, play, opts){
   startGame();
   b4Solo = false;
   try{ if(opts.mate && p2On() && S && S.players && S.players[1]) S.players[1].name = p2Name(); }catch(e){}
+  try{ if(S) S.tg = opts.mate ? tgMate() : S.party ? tgTake("party", S.party.names) : null; }catch(e){}   // Together: play for a league
 }
 /* ---------- BALL 4: KICK OFF, THEN WHERE ----------
    Kick off asks where the match is played before anybody picks a side:
@@ -38651,11 +38983,12 @@ function simpleStepHTML(){
   const tile = q => { const Q = QUIZZES[q]; if(!Q) return ""; const ready = !!DECKS[mc ? q + "-mc" : q] || (q === "classic" && (mc ? DECKS["classic-mc"] : typeof BANK !== "undefined"));
     return '<button class="smq' + (p.quiz === q ? " on" : "") + '" style="--qa:' + (Q.ac || "#e9b84c") + '" aria-pressed="' + (p.quiz === q) + '" onclick="simpleSet(\'quiz\',\'' + q + '\')"' + (ready || Q.lazy ? "" : " disabled") + '>' +
       simpleIcon(q) + '<span>' + esc(q === "classic" ? "All football" : q === "women" ? "All women's football" : Q.view === "era" ? Q.years : Q.label) + '</span></button>'; };
-  return b6StepHead(0, 0, "Simple Ball") +
+  return b6StepHead(0, 0, "Simple Ball") + b4RulesHTML("simple") +
     '<div class="b6q">Questions, nothing else</div><div class="b6qs">Take turns: pick a level, answer, score its points. First to the target wins.</div>' +
     SIMPLE_GROUPS.map(([g, qs]) => '<div class="b6hdr">' + g + '</div>' + (qs ? '<div class="smqs">' + qs.map(tile).join("") + '</div>' : simpleFoldsHTML(p.quiz, tile))).join("") +
     '<div class="b6hdr">Who\'s playing</div><div class="b6seg b6ans smn" role="group" aria-label="How many players">' +
       [1, 2, 3, 4, 5, 6].map(n => '<button aria-pressed="' + (p.n === n) + '" onclick="simpleSet(\'n\',' + n + ')">' + n + '</button>').join("") + '</div>' +
+    tgCtlHTML("simple") +
     '<div class="partynames">' + Array.from({ length: p.n }, (_, i) => '<input id="n' + i + '" class="partyname" maxlength="16" placeholder="Player ' + (i + 1) + '" aria-label="Player ' + (i + 1) + '" value="' +
       esc(p.names[i] || "") + '" onchange="simpleName(' + i + ',this.value)">').join("") + '</div>' +
     '<div class="b6hdr">How you answer</div><div class="b6seg b6ans" role="group" aria-label="How you answer">' +
@@ -38672,6 +39005,7 @@ function simpleStart(){
   setupCount = p.n; setupTarget = p.target; setupTimed = false;
   b4Solo = false;
   startGame();
+  try{ if(S && !isPitch(S.play)) S.tg = tgTake("simple", S.players.map(p => p.name)); }catch(e){}   // Together
   if(S && !isPitch(S.play)){ S.simple = true; b4Step = null; render(); }
 }
 /* ---------- WHO IS HE? (demo of 21 Oct 2026) ----------
@@ -38792,6 +39126,7 @@ function gwStart(next){
     const p = gwKeepNames(), two = p.vs === "two";
     GW_MATCH = { best: p.best, wins: [0, 0], board: 1, over: false, level: p.level, vs: p.vs, ask: p.ask,
       names: two ? [p.names[0] || "Player 1", p.names[1] || "Player 2"] : ["You", "Computer"] };
+    GW_MATCH.tg = two ? tgTake("gw", GW_MATCH.names) : null;   // Together: who of the two plays for a league
   }else GW_MATCH.board++;
   const M = GW_MATCH, two = M.vs === "two", first = (M.board - 1) % 2;
   const board = gwBoard(M.level), mine = Math.floor(Math.random() * 24);
@@ -38934,6 +39269,7 @@ function gwEnd(){
   if(!GW._pl){ GW._pl = 1; try{ const two = gwTwo(), w = GW.winner === 0;
     playLog({ game: "gw", xp: x, result: two ? null : w ? "W" : "L", label: (two ? String(GW.names[GW.winner] || "Player " + (GW.winner + 1)) + " found him" : (w ? "Won" : "Lost") + " v the computer") +
       (M.best > 1 ? " · board " + M.board : "") }); }catch(e){} }
+  if(M.over && gwTwo()) tgSend(M, "gw", M.wins);   // Together: the match, once it is won
   render();
 }
 /* his nation's shirt, from the pack's kits and the dressing room's DRESS_KIT */
@@ -39047,7 +39383,6 @@ function gwSetupScreen(st){
   const seg = (label, key, opts) => '<div class="b6hdr">' + label + '</div><div class="b6seg b6ans" role="group" aria-label="' + label + '">' +
     opts.map(([v, l]) => '<button aria-pressed="' + (p[key] === v) + '" onclick="gwSet(\'' + key + '\',' + (typeof v === "number" ? v : "'" + v + "'") + ')">' + l + '</button>').join("") + '</div>';
   st.innerHTML = b4Page({ title: "Who is he?", ctx: "Yes or no", back: "gwLeave()", body:
-    b4Q("Knock them down", "Each side gets a secret player from the same 24 cards. Take turns asking yes or no questions; the cards that don't fit fall down. Name the other side's player first to win the board.") +
     '<div class="b6hdr">Who\'s playing</div><div class="b6seg b6ans" role="group" aria-label="Who\'s playing">' +
       '<button aria-pressed="' + !two + '" onclick="gwSet(\'vs\',\'cpu\')">Against the computer</button><button aria-pressed="' + two + '" onclick="gwSet(\'vs\',\'two\')">Two of us · one phone</button></div>' +
     (two
@@ -39061,10 +39396,10 @@ function gwSetupScreen(st){
     '<div class="b6qs">' + L.say + (two ? "" : " " + L.cpu) + '</div>' +
     seg("The match", "best", [[1, "One board"], [3, "Best of three"]]) +
     (!two && (p.won || p.played) ? '<div class="b6qs">Won ' + p.won + ' board' + (p.won === 1 ? "" : "s") + (p.matches ? ' and ' + p.mwon + ' of ' + p.matches + ' matches' : "") + ' against the computer</div>' : "") +
-    '<button class="b6cta" onclick="gwStart()"' + (ready ? "" : " disabled") + '>' + (ready ? "Kick off " + ico("play") : "Loading the players…") + '</button>' });
+    '<button class="b6cta" onclick="gwStart()"' + (ready ? "" : " disabled") + '>' + (ready ? "Kick off " + ico("play") : "Loading the players…") + '</button>', rules: "gw" });
 }
 function gwRender(st){
-  if(GW_VIEW === "setup" || !GW) return gwSetupScreen(st);
+  if(GW_VIEW === "setup" || !GW){ gwSetupScreen(st); return tgPlace(st, ".partynames", "gw"); }   // Together: right above the players (two of us only)
   const g = GW, M = GW_MATCH || { best: 1, wins: [0, 0], board: 1 }, two = gwTwo(), over = g.phase === "over", i = two ? g.turn : 0, many = M.best > 1;
   /* the TV scoreboard: boards won in a match, cards standing in a single board */
   /* look/mls: you in your club's mark against BALL's, or two names on one phone (b4Who) */
@@ -39758,9 +40093,8 @@ function ddSetupScreen(st){
   const p = ddPrefs(), L = DD_LEVELS[p.level], ready = ddReady(p.level), lineup = L.lineup.slice(0, p.rivals);
   const seg = (label, key, opts) => '<div class="b6hdr">' + label + '</div><div class="b6seg b6ans" role="group" aria-label="' + label + '">' +
     opts.map(([v, l]) => '<button aria-pressed="' + (p[key] === v) + '" onclick="ddSet(\'' + key + '\',' + (typeof v === "number" ? v : "'" + v + "'") + ')">' + l + '</button>').join("") + '</div>';
-  st.innerHTML = b4Page({ title: "Deadline Day", ctx: "The case file", back: "ddLeave()", cls: "ddpage", body:
+  st.innerHTML = b4Page({ title: "Deadline Day", ctx: "The case file", back: "ddLeave()", cls: "ddpage", rules: "dd", body:
     '<div class="ddfolder" aria-hidden="true"><span class="ddtab">Case file</span><span class="ddagreed">AGREED</span><div class="ddfl"><b>Who</b><b>Which club</b><b>Which year</b></div></div>' +
-    b4Q("A transfer is agreed", "Nobody has announced it yet. Work out who signed, for which club and in which year, before the rival journalists do. Every deal really happened, so what you know about careers is your edge.") +
     seg("Level", "level", [["easy", "Easy"], ["normal", "Medium"], ["hard", "Hard"]]) + '<div class="b6qs">' + L.say + '</div>' +
     seg("Rivals on the case", "rivals", [[1, "One"], [2, "Two"], [3, "Three"]]) +
     '<div class="ddrivals">' + lineup.map(k => '<div class="ddrv">' + ddBadge(k) + '<span><b>' + DD_RIVALS[k].short + '</b><small>' + DD_RIVALS[k].say + '</small></span></div>').join("") + '</div>' +
@@ -40262,6 +40596,7 @@ function lbStart(){
   const p = lbKeepNames(), party = p.vs === "party";
   const names = party ? Array.from({ length: p.n }, (_, i) => p.names[i] || "Player " + (i + 1)) : ["You", "Computer"];
   LB = { level: p.level, vs: p.vs, per: p.per, names, rounds: [], phase: "draw", turn: 0, ends: 0, varAt: 0, appeals: 2, live: [] };
+  if(party) LB.tg = tgTake("lb", names);   // Together: who of them plays for a league
   LB_VIEW = "game";
   lbNextLetter();
 }
@@ -40416,6 +40751,7 @@ function lbEnd(){
   /* Your games: against the computer it is yours; a table of friends on one phone is nobody's result */
   if(!LB._pl){ LB._pl = 1; try{ const two = lbTwo(), res = two ? null : t[0] > t[1] ? "W" : t[0] < t[1] ? "L" : "D";
     playLog({ game: "lb", xp: x, score: two ? null : t[0], result: res, label: two ? t.length + " players · " + Math.max(...t) + " on top" : (res === "W" ? "Won " : res === "D" ? "Drew " : "Lost ") + t[0] + "–" + t[1] + " v the computer" }); }catch(e){} }
+  if(lbTwo()) tgSend(LB, "lb", t);   // Together: the points, for a league
   render(); try{ window.scrollTo({ top: 0 }); }catch(e){}
 }
 /* THEY'D ALSO HAVE COUNTED: three right answers nobody gave, a Classic, a Good one and a Deep cut where the box has them */
@@ -40514,7 +40850,6 @@ function lbSetupScreen(st){
   const seg = (label, key, opts) => '<div class="b6hdr">' + label + '</div><div class="b6seg b6ans" role="group" aria-label="' + label + '">' +
     opts.map(([v, l]) => '<button aria-pressed="' + (p[key] === v) + '" onclick="lbSet(\'' + key + '\',' + (typeof v === "number" ? v : "'" + v + "'") + ')">' + l + '</button>').join("") + '</div>';
   st.innerHTML = b4Page({ title: "Letter Box", ctx: "The draw", back: "lbLeave()", cls: "lbpage", body:
-    b4Q("One letter, five boxes", "A letter comes out of the draw. Fill every box with something that starts with it before the clock runs out. The less obvious your answer, the more it scores; the same answer as someone else scores nothing.") +
     seg("Who's playing", "vs", [["cpu", "Against the computer"], ["party", "2 to 6 · one phone"]]) +
     (party ? seg("How many", "n", [[2, "2"], [3, "3"], [4, "4"], [5, "5"], [6, "6"]]) +
       '<div class="partynames lbnames">' + Array.from({ length: p.n }, (_, i) => '<input id="lbn' + i + '" class="partyname" maxlength="16" autocomplete="off" placeholder="Player ' + (i + 1) + '" aria-label="Player ' + (i + 1) + '" value="' + esc(p.names[i] || "") + '">').join("") + '</div>' +
@@ -40525,7 +40860,7 @@ function lbSetupScreen(st){
     '<div class="lbrules"><b>How it counts</b><span><i class="lbtag t1">Classic +1</i><i class="lbtag t2">Good one +2</i><i class="lbtag t3">Deep cut +3</i></span>' +
       '<small>Players go under their surname, with or without the particle (de Vrij is a D and a V), or the one name they go by (Pelé). First names don\'t count. Clubs count for any word of their name but FC and the like; countries by their English name. A clash scores 0 for both; all five right is a full house, +3.</small></div>' +
     (!party && p.played ? '<div class="b6qs">Played ' + p.played + ', won ' + p.won + ' against the computer · best ' + p.best + ' points</div>' : "") +
-    '<button class="b6cta" onclick="lbStart()"' + (ready ? "" : " disabled") + '>' + (ready ? "To the draw " + ico("play") : "Loading the players…") + '</button>' });
+    '<button class="b6cta" onclick="lbStart()"' + (ready ? "" : " disabled") + '>' + (ready ? "To the draw " + ico("play") : "Loading the players…") + '</button>', rules: "lb" });
 }
 /* THE DRAW: a glass bowl of balls on its stand, one letter out on a tile. The colours are the CSS's (the MLS look:
    white and grey balls in a faint glass on a dark stand), so the drawing has none of its own */
@@ -40623,7 +40958,7 @@ function lbFullScreen(){
   return { ctx: "Full time · " + LB.rounds.length + " letter" + (LB.rounds.length === 1 ? "" : "s"), body, label: LB_LEVELS[LB.level].label + " · " + LB.rounds.map(r => r.L).join(", ") };
 }
 function lbRender(st){
-  if(LB_VIEW === "setup" || !LB) return lbSetupScreen(st);
+  if(LB_VIEW === "setup" || !LB){ lbSetupScreen(st); return tgPlace(st, ".partynames", "lb"); }   // Together: right above the players (one phone only)
   const ph = LB.phase;
   const o = ph === "draw" ? lbDrawScreen() : ph === "cover" ? lbCoverScreen() : ph === "play" ? lbPlayScreen() : ph === "var" ? lbVarScreen() : lbFullScreen();
   const label = o.label || LB_LEVELS[LB.level].label + " · " + (lbTwo() ? LB.names.length + " players" : "vs the computer");
@@ -40777,6 +41112,7 @@ function yrStart(){
   audio(); yrStop();
   const p = yrKeepNames();
   YR = yrNew(p);
+  if(YR.vs === "party") YR.tg = tgTake("yr", YR.names);   // Together: who of them plays for a league
   YR_VIEW = "game";
   yrNewCard();
 }
@@ -40869,6 +41205,7 @@ function yrEnd(){
   if(!G._pl){ G._pl = 1; try{ const n = G.rows[0].length;
     playLog({ game: "yr", xp: x, score: G.vs === "party" ? null : n, result: G.vs === "cpu" ? (w === 0 ? "W" : "L") : null,
       label: G.vs === "solo" ? n + " in a row" : G.vs === "cpu" ? (w === 0 ? "Won " : "Lost ") + G.rows.map(r => r.length).join("–") + " v the computer" : G.names.length + " players" }); }catch(e){} }
+  if(G.vs === "party") tgSend(G, "yr", G.rows.map(r => r.length), G.rows.map((r, i) => r.length + (i === w ? .5 : 0)));   // Together: the cards in a row, the winner first
   render(); try{ window.scrollTo({ top: 0 }); }catch(e){}
 }
 
@@ -40973,7 +41310,6 @@ function yrSetupScreen(st){
   const seg = (label, key, opts) => '<div class="b6hdr">' + label + '</div><div class="b6seg b6ans" role="group" aria-label="' + label + '">' +
     opts.map(([v, l]) => '<button aria-pressed="' + (p[key] === v) + '" onclick="yrSet(\'' + key + '\',' + (typeof v === "number" ? v : "'" + v + "'") + ')">' + l + '</button>').join("") + '</div>';
   st.innerHTML = b4Page({ title: "Timeline", ctx: "Kick-off", back: "yrLeave()", cls: "yrpage", body:
-    b4Q("Put football in order", "A card comes up without its year. Slot it into your row where it belongs: before, between or after the years you already have. Right, and it's yours. First to " + p.target + " cards wins.") +
     seg("Who's playing", "vs", [["cpu", "Computer"], ["party", "One phone"], ["solo", "Solo"]]) +
     (p.vs === "cpu" ? seg("Rivals", "rivals", [[1, "1"], [2, "2"], [3, "3"]]) : "") +
     (p.vs === "party" ? seg("How many", "n", [[2, "2"], [3, "3"], [4, "4"], [5, "5"], [6, "6"]]) +
@@ -40986,7 +41322,7 @@ function yrSetupScreen(st){
     '<div class="lbrules yrrules"><b>Tokens</b><span>' + yrTokHTML(2, "you start with") + '</span>' +
       '<small>Call the exact year as well and get it right: +1 token. Spend 1 to skip a card' + (p.vs === "solo" ? "" : " or to steal: claim another gap in someone else\'s row, and if they\'re wrong and you\'re right, the card is yours") + '. Spend 3 to buy a card without guessing. The same year as a neighbour counts on either side.</small></div>' +
     (p.played ? '<div class="b6qs">Played ' + p.played + (p.won ? ", won " + p.won + " against the computer" : "") + (p.best ? " · solo best " + p.best + " in a row" : "") + '</div>' : "") +
-    '<button class="b6cta" onclick="yrStart()"' + (ready ? "" : " disabled") + '>' + (ready ? "Deal the cards " + ico("play") : "Shuffling the cards…") + '</button>' });
+    '<button class="b6cta" onclick="yrStart()"' + (ready ? "" : " disabled") + '>' + (ready ? "Deal the cards " + ico("play") : "Shuffling the cards…") + '</button>', rules: "yr" });
 }
 function yrTurnScreen(){
   const G = YR, s = G.turn, me = !G.cpu[s], row = G.rows[s], tok = G.tokens[s];
@@ -41056,7 +41392,7 @@ function yrFullScreen(){
   return { ctx: "Full time", body };
 }
 function yrRender(st){
-  if(YR_VIEW === "setup" || !YR) return yrSetupScreen(st);
+  if(YR_VIEW === "setup" || !YR){ yrSetupScreen(st); return tgPlace(st, ".partynames", "yr"); }   // Together: right above the players (one phone only)
   const ph = YR.phase;
   const o = ph === "turn" ? yrTurnScreen() : ph === "steal" ? yrStealScreen() : ph === "reveal" ? yrRevealScreen() : yrFullScreen();
   const label = YR_LEVELS[YR.level].label + " · " + (YR.vs === "solo" ? "solo" : YR.vs === "party" ? "first to " + YR.target : "vs the computer · first to " + YR.target);
@@ -41136,13 +41472,14 @@ const hiloMissing = s => !!s && (s.mode === "wcaps" ? !CAPSW : s.mode === "apps"
 function hiloDeal(){ if(S.mode === "apps") S.hiloClub = HILO_CLUB.slug; S.cap = null; newCaps(); }
 function hiloCount(n){ audio(); const p = hiloKeepNames(); p.n = n; hiloSave(p); render(); }
 function hiloStepHTML(){
-  if(HILO_MODE === "apps" && !HILO_CLUB) return typeof hcPickerHTML === "function" ? hcPickerHTML() : b6StepHead(0, 0, "League games") + '<div class="b6q">Which club?</div><div class="b6qs">Getting the clubs…</div>';
+  if(HILO_MODE === "apps" && !HILO_CLUB) return typeof hcPickerHTML === "function" ? hcPickerHTML() : b6StepHead(0, 0, "League games") + b4RulesHTML("hilo", "club") + '<div class="b6q">Which club?</div><div class="b6qs">Getting the clubs…</div>';
   const p = hiloPrefs(), st = STATS[HILO_MODE];
-  return b6StepHead(0, 0, st.label) +
+  return b6StepHead(0, 0, st.label) + b4RulesHTML("hilo", "who") +
     '<div class="b6q">Who\'s playing?</div><div class="b6qs">' + st.who +
       ' Take turns: keep going while you\'re right, a wrong one passes the phone.</div>' +
     '<div class="b6seg b6ans smn" role="group" aria-label="How many players">' +
       [1, 2, 3, 4, 5, 6].map(n => '<button aria-pressed="' + (p.n === n) + '" onclick="hiloCount(' + n + ')">' + n + '</button>').join("") + '</div>' +
+    tgCtlHTML("hilo") +
     '<div class="partynames">' + Array.from({ length: p.n }, (_, i) => '<input id="n' + i + '" class="partyname" maxlength="16" placeholder="' + (p.n === 1 ? "You" : "Player " + (i + 1)) +
       '" aria-label="Player ' + (i + 1) + '" value="' + esc(p.names[i] || "") + '">').join("") + '</div>' +
     /* a limit only means something with someone to beat: alone it is your run */
@@ -41158,6 +41495,7 @@ function hiloStart(){
   b4Solo = p.n === 1;
   startGame();
   b4Solo = false;
+  try{ if(S && S.players.length > 1) S.tg = tgTake("hilo", S.players.map(p => p.name)); }catch(e){}   // Together
   if(S){ b4Step = null; render(); }
 }
 function b6OwnDeckId(){ if(!b4Pend) return null; return b4Pend.quiz === "classic" ? b6TourDeck(b4Pend.pool) : b4Pend.quiz; }
@@ -41427,11 +41765,11 @@ function b6Steps(){
     b6Opt(false, B6_ART.cards || "", "Simple Ball", '<small>Just questions and answers. One to six players, any quiz.</small>', "b4Pick('simple')", '<span class="go">›</span>') + '</div>';
   if(b4Step === "simple") return simpleStepHTML();
   if(b4Step === "hilo") return hiloStepHTML();
-  if(b4Step === "opp") return b6StepHead(1, steps, "Matchday") +
+  if(b4Step === "opp") return b6StepHead(1, steps, "Matchday") + b4RulesHTML("pitch", "opp") +
     '<div class="b6q">Who are you playing?</div><div class="b6qs">You take turns with the ball.</div><div class="b6opts">' +
     b6Opt(!b4Mate, B6_ART.cpu, "vs the computer", '<small>Play on your own against BALL\'s computer side.</small>', "b4Mate=false;render()") +
     b6Opt(b4Mate, B6_ART.friend, "vs a friend", '<small>Two players, one phone. Pass it back and forth.</small>', "b4Mate=true;render()") +
-    '</div>' + (b4Mate ? p2CardHTML() : "") + answerSegHTML(!b4Mate) + '<button class="b6cta" onclick="b6Next()">Next ›</button>';
+    '</div>' + (b4Mate ? tgCtlHTML("mate") + p2CardHTML() : "") + answerSegHTML(!b4Mate) + '<button class="b6cta" onclick="b6Next()">Next ›</button>';
   if(b4Step === "lvl") return b6StepHead(2, steps, "Matchday") +
     '<div class="b6q">How good is the computer?</div><div class="b6qs">You can change it before every match.</div><div class="b6opts">' +
     LV.map((k, i) => b6Opt(setupAiLevel === k, b6Bars(i + 1), LVN[i] || esc(AI_LEVELS[k].label),
@@ -42910,43 +43248,101 @@ try{
     window.addEventListener("message", e => { if(e.origin === location.origin && e.data && e.data.to === "ball") sportClose(); });
   }
 }catch(e){}
-/* ---------- WHAT EACH GAME IS, ONCE ----------
-   The front page no longer explains anything, so the first tap on a game
-   shows one card saying what it is, and the next tap goes straight in.
-   Remembered on this phone (ball4-seen). */
+/* ---------- HOW EACH GAME IS PLAYED, ON ITS OWN FIRST SCREEN ----------
+   The front page explains nothing. The first tap on a game used to show one
+   card saying what it is; since 3 Dec 2026 (Martijn: "it'd be better if that's
+   on the next screen") the tap goes straight in, and the screen the game opens
+   on carries a How to play row under its title (b4RulesHTML, below). One text
+   per game, here: the row and the ≡ menu's How to play (b4HowTo) both read it.
+   _plans/rules-inline.md, game by game. */
 const B4_HOW = {
   pitch: ["Matchday", "You and the other side take turns with the ball. Tap a teammate to pass to him and answer a question to get it there. A short pass is an easy question, a long ball into the front line is a hard one. Get it wrong and they win the ball. From the front three you can shoot, and their keeper gets one question to stop it. First to three goals, or ninety minutes, then penalties."],
-  daily: ["Daily Ball", "A penalty shootout against today's opponent, the same for everyone. They kick first. For each of your kicks, pick how you take it (Placed is the easy question, Top bins a hard one, and a Panenka the hardest and worth the most style), then shoot at the right answer: the four answers sit in the four corners of the goal. Twelve seconds a kick. Level after five is sudden death. One go a day."],
+  simple: ["Simple Ball", "Just questions and answers, no pitch. One to six of you on one phone take turns: pick a level, answer, and score what that level pays. The harder the level, the more it's worth. Pick any quiz, answer from four or say it out loud, and the first to the target wins."],
+  daily: ["Daily Ball", "A penalty shootout against today's opponent, the same for everyone. They kick first. For each of your kicks, pick how you take it: Placed is the easy question but the keeper saves one in three, Driven a hard one he saves one in eight, Top bins harder still and unstoppable, and the Panenka the hardest and worth the most style, once a shootout and never in sudden death. Then answer before the clock runs out: twelve seconds a kick. Level after five is sudden death. One go a day."],
   hilo: ["Higher or Lower", "Two players side by side. Tap the one with more: caps or goals for his country, or league games for a club. +1 for every right answer and +10 extra for every five in a row. One wrong answer ends the run."],
   lists: ["The Lists", "Two kinds of list. Top 10: the numbers are on the board and you name the men behind them; a name outside the ten costs one of three balls. Name them all: a whole list against the clock, and a wrong name costs nothing. Know someone real who just misses the list? That's a deep cut, a bonus point. Two new lists every day, thousands more on the shelf."],
-  gtp: ["Guess the player", "One mystery footballer a day, the same for everyone, and six guesses. Type any player: each guess shows four tiles against the secret one. Nation, position, year of birth and clubs: green is a match, gold is close (born within two years, or a club in common), and the arrow points to his year. Your guesses knit a scarf you can share."],
-  career: ["Career Path", "A player's clubs come out one at a time, in order. Pick his name from four. Right on the first club is +15, every extra club costs 3, and a wrong name is −2. Ten players a game."],
+  top10: ["Today's Top 10", "One Top 10 a day, the same for everyone. The numbers are on the board, in order: name who's behind each one. Type a name and a right one drops into its place. A name that isn't in the ten costs one of your three balls, and losing the third ends it. There's no clock, and you can give up any time to see the rest."],
+  gtp: ["Guess the player", "One mystery footballer a day, the same for everyone, and six guesses. Type any player: each guess shows four tiles against the secret one. Nation, position, year of birth and clubs: green is a match, gold is close (a country on the same continent, born within three years, or a club in common), and the arrow points to his year. Your guesses knit a scarf you can share."],
+  career: ["Career Path", "A player's clubs come out one at a time, in order. Name him: right on the first club is +15, every extra club costs 3, and a wrong name is −2. On your own you pick his name from four. With friends, whoever knows him shouts it first, and a wrong name is out of that career. Ten players a game."],
+  cup: ["The Cup", "A whole World Cup with one nation. Pick a side from a real tournament and play its real group: three Matchdays against the computer, and the top two go through. A group match can end level; from the last sixteen on it's knockout, penalties if need be, seven matches if you go all the way. The better the side and the later the round, the harder the computer. Your run is saved between matches."],
   euregio: ["Euregio Zone", "Football from where BALL began. Pick a club and take it on the road: twelve away days across three countries, one match each on that club's questions. Win to take the ground and its scarf, and the road opens further. Win them all and the Euregio XI wait at the Three-Country Point. Two games a day, win or lose. The quiz, the clubs and the Limburg League are a tap away."],
+  ezquiz: ["Euregio Quiz", "Ten multiple-choice questions on the region's clubs, from easy to hard, twenty seconds each. Your best out of ten is kept, and the ones you've just seen come last next time."],
   tour: ["World Tour", "Your football passport. Every country is a stop, and each stop is ten multiple-choice questions on its league, twenty seconds each. Seven right wins the stamp. Miss it and nothing's lost: try again, and the questions you've seen come last. Your own country comes first. Stamp a whole region for its gold visa."],
   derby: ["Derby Duel", "Two friends, one phone, two clubs. Five questions each, twelve seconds a go, and every question is about the other one's club, climbing from easy to hard. The phone goes across between turns so nobody sees what's next. Level after ten is sudden death, one question each, up to three pairs. The record between you two is kept."],
   trail: ["Transfer Trail", "A player is named and you start at his first club. Where did he go next? Four clubs, one right. Keep following him move by move, and when his career ends the next man comes. One wrong step ends the run, and your score is the moves you got right. Loans are on the trail, but you're never asked about them."],
-  pub: ["Pub Night", "You're the quizmaster and the phone is your card. Read each question out, give the room as long as it needs, then show the answer and read the fact that comes with it. Everyone else plays with a pen and a beer mat, or just shouts. Pick the rounds and how hard, and keep score here or on paper."],  tm: ["Time Machine", "Pick a route through football history and survive every decade, all the way to today. Five multiple-choice questions a decade, fifteen seconds each, and three lives for the whole trip. A wrong answer or a timeout costs a life. Lose all three and you're stranded in that year. Get through the last decade and you're home."],
+  pub: ["Pub Night", "You're the quizmaster and the phone is your card. Read each question out, give the room as long as it needs, then show the answer and read the fact that comes with it. Everyone else plays with a pen and a beer mat, or just shouts. Pick the rounds and how hard, and keep score here or on paper."],
+  tm: ["Time Machine", "Pick a route through football history and survive every decade, all the way to today. Five multiple-choice questions a decade, fifteen seconds each, and three lives for the whole trip. A wrong answer or a timeout costs a life. Lose all three and you're stranded in that year. Get through the last decade and you're home."],
   fanbase: ["Fanbase Battle", "Club against club, on one public table. Every Club Expert test passed is a pass for that club, one a day from each fan and three in all. This week's table starts again every Monday, All time never does. Tap any club to take its test and push it up."],
   expert: ["Club Expert", "Pick a club and take its Expert test: ten multiple-choice questions, Hard, Extreme and Ball, twenty seconds each. Eight right is a pass. Pass on three different days and the club's medal is yours. A question from a passed test never comes back."],
   season: ["Season", "Pick a club and play a whole league season, a matchday at a time. A matchday is three questions, fifteen seconds each: a right answer is a goal, a wrong one gives the other side a chance, and three right can't lose. Everybody else plays too, so the table is a real one. Bottom two go down, top two of the division below come up, and the next season carries on from there."],
+  tt: ["Tiki-Taka-Toe", "Noughts and crosses for two captains on one phone. Every row and column of the grid is a club or a country. On your go, name a player who fits both to claim the square in your kit; a name that doesn't fit loses you the turn, and so does the clock. Three in a row is a goal, and the first to two wins. Once a match you can tackle a square the other side holds with a rarer name, and a rare pick (under 10%) locks its square."],
+  gw: ["Who is he?", "Each side gets a secret player from the same 24 cards. Take turns asking yes or no questions, from the list or out loud, and the cards that don't fit fall down. Name the other side's player to win the board; a wrong guess knocks that card down and ends your go. Play the computer or a friend on one phone, one board or best of three."],
+  dd: ["Deadline Day", "A transfer is agreed and nobody has announced it yet. Work out who signed, for which club and in which year, before the rival journalists do. Go to a club on the route and float a rumour there: a player, that club and a year. The first rival who holds one of the three shows you one, and your notebook keeps track. When you're sure, go for the scoop and name all three; a wrong story takes you off the case. Every deal really happened, so what you know about careers is your edge."],
+  lb: ["Letter Box", "A letter comes out of the draw. Fill all five boxes with something that starts with it before the clock runs out. The less obvious your answer, the more it scores: a classic +1, a good one +2, a deep cut +3. The same answer as someone else scores nothing for either of you, and all five right is a full house, +3. Play the computer, or two to six of you passing one phone."],
+  yr: ["Timeline", "A card comes up without its year. Put it in your row where it belongs: before, between or after the years you already have. Right, and it's yours; first to the target wins. Call the exact year too and get it right for a token, and spend tokens to skip a card, steal one from someone else's row or buy one outright. Play the computer, friends on one phone, or solo with three lives."],
+  mdquiz: ["Matchday Quiz", "Six multiple-choice questions on the clubs in this round's matches: one easy, three normal, two hard. Everyone in the round gets the same six, so you can compare with your mates. One go a round, and an answer can't be taken back. It's a warm-up: it never counts in a league table."],
 };
 const SEEN_KEY = "ball4-seen";
 function b4Seen(){ try{ return JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; }catch(e){ return {}; } }
-let b4Pending = null;
+/* every caller's way into a game: straight in, no card first. A fresh visit for that game's row */
 function b4Explain(k, go){
   audio();
   tlmEvent("game_open", { g: k });
-  if(b4Seen()[k] || !B4_HOW[k]) return go();
-  b4Pending = go;
-  sheet(`<h2>${B4_HOW[k][0]}</h2><p>${B4_HOW[k][1]}</p>
-    <button class="bigbtn" onclick="b4Understood('${k}')">Let's play</button>`);
+  b4RulesFresh(k);
+  return go();
 }
-function b4Understood(k){
-  const s = b4Seen(); s[k] = true;
-  try{ localStorage.setItem(SEEN_KEY, JSON.stringify(s)); }catch(e){}
-  closeSheet();
-  const go = b4Pending; b4Pending = null;
-  if(go) go();
+/* the old card's "Let's play" (until 3 Dec 2026). Nothing waits for it now; the shooters in _tools still call it after an open */
+function b4Understood(){}
+/* THE HOW TO PLAY ROW (_plans/rules-inline.md). An MLS link row under the first screen's title, a real button that
+   opens the game's B4_HOW text in place and closes it again. OPEN THE FIRST TIME you open that game (ball4-seen, which
+   follows the account), collapsed every time after; opening it by hand later changes nothing stored. o.closed: a game
+   that goes straight into play has it at the top of its first play screen, always collapsed, so the play never moves.
+   B4_RULES is this visit's state, per game, {open, at}. A visit starts on a tab's front screen (renderMain clears them
+   all) or at b4Explain (that game's). at is the screen the row first showed on this visit, so a game whose first screen
+   leads to another never shows it twice, and a play screen only has it on the first question. */
+const B4_RULES = {};
+/* the games that had no row before it existed: somebody who has played one already isn't meeting it for the first time */
+const B4_KNOWN = {
+  tt: () => ttPrefs().played > 0, gw: () => gwPrefs().played > 0, dd: () => ddPrefs().played > 0, lb: () => lbPrefs().played > 0, yr: () => yrPrefs().played > 0,
+  cup: () => !!(cupRun() || (mine().cups || []).length), simple: () => localStorage.getItem(SIMPLE_KEY) != null,
+  ezquiz: () => (ezStore().runs | 0) > 0, mdquiz: () => !!localStorage.getItem("ball4-pl-quiz"),
+  top10: () => Object.keys(listsState().best).some(id => (listsEntry(id) || {}).kind === "top10") };
+function b4RulesFresh(k){ for(const x of Object.keys(B4_RULES)) if(!k || x === k) delete B4_RULES[x]; }
+const B4_RULES_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>';
+function b4RulesHTML(k, o){
+  o = typeof o === "string" ? { at: o } : (o || {});
+  const H = B4_HOW[k];
+  if(!H) return "";
+  let r = B4_RULES[k];
+  if(!r){
+    const s = b4Seen();
+    let known = !!s[k];
+    if(!known && B4_KNOWN[k]) try{ known = !!B4_KNOWN[k](); }catch(e){}
+    r = B4_RULES[k] = { open: !o.closed && !known, at: o.at || "" };
+    if(!s[k]){ s[k] = true; try{ localStorage.setItem(SEEN_KEY, JSON.stringify(s)); }catch(e){} }
+  }
+  if(o.at && r.at && o.at !== r.at) return "";
+  const id = "b4r-" + k;
+  return '<div class="b4rules' + (r.open ? " open" : "") + (o.closed ? " slim" : "") + '" data-rules="' + k + '">' +
+    '<button type="button" class="b4rtg" aria-expanded="' + r.open + '" aria-controls="' + id + '" onclick="b4RulesToggle(\'' + k + '\',this)">' +
+    '<span class="b4ric" aria-hidden="true">' + B4_RULES_IC + '</span><span class="b4rtx">How to play</span><i aria-hidden="true">›</i></button>' +
+    '<div class="b4rbody" id="' + id + '"><div><p>' + H[1] + '</p></div></div></div>';
+}
+/* a sheet that is a game's first screen (Career Path with friends): the row under the sheet's title, once it is drawn */
+function b4RulesInSheet(k, at){
+  try{ const h = document.querySelector("#overlay .sheet h2"); if(h && h.insertAdjacentHTML) h.insertAdjacentHTML("afterend", b4RulesHTML(k, at)); }catch(e){}
+}
+/* in place, so the height can move (html.mo-on); the next draw of the screen keeps what was chosen */
+function b4RulesToggle(k, btn){
+  const open = !(btn && btn.getAttribute && btn.getAttribute("aria-expanded") === "true");
+  const r = B4_RULES[k] || (B4_RULES[k] = { open, at: "" });
+  r.open = open;
+  try{ haptic("select"); }catch(e){}
+  try{
+    btn.setAttribute("aria-expanded", String(open));
+    const box = btn.closest(".b4rules");
+    if(box) box.classList.toggle("open", open);
+  }catch(e){ render(); }
 }
 function b4HowTo(){
   sheet(`<h2>How to play</h2>` + Object.values(B4_HOW).map(h => `<p><b>${h[0]}.</b> ${h[1]}</p>`).join("") +
@@ -43936,11 +44332,13 @@ function rematch(){
   const usedQ=S.usedQ;
   const rr=S.rr;
   const party=S.party, simple=S.simple;
+  const tgWas=S.tg;
   S=freshState(names, S.timed, S.mode, S.target, S.play, S.mc); const unused=S.used; S.used=used; S.usedC=usedC; S.ref=ref;
   if(simple) S.simple=true;
   if(simple && boardDry()) S.used=unused;   // the deck was asked empty: a rematch starts it again
   S.usedM=usedM||[]; S.usedX=usedX||[]; S.usedT=usedT||[]; S.usedQ=usedQ||{};
   if(party) S.party={names:party.names, pts:party.names.map(()=>0)};
+  if(tgWas) S.tg=tgWas;   // Together: the same players again, for the same league
   if(rr){                              // a Rainbow Road rematch is another Rainbow Road
     S.rr=true; S.rrTurn=0;
     modeIntro(MODE_LABEL.rr);

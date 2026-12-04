@@ -79,12 +79,12 @@ const hcTile = c => '<button class="hctile" onclick="hcPick(\'' + c[0] + '\')" a
 function hcPickerHTML(){
   if(!HC_INDEX){
     hcIndex();
-    return b6StepHead(0, 0, "League games") + '<div class="b6q">Which club?</div><div class="b6qs">' + (HC_FAILED ? "That needs a signal the first time." : "Getting the clubs…") + '</div>';
+    return b6StepHead(0, 0, "League games") + b4RulesHTML("hilo", "club") + '<div class="b6q">Which club?</div><div class="b6qs">' + (HC_FAILED ? "That needs a signal the first time." : "Getting the clubs…") + '</div>';
   }
   setTimeout(hcFill, 0);
   const fav = hcFav(), cc = fav ? hcRow(fav)[2] : null, rows = HC_INDEX.clubs.filter(c => c[0] !== fav);
   const lands = HC_INDEX.lands.slice().sort((a, b) => (b[0] === cc) - (a[0] === cc));
-  return b6StepHead(0, 0, "League games") +
+  return b6StepHead(0, 0, "League games") + b4RulesHTML("hilo", "club") +
     '<div class="b6q">Which club?</div><div class="b6qs">Who played more league games for them? Cups and Europe don\'t count.</div>' +
     (fav ? '<button class="hchero" onclick="hcPick(\'' + fav + '\')">' + hcPatch(fav, 62) + '<span class="hchm"><small>Your club</small><b>' + esc(hcRow(fav)[1]) + '</b></span><span class="hcgo" aria-hidden="true">›</span></button>' : "") +
     lands.map(([k, name]) => { const list = rows.filter(c => c[2] === k); return list.length ? '<div class="b6hdr hch">' + (compBadge(HC_BADGE[k], 26) || "") + esc(name) + '<span>' + list.length + '</span></div><div class="hcgrid">' + list.map(hcTile).join("") + '</div>' : ""; }).join("");

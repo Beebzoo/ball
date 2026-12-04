@@ -193,7 +193,7 @@ function fanRender(st){
       '<p class="fanreset">' + esc(FAN.scope === "all" ? "Every pass since Club Expert began" : FAN.data.week === fanbaseWeek() ? fanReset() : "A new week has started since this was read") + '</p>' + fanLandsHTML() +
       (rows.length ? fanTableHTML(rows, FAN.scope) : fanEmptyHTML()) + fanWallHTML(rows, !!rows.length) + fanHowHTML();
   }
-  st.innerHTML = b4Page({ title: FAN_TITLE, ctx, back: "fanBack()", cls: "fanpage", body });
+  st.innerHTML = b4Page({ title: FAN_TITLE, ctx, back: "fanBack()", cls: "fanpage", rules: "fanbase", body });
   expFill();
   fanChipInView();
   if(!CLUBID) setTimeout(() => { if(FAN_VIEW) render(); }, 600);

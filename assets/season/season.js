@@ -330,7 +330,7 @@ function ssnPickHTML(){
   const fav = ssnFav(), lands = Object.keys(SSN_DATA.lands).sort((a, b) => ((fav && ssnDiv(fav.div).land === b) ? 1 : 0) - ((fav && ssnDiv(fav.div).land === a) ? 1 : 0));
   const tile = k => { const D = ssnDiv(k); return '<button class="snlg" onclick="ssnPickDiv(\'' + k + '\')">' + compBadge(D.quiz, 46) + '<span><b>' + esc(D.name) + '</b><small>' + D.sides.length + ' clubs</small></span></button>'; };
   const hero = fav ? '<button class="snhero" style="--cg:' + clubColours(fav.s).glow + '" onclick="ssnPickFav()">' + ssnPatch(fav.s, 58) + '<span><small>Your club</small><b>' + esc(fav.n) + '</b><em>' + esc(ssnDiv(fav.div).name) + '</em></span><i aria-hidden="true">›</i></button>' : "";
-  return b4Page({ title: "Season", ctx: "Pick your league", back: "ssnBack()", cls: "snpage sn-pick", body:
+  return b4Page({ title: "Season", ctx: "Pick your league", back: "ssnBack()", cls: "snpage sn-pick", rules: ["season", "pick"], body:
     '<p class="snlead">A whole season with your club. The real table, promotion and relegation, three questions a matchday.</p>' + hero +
     lands.map(l => { const L = SSN_DATA.lands[l]; return '<div class="b6hdr snh">' + esc(L.name) + '</div><div class="snlgs">' + tile(L.top) + tile(L.low) + '</div>'; }).join("") });
 }
@@ -361,7 +361,7 @@ function ssnHubHTML(){
   const fix = '<div class="snnext" style="--hg:' + cp[0].glow + ';--ag:' + cp[1].glow + '"><div class="snnk"><span>Matchday ' + md + ' of ' + ctx.rounds.length + '</span><span>' + (m.home ? "Home" : "Away") + '</span></div>' +
     '<div class="snnm"><span class="me">' + ssnPatchOf(ctx.land, run.club, 52) + '<b>' + esc(run.club) + '</b></span><em' + (now ? ' class="sc"' : "") + '>' + (now ? now.gf + "–" + now.ga : "v") + '</em><span>' + ssnPatchOf(ctx.land, m.opp, 52) + '<b>' + esc(m.opp) + '</b></span></div>' +
     '<div class="snnf">' + (k ? '<span class="snlast">' + ssnScoreLine(ctx, last, ssnYours(ctx, last, +res[k - 1])) + '</span>' + ssnForm(ctx, res) : '<span class="snlast">First match of the season. Three right can’t lose.</span>') + '</div></div>';
-  return b4Page({ title: run.club, ctx: ssnDivName(run.div) + " " + ssnYear(run.y) + (k ? " · " + ssnOrd(you) : ""), back: "ssnClose()", cls: "snpage sn-hub", glow: [cp[0].glow], body:
+  return b4Page({ title: run.club, ctx: ssnDivName(run.div) + " " + ssnYear(run.y) + (k ? " · " + ssnOrd(you) : ""), back: "ssnClose()", cls: "snpage sn-hub", glow: [cp[0].glow], rules: ["season", "hub"], body:
     fix + (ready ? b4Btn(label, "ssnPlay()", "gold") : '<button class="b4btn gold" disabled>Loading the questions…</button>') +
     '<div class="b6hdr snh">' + (k ? "The table" : "Everybody starts on nothing") + '</div>' + ssnTableHTML(ctx, t, run) + ssnKey(run) +
     b4Btn("Your seasons", "ssnBook()", "dark") + b4Btn("Start over with another club", "ssnAskOver()", "quiet") });

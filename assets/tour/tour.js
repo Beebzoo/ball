@@ -356,7 +356,7 @@ function tourBookHTML(){
   const tabs = [...new Set(pages.map(P => P.reg))];
   const tab = (r, i) => { const P = pages.findIndex(x => x.reg === r), list = order.filter(x => x.region === r.id), got = list.filter(x => (s.stamps || {})[x.cc]).length, on = open > 0 && pages[open - 1].reg === r;
     return '<button class="tourtab tapchip' + (on ? " on" : "") + ((s.visas || {})[r.id] ? " gold" : "") + '" data-r="' + r.id + '" onclick="tourTurn(' + (P + 1) + ')" aria-pressed="' + on + '">' + esc(r.short) + '<small>' + got + '/' + list.length + '</small></button>'; };
-  return b4Page({ title: "World Tour", ctx: n ? n + " of " + stops.length + " stamps" : stops.length + " stops", back: "tourBack()", cls: "tourpage tour-book", body:
+  return b4Page({ title: "World Tour", ctx: n ? n + " of " + stops.length + " stamps" : stops.length + " stops", back: "tourBack()", cls: "tourpage tour-book", rules: "tour", body:
     tourDefs() + tourNextHTML(stops, s, home) +
     '<div class="tourtabs" role="group" aria-label="Regions"><button class="tourtab tapchip id' + (open ? "" : " on") + '" onclick="tourTurn(0)" aria-pressed="' + !open + '" aria-label="Your passport">' + tourGlobe() + '</button>' + tabs.map(tab).join("") + '</div>' +
     '<div class="tourbook" id="tourbook" onscroll="tourTurned(this)">' + tourIdHTML(stops, s, home) + pages.map((P, i) => tourPageHTML(P, i + 1, s, { next: nx, home })).join("") + '</div>' +

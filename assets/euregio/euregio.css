@@ -189,6 +189,8 @@ button.ezgo:active{transform:scale(.985)}
 .ezbest b small{font:500 16px/1 var(--ui);color:var(--th-raised-dim)}
 .ezbest i{font:400 13px/1 var(--ui);font-style:normal;letter-spacing:0;text-transform:none;color:var(--th-raised-dim)}
 .ezquiz .b4btn{position:relative;margin:0}
+/* the How to play row inside the card (b4RulesHTML): a raised row on the card, the card's gap around it */
+.ezquiz .b4rules{margin:0;background:var(--th-raised)}
 .ezquiz .b4btn:disabled{cursor:default;opacity:.8}
 /* a European night: MLS's match card */
 .ezslot:empty{display:none}

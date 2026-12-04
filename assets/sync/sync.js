@@ -152,6 +152,7 @@ const SYNC_NEVER = {
   "ball4-sync-on": "switch for this phone", "ball4-sync": "this record",
   "ball4-sup": "Supporter status, read from the server", "ball4-pl-strip": "a cache of the server's Call It",
   "ball4-mc-strip": "a cache of the Match Centre card",
+  "ball4-tg": "a cache of the server's leagues and their members for Play for a league (Together, 024), with who sat where on this phone",
   "ball4-fanbase": "a cache of the server's Fanbase Battle table: public totals, nothing of the player's",
   "ball4-pub": "Pub Night: the phone is the quizmaster's card, so a night in progress belongs to the phone it is running on, and a second phone mustn't merge into it; the list of used questions is long and only a preference",
   "ball4-mc-fold": "which tables are folded on this phone",

@@ -249,13 +249,28 @@ async function clQzOpen(id){
 function clQzPage(v){
   const id = v.card, k = CL.card[id], e = qzMine(id);
   const ctx = k ? clStr(k.card.label) + " · " + clSeriesName(k.card.series, k.card.series_name) : "";
-  const page = body => b4Page({ title: "Matchday Quiz", ctx, back: "clBack()", cls: "clpage cl-qzpage qscreen", body });
+  const page = (body, rules) => b4Page({ title: "Matchday Quiz", ctx, back: "clBack()", cls: "clpage cl-qzpage qscreen", rules, body });
   if(!k) return page('<div class="lgskel"></div>');
   if(qzDone(e) && !v.shown) return page(clQzResult(id, k, e));
   const o = QZ.offers[qzSeed(k)];
   if(!o) return page('<div class="lgskel"></div>');
   const i = v.shown ? v.shown.i : qzMarks(e).length;
+  /* a round not begun opens on a start step with How to play (open the first time, shut after), so reading the rules
+     never happens on a question (rules-inline, 3 Dec 2026). A round half played carries straight on */
+  if(!i && !v.shown && !v.go) return page(clQzStart(o), ["mdquiz", "start"]);
   return page(clQzQuestion(o.six[i], i, v.shown, e));
+}
+function clQzStart(o){
+  return b4Q(clE(o.say), "A warm-up: the same six for all your mates. One go, an answer can't be taken back, and it never counts in a table.") +
+    goOn(b4Btn("Start " + ico("play"), "clQzGo()", "gold"));
+}
+function clQzGo(){
+  const v = clV();
+  if(v.s !== "quiz") return;
+  audio();
+  v.go = true;
+  render();
+  try{ window.scrollTo(0, 0); }catch(e){}
 }
 function clQzQuestion(Q, i, shown, e){
   const opts = Q.o.map((x, j) => '<button class="h2opt' + (!shown ? "" : j === Q.k ? " right" : j === shown.o ? " wrong" : " dim") + '"' +

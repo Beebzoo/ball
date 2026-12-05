@@ -13,10 +13,27 @@
 .pbpage .b4table td b{color:var(--th-ink)}
 .pb-final .b4q,.pb-resume .b4q{align-items:center;text-align:center}
 .b4btn.quiet.pbonsheet{color:var(--th-card-ink)}
+.pbpage .b4btn.quiet{min-height:44px}
 
 /* ---------- the set-up ---------- */
 .pb-setup .b6hdr{margin-top:10px}
-.pbseg button{min-width:0}
+/* a choice as full-width segmented buttons (fix round): each a 48 px target, outlined, white when chosen. The app's underlined
+   tab row (.b6seg) and its sliding gold line (.mo-ink) are switched off here */
+#stage .pbpage .b6seg.pbseg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:0;padding:0;overflow:visible}
+#stage .pbpage .b6seg.pbseg>.mo-ink{display:none!important}
+#stage .pbpage .b6seg.pbseg button{display:flex;align-items:center;justify-content:center;min-width:0;min-height:48px;padding:6px 8px;border:1px solid var(--th-outline);
+  border-radius:calc(12px * var(--th-round));background:none!important;color:var(--th-ink);font:600 16px/1.15 var(--ui);font-stretch:normal;letter-spacing:0;
+  white-space:normal;text-align:center;text-wrap:balance;text-decoration:none!important;cursor:pointer;transition:transform var(--dur-press) var(--ease-out)}
+#stage .pbpage .b6seg.pbseg button::after{content:none}
+#stage .pbpage .b6seg.pbseg button:active{transform:scale(.97)}
+#stage .pbpage .b6seg.pbseg button[aria-pressed="true"]{background:var(--th-pill)!important;color:var(--th-acc-ink);border-color:transparent;text-decoration:none!important}
+/* how many teams: minus, the number, plus */
+.pbcount{display:flex;align-items:center;justify-content:center;gap:16px}
+.pbcount b{min-width:110px;text-align:center;font:700 20px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--th-ink)}
+.pbpm{display:grid;place-items:center;flex:none;width:48px;height:48px;padding:0;border-radius:50%;border:1px solid var(--th-outline);background:none;color:var(--th-ink);cursor:pointer;
+  font:500 26px/1 var(--ui);transition:transform var(--dur-press) var(--ease-out)}
+.pbpm:active{transform:scale(.94)}
+.pbpm:disabled{opacity:.35;cursor:default}
 .pbnames{margin:2px 0 0}
 .pbname{width:100%;font-size:16px}
 .pbgroup{display:flex;flex-direction:column;gap:8px}
@@ -47,6 +64,19 @@
 .pbagain li{font:500 15px/1.25 var(--ui)}
 .pbagain li span{display:block;font-weight:400;color:var(--th-card-dim)}
 .pbagain li b{font:700 18px/1.2 var(--ui);font-style:normal}
+/* answers at the end: the round's answers, big, to read out one by one */
+.pbans{margin:0;padding:6px 16px;list-style:none;display:flex;flex-direction:column;border-radius:calc(12px * var(--th-round));background:var(--th-card);color:var(--th-card-ink)}
+.pbans li{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-top:1px solid var(--th-line)}
+.pbans li:first-child{border-top:0}
+.pbans small{font:400 15px/1.3 var(--ui);color:var(--th-card-dim);text-wrap:pretty}
+.pbans b{font:800 26px/1.08 var(--ui);letter-spacing:-.01em;color:var(--th-card-ink);overflow-wrap:anywhere;text-wrap:balance}
+.pbans em{font:400 16px/1.35 var(--serif);font-style:normal;color:var(--th-card-ink);opacity:.85;text-wrap:pretty}
+/* answers at the end: each team's round score, minus and plus */
+.pbsteps{display:flex;flex-direction:column;gap:8px}
+.pbstepper{display:grid;grid-template-columns:minmax(0,1fr) 48px 64px 48px;align-items:center;gap:6px;min-height:56px;padding:4px 8px 4px 14px;border-radius:calc(12px * var(--th-round));border:1px solid var(--th-outline)}
+.pbstepper .n{min-width:0;font:700 17px/1.15 var(--ui);color:var(--th-ink);overflow-wrap:anywhere}
+.pbstepper>b{display:flex;align-items:baseline;justify-content:center;gap:3px;font:800 26px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--th-ink)}
+.pbstepper>b small{font:600 13px/1 var(--ui);color:var(--th-dim)}
 .pbj{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:8px;border-radius:50%;background:var(--th-pill);color:var(--th-acc-ink);font:700 12px/1 var(--ui);font-style:normal;vertical-align:1px}
 
 /* the teams: a joker, or who got it. One tap each, a second takes it back: MLS's toggle, outlined, white when on */
@@ -62,6 +92,8 @@
 .pbteam:disabled{opacity:.55;cursor:default}
 .pbwho.tight{gap:6px}
 .pbwho.tight .pbteam{min-height:44px;font-size:16px;padding:4px 12px}
+/* "Who got it?" said out loud, over the teams */
+.pbwholbl{margin:2px 0 -2px;text-align:center;font:600 16px/1.2 var(--ui);color:var(--th-ink)}
 
 /* ---------- a question: one screen, no scroll, big enough for arm's length in a dim room ---------- */
 .pb-play .b6body{gap:10px}
@@ -117,12 +149,12 @@
   .pbfact{padding-top:8px;font-size:18px}
   .pbacts .b4btn{min-height:54px;font-size:21px}
   .pbteam{min-height:44px;font-size:15px}
-  .pbwho.tight .pbteam{min-height:38px;font-size:14px}
+  .pbwho.tight .pbteam{font-size:14px}
+  .pbans b{font-size:23px}
 }
 @media (max-height:600px){
   .pb-play .b6ctx{display:none}
   .pb-play.shown .pbq.small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-  .pbwho.tight .pbteam{min-height:36px}
 }
 @media (max-width:359px){
   .pbq{font-size:26px}
@@ -132,7 +164,12 @@
   .pba.big{font-size:34px}
   .pba.long{font-size:22px}
   .pbfact{font-size:16px}
-  .pbpage .b6stephead:has(.b6quit) .b6stitle{font-size:20px;text-wrap:nowrap;max-width:none}
+  #stage .pbpage .b6seg.pbseg button{font-size:15px;padding:6px 4px}
+  /* a round named for a club with one long word (Borussia Mönchengladbach): the header's smallest size still runs into Leave, so a size down */
+  #stage .pbpage.pblongword .b6stephead:has(.b6quit) .b6stitle{font-size:13px}
+  .pbstepper{grid-template-columns:minmax(0,1fr) 44px 52px 44px;padding-left:10px;gap:4px}
+  .pbstepper .pbpm{width:44px;height:44px}
+  .pbcount{gap:10px}
 }
 @media (prefers-reduced-motion:reduce){
   .pba,.pbfact,.pbteam.on.pop,.pbstep{animation:none}

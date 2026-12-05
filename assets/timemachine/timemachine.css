@@ -119,10 +119,54 @@
   .tmq{padding:10px;gap:6px}
   .tmq .qtext{font-size:16.5px}
   .tmopts{gap:4px}
-  .tmopts .h2opt{min-height:40px;padding-top:4px;padding-bottom:4px;font-size:14.5px}
+  .tmopts .h2opt{min-height:44px;padding-top:4px;padding-bottom:4px;font-size:14.5px}
   .tmopts .h2opt .k{width:24px;height:24px}
   .tmclock .digits{min-width:52px;padding:6px 0;font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){
   .tmline,.tmv.blow,.tmodo.gave{animation:none}
+}
+
+/* ---------- the fix round (_plans/fix-solo.md) ---------- */
+/* who's travelling, and the lives rule under the level: the route page's own first choices */
+.tmmode{margin:2px 0 2px}
+.tmmode button,.tmcount button{min-height:44px}
+.tmcount button{min-width:44px}
+.tmh{margin-top:4px}
+.tmrule{margin:0;padding:0 6px;text-align:center;font:400 14px/1.4 var(--ui);color:var(--th-dim);text-wrap:pretty}
+.tmrule.lives{font-weight:500;color:var(--th-ink)}
+.tmroute .r b.go{font:700 26px/1 var(--ui);color:var(--th-card-dim)}
+/* the Leave sheet holds the clock and hides the question: a stopped clock is no time to think */
+.tm-run.held .tmq .qtext,.tm-run.held .tmq .tmopts{visibility:hidden}
+.tm-run.held .tmclock{opacity:.5}
+/* a decade back: one life back, said under the valves */
+.tmback{margin:-4px 0 0;font:500 14px/1.3 var(--ui);color:var(--th-card-dim)}
+
+/* ---------- two travellers ---------- */
+/* the lives between decades, a row a traveller */
+.tmcrew{display:flex;flex-direction:column;gap:6px;width:100%;max-width:320px}
+.tmc{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;padding:2px 4px;border-top:1px solid var(--th-line)}
+.tmc:first-child{border-top:0}
+.tmc b{min-width:0;font:600 15px/1.2 var(--ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmc small{font:500 13px/1.2 var(--ui);color:var(--neg)}
+.tmc.out b{color:var(--th-card-dim)}
+.tmcrew .tmv{width:15px;height:26px}
+.tm-roll.group .tmodo.big{font-size:60px}
+.tm-roll.group .tmdeck{gap:10px;padding:14px 12px}
+/* the cover: the phone goes across (Derby Duel's) */
+.tmcover{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:6px 0}
+.tmcover .b4q{align-items:center;text-align:center}
+.tmcover .b4q small{max-width:32ch;text-wrap:balance}
+.tmcover .tmodo.big{font-size:56px}
+.tm-done.group .b4q{text-align:center;align-items:center}
+@media (max-height:740px){
+  .tm-roll.group .tmodo.big{font-size:44px}
+  .tm-roll.group .tmdeck{gap:7px;padding:10px}
+  .tmc{min-height:30px}
+  .tmcover{gap:10px}
+  .tmcover .tmodo.big{font-size:44px}
+}
+@media (max-height:620px){
+  .tm-roll.group .tmline p{display:none}
+  .tmcover .tmdeck{padding:10px}
 }

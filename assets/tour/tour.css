@@ -137,6 +137,39 @@
 .tourq{flex:1;display:flex;flex-direction:column;padding:16px 14px 12px;gap:12px}
 .tourq .qtext{flex:1;display:flex;align-items:center;font:700 clamp(19px,2.8dvh,23px)/1.25 var(--ui);text-wrap:pretty}
 .toursay{min-height:18px;text-align:center;font:400 14px/1.35 var(--serif);color:var(--th-card-dim);text-wrap:pretty}
+/* the fix round: the tier on every card (Club Expert's line), the last one's in full ink */
+.tourtier{align-self:flex-start;font:500 14px/1.3 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-card-dim)}
+.tourtier.hard,.tourtier.extreme,.tourtier.ball,.tourtier.last{color:var(--th-card-ink);font-weight:600}
+
+/* ---------- the passport race ----------
+   the two names and their tens (Club Expert's mate strip), and Derby Duel's cover: whose turn, why, the stop's flag, nothing else */
+.tourrstrip{display:flex;align-items:stretch;min-height:48px;border-radius:var(--r-card);background:var(--th-card);overflow:hidden}
+.tourrstrip span{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;color:var(--th-card-dim)}
+.tourrstrip span+span{border-left:1px solid var(--th-line)}
+.tourrstrip span.on{color:var(--th-card-ink);background:linear-gradient(90deg,var(--th-raised),transparent)}
+.tourrstrip b{min-width:0;font:700 15px/1.1 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tourrstrip i{flex:none;font:800 20px/1 var(--ui);font-style:normal;font-stretch:var(--wide);font-variant-numeric:tabular-nums}
+.tourcover{flex:1;display:flex;flex-direction:column;align-items:stretch;margin-top:6px}
+.tourcover .b4q{align-items:center;text-align:center}
+.tourcover .b4q small{max-width:32ch;text-wrap:balance}
+.tourcart{display:flex;flex-direction:column;align-items:center;gap:10px;margin:auto 0;padding:14px 0 18px;text-align:center}
+.tourcart img{width:96px;height:64px;object-fit:cover;border-radius:8px;box-shadow:0 0 0 1px var(--th-line),0 10px 18px rgba(0,0,0,.35)}
+.tourcart b{font:800 26px/1.08 var(--ui);font-stretch:var(--wide);letter-spacing:-.015em;color:var(--th-ink)}
+.tourcart i{font:500 14px/1.2 var(--ui);font-style:normal;color:var(--th-dim)}
+.tour-race .tourcart{padding:4px 0 2px}
+.tourrules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:var(--r-card);background:var(--th-card);color:var(--th-card-ink);overflow:hidden}
+.tourrules span{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 2px;font:400 13px/1.1 var(--ui);color:var(--th-card-dim);text-align:center}
+.tourrules span+span{border-left:1px solid var(--th-line)}
+.tourrules b{font:800 26px/1 var(--ui);font-stretch:var(--wide);font-variant-numeric:tabular-nums;color:var(--th-card-ink)}
+.tourfine{font-size:14px}
+.tourxp{margin:0;text-align:center;font:600 15px/1.3 var(--ui);color:var(--th-ink)}
+.tourracestamp{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:var(--r-card);background:var(--th-card);color:var(--th-card-ink)}
+.tourracestamp .tourst{flex:none;width:92px;transform:rotate(-3deg)}
+.tourracestamp p{margin:0;font:400 15px/1.4 var(--serif);text-wrap:pretty}
+.tour-racedone .b4q{text-align:center}
+/* a tap meant for the last answer can't land on the cover's button: it arms a moment after it shows (Derby's dbyArm) */
+.tourcover .b4btn{animation:tourArm .3s steps(1,end) both}
+@keyframes tourArm{from{pointer-events:none}to{pointer-events:auto}}
 
 /* ---------- a miss, and a stamp you already have ---------- */
 .tourwait{display:flex;flex-direction:column;align-items:center;gap:14px;margin:4px 0 2px;padding:20px 14px 16px;border-radius:var(--r-card);color:var(--th-card-ink);background:var(--th-card);box-shadow:none}
@@ -169,6 +202,15 @@
   .tourdash{min-height:36px;padding-top:2px;padding-bottom:2px}
   .tourq{padding:8px 12px 6px;gap:6px}
   .toursay{font-size:13px;line-height:1.3}
+  .tourtier{font-size:13px}
+  /* answered (no .qin): the answers can't be tapped any more, so they close up, and the tier gives way to the answer and its fact */
+  .tourq:not(.qin) .tourtier{display:none}
+  .tourq:not(.qin) .h2opt{min-height:36px;padding-top:3px;padding-bottom:3px}
+  .tourq:not(.qin) .h2mc{gap:4px}
+  .tourrstrip{min-height:44px}
+  .tourcart{padding:4px 0 8px;gap:6px}
+  .tourcart img{width:72px;height:48px}
+  .tourcart b{font-size:22px}
 }
 @media (max-width:374px){
   .tourtab{padding:0 12px;font-size:14px}
@@ -180,4 +222,5 @@
 @media (prefers-reduced-motion:reduce){
   .tourslot.next .tourst.mt .o{animation:none}
   .tourpg.thud{animation:none}
+  .tourcover .b4btn{animation:none}
 }

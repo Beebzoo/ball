@@ -194,6 +194,8 @@ button.ezgo:active{transform:scale(.985)}
 /* the How to play row inside the card, under Play (b4RulesHTML): a raised row on the card, the card's gap around it */
 .ezquiz .b4rules{margin:0;background:var(--th-raised)}
 .ezquiz .b4btn:disabled{cursor:default;opacity:.8}
+/* Play with friends (the fix round): a dark button is the card's own colour, so on the card it's raised, like How to play */
+.ezquiz .b4btn.ezfriends{background:var(--th-raised);color:var(--th-ink)}
 /* a European night: MLS's match card */
 .ezslot:empty{display:none}
 .eznight{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:12px 14px;border:0;border-radius:var(--r-card);background:var(--th-card);color:var(--th-card-ink);box-shadow:none;cursor:pointer;text-align:left;transition:transform var(--dur-press) var(--ease-out);animation:ezIn .28s var(--ease-out) both}
@@ -212,7 +214,7 @@ button.ezgo:active{transform:scale(.985)}
 .eztile:active{transform:scale(.985)}
 .eztile.won{background:linear-gradient(90deg,var(--eg,var(--th-raised)),var(--th-card) 82%);color:var(--th-card-ink)}
 .ezn{min-width:0;display:flex;flex-direction:column;gap:6px}
-.ezn b{font:700 15.5px/1.12 var(--ui);overflow-wrap:anywhere}
+.ezn b{font:700 15.5px/1.12 var(--ui);overflow-wrap:anywhere;hyphens:auto}   /* Düssel-dorf, not Düsseldor-f, at 320 */
 .ezn small{align-self:flex-start;padding:3px 7px;border-radius:999px;background:var(--th-pill);color:var(--th-acc-ink);font:600 12px/1 var(--ui);letter-spacing:0;text-transform:none}
 /* three passes: MLS's progress bar in three steps */
 .ezpips{display:inline-flex;gap:3px}
@@ -254,6 +256,54 @@ button.ezgo:active{transform:scale(.985)}
 .ezres span.miss>*{opacity:.32;filter:grayscale(.8)}
 .ez-done .b4q{text-align:center}
 
+/* ---------- the fix round (Dec 2026): the tier on the card, what you missed, with friends ---------- */
+.eztier{align-self:flex-start;font:500 14px/1.3 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-card-dim)}
+.eztier.hard,.eztier.extreme,.eztier.ball,.eztier.last{color:var(--th-card-ink);font-weight:600}
+.ezxp{margin:0;text-align:center;font:600 15px/1.3 var(--ui);color:var(--th-ink)}
+.ezlead{margin:0;font:400 15px/1.4 var(--ui);color:var(--th-dim);text-wrap:pretty}
+.ezlead.ezfine{font-size:14px}
+.ezlead.ezall{text-align:center}
+/* what you missed: each question, its club, and the answer in the answer's green */
+.ezmissed{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.ezmissed ol{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.ezmissed li{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--r-card);background:var(--th-card);color:var(--th-card-ink)}
+.ezmissed li>:first-child{flex:none;margin-top:2px}
+.ezmissed li div{min-width:0;display:flex;flex-direction:column;gap:4px}
+.ezmissed p{margin:0;font:400 14.5px/1.35 var(--ui);color:var(--th-card-ink);text-wrap:pretty}
+.ezmissed li b{font:700 15px/1.25 var(--ui);color:var(--pos);overflow-wrap:anywhere}
+.ezmissed small{font:400 13px/1.2 var(--ui);color:var(--th-card-dim)}
+/* with friends: the set-up's three numbers, the names and their tens on every question, the cover between turns */
+.ezprules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:var(--r-card);background:var(--th-card);color:var(--th-card-ink);overflow:hidden}
+.ezprules span{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 2px;font:400 13px/1.1 var(--ui);color:var(--th-card-dim);text-align:center}
+.ezprules span+span{border-left:1px solid var(--th-line)}
+.ezprules b{font:800 26px/1 var(--ui);font-stretch:var(--wide);font-variant-numeric:tabular-nums;color:var(--th-card-ink)}
+.ez-party .partynames{margin:0}
+.ezpcount{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:var(--r-card);background:var(--th-card)}
+.ezpcount button{min-height:44px;padding:0 4px;border:0;border-radius:calc(10px * var(--th-round));background:transparent;color:var(--th-card-dim);font:600 15px/1.1 var(--ui);cursor:pointer;transition:transform var(--dur-press) var(--ease-out)}
+.ezpcount button:active{transform:scale(.97)}
+.ezpcount button[aria-pressed="true"]{background:var(--th-raised);color:var(--th-card-ink);font-weight:800}
+.ezpstrip{display:flex;align-items:stretch;min-height:48px;border-radius:var(--r-card);background:var(--th-card);overflow:hidden}
+.ezpstrip span{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;color:var(--th-card-dim)}
+.ezpstrip span+span{border-left:1px solid var(--th-line)}
+.ezpstrip span.on{color:var(--th-card-ink);background:linear-gradient(90deg,var(--th-raised),transparent)}
+.ezpstrip b{min-width:0;font:700 14px/1.1 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ezpstrip i{flex:none;font:800 19px/1 var(--ui);font-style:normal;font-stretch:var(--wide);font-variant-numeric:tabular-nums}
+/* three or four: the name over its score, so each keeps a few letters on a narrow phone */
+.ezpstrip.n3 span,.ezpstrip.n4 span{flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;padding:5px 8px}
+.ezpstrip.n3 b,.ezpstrip.n4 b{max-width:100%;font-size:12.5px}
+.ezpstrip.n3 i,.ezpstrip.n4 i{font-size:16px}
+.ezcover{flex:1;display:flex;flex-direction:column;align-items:stretch;margin-top:6px}
+.ezcover .b4q{align-items:center;text-align:center}
+.ezcover .b4q small{max-width:32ch;text-wrap:balance}
+.ezcart{display:flex;flex-direction:column;align-items:center;gap:10px;margin:auto 0;padding:14px 0 20px;text-align:center}
+.ezcrow{display:flex;gap:6px}
+.ezcart b{font:800 26px/1.08 var(--ui);font-stretch:var(--wide);letter-spacing:-.015em;text-transform:none;color:var(--th-ink)}
+.ezcart i{font:500 14px/1.2 var(--ui);font-style:normal;color:var(--th-dim)}
+/* a tap meant for the last answer can't land on the cover's button: it arms a moment after it shows (Derby's dbyArm) */
+.ezcover .b4btn,.ez-partydone .b4btn.gold{animation:ezArm .3s steps(1,end) both}
+@keyframes ezArm{from{pointer-events:none}to{pointer-events:auto}}
+.ez-partyq .b6stitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 /* ---------- short phones: the question keeps the screen ---------- */
 @media (max-height:720px){
   .ez-run .b6body{gap:6px}
@@ -270,6 +320,16 @@ button.ezgo:active{transform:scale(.985)}
   .ezdash{min-height:36px;padding-top:2px;padding-bottom:2px}
   .ezq{padding:8px 12px 6px;gap:6px}
   .ezsay{font-size:13px;line-height:1.3}
+  .eztier{font-size:13px;line-height:1.15}
+  /* answered (no .qin): the answers can't be tapped any more, so they close up, and the tier gives way to the answer and its fact */
+  .ezq:not(.qin) .eztier{display:none}
+  .ezq:not(.qin) .h2opt{min-height:36px;padding-top:3px;padding-bottom:3px}
+  .ezq:not(.qin) .ezopts{gap:4px}
+  .ezpstrip{min-height:34px}
+  .ezpstrip span{padding-top:2px;padding-bottom:2px}
+  .ezpstrip.n3 span,.ezpstrip.n4 span{gap:1px}
+  .ezpstrip.n3 i,.ezpstrip.n4 i{font-size:14px}
+  .ez-partyq .ezdash{min-height:32px}
 }
 @media (max-width:374px){
   .ezas,.ezmore{padding:0 11px;font-size:14px}
@@ -295,3 +355,60 @@ button.ezgo:active{transform:scale(.985)}
 @media (prefers-reduced-motion:reduce){
   .eznight,.eznd.open::before,.ezstar.open::before{animation:none}
 }
+
+/* ---------- the fix round (4 Dec 2026) ---------- */
+/* the map's back sat 8px off the left edge (b6backbtn's -8px, inside a head that already runs to the edge) */
+#stage .ezfull .b6stephead .b6backbtn{left:6px}
+/* a loss: the grounds still open, nearest first, under who held on */
+.ezlost .b6body{gap:12px}
+.ezlost .pgbtns{display:flex;flex-direction:column;gap:10px}
+/* the final won: the trophy, big, on a gold glow, and the whole road under it */
+.ezchamp .b6body{gap:12px}
+.ezcup{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 16px 18px;border-radius:var(--r-card);overflow:hidden;text-align:center;color:var(--th-card-ink);
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--th-mark) 42%,transparent),transparent) center 8px/280px 210px no-repeat,var(--th-card)}
+.ezcupart{display:block;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));animation:ezCup .5s var(--ease-pop,ease-out) both}
+.ezcupart svg{display:block}
+.ezcup b{font:800 24px/1.1 var(--ui);font-stretch:var(--wide);letter-spacing:-.01em}
+.ezcup i{font:400 15px/1.4 var(--serif);font-style:normal;color:var(--th-card-dim);max-width:34ch;text-wrap:balance}
+@keyframes ezCup{from{opacity:0;transform:translateY(10px) scale(.86)}to{opacity:1;transform:none}}
+.ezroad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ezroadc{display:flex;align-items:center;gap:8px;min-width:0;min-height:52px;padding:6px 8px;border-radius:var(--r-card);color:var(--th-card-ink);
+  background:linear-gradient(135deg,var(--eg,var(--th-raised)),var(--th-card) 70%)}
+.ezroadc span{display:flex;flex-direction:column;min-width:0;gap:2px}
+.ezroadc b{font:600 13px/1.15 var(--ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ezroadc i{font:700 13px/1 var(--ui);font-style:normal;color:var(--th-card-dim)}
+/* the local derby: who's playing, whose turn to pick, the clubs, the cover and its full time */
+.ezderby .b6body{gap:12px}
+.ezdcard .ezlrow{justify-content:flex-start;gap:6px}
+.ezdseats{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.ezdseat{display:flex;align-items:center;gap:8px;min-width:0;min-height:60px;padding:8px 10px;border:1px solid var(--th-outline);border-radius:var(--r-card);background:none;color:var(--th-ink);text-align:left;cursor:pointer}
+.ezdseat.on{border-color:var(--th-mark);box-shadow:inset 0 0 0 2px var(--th-mark)}
+.ezdseat .m,.ezdclub .m,.ezdrow .m{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ezdseat b,.ezdclub b,.ezdrow b{font:600 15px/1.15 var(--ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ezdclub b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ezdseat small,.ezdclub small,.ezdrow small{font:400 13px/1.2 var(--ui);color:var(--th-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ezdnone{flex:none;width:30px;height:35px;border-radius:8px;border:1.5px dashed var(--th-outline)}
+.ezdvs{font:600 15px/1 var(--ui);color:var(--th-dim)}
+.ezdturn b{color:var(--th-ink)}
+.ezdclubs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ezdclub{display:flex;align-items:center;gap:8px;min-width:0;min-height:56px;padding:6px 10px;border:0;border-radius:var(--r-card);background:var(--th-card);color:var(--th-card-ink);text-align:left;cursor:pointer}
+.ezdclub small{color:var(--th-card-dim)}
+.ezdclub.on{background:linear-gradient(135deg,var(--eg,var(--th-raised)),var(--th-card) 75%);box-shadow:inset 0 0 0 2px var(--th-mark)}
+.ezdcov{display:flex;flex-direction:column;align-items:stretch;gap:14px;margin-top:8px}
+.ezdcov .b4q{align-items:center;text-align:center}
+.ezdcov .b4q small{max-width:34ch;text-wrap:balance}
+.ezdpair{display:flex;align-items:center;justify-content:center;gap:18px;padding:10px 0}
+.ezdpair span{font:600 18px/1 var(--ui);color:var(--th-dim)}
+.ezdrows{display:flex;flex-direction:column;padding:2px 12px;border-radius:var(--r-card);background:var(--th-card);color:var(--th-card-ink)}
+.ezdrow{display:flex;align-items:center;gap:10px;min-height:56px;border-bottom:1px solid var(--th-line)}
+.ezdrow:last-child{border-bottom:0}
+.ezdrow .m{flex:1}
+.ezdrow b{color:var(--th-card-ink)}
+.ezdrow small{color:var(--th-card-dim)}
+.ezdrow .pos{flex:none;width:20px;font:800 18px/1 var(--ui);text-align:center}
+.ezdrow.w .pos{color:var(--th-mark)}
+.ezdrow .g{flex:none;font:800 20px/1 var(--ui)}
+.ezdrow .g small{font-size:13px}
+.ezdft .pgbtns,.ezderby .pgbtns{display:flex;flex-direction:column;gap:10px}
+@media (max-width:360px){ .ezroad{grid-template-columns:repeat(2,minmax(0,1fr))} .ezdclub b{font-size:14px} }
+@media (prefers-reduced-motion:reduce){ .ezcupart{animation:none} }

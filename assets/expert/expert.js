@@ -16,9 +16,20 @@
        were put on seen as they came up, so reloading to see a kinder test gets you the others first.
      - The clock is the app's (startTimer: a deadline, so going off to look something up costs the seconds it took).
      - The medal is one of the 62 competition medals' family (_brand/competitions): the same rim, ring, disc and slanted
-       plate, drawn here as SVG around BALL's generated club patch, never a crest, with the club's name in plain text. */
+       plate, drawn here as SVG around BALL's generated club patch, never a crest, with the club's name in plain text.
 
-const EXP_N = 10, EXP_PASS = 8, EXP_DAYS = 3, EXP_SECS = 20, EXP_SEEN_MAX = 120;
+   THE FIX ROUND (4 Dec 2026, _plans/fix-club.md): one way of playing with World Tour and the Euregio Quiz
+     - A right answer moves on by itself (EXP_RIGHT_MS); a miss or a timeout shows the right answer and the bank's fact, and waits
+       for Next. The tier is on the card and the last question says it's the last. The Leave sheet stops the clock (expHold).
+     - One paid go a club a day: tried {slug: dayKey} is the day a go on a club ended without a pass (a fail, a test left after
+       an answer, a game for fun, a Challenge a mate). Another go there that day earns no XP, and the result says so. A pass still counts.
+     - After the medal the test stays open for fun: nothing is booked, a ten is the club's Perfect 10 (clubs[slug].ten, the day).
+     - Challenge a mate: two names, the same ten questions each behind Derby Duel's cover, higher score wins, level is sudden
+       death (up to EXP_SUDDEN pairs, the club's hardest left over). Never the medal; the phone's owner (player 1) gets the XP
+       for their own answers. Together's "Play for a league" sits on its set-up (TG_SEATS.expert, added here).
+     - fan is the club this phone plays for on the Table tab (fanbase.js), the favourite until one is picked. */
+
+const EXP_N = 10, EXP_PASS = 8, EXP_DAYS = 3, EXP_SECS = 20, EXP_SEEN_MAX = 120, EXP_RIGHT_MS = 720, EXP_SUDDEN = 3;
 const EXP_QUOTA = [["hard", 5], ["extreme", 3], ["ball", 2]];          // the spread where the club allows it, climbing
 const EXP_TIER = { hard: "Hard", extreme: "Extreme", ball: "Ball" };
 const EXP_LANDS = [["nl", "Netherlands"], ["be", "Belgium"], ["de", "Germany"], ["en", "England"], ["es", "Spain"], ["it", "Italy"], ["pt", "Portugal"], ["sc", "Scotland"]];
@@ -30,7 +41,13 @@ const EXP_LOOKS = {
   "la-louviere": { code: "LAL", c1: "#118a3a", c2: "#ffffff", p: "plain" },
   "roda-jc": { code: "ROD", c1: "#f7d117", c2: "#151515", p: "plain" } };
 
-let EX = null, EXD = null, EXP_SLUG = null, EXP_CD = null, EXP_UID = 0;
+let EX = null, EXD = null, EXP_SLUG = null, EXP_CD = null, EXP_UID = 0, EXP_TIMER = null;
+/* the tab a club's page was opened from (pick | table), what the search box holds, and whether the picker is choosing your club for the table */
+let EXP_TAB = "pick", EXP_FIND = "", EXP_FOR = null;
+
+/* TOGETHER: Challenge a mate's two places, kept with the party's names as Derby Duel's are (index.html, TG_SEATS) */
+try{ if(typeof TG_SEATS !== "undefined" && !TG_SEATS.expert) TG_SEATS.expert = { len: 16, max: () => 2, get: () => ({ n: 2, names: tgPad(partyRaw().names, 2) }),
+  put: (n, names) => { tgPad(names, 2).forEach((v, i) => setPartyName(i, v)); }, draw: () => render() }; }catch(e){}
 
 /* ---------- the rules ---------- */
 const expClubOf = (s, slug) => (s.clubs && s.clubs[slug]) || { days: {}, used: [] };
@@ -86,6 +103,34 @@ function expRecord(s, slug, ids, right, day){
   if(s.seen && s.seen[slug]) s.seen[slug] = s.seen[slug].filter(x => !ids.includes(x));
   if(expWon(c) && !c.medal) c.medal = expDaysOf(c)[EXP_DAYS - 1];
   return { pass, medal: !had && expWon(c), passes: expPasses(c) };
+}
+/* ONE PAID GO A CLUB A DAY: a go that ended without a pass books the day, and another go on that club that day earns no XP */
+const expPaid = (s, slug, day) => !((s.tried || {})[slug] === day);
+function expTried(s, slug, day){ s.tried = Object.assign({}, s.tried); s.tried[slug] = day; for(const k of Object.keys(s.tried)) if(s.tried[k] !== day) delete s.tried[k]; }
+/* a test after the medal, for fun: everything the club has, the questions met longest ago first (its passed tests' last of all) */
+function expDealAny(slug, deck, s, rnd){
+  const rows = expDeal(slug, deck, s, rnd);
+  if(rows) return rows;
+  const c = expClubOf(s, slug), seen = (c.used || []).concat(((s.seen || {})[slug] || []).filter(x => !(c.used || []).includes(x)));
+  return expDeal(slug, deck, { clubs: {}, seen: { [slug]: seen } }, rnd);
+}
+/* CHALLENGE A MATE'S QUESTIONS: a test's ten, then sudden death's from what's left, still climbing (the hardest three of another
+   deal), never an answer the ten already have */
+function expMateDeal(slug, deck, s, rnd){
+  const ten = expDealAny(slug, deck, s, rnd);
+  if(!ten) return null;
+  const ids = ten.map(expId), c = expClubOf(s, slug), has = new Set(ten.map(r => String(r.a).toLowerCase()));
+  const more = expDeal(slug, deck, { clubs: { [slug]: { days: {}, used: (c.used || []).concat(ids) } }, seen: s.seen || {} }, rnd)
+    || expDeal(slug, deck, { clubs: { [slug]: { days: {}, used: ids } }, seen: {} }, rnd) || [];
+  const sd = more.filter(r => !has.has(String(r.a).toLowerCase())).slice(-EXP_SUDDEN);
+  return ten.concat(sd);
+}
+/* two players' picks: the ten, then sudden death pair by pair. w: 0, 1, or null for the draw that stands; sd: the pair it took */
+function expMateResult(by){
+  const ten = by.map(p => p.slice(0, EXP_N).filter(Boolean).length);
+  if(ten[0] !== ten[1]) return { ten, w: ten[0] > ten[1] ? 0 : 1, sd: 0 };
+  for(let i = EXP_N; i < by[1].length; i++) if(!!by[0][i] !== !!by[1][i]) return { ten, w: by[0][i] ? 0 : 1, sd: i - EXP_N + 1 };
+  return { ten, w: null, sd: Math.max(0, by[1].length - EXP_N) };
 }
 /* your club, on the phone's account or in the Daily's save (fav.club is an identity slug, and the bank's are the same) */
 function expFav(){
@@ -231,26 +276,59 @@ function expClockTick(){
 }
 
 /* ---------- the picker ---------- */
+/* what the search box matches: the name, its code and the country, without accents ("bayern", "MUN", "scotland") */
+const expFold = t => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const expFindKey = slug => { const L = expLook(slug), r = bankClub(slug), land = r ? (EXP_LANDS.find(l => l[0] === r[2]) || [])[1] : ""; return expFold([L.name, L.code, land, slug.replace(/-/g, " ")].join(" ")); };
 function expTile(slug, s){
   const c = expClubOf(s, slug), won = expWon(c), L = expLook(slug);
-  return '<button class="cxtile' + (won ? " won" : "") + '" onclick="expPick(\'' + slug + '\')" aria-label="' + esc(L.name + (won ? ", Expert medal" : ", " + expPasses(c) + " of " + EXP_DAYS + " passed")) + '">' +
+  return '<button class="cxtile' + (won ? " won" : "") + '" data-cxn="' + esc(expFindKey(slug)) + '" onclick="expPick(\'' + slug + '\')" aria-label="' + esc(L.name + (won ? ", Expert medal" : ", " + expPasses(c) + " of " + EXP_DAYS + " passed")) + '">' +
     '<span class="cxtart">' + (won ? expMedalSVG(slug, 46) : expPatch(slug, 36)) + '</span><span class="cxtn"><b>' + esc(L.name) + '</b>' + (won ? '<small>Expert</small>' : expPips(c)) + '</span></button>';
 }
 function expHero(slug, s){
   const c = expClubOf(s, slug), won = expWon(c), st = expState(c, dayKey()), L = expLook(slug);
   const line = won ? "Expert since " + expDayLong(expMedalDay(c)) : st === "tomorrow" ? "Passed today. Back tomorrow." : expPasses(c) ? expPasses(c) + " of " + EXP_DAYS + " passed. Today’s test is open." : "Three passes for the medal.";
-  return '<button class="cxhero" style="--cg:' + clubColours(L).glow + '" onclick="expPick(\'' + slug + '\')">' + (won ? expMedalSVG(slug, 74) : expPatch(slug, 62)) +
+  return '<button class="cxhero" data-cxn="' + esc(expFindKey(slug)) + '" style="--cg:' + clubColours(L).glow + '" onclick="expPick(\'' + slug + '\')">' + (won ? expMedalSVG(slug, 74) : expPatch(slug, 62)) +
     '<span class="cxhm"><small>Your club</small><b>' + esc(L.name) + '</b><em>' + esc(line) + '</em>' + (won ? "" : expPips(c)) + '</span><span class="cxgo" aria-hidden="true">›</span></button>';
+}
+/* CLUBS AND TABLE: Club Expert's two tabs. The table is Fanbase Battle's page (fanbase.js), now a tab of this game */
+function expTabsHTML(on){
+  return '<div class="lgseg lgseg2 cxtabs" role="group" aria-label="Club Expert">' + [["pick", "Clubs"], ["table", "Table"]].map(t =>
+    '<button aria-pressed="' + (on === t[0]) + '" onclick="expTab(\'' + t[0] + '\')">' + t[1] + '</button>').join("") + '</div>';
 }
 function expPickHTML(){
   const s = expertStore(), P = expPicker(s), won = BANK_CLUBS.filter(r => expWon(expClubOf(s, r[0]))).length;
   const grid = list => '<div class="cxgrid">' + list.map(k => expTile(k, s)).join("") + '</div>';
   const league = k => compBadge(CLUB_LEAGUE[k], 26) || "";
-  return b4Page({ title: "Club Expert", ctx: won ? won + (won === 1 ? " medal" : " medals") : "Know your club", back: "expBack()", cls: "cxpage cx-pick", rules: ["expert", "pick"], body:
-    '<p class="cxlead">Ten hard questions, eight to pass. Do it on three different days and the club’s medal is yours.</p>' +
-    (P.fav ? expHero(P.fav, s) : "") +
-    (P.going.length ? '<div class="b6hdr cxh">Your clubs</div>' + grid(P.going) : "") +
-    P.lands.map(([k, name, list]) => '<div class="b6hdr cxh">' + league(k) + esc(name) + '<span>' + list.length + '</span></div>' + grid(list)).join("") });
+  const n = BANK_CLUBS.filter(clubExpertReady).length;
+  /* How to play is on a club's page (expClubHTML), not at the foot of this one: a hundred clubs down, nobody reads it.
+     A small link under the lead opens the same words (fix round wave 3) */
+  return b4Page({ title: "Club Expert", ctx: EXP_FOR ? "Pick your club" : won ? won + (won === 1 ? " medal" : " medals") : "Know your club", back: "expBack()", cls: "cxpage cx-pick", body:
+    (EXP_FOR ? '<p class="cxlead cxfor">Which club do you play for on the table? Tap it.</p>' : expTabsHTML("pick") +
+      '<p class="cxlead">Ten hard questions, eight right to pass. Pass on three different days and the club’s medal is yours.</p>' +
+      /* fix round wave 3: the whole How to play is a tap away up here too (it's at the foot of a club's page) */
+      (typeof b4RulesTopHTML === "function" ? b4RulesTopHTML("expert") : "")) +
+    '<label class="cxfind"><span class="srsay">Find a club</span><input type="search" id="cxfind" placeholder="Find a club, ' + n + ' to pick from" autocomplete="off" enterkeyhint="search" value="' + esc(EXP_FIND) + '" oninput="expFind(this.value)"></label>' +
+    (P.fav ? '<section class="cxland">' + expHero(P.fav, s) + '</section>' : "") +
+    (P.going.length ? '<section class="cxland"><div class="b6hdr cxh">Your clubs</div>' + grid(P.going) + '</section>' : "") +
+    P.lands.map(([k, name, list]) => '<section class="cxland"><div class="b6hdr cxh">' + league(k) + esc(name) + '<span>' + list.length + '</span></div>' + grid(list) + '</section>').join("") +
+    '<p class="cxnone" hidden>No club by that name. Try part of it, like “united”.</p>' });
+}
+/* THE SEARCH: in place, so the box keeps the keyboard; a section with nothing left in it goes */
+function expFind(v){
+  EXP_FIND = String(v || "");
+  const q = expFold(EXP_FIND);
+  try{
+    const page = document.querySelector("#stage .cx-pick");
+    if(!page) return;
+    let any = false;
+    page.querySelectorAll(".cxland").forEach(sec => {
+      let some = false;
+      sec.querySelectorAll("[data-cxn]").forEach(b => { const on = !q || b.getAttribute("data-cxn").includes(q); b.hidden = !on; some = some || on; });
+      sec.hidden = !some; any = any || some;
+    });
+    const none = page.querySelector(".cxnone");
+    if(none) none.hidden = any;
+  }catch(e){}
 }
 
 /* ---------- a club's page ---------- */
@@ -258,123 +336,282 @@ const expShowBtn = (slug, c) => '<button class="cxshow won" onclick="expMedalShe
 function expClubHTML(slug){
   const s = expertStore(), c = expClubOf(s, slug), today = dayKey(), st = expState(c, today), L = expLook(slug), id = "club-" + slug, won = st === "medal";
   needQuiz(id);
-  const deck = DECKS[id + "-mc"], n = expPasses(c);
+  const deck = DECKS[id + "-mc"], n = expPasses(c), paid = expPaid(s, slug, today), wait = '<button class="b4btn gold" disabled>Loading the questions…</button>';
+  const mate = deck ? b4Btn("Challenge a mate", "expMateOpen('" + slug + "')", "dark") : "";
   let act;
-  if(won){ act = b4Btn("Share the medal", "expShare('" + slug + "')", "gold") + b4Btn("Pick another club", "expBack()", "dark"); expPic(slug); }
-  else if(st === "tomorrow") act = '<div class="cxnext"><small>Passed today. Come back tomorrow</small><b>' + expCountdown() + '</b></div>' + b4Btn("Pick another club", "expBack()", "dark");
-  else if(!deck) act = '<button class="b4btn gold" disabled>Loading the questions…</button>';
-  else act = b4Btn("Take the test", "expStart('" + slug + "')", "gold");
+  /* the medal won: the test stays open for fun, and a mate can still be beaten on it */
+  if(won){ act = (deck ? b4Btn("Play it again, for fun", "expStart('" + slug + "')", "gold") : wait) + mate + b4Btn("Share the medal", "expShare('" + slug + "')", "dark"); expPic(slug); }
+  else if(st === "tomorrow") act = '<div class="cxnext"><small>Passed today. Come back tomorrow</small><b>' + expCountdown() + '</b></div>' + mate + b4Btn("Pick another club", "expBack()", "dark");
+  else if(!deck) act = wait;
+  else act = b4Btn("Play", "expStart('" + slug + "')", "gold") + mate;   // was Take the test (fix round wave 3: one start word)
+  const ten = c.ten ? '<p class="cxten10"><b>Perfect 10</b>' + esc(expDayLong(c.ten)) + '</p>' : "";
   return b4Page({ title: "Club Expert", ctx: L.name, back: "expBack()", cls: "cxpage cx-club", glow: [clubColours(L).glow], rules: ["expert", "club"], body:
     (won ? expShowBtn(slug, c) : '<div class="cxshow">' + expMedalSVG(slug, 216, { stars: n, mute: true }) + '</div>') +
-    (won ? '<p class="cxwon"><b>' + esc(L.name) + ' Expert</b>Since ' + esc(expDayLong(expMedalDay(c))) + '</p>' : "") +
+    (won ? '<p class="cxwon"><b>' + esc(L.name) + ' Expert</b>Since ' + esc(expDayLong(expMedalDay(c))) + '</p>' + ten : "") +
     expPath(c, today) +
-    (won ? "" : '<div class="cxrules"><span><b>' + EXP_N + '</b>questions</span><span><b>' + EXP_SECS + '</b>seconds each</span><span><b>' + EXP_PASS + '</b>to pass</span></div>' +
-      '<p class="cxlead">Hard, Extreme and Ball. A question from a passed test never comes back.</p>') +
+    '<div class="cxrules"><span><b>' + EXP_N + '</b>questions</span><span><b>' + EXP_SECS + '</b>seconds each</span><span><b>' + EXP_PASS + '</b>right to pass</span></div>' +
+    '<p class="cxlead">' + (won ? "The medal is yours for good. Play on for fun: nothing you do now can lose it, and ten right is a Perfect 10."
+      : "Hard, Extreme and Ball. A question from a passed test never comes back.") + '</p>' +
+    (!paid && st !== "tomorrow" ? '<p class="cxlead cxnoxp">You’ve had a go at ' + esc(L.name) + ' today. Another one earns no XP' + (won ? "." : ", but a pass still counts.") + '</p>' : "") +
     act + b4Btn("Practise with One club ›", "expPractise('" + slug + "')", "quiet") });
 }
 
 /* ---------- the test ---------- */
+const expQ = () => EX.rows[EX.i];
+const expTestKey = () => (EX.names ? EX.p + ":" : "") + EX.i + (EX.cover ? "c" : EX.shown ? "s" : "q");
+/* the tier, on the card and in the band; the last of the ten says it's the last, and the hardest */
+function expTierLine(Q){
+  if(EX.i >= EXP_N) return "Sudden death · " + EXP_TIER[Q.tier];
+  return (EX.i === EXP_N - 1 ? "Last question, the hardest · " : "") + EXP_TIER[Q.tier];
+}
+function expCtx(Q){
+  if(EX.i >= EXP_N) return "Sudden death · " + (EX.i - EXP_N + 1) + " of " + Math.min(EXP_SUDDEN, EX.rows.length - EXP_N);
+  return EX.i === EXP_N - 1 ? "Last question · " + EXP_TIER[Q.tier] : "Question " + (EX.i + 1) + " of " + EXP_N + " · " + EXP_TIER[Q.tier];
+}
+/* Challenge a mate: the two names and their tens so far, the one playing lit */
+function expMateStrip(){
+  const E = EX, sc = p => p === E.p && !E.cover && E.i < EXP_N ? E.right : E.fin[p] ? E.rights[p] : "–";
+  return '<div class="cxmstrip" role="img" aria-label="' + esc(E.names.map((n, p) => n + " " + sc(p)).join(", ")) + '">' +
+    E.names.map((n, p) => '<span class="' + (p === E.p ? "on" : "") + '"><b>' + esc(n) + '</b><i>' + sc(p) + '</i></span>').join("") + '</div>';
+}
 function expTestHTML(){
-  const Q = EX.rows[EX.i], L = expLook(EX.slug), shown = EX.shown;
-  const pip = i => '<i class="' + (i < EX.picks.length ? (EX.picks[i] ? "hit" : "miss") : i === EX.i ? "cur" : "") + (i === EXP_PASS - 1 ? " mark" : "") + '"></i>';
+  if(EX.cover) return expCoverHTML();
+  const Q = expQ(), L = expLook(EX.slug), shown = EX.shown, picks = EX.picks, mark = !EX.names && !EX.fun;
+  const pip = i => '<i class="' + (i < picks.length ? (picks[i] ? "hit" : "miss") : i === EX.i ? "cur" : "") + (mark && i === EXP_PASS - 1 ? " mark" : "") + '"></i>';
   const opts = Q.o.map((t, i) => '<button class="h2opt' + (shown ? (i === Q.k ? " right" : i === EX.pick ? " wrong" : " dim") : "") + '"' + (shown ? " disabled" : "") + ' onclick="expAnswer(' + i + ')"><span class="k">' + "ABCD"[i] + '</span><span class="t">' + esc(String(t)) + '</span></button>').join("");
-  return b4Page({ title: L.name, ctx: "Question " + (EX.i + 1) + " of " + EXP_N, back: "expAskLeave()", leave: "expAskLeave()", cls: "cxpage cx-test qscreen", glow: [clubColours(L).glow], body:
-    '<span hidden data-cxk="' + expTestKey() + '"></span>' +
-    '<div class="cxbar"><div class="cxten qpips" role="img" aria-label="' + EX.right + ' right so far, ' + EXP_PASS + ' to pass">' + Array.from({ length: EXP_N }, (_, i) => pip(i)).join("") + '</div>' +
+  const say = mark ? EX.right + " right so far, " + EXP_PASS + " to pass" : EX.right + " right so far";
+  /* a right answer goes on by itself; a miss waits here, under the thumb, with the answer and its fact to read */
+  const next = shown && !picks[EX.i] ? goOn(b4Btn(expNextLabel(), "expNext()", "gold"), "cxnextq") : "";
+  return b4Page({ title: EX.names ? EX.names[EX.p] : L.name, ctx: expCtx(Q), back: "expAskLeave()", leave: "expAskLeave()", cls: "cxpage cx-test qscreen qfit" + (EX.names ? " cx-mateq" : ""), glow: [clubColours(L).glow], body:
+    '<span hidden data-cxk="' + expTestKey() + '"></span>' + (EX.names ? expMateStrip() : "") +
+    '<div class="cxbar"><div class="cxten qpips" role="img" aria-label="' + say + '">' + Array.from({ length: EXP_N }, (_, i) => pip(i)).join("") + '</div>' +
       (shown ? '<div class="clock cxclock stop"><div class="bar"><i style="width:' + Math.round(100 * Math.max(0, EX.left) / EXP_SECS) + '%"></i></div><div class="digits">' + Math.max(0, EX.left).toFixed(1) + '</div></div>'
         : '<div class="clock cxclock" id="clock" role="timer"><div class="bar"><i style="width:100%"></i></div><div class="digits">' + EXP_SECS + '.0</div></div>') + '</div>' +
-    '<div class="qcard cxq' + (shown ? "" : " qin") + '"><div class="cxtier ' + Q.tier + '">' + EXP_TIER[Q.tier] + '</div><div class="qtext">' + esc(String(Q.q)) + '</div><div class="h2mc cxopts">' + opts + '</div>' +
-      (shown ? '<div class="cxsay">' + esc(EX.say) + '</div>' : "") + '</div>' +
-    (shown ? '<div class="cxnextq goon">' + b4Btn(EX.i + 1 < EXP_N ? "Next question" : "See how you did", "expNext()", "gold") + '</div>' : "") });
+    '<div class="qcard cxq' + (shown ? "" : " qin") + '"><div class="cxtier ' + Q.tier + (EX.i >= EXP_N - 1 ? " last" : "") + '">' + expTierLine(Q) + '</div><div class="qtext">' + esc(String(Q.q)) + '</div><div class="h2mc cxopts">' + opts + '</div>' +
+      (shown ? '<div class="cxsay">' + esc(EX.say || "") + '</div>' : "") + '</div>' + next });
 }
-const expTestKey = () => EX.i + (EX.shown ? "s" : "q");
+function expNextLabel(){
+  const E = EX;
+  if(!E.names) return E.i + 1 < EXP_N ? "Next question" : "See how you did";
+  if(E.i < EXP_N - 1) return "Next question";
+  if(E.i === EXP_N - 1) return E.p === 0 ? "Done · pass to " + esc(E.names[1]) : expMateLevel() ? "Sudden death" : "See who won";
+  if(E.p === 0) return "Done · pass to " + esc(E.names[1]);
+  return !!E.picksBy[0][E.i] !== !!E.picksBy[1][E.i] || !expMateMore() ? "See who won" : "Another one each";
+}
+/* level after both tens (the second player's ten is still counting), with a sudden death question to settle it */
+const expMateLevel = () => EX.rights[0] === EX.right && EX.rows.length > EXP_N;
+const expMateMore = () => EX.i + 1 < EX.rows.length && EX.i + 1 < EXP_N + EXP_SUDDEN;
+/* THE COVER, Derby Duel's: whose turn it is, why, the club, and nothing of the question until they tap */
+function expCoverLine(){
+  const E = EX, to = E.names[E.p], from = E.names[1 - E.p], club = expLook(E.slug).name;
+  if(E.i >= EXP_N){
+    if(E.p === 0) return E.i === EXP_N ? "Level at " + E.rights[0] + "–" + E.rights[1] + ". Sudden death: one question each, the same one. One right and one wrong ends it. Tap when you’re ready."
+      : "Still level. Another one each. Tap when you’re ready.";
+    return E.picksBy[0][E.i] ? from + " got it. " + to + ", get this or it’s over." : from + " missed. " + to + ", get this and it’s yours.";
+  }
+  if(E.p === 0) return to + " goes first: ten questions on " + club + ", twenty seconds each. " + from + ", look away. Tap when you’re ready.";
+  return from + " got " + E.rights[0] + " of " + EXP_N + ". " + to + ", the same ten are yours now. " + from + ", no hints. Tap when you’re ready.";
+}
+function expCoverHTML(){
+  const E = EX, L = expLook(E.slug), to = E.names[E.p], Q = expQ(), sd = E.i >= EXP_N;
+  return b4Page({ title: "Challenge a mate", ctx: sd ? "Sudden death" : L.name, back: "expAskLeave()", leave: "expAskLeave()", cls: "cxpage cx-cover qfit", glow: [clubColours(L).glow], body:
+    '<span hidden data-cxk="' + expTestKey() + '"></span>' + expMateStrip() +
+    '<div class="cxcover">' + b4Q("Give the phone to " + esc(to), esc(expCoverLine())) +
+    '<div class="cxart" style="--cg:' + clubColours(L).glow + '">' + expPatch(E.slug, 104) + '<b>' + esc(L.name) + '</b><i class="cxtier ' + (sd ? Q.tier : "") + '">' + (sd ? "One question · " + EXP_TIER[Q.tier] : EXP_N + " questions · " + EXP_SECS + " seconds each") + '</i></div>' +
+    b4Btn("I’m " + esc(to) + " · show my question" + (sd ? "" : "s"), "expUncover()", "gold") + '</div>' });
+}
+function expUncover(){
+  if(!EX || !EX.cover) return;
+  audio();
+  EX.cover = false;
+  expShow();
+}
 function expShow(){
-  const Q = EX.rows[EX.i];
-  EX.shown = false; EX.pick = null; EX.say = "";
-  const s = expertStore(); expMark(s, EX.slug, [expId(Q)]); expertSave(s);
+  const Q = expQ();
+  EX.shown = false; EX.pick = null; EX.say = ""; EX.left = EXP_SECS;
+  /* on the seen list as it comes up; on one phone, what the phone's owner has seen */
+  if(!EX.names || EX.p === 0){ const s = expertStore(); expMark(s, EX.slug, [expId(Q)]); expertSave(s); }
   render();
   try{ window.scrollTo(0, 0); }catch(e){}
-  startTimer(EXP_SECS, expTimeUp, "expert:" + EX.slug + ":" + EX.i);
+  startTimer(EXP_SECS, expTimeUp, "expert:" + EX.n + ":" + (EX.p | 0) + ":" + EX.i);
 }
 function expAnswer(i){
-  if(!EX || EX.shown) return;
+  if(!EX || EX.shown || EX.cover) return;
   audio();
   EX.left = Math.max(0, (T.deadline - performance.now()) / 1000);
   stopTimer();
   expReveal(i);
 }
-function expTimeUp(){ if(!EX || EX.shown) return; EX.left = 0; stopTimer(); expReveal(-1); }
+function expTimeUp(){ if(!EX || EX.shown || EX.cover) return; EX.left = 0; stopTimer(); expReveal(-1); }
+/* a miss: the right answer, and the bank's fact when it has one */
+const expMissLine = (Q, i) => (i < 0 ? "Out of time. " : "") + "It was " + String(Q.o[Q.k]) + "." + (Q.sub ? " " + String(Q.sub) : "");
 function expReveal(i){
-  const Q = EX.rows[EX.i], ok = i === Q.k;
+  const Q = expQ(), ok = i === Q.k, own = !EX.names || EX.p === 0;
   EX.shown = true; EX.pick = i; EX.picks.push(ok);
-  if(ok) EX.right++;
-  try{ playAdd(EX, progAnswer({ ok, tier: Q.tier, topic: topicKey("club-" + EX.slug) || "general" })); }catch(e){}
+  if(ok && EX.i < EXP_N) EX.right++;
+  /* XP: the phone's owner's answers, on the day's first go at this club (expPaid) */
+  if(own && EX.paid) try{ playAdd(EX, progAnswer({ ok, tier: Q.tier, topic: topicKey("club-" + EX.slug) || "general" })); }catch(e){}
   try{ if(ok) fb.correct(null); else if(i >= 0) fb.wrong(null); else fb.run = 0; }catch(e){}
-  const miss = EX.picks.filter(x => !x).length, gone = !ok && miss === EXP_N - EXP_PASS + 1;
-  EX.say = ok ? "Right. " + EX.right + " of " + EX.picks.length + " so far." : (i < 0 ? "Out of time." : fb.word()) +
-    (gone ? " Eight’s out of reach now. Play on for the practice, or leave it here." : "");
+  const miss = EX.picks.slice(0, EXP_N).filter(x => !x).length, gone = !EX.names && !EX.fun && !ok && EX.i < EXP_N && miss === EXP_N - EXP_PASS + 1;
+  EX.say = ok ? "Right." : expMissLine(Q, i) + (gone ? " Eight’s out of reach now. Play on for the practice, or leave it here." : "");
   try{ a11ySay(EX.say); }catch(e){}
   render();
+  /* a right answer goes on by itself, after a moment to see it go green */
+  if(ok){ clearTimeout(EXP_TIMER); const run = EX, at = EX.i, p = EX.p; EXP_TIMER = setTimeout(() => { EXP_TIMER = null; if(EX === run && EX.shown && EX.i === at && EX.p === p) expNext(); }, EXP_RIGHT_MS); }
 }
 function expNext(){
   if(!EX || !EX.shown) return;
   audio();
+  clearTimeout(EXP_TIMER); EXP_TIMER = null;
+  if(EX.names) return expMateNext();
   EX.i++;
-  if(EX.i >= EX.rows.length) return expFinish();
+  if(EX.i >= EX.rows.length || EX.i >= EXP_N) return expFinish();
   expShow();
 }
+/* CHALLENGE A MATE: a player's ten, the cover, the other's ten; level, sudden death a pair at a time */
+function expMateNext(){
+  const E = EX, at = (p, i) => { E.p = p; E.i = i; E.picks = E.picksBy[p]; E.cover = true; E.shown = false; E.pick = null; E.say = ""; render(); try{ window.scrollTo(0, 0); }catch(e){} };
+  if(E.i < EXP_N - 1){ E.i++; return expShow(); }
+  if(E.i === EXP_N - 1){
+    E.rights[E.p] = E.right; E.fin[E.p] = true; E.right = 0;
+    if(E.p === 0) return at(1, 0);
+    return E.rights[0] === E.rights[1] && E.rows.length > EXP_N ? at(0, EXP_N) : expMateFinish();
+  }
+  if(E.p === 0) return at(1, E.i);
+  if(!!E.picksBy[0][E.i] !== !!E.picksBy[1][E.i] || !expMateMore()) return expMateFinish();
+  at(0, E.i + 1);
+}
 function expFinish(){
-  const { slug, rows, right, picks } = EX, s = expertStore(), day = dayKey(), R = expRecord(s, slug, rows.map(expId), right, day);
+  clearTimeout(EXP_TIMER); EXP_TIMER = null; stopTimer();
+  const { slug, rows, right, picks } = EX, fun = !!EX.fun, s = expertStore(), day = dayKey();
+  const R = fun ? { pass: false, medal: false, passes: expPasses(expClubOf(s, slug)) } : expRecord(s, slug, rows.slice(0, EXP_N).map(expId), right, day);
+  /* after the medal: ten right is the club's Perfect 10, the first day it was done */
+  let ten = false;
+  if(fun && right === EXP_N && s.clubs && s.clubs[slug] && !s.clubs[slug].ten){ s.clubs[slug].ten = day; ten = true; }
+  if(!R.pass) expTried(s, slug, day);
   expertSave(s);
   /* Your games (index.html, playLog): the test, with the XP its answers gave */
-  try{ playLog({ game: "expert", xp: EX.xp, score: right, of: rows.length, label: expLook(slug).name + " · " + right + " of " + rows.length + (R.medal ? " · the medal" : R.pass ? " · pass" : "") }); }catch(e){}
+  try{ playLog({ game: "expert", xp: EX.xp, score: right, of: EXP_N, label: expLook(slug).name + " · " + right + " of " + EXP_N + (R.medal ? " · the medal" : R.pass ? " · pass" : fun ? " · for fun" : "") }); }catch(e){}
   try{ progSave(progLoad()); }catch(e){}
   try{ tlmEvent("expert_done", { right, pass: R.pass ? 1 : 0, medal: R.medal ? 1 : 0 }); }catch(e){}
-  EXD = { slug, right, picks, pass: R.pass, medal: R.medal, passes: R.passes, day };
+  EXD = { slug, right, picks, pass: R.pass, medal: R.medal, passes: R.passes, day, fun, ten, paid: !!EX.paid, xp: EX.xp | 0 };
   EX = null; EXP_VIEW = "done";
   render();
   try{ window.scrollTo(0, 0); }catch(e){}
   if(R.medal) return expMoment(slug);
-  if(R.pass) try{ celebrate(3, { type: "expertPass", n: 60 }); ching(); }catch(e){}
+  if(R.pass || ten) try{ celebrate(3, { type: "expertPass", n: 60 }); ching(); }catch(e){}
 }
+function expMateFinish(){
+  clearTimeout(EXP_TIMER); EXP_TIMER = null; stopTimer();
+  const E = EX, R = expMateResult(E.picksBy), s = expertStore(), day = dayKey(), L = expLook(E.slug);
+  /* the owner's go at this club today: the next one earns no XP. Never the medal: nothing else is booked */
+  expTried(s, E.slug, day); expertSave(s);
+  try{ progSave(progLoad()); }catch(e){}
+  const keys = R.ten.map((t, p) => t * 10 + (R.w === p ? 1 : 0));
+  try{ playLog({ game: "expert", xp: E.xp, score: R.ten[0], of: EXP_N, result: R.w == null ? "D" : R.w === 0 ? "W" : "L",
+    label: E.names[0] + " " + R.ten[0] + "–" + R.ten[1] + " " + E.names[1] + " · " + L.name + (R.sd ? " · sudden death" : "") }); }catch(e){}
+  try{ if(typeof tgSend === "function") tgSend(E, "expert", R.ten, keys); }catch(e){}   // Together: the result, for a league
+  EXD = { mate: true, slug: E.slug, names: E.names, by: E.picksBy, ten: R.ten, w: R.w, sd: R.sd, xp: E.xp | 0, paid: !!E.paid };
+  EX = null; EXP_VIEW = "done";
+  render();
+  try{ window.scrollTo(0, 0); }catch(e){}
+  if(R.w != null) try{ celebrate(3, { type: "derbyWin", n: 60 }); ching(); }catch(e){}
+}
+/* THE CLOCK STOPS UNDER A SHEET: what's left is kept, and the same question goes on from there once the sheet is gone, however it
+   went (Keep going, the scrim, Escape, a swipe). Leaving stops the clock for good (stopTimer clears its key) */
+function expHold(){
+  try{
+    if(!T.raf || !EX || EX.shown || EX.cover) return;
+    const key = T.key, left = Math.max(0, T.deadline - performance.now()), o = document.getElementById("overlay");
+    cancelAnimationFrame(T.raf); T.raf = null;
+    const back = () => {
+      if(T.key !== key || T.raf || !EX) return;
+      if(o && o.classList.contains("show")) return setTimeout(back, 120);
+      T.deadline = performance.now() + left; T.raf = requestAnimationFrame(tickTimer);
+    };
+    setTimeout(back, 120);
+  }catch(e){}
+}
+/* ONE LEAVE SHEET (gold is Keep going), with the clock stopped while it's up */
 function expAskLeave(){
   audio();
-  sheet('<h2>Leave the test?</h2><p>It won’t count, and the questions you’ve seen may come back in another test.</p>' +
+  if(EXP_TIMER) return;   // a right answer is landing: a moment, and it's the next question
+  const mate = EX && EX.names, fun = EX && EX.fun;
+  sheet('<h2>' + (mate ? "Leave the game?" : "Leave the test?") + '</h2><p>' + (mate ? "Nobody wins, and nothing counts." : fun ? "Nothing is lost: the medal stays yours." :
+    "It won’t count, and the questions you’ve seen may come back in another test.") + '</p>' +
     '<button class="b4btn gold" onclick="closeSheet()">Keep going</button><button class="b4btn quiet" onclick="expLeave()">Leave</button>');
+  expHold();
 }
 function expLeave(){
   audio(); stopTimer();
+  clearTimeout(EXP_TIMER); EXP_TIMER = null;
   const slug = EX ? EX.slug : EXP_SLUG;
+  /* a go left after an answer is a go: another one today earns no XP */
+  if(EX && (EX.picksBy ? EX.picksBy[0] : EX.picks).length){ const s = expertStore(); expTried(s, slug, dayKey()); expertSave(s); }
   try{ progSave(progLoad()); }catch(e){}
   EX = null; EXP_SLUG = slug; EXP_VIEW = "club"; closeSheet(); render();
 }
 /* the line under a revealed question reports this question, not whatever Matchday has parked */
 function expQrep(){
-  if(!EX || !EX.shown) return null;
-  const Q = EX.rows[EX.i], anchor = document.querySelector("#stage .cxq");
+  if(!EX || !EX.shown || EX.cover) return null;
+  const Q = expQ(), anchor = document.querySelector("#stage .cxq");
   return Q && anchor ? { q: Q.q, a: Q.o[Q.k], deck: "club-" + EX.slug, tier: Q.tier, anchor } : null;
 }
 
 /* ---------- the result ---------- */
+/* what the go earned, honestly: its XP, or why there was none */
+/* the XP line, one look in every game (index.html xpLineHTML, the sweep). A test taken again the same day earns none, and says why */
+function expXpLine(D, name){
+  if(!D.paid) return '<p class="cxxp">' + esc("No XP for this one: it was another go at " + name + " on the same day." + (D.pass ? " The pass still counts." : "")) + '</p>';
+  return typeof xpLineHTML === "function" ? xpLineHTML(D.xp, D.mate ? D.names[0] : "") : "";
+}
 function expDoneHTML(){
-  const D = EXD, s = expertStore(), c = expClubOf(s, D.slug), L = expLook(D.slug), left = EXP_DAYS - D.passes, won = expWon(c);
+  const D = EXD;
+  if(D.mate) return expMateDoneHTML();
+  const s = expertStore(), c = expClubOf(s, D.slug), L = expLook(D.slug), left = EXP_DAYS - D.passes, won = expWon(c);
   const ten = '<div class="cxten qpips big" role="img" aria-label="' + D.right + ' of ' + EXP_N + ' right">' + D.picks.map(ok => '<i class="' + (ok ? "hit" : "miss") + '"></i>').join("") + '</div>';
-  const score = b4Score({ home: { name: L.name, short: L.code, club: L, flag: expPatchURL(D.slug, 120) }, score: D.right + "/" + EXP_N, label: D.pass ? "Pass " + Math.min(D.passes, EXP_DAYS) + " of " + EXP_DAYS : "Eight to pass" });
+  const xpp = expXpLine(D, L.name);
+  const score = b4Score({ home: { name: L.name, short: L.code, club: L, flag: expPatchURL(D.slug, 120) }, score: D.right + "/" + EXP_N, label: D.fun ? "Just for fun" : D.pass ? "Pass " + Math.min(D.passes, EXP_DAYS) + " of " + EXP_DAYS : "Eight to pass" });
+  const home = b4Btn("Home", "expHome()", "quiet");
   let body;
-  if(won && D.pass){
-    body = b4Q(esc(L.name) + " Expert", "Three passes on three different days. It’s yours.") + expShowBtn(D.slug, c) + ten + expPath(c, D.day, D.day) +
-      b4Btn("Share the medal", "expShare('" + D.slug + "')", "gold") + b4Btn("Pick another club", "expBackAll()", "dark");
+  if(D.fun){
+    body = b4Q(D.right === EXP_N ? "Perfect 10" : D.right + " of " + EXP_N, D.ten ? "Ten out of ten. That’s a Perfect 10, and it goes on " + esc(L.name) + "’s page." :
+      D.right === EXP_N ? "Ten out of ten again." : "Just for fun: the medal is yours already, and nothing here can change that.") + ten + xpp +
+      b4Btn("Play again", "expStart('" + D.slug + "')", "gold") + b4Btn("Challenge a mate", "expMateOpen('" + D.slug + "')", "dark") + home;
+  } else if(won && D.pass){
+    body = b4Q(esc(L.name) + " Expert", "Three passes on three different days. It’s yours.") + expShowBtn(D.slug, c) + ten + xpp + expPath(c, D.day, D.day) +
+      b4Btn("Share the medal", "expShare('" + D.slug + "')", "gold") + b4Btn("Pick another club", "expBackAll()", "dark") + home;
   } else if(D.pass){
-    body = b4Q("Passed", D.right + " of " + EXP_N + ". " + (left === 1 ? "One more day and the medal is yours." : "Two more days and the medal is yours.")) + ten + expPath(c, D.day, D.day) +
+    body = b4Q("Passed", D.right + " of " + EXP_N + ". " + (left === 1 ? "One more day and the medal is yours." : "Two more days and the medal is yours.")) + ten + xpp + expPath(c, D.day, D.day) +
       '<div class="cxnext"><small>Come back tomorrow</small><b>' + expCountdown() + '</b></div>' +
-      '<p class="cxlead">These ten are gone for good. Tomorrow’s test is all new questions.</p>' + b4Btn("Pick another club", "expBackAll()", "gold") + b4Btn("Back to " + esc(L.name), "expBack()", "quiet");
+      '<p class="cxlead">These ten are gone for good. Tomorrow’s test is all new questions.</p>' + b4Btn("Pick another club", "expBackAll()", "gold") +
+      b4Btn("See the table ›", "expTab('table')", "quiet") + home;
   } else {
     const short = EXP_PASS - D.right;
-    body = b4Q("Not this time", D.right + " of " + EXP_N + ", " + (short === 1 ? "one short." : short + " short.") + " No harm done: try again whenever you like.") + ten + expPath(c, D.day) +
-      b4Btn("Try again", "expStart('" + D.slug + "')", "gold") + b4Btn("Practise with One club", "expPractise('" + D.slug + "')", "dark") + b4Btn("Back to " + esc(L.name), "expBack()", "quiet");
+    body = b4Q("Not this time", D.right + " of " + EXP_N + ", " + (short === 1 ? "one short." : short + " short.") + " Try again whenever you like" + (D.paid ? ": another go today earns no XP, but a pass still counts." : ".")) + ten + xpp + expPath(c, D.day) +
+      b4Btn("Try again", "expStart('" + D.slug + "')", "gold") + b4Btn("Practise with One club", "expPractise('" + D.slug + "')", "dark") + home;
   }
-  if(D.pass) body += b4Btn("See the Fanbase Battle table ›", "openFanbase('" + D.slug + "')", "quiet");
   return b4Page({ title: "Club Expert", ctx: L.name, back: "expBack()", score, cls: "cxpage cx-done", body });
+}
+/* FULL TIME WITH FRIENDS (the fix round's shared pattern, Letter Box's party full time): everyone, sorted, a shared place for a
+   level score, the phone's owner lit; no rating */
+function expFullTable(names, scores, places, subs){
+  const order = names.map((_, i) => i).sort((a, b) => places[a] - places[b] || a - b);
+  return stdHTML({ label: "Full time", rank: true, crest: false, fit: true, head: "Player", cls: "cxfull",
+    cols: [{ k: "r", h: "Right", b: true, w: 64, a: "right" }],
+    rows: order.map(i => ({ pos: places[i], tie: places.filter(p => p === places[i]).length > 1, name: esc(names[i]), sub: subs && subs[i] ? esc(subs[i]) : "", me: i === 0, vals: { r: scores[i] } })) });
+}
+function expMateDoneHTML(){
+  const D = EXD, L = expLook(D.slug), n = D.names, w = D.w;
+  const head = w == null ? "All square" : esc(n[w]) + " wins";
+  const sub = w == null ? (D.sd ? "Level after ten, and after sudden death. The draw stands." : "Level after ten, and no question left to settle it.")
+    : D.sd ? "Level at " + D.ten[0] + "–" + D.ten[1] + " after ten, settled in sudden death." : D.ten[w] + "–" + D.ten[1 - w] + " on " + esc(L.name) + ".";
+  const places = w == null ? [1, 1] : w === 0 ? [1, 2] : [2, 1];
+  const subs = n.map((_, p) => D.sd && w === p ? "Won it in sudden death" : "");
+  return b4Page({ title: "Challenge a mate", ctx: L.name + " · Full time", back: "expBack()", cls: "cxpage cx-done cx-matedone", glow: [clubColours(L).glow], body:
+    b4Q(head, sub) + expXpLine(D, L.name) + expFullTable(n, D.ten, places, subs) +
+    '<p class="cxlead cxsmall">It never counts for the medal.</p>' +
+    b4Btn("Play again", "expMateAgain()", "gold") + b4Btn("Home", "expHome()", "quiet") });
 }
 /* THE THIRD PASS: the medal is struck, in front of everything, and it stays on the page behind when you close this */
 function expMoment(slug){
@@ -390,49 +627,127 @@ function expMoment(slug){
 }
 function expMomentClose(btn){ audio(); const o = btn.closest(".pgmoment"); if(o){ o.classList.remove("on"); setTimeout(() => o.remove(), 260); } }
 
-/* ---------- getting about ---------- */
-function expPick(slug){ audio(); try{ haptic("select"); }catch(e){} EXP_SLUG = slug; EXP_VIEW = "club"; render(); try{ window.scrollTo(0, 0); }catch(e){} }
-function expStart(slug){
+/* ---------- challenge a mate: the set-up ---------- */
+function expMateOpen(slug){ audio(); try{ haptic("select"); }catch(e){} EXD = null; EXP_SLUG = slug; EXP_VIEW = "mate"; render(); try{ window.scrollTo(0, 0); }catch(e){} }
+function expMateHTML(){
+  const slug = EXP_SLUG, L = expLook(slug), raw = partyRaw().names || [], paid = expPaid(expertStore(), slug, dayKey());
+  const box = i => '<input class="partyname" maxlength="16" autocomplete="off" placeholder="Player ' + (i + 1) + '" aria-label="Player ' + (i + 1) + '" value="' + esc(String(raw[i] || "")) + '" oninput="expMateName(' + i + ',this.value)">';
+  return b4Page({ title: "Challenge a mate", ctx: L.name, back: "expBack()", cls: "cxpage cx-mate", glow: [clubColours(L).glow], body:
+    '<div class="cxart" style="--cg:' + clubColours(L).glow + '">' + expPatch(slug, 84) + '<b>' + esc(L.name) + '</b></div>' +
+    '<p class="cxlead">Two of you, one phone. You each get the same ten questions on ' + esc(L.name) + ', one after the other, and the phone goes across in between. Higher score wins. Level after ten is sudden death.</p>' +
+    '<div class="partynames cxnames">' + box(0) + box(1) + '</div>' +
+    '<div class="cxrules"><span><b>' + EXP_N + '</b>questions each</span><span><b>' + EXP_SECS + '</b>seconds each</span><span><b>' + EXP_SUDDEN + '</b>sudden death</span></div>' +
+    '<p class="cxlead cxsmall">Player 1 is this phone’s owner: only their answers earn XP' + (paid ? "" : ", and not today, after a go at " + esc(L.name) + " already") + '. It never counts for the medal.</p>' +
+    b4Btn("Kick off", "expMateKick()", "gold") });
+}
+/* a name changes nothing else on the page: a redraw would throw the tap on Kick off away */
+function expMateName(i, v){ setPartyName(i, v); }
+function expMateKick(){
   audio();
-  const s = expertStore(), deck = DECKS["club-" + slug + "-mc"];
-  if(expState(expClubOf(s, slug), dayKey()) !== "open") return render();
+  try{ document.activeElement.blur(); }catch(e){}
+  const names = partyNames().slice(0, 2);
+  if(names[0].trim().toLowerCase() === names[1].trim().toLowerCase()) return toast("Two different names, or nobody will know who won", true);
+  expMateGo(EXP_SLUG, names);
+}
+function expMateGo(slug, names){
+  const deck = DECKS["club-" + slug + "-mc"], s = expertStore();
   if(!deck){ needQuiz("club-" + slug); return toast("Those questions are still loading, give it a second", true); }
-  const rows = expDeal(slug, deck, s);
+  const rows = expMateDeal(slug, deck, s);
   if(!rows) return toast("We’re short of questions for this club. Try another one.", true);
   try{ wakeLock(); }catch(e){}
-  EX = { slug, rows, i: 0, picks: [], right: 0, shown: false, pick: null, say: "", left: EXP_SECS };
-  EXP_SLUG = slug; EXP_VIEW = "test";
+  clearTimeout(EXP_TIMER); EXP_TIMER = null;
+  const by = [[], []];
+  EX = { slug, rows, names: names.slice(0, 2), p: 0, i: 0, cover: true, picksBy: by, picks: by[0], right: 0, rights: [0, 0], fin: [false, false], shown: false, pick: null, say: "", left: EXP_SECS,
+    paid: expPaid(s, slug, dayKey()), n: ++EXP_UID };
+  try{ if(typeof tgTake === "function") EX.tg = tgTake("expert", EX.names); }catch(e){}   // Together: who of the two plays for a league (index.html)
+  EXD = null; EXP_SLUG = slug; EXP_VIEW = "test";
+  render();
+  try{ window.scrollTo(0, 0); }catch(e){}
+}
+function expMateAgain(){ audio(); if(EXD && EXD.mate) expMateGo(EXD.slug, EXD.names); }
+
+/* ---------- getting about ---------- */
+function expPick(slug){
+  audio(); try{ haptic("select"); }catch(e){}
+  /* choosing your club for the table: it's kept, and the table comes back with it */
+  if(EXP_FOR === "fan"){ const s = expertStore(); s.fan = slug; expertSave(s); EXP_FOR = null; EXP_FIND = ""; return expTab("table"); }
+  if(EXP_VIEW === "pick") EXP_TAB = "pick";
+  EXP_SLUG = slug; EXP_VIEW = "club"; render(); try{ window.scrollTo(0, 0); }catch(e){}
+}
+/* the two tabs. The table is fanbase.js's page, loaded beside this one (fanNeed in index.html) */
+function expTab(t){
+  audio(); try{ haptic("select"); }catch(e){}
+  EXP_FOR = null; FAN_FROM = null;
+  if(t === "table"){
+    EXP_VIEW = null; EXP_TAB = "table"; FAN_VIEW = "table";
+    if(!fanNeed(() => { if(FAN_VIEW){ fanOpened(); render(); try{ window.scrollTo(0, 0); }catch(e){} } })) render();
+    return;
+  }
+  FAN_VIEW = null; EXP_TAB = "pick"; EXP_VIEW = "pick"; render();
+  try{ window.scrollTo(0, 0); }catch(e){}
+}
+function expStart(slug){
+  audio();
+  clearTimeout(EXP_TIMER); EXP_TIMER = null;
+  const s = expertStore(), deck = DECKS["club-" + slug + "-mc"], st = expState(expClubOf(s, slug), dayKey()), fun = st === "medal";
+  if(st === "tomorrow") return render();
+  if(!deck){ needQuiz("club-" + slug); return toast("Those questions are still loading, give it a second", true); }
+  const rows = fun ? expDealAny(slug, deck, s) : expDeal(slug, deck, s);
+  if(!rows) return toast("We’re short of questions for this club. Try another one.", true);
+  try{ wakeLock(); }catch(e){}
+  EX = { slug, rows, i: 0, picks: [], right: 0, shown: false, pick: null, say: "", left: EXP_SECS, fun, paid: expPaid(s, slug, dayKey()), n: ++EXP_UID };
+  EXD = null; EXP_SLUG = slug; EXP_VIEW = "test";
   expShow();
 }
 function expClose(){
   const from = EXP_FROM;
-  EXP_VIEW = null; EXP_SLUG = null; EXD = null; EX = null;
+  clearTimeout(EXP_TIMER); EXP_TIMER = null;
+  EXP_VIEW = null; EXP_SLUG = null; EXD = null; EX = null; EXP_FROM = "home"; EXP_TAB = "pick"; EXP_FOR = null;
   if(from === "locker") return openLocker();
   if(from === "me") return openMe();
-  if(from === "fanbase") return openFanbase();
   if(from === "euregio") return ezReturn();
   render();
   try{ feelScrollBack("home"); }catch(e){}
 }
+/* HOME, from a result: straight out, wherever Club Expert was opened from */
+function expHome(){
+  audio();
+  clearTimeout(EXP_TIMER); EXP_TIMER = null; stopTimer();
+  try{ document.querySelectorAll(".cxmoment").forEach(e => e.remove()); }catch(e){}
+  EX = null; EXD = null; EXP_VIEW = null; EXP_SLUG = null; EXP_FROM = "home"; EXP_TAB = "pick"; EXP_FOR = null; FAN_VIEW = null; FAN_FROM = null;
+  goHome();
+}
 function expBack(){
   audio();
   try{ document.querySelectorAll(".cxmoment").forEach(e => e.remove()); }catch(e){}
-  if(EXP_VIEW === "done"){ EXP_VIEW = "club"; EXD = null; render(); return; }
+  if(EXP_VIEW === "done" || EXP_VIEW === "mate"){ EXP_VIEW = "club"; EXD = null; render(); return; }
   if(EXP_VIEW === "club" && (EXP_FROM === "fanbase" || EXP_FROM === "euregio")) return expClose();
+  /* a club opened from the table goes back to the table */
+  if(EXP_VIEW === "club" && EXP_TAB === "table" && typeof fanRender === "function"){ EXP_VIEW = null; FAN_VIEW = "table"; render(); try{ feelScrollBack("fanbase:table"); }catch(e){} return; }
   if(EXP_VIEW === "club"){ EXP_VIEW = "pick"; render(); try{ feelScrollBack("expert:pick"); }catch(e){} return; }
+  if(EXP_VIEW === "pick" && EXP_FOR){ EXP_FOR = null; return expTab("table"); }
   expClose();
 }
-function expBackAll(){ audio(); EXD = null; EXP_VIEW = "pick"; render(); try{ feelScrollBack("expert:pick"); }catch(e){} }
-/* Practice is Matchday's One club: "Which questions?" with this club chosen */
+function expBackAll(){ audio(); EXD = null; EXP_TAB = "pick"; EXP_VIEW = "pick"; render(); try{ feelScrollBack("expert:pick"); }catch(e){} }
+/* PRACTICE is Matchday's One club: "Which questions?" with this club chosen. b4StartPitch opens that step and clears the choice
+   beside the league's deck, so the club is chosen after it (it used to be before, and the player landed on the league instead) */
 function expPractise(slug){
   audio();
-  const id = "club-" + slug, Q = QUIZZES[id];
-  EXP_VIEW = null; EX = null; EXD = null;
-  b4QOwn = true; b4QView = "club"; b4QClub = id;
+  const id = "club-" + slug, Q = QUIZZES[id], at = EXP_VIEW;
+  if(!Q) return;
   needQuiz(id); needPool(Q.pool);
-  if(TEAMS[Q.pool]) return b4StartPitch(Q.pool, Q.league);
-  render();
-  toast("Still loading those squads, give it a second", true);
+  const go = () => {
+    clearTimeout(EXP_TIMER); EXP_TIMER = null; stopTimer();
+    EXP_VIEW = null; EX = null; EXD = null;
+    b4StartPitch(Q.pool, Q.league);
+    b4QOwn = true; b4QView = "club"; b4QClub = id;
+    render();
+  };
+  if(POOLS[Q.pool] && TEAMS[Q.pool]) return go();
+  toast("Getting " + expLook(slug).name + "’s squad, one moment");
+  let n = 0;
+  const wait = () => { if(EXP_VIEW !== at) return; if(TEAMS[Q.pool]) return go(); if(++n < 40) setTimeout(wait, 200); else toast("That didn’t load. Try again in a moment.", true); };
+  setTimeout(wait, 200);
 }
 
 /* ---------- the medals elsewhere ---------- */
@@ -533,8 +848,19 @@ function expRender(st){
   if(EXP_VIEW === "test" && EX){ try{ if(st.querySelector("[data-cxk='" + expTestKey() + "']")){ b6Paper(true); return; } }catch(e){} }
   if(EXP_VIEW === "test" && !EX) EXP_VIEW = EXP_SLUG ? "club" : "pick";
   if(EXP_VIEW === "done" && !EXD) EXP_VIEW = EXP_SLUG ? "club" : "pick";
-  if(EXP_VIEW === "club" && !EXP_SLUG) EXP_VIEW = "pick";
-  st.innerHTML = EXP_VIEW === "test" ? expTestHTML() : EXP_VIEW === "done" ? expDoneHTML() : EXP_VIEW === "club" ? expClubHTML(EXP_SLUG) : expPickHTML();
-  if(EXP_VIEW === "pick"){ expFill(); if(!CLUBID) setTimeout(() => { if(EXP_VIEW === "pick") render(); }, 600); }
+  if((EXP_VIEW === "club" || EXP_VIEW === "mate") && !EXP_SLUG) EXP_VIEW = "pick";
+  /* typing in the search box redraws nothing (expFind hides tiles in place); a redraw from elsewhere keeps the box and its caret */
+  let caret = null;
+  try{ const a = document.activeElement; if(a && a.id === "cxfind") caret = a.selectionStart; }catch(e){}
+  st.innerHTML = EXP_VIEW === "test" ? expTestHTML() : EXP_VIEW === "done" ? expDoneHTML() : EXP_VIEW === "club" ? expClubHTML(EXP_SLUG) : EXP_VIEW === "mate" ? expMateHTML() : expPickHTML();
+  if(EXP_VIEW === "pick"){
+    expFill();
+    if(EXP_FIND) expFind(EXP_FIND);
+    if(caret != null) try{ const f = document.getElementById("cxfind"); f.focus(); f.setSelectionRange(caret, caret); }catch(e){}
+    if(!CLUBID) setTimeout(() => { if(EXP_VIEW === "pick") render(); }, 600);
+    /* the Table tab is fanbase.js: fetched while the picker is read, so the tap lands on the table at once */
+    try{ if(typeof fanRender !== "function" && FAN_LOAD === 0 && document.head) fanNeed(); }catch(e){}
+  } else if(EXP_VIEW === "mate"){ expFill(); try{ if(typeof tgPlace === "function") tgPlace(st, ".cxnames", "expert"); }catch(e){} }   // Together: right above the two names
+  else expFill();
   if(document.getElementById && document.getElementById("cxcd")) expClockTick();
 }

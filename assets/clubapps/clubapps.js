@@ -26,8 +26,18 @@ function hcKit(slug){
   return { kit: body, abbr: L.code, club: slug, dress: { trim, trim2: trim, ink: !pattern && far ? trim : kitInk(body), pattern } };
 }
 /* one club, in memory and the game's: every row a locker in that club's shirt */
+/* a footnote mark the source left on a name ("Keane*") is not part of it (fix-groups); and once it's gone, two men of one
+   name on one side (Roy and Robbie Keane, both Ireland) wear their full names, so the two plates can be told apart */
+const hcClean = n => typeof n === "string" ? n.replace(/\s*[*†‡]+$/, "").trim() : n;
+function hcTidy(rows){
+  const seen = {};
+  for(const p of rows || []){ p.n = hcClean(p.n); p.full = hcClean(p.full); const k = p.side + "|" + p.n; seen[k] = (seen[k] || 0) + 1; }
+  for(const p of rows || []) if(seen[p.side + "|" + p.n] > 1 && p.full && p.full !== p.n) p.n = p.full;
+  return rows;
+}
 function hcTake(slug, rows){
   const r = hcRow(slug), kit = hcKit(slug);
+  hcTidy(rows);
   for(const p of rows) p.side = slug;
   HILO_CLUB = { slug, name: r ? r[1] : clubName(slug), rows, kit };
 }
@@ -41,7 +51,7 @@ function hcPick(slug){
 /* the wide caps: rows and the shirts for the sides the books don't have */
 function hcCaps(){
   if(CAPSW) return Promise.resolve(true);
-  return fetch("assets/caps/wide.json").then(r => r.ok ? r.json() : null).then(j => { if(j){ CAPSW = j; if(b4Step === "hilo") render(); } return !!j; }).catch(() => false);
+  return fetch("assets/caps/wide.json").then(r => r.ok ? r.json() : null).then(j => { if(j){ hcTidy(j.rows); CAPSW = j; if(b4Step === "hilo") render(); } return !!j; }).catch(() => false);
 }
 /* what a parked run needs, so it can come back after a restart: the club it was on, or the caps. The index first, for the name */
 function hcBring(s){

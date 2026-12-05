@@ -596,7 +596,7 @@ button.mch-dayl{cursor:pointer}
 .mch-tcard.folded .mch-chev{transform:rotate(-90deg)}
 @media (prefers-reduced-motion: reduce){ .mch-chev{transition:none} }
 
-/* ---------- the Matchday Quiz (assets/pl/pl-quiz.js) ---------- */
+/* ---------- the Round quiz (assets/pl/pl-quiz.js; was the Matchday Quiz) ---------- */
 /* The MLS look (look/mls, phase 2, stream nov-a; ball-look-mls/plan.md). The warm-up under a round is an MLS list row on a flat card,
    and once played your score in a raised square. The quiz itself is the games' own question screen: a short bar a question over the
    shared question card (index.html's .qcard), its meta line the club or the competition it's about, and the shared answer rows (.h2opt) */
@@ -641,6 +641,16 @@ button.mch-dayl{cursor:pointer}
 .cl-qzbig span{font:500 20px/1 var(--ui);text-transform:none;color:var(--th-card-dim)}
 .cl-qzres .cl-when{margin-top:10px}
 .cl-qzres .cl-qzp{margin:16px auto 2px;max-width:240px}
+/* the fix round (4 Dec 2026): the clock under the bar of six (the games' thin clock, .qscreen's), the XP the round gave, and
+   each of your leagues on the round: a line, the table (stdHTML) with the score and a pip a question, and who's still to play */
+.cl-qzpage .cl-qzclock{margin:0 0 12px}
+.cl-qzxp{margin:12px 0 0;font:600 15px/1.2 var(--ui);color:var(--th-card-dim)}
+.cl-qzlg{margin:18px 0 0}
+.cl-qzline{margin:4px 0 10px;font:400 15px/1.4 var(--ui);color:var(--th-ink)}
+.cl-qzfoot{margin:8px 0 0;font:400 13px/1.4 var(--ui);color:var(--th-dim)}
+.cl-qzlg .std-v small{font:500 12px/1 var(--ui);color:var(--th-dim)}
+.cl-qzlg .std-v .qpips{width:60px;max-width:100%}
+.cl-qzlg .std-v .qpips i{flex:1}
 @media (prefers-reduced-motion: reduce){ .cl-qzq.in{animation:none} }
 
 /* ---------- THE MLS LOOK (look/mls, phase 1B; ball-look-mls/plan.md §3): Call It and the Match Centre ----------
@@ -907,3 +917,20 @@ button.mch-dayl{cursor:pointer}
 .cl-tgg-pl{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:4px;font:400 14px/1.35 var(--ui);color:var(--th-card-dim);overflow-wrap:anywhere}
 .cl-tgg-by{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-top:2px;font:400 13px/1.3 var(--ui);color:var(--th-card-dim)}
 .cl-tgrm{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--th-outline);border-radius:999px;background:none;color:var(--th-card-ink);font:500 14px/1 var(--ui);letter-spacing:0;text-transform:none;box-shadow:none;cursor:pointer}
+
+/* ---------- the Limburg League's door (fix round, 4 Dec 2026): clFillHTML in pl.js ---------- */
+.cl-fill .cl-when{margin-top:8px}
+.cl-fillneed{margin:14px 0 14px}
+.cl-fillneed>b{display:block;font:700 13px/1.2 var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--th-card-dim)}
+.cl-fillneed ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.cl-fillneed li{display:flex;gap:10px;align-items:flex-start}
+.cl-fillneed li>i{flex:none;width:22px;height:22px;margin-top:1px;border-radius:50%;border:2px solid var(--th-card-dim);font:800 13px/18px var(--ui);font-style:normal;display:grid;place-items:center;color:var(--th-card-ink)}
+.cl-fillneed li.ok>i{border-color:var(--th-acc);background:var(--th-acc);color:var(--th-acc-ink)}
+.cl-fillneed li>i svg{width:13px;height:13px}
+.cl-fillneed li span{min-width:0}
+.cl-fillneed li b{display:block;font:700 15px/1.25 var(--ui);color:var(--th-card-ink)}
+.cl-fillneed li small{display:block;margin-top:2px;font:400 13.5px/1.3 var(--ui);color:var(--th-card-dim)}
+.cl-fill .b4btn+.b4btn{margin-top:8px}
+.cl-fill .b4btn.dark{border-color:rgba(255,255,255,.5)}
+.cl-fillno{margin:14px 0;font:500 15px/1.35 var(--ui);color:var(--th-card-ink)}
+.cl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

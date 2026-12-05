@@ -111,7 +111,29 @@
 .dbyrow b{flex:1;min-width:0;font:700 16px/1.15 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dbyrow .dbypips i{width:16px;height:6px}
 
+/* ---------- fix round (4 Dec 2026) ----------
+   Who's playing (bdSeg, index.html) on the set-up; the computer's name where a friend's box would be; the line after each answer (what
+   it was and the fact behind it); Home and Share side by side at full time. The cover is left exactly as it was */
+.dby-setup .bdseg{margin-bottom:2px}
+.dbycpu{display:flex;align-items:center;justify-content:center;background:none;border:1px dashed var(--th-outline);color:var(--th-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dbysays{padding-top:0;font-size:14px}
+.dbywhy{font:400 14px/1.35 var(--ui);color:var(--board-dim);text-wrap:pretty;animation:dbyPop .24s var(--ease-out) both}
+.dbywhy b{font-weight:600;color:var(--board-ink)}
+.dby-think .dbysay{color:var(--board-dim)}
+.dbyacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dbyacts .b4btn{margin-top:0}
+/* full time at 320: the shared header's names were cut to "Sa…": the pill (Full time, After sudden death) goes under the
+   score, so the names get the room; the pips in the rows a little shorter, so "Know-it-all" fits beside eight of them */
+@media (max-width:359px){
+  .dbypage.dby-done .b4sb:not(.sbmany):not(.ddsb){column-gap:8px}
+  .dbypage.dby-done .b4sb[data-pill]:not(.sbmany):not(.ddsb) .b4sblabel{grid-row:2;grid-column:1 / -1;max-width:none;padding:6px 12px;font-size:14px}
+  .dbypage.dby-done .b4sb:not(.sbmany):not(.ddsb) .sb-t b{font-size:17px}
+  .dbypage.dby-done .b4sb[data-pill]:not(.sbmany):not(.ddsb) .sb-mid s{display:block}   /* the dash back between the two figures */
+  .dbyrow .dbypips i{width:10px}
+}
+
 @media (max-height:740px){
+  .dbywhy{font-size:13px;line-height:1.3}
   .dby-q .b6stephead,.dby-cover .b6stephead{margin-bottom:8px!important}
   .dby-q .b6body{gap:5px}
   .dbystrip{min-height:46px}
@@ -120,7 +142,7 @@
   .dbyq{gap:6px;padding:12px}
   .dbyq .qtext{font-size:17px}
   .dbyopts{gap:5px}
-  .dbyopts .h2opt{min-height:42px;padding-top:4px;padding-bottom:4px;font-size:15px;line-height:1.18}
+  .dbyopts .h2opt{min-height:44px;padding-top:4px;padding-bottom:4px;font-size:15px;line-height:1.18}
   .dbysay{min-height:1.2em;font-size:14px}
   .dbyon small{display:none}
   .dbyon .dbypatch{width:24px}
@@ -137,13 +159,14 @@
   .dbyq{gap:6px;padding:10px}
   .dbyq .qtext{font-size:16.5px}
   .dbyopts{gap:4px}
-  .dbyopts .h2opt{min-height:38px;padding-top:3px;padding-bottom:3px;font-size:14.5px}
+  .dbyopts .h2opt{min-height:44px;padding-top:3px;padding-bottom:3px;font-size:14.5px}
   .dbyopts .h2opt .k{width:24px;height:24px}
   .dbysay{font-size:13px}
+  .dbywhy{font-size:12.5px;line-height:1.25}
   .dbynext .b4btn{height:50px;min-height:50px}
   .dbynext.off{height:calc(62px + env(safe-area-inset-bottom,0px))}
   .dbyart .dbypatch{width:70px}
 }
 @media (prefers-reduced-motion:reduce){
-  .dbychip,.dbytitle,.dbyart .dbypatch{animation:none}
+  .dbychip,.dbytitle,.dbyart .dbypatch,.dbywhy{animation:none}
 }

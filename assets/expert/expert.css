@@ -35,6 +35,17 @@
 .cxhero .cxpips i{width:22px;height:6px;background:rgba(255,255,255,.18)}
 .cxhero .cxpips i.on{background:var(--pos)}
 .cxgo{flex:none;font:400 30px/1 var(--ui);color:var(--th-card-ink)}
+/* the fix round: Clubs and Table as two tabs (MLS's underlined ones, 44px to the finger), and a search box over the 112 */
+.cxtabs{margin:0}
+.cxtabs button{min-height:44px}
+.cxfind{display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:calc(12px * var(--th-round));background:var(--th-card);color:var(--th-card-ink)}
+.cxfind:focus-within{box-shadow:inset 0 0 0 1.5px var(--th-ink)}
+.cxfind input{flex:1;min-width:0;height:48px;padding:0;border:0;background:none;color:inherit;font:500 16px/1 var(--ui);outline:none;-webkit-appearance:none;appearance:none}
+.cxfind input::placeholder{color:var(--th-card-dim);opacity:1}
+.cxland{display:flex;flex-direction:column;gap:8px}
+.cxtile[hidden],.cxhero[hidden],.cxland[hidden],.cxnone[hidden]{display:none}
+.cxnone{margin:12px 0;text-align:center;font:400 15px/1.4 var(--ui);color:var(--th-dim)}
+.cxfor{text-align:center;color:var(--th-ink)}
 
 /* ---------- a club's page ---------- */
 .cxshow{display:flex;justify-content:center;width:100%;margin:-4px 0 2px;padding:0;border:0;background:none}
@@ -43,6 +54,11 @@
 .cx-club .cxlead{text-align:center;padding:0 8px}
 .cxwon{margin:0;text-align:center;font:400 14px/1.3 var(--ui);color:var(--th-dim)}
 .cxwon b{display:block;margin-bottom:4px;font:800 26px/1.08 var(--ui);font-stretch:var(--wide);letter-spacing:-.015em;text-transform:none;color:var(--th-ink)}
+/* after the medal: ten right is a Perfect 10, with the day it was first done */
+.cxten10{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;font:400 14px/1.2 var(--ui);color:var(--th-dim)}
+.cxten10 b{padding:4px 9px;border-radius:999px;background:var(--th-pill);color:var(--th-acc-ink);font:700 13px/1 var(--ui)}
+.cxnoxp,.cxsmall{font-size:14px}
+.cxxp{margin:0;text-align:center;font:600 15px/1.35 var(--ui);color:var(--th-ink)}
 /* the three days, as MLS's onboarding steps: a passed day a green disc with its tick, the next one ringed white, the rest dashed */
 .cxpath{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0 0}
 .cxpath::before{content:"";position:absolute;left:16.6%;right:16.6%;top:19px;height:1px;background:repeating-linear-gradient(90deg,var(--th-outline) 0 5px,transparent 5px 10px)}
@@ -81,6 +97,33 @@
 .cxq .qtext{min-height:3.9em}
 .cxsay{font:500 15px/1.35 var(--ui);color:var(--board-ink)}
 .cxnextq{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2;margin-top:2px}
+/* the last question says so (and that it's the hardest), and sudden death says it's sudden death */
+.cxtier.last{color:var(--board-ink);font-weight:600}
+/* a right answer goes on by itself: Next shows only after a miss, so the answer and its fact can be read */
+.cxnextq .b4btn{width:100%}
+
+/* ---------- challenge a mate ----------
+   Derby Duel's cover (derby.css): whose turn, why, the club's patch on a glow of its colour; nothing of the question till the tap */
+.cx-mate .cxart{padding:6px 0 4px}
+.cx-mate .partynames{margin:2px 0 0}
+.cxmstrip{display:flex;align-items:stretch;min-height:52px;border-radius:calc(12px * var(--th-round));background:var(--th-card);overflow:hidden}
+.cxmstrip span{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;color:var(--th-card-dim)}
+.cxmstrip span+span{border-left:1px solid var(--th-line)}
+.cxmstrip span.on{color:var(--th-card-ink);background:linear-gradient(90deg,var(--th-raised),transparent)}
+.cxmstrip b{min-width:0;font:700 15px/1.1 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cxmstrip i{flex:none;font:800 20px/1 var(--ui);font-style:normal;font-stretch:var(--wide);font-variant-numeric:tabular-nums}
+.cxcover{flex:1;display:flex;flex-direction:column;align-items:stretch;margin-top:6px}
+.cxcover .b4q{align-items:center;text-align:center}
+.cxcover .b4q small{max-width:32ch;text-wrap:balance}
+.cxart{display:flex;flex-direction:column;align-items:center;gap:10px;margin:auto 0;padding:14px 0 20px;text-align:center;
+  background:radial-gradient(closest-side,var(--cg,transparent),transparent) center 0/220px 190px no-repeat}
+.cxart .cxpatch{filter:drop-shadow(0 10px 16px rgba(0,0,0,.4))}
+.cxart b{font:800 26px/1.08 var(--ui);font-stretch:var(--wide);letter-spacing:-.015em;text-transform:none;color:var(--th-ink)}
+.cxart .cxtier{align-self:center;color:var(--th-dim)}
+.cxart .cxtier.extreme,.cxart .cxtier.ball{color:var(--th-ink)}
+/* a tap meant for the answer before can't land on the cover's button: it arms a moment after it shows (Derby's dbyArm) */
+.cxcover .b4btn,.cx-mate .b4btn.gold{animation:cxArm .3s steps(1,end) both}
+@keyframes cxArm{from{pointer-events:none}to{pointer-events:auto}}
 
 /* ---------- the result ---------- */
 .cx-done .sb-flag{height:44px;width:auto;object-fit:contain;border:0;box-shadow:none}
@@ -122,6 +165,10 @@
 .cxsheet .b4btn.quiet{color:var(--th-card-ink)}
 
 @media (max-height:700px){
+  .cxart{padding:4px 0 8px;gap:6px}
+  .cxart .cxpatch{width:76px}
+  .cxart b{font-size:22px}
+  .cxmstrip{min-height:44px}
   .cxstrike{width:176px;height:176px}
   .cxstrike .cxmedal{width:176px;height:176px}
   .cxq{padding:12px;gap:8px}
@@ -130,6 +177,23 @@
 }
 body.lowend .cxrays{animation:none}
 @media (prefers-reduced-motion:reduce){
-  .cxstrike .cxmedal,.cxrays,.cxshine,.cxday.new>i,.cxmoment .pgm-k,.cxmoment h2,.cxmoment p,.cxmoment button{animation:none}
+  .cxstrike .cxmedal,.cxrays,.cxshine,.cxday.new>i,.cxmoment .pgm-k,.cxmoment h2,.cxmoment p,.cxmoment button,.cxcover .b4btn,.cx-mate .b4btn.gold{animation:none}
   .cxshine{display:none}
+}
+/* 320 wide, 568 tall: the longest Extreme questions (three and four lines) and four long answers fit without a scroll */
+@media (max-height:600px){
+  .cx-test .b6body{gap:8px}
+  .cxbar{gap:8px}
+  .cxq{padding:10px 12px;gap:6px}
+  .cxq .qtext{font-size:16.5px;line-height:1.28}
+  .cxtier{font-size:13px}
+  .cxopts{gap:6px}
+  .cxopts .h2opt{min-height:44px;padding-top:5px;padding-bottom:5px;font-size:14.5px;line-height:1.2}
+  .cxsay{font-size:14px;line-height:1.3}
+  .cxmstrip{min-height:44px}
+  .cxmstrip span{padding:6px 10px}
+  /* answered (no .qin): the answers can't be tapped any more, so they close up, and the tier gives way to the answer and its fact */
+  .cxq:not(.qin) .cxtier{display:none}
+  .cxq:not(.qin) .cxopts .h2opt{min-height:36px;padding-top:3px;padding-bottom:3px}
+  .cxq:not(.qin) .cxopts{gap:4px}
 }

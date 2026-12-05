@@ -1,9 +1,14 @@
 /* BALL 4 · PUB NIGHT: the game (_plans/games-round.md, round 3). The phone is the quizmaster's card.
 
-   The host reads a question out, gives the room as long as the room needs, taps Show answer, reads the answer and the fact that comes
-   with it, and with teams on taps who got it. Everyone else plays with a pen and a beer mat, or just shouts. Rounds have themes; between
-   rounds the room swaps papers. No clock unless the host asks for one, no XP, no gate. Loaded by index.html (pubNeed) on the
-   first open; the door, the store's load and save and the shelf's line are there. A plain script with plain globals, like trail.js.
+   The host reads a question out, gives the room as long as the room needs, and scores the night one of two ways, chosen at the set-up
+   (fix round, 4 Dec 2026; _plans/fix-groups.md):
+     - TICK AS YOU GO ("tick"): Show answer, read the answer and the fact that comes with it, tap the teams that got it. The app keeps the
+       table; nobody swaps papers.
+     - ANSWERS AT THE END ("end"): the classic paper quiz. The phone shows only the questions; the teams write their answers down. At the end
+       of each round the host reads the answers out, the teams swap papers and mark each other's, and the host puts in each team's score.
+   Everyone else plays with a pen and a beer mat. Rounds have themes. A tie at the top ends on a tie-breaker: one number question, closest
+   wins. No clock unless the host asks for one, no XP, no gate. Loaded by index.html (pubNeed) on the first open; the door, the store's load
+   and save and the shelf's line are there. A plain script with plain globals, like trail.js.
 
    THE SHAPE
      - assets/pub/rounds.json comes from _tools/build-pub.js: only rows with a fact, only rows that work read aloud, grouped into themes.
@@ -11,14 +16,21 @@
      - ball4-pub (pubStore, always read fresh): {v, night, used: [row ids, oldest first], last: [theme ids], names, cfg}. It stays on this phone
        (SYNC_NEVER says why).
      - PB is the night and it is saved on every step, so a reload or a call coming in loses nothing. It carries its own copy of the rows, so a new
-       pack can't move a question from under a night in progress. PUB_VIEW (setup | resume | break | play | final) goes with it.
+       pack can't move a question from under a night in progress. PUB_VIEW (setup | resume | break | play | tie | final) goes with it.
+       N.mode is "tick" or "end"; N.got[round][question] is a bit per team (tick), N.sc[round][team] a round's score as put in (end).
+       A night saved before the fix round has no mode: "paper" with no teams plays as "end" with nothing to score, the rest as "tick".
      - The rules are plain functions of the pack, the store and the night (pbChoose, pbDealRound, pbBuild, pbBoard...), so _tests/pub-test.js
        can run them.
-     - A question goes on the used list when its answer is shown, not when it is dealt: a night given up in round one spends only what was read.
+     - A question goes on the used list once it has been read out for good: when its answer is shown (tick), or when the host moves past it
+       (end). A night given up in round one spends only what was read.
+     - One event once a night: two rows about the 1994 World Cup final are one too many (pbEvents, held in the deal's ctx.events).
      - The look is a big dark card on the paper, so the type holds up at arm's length in a dim pub. A game under way stays Classic (themeInScope). */
 
 const PB_ROUNDS = [3, 4, 5, 6], PB_PER = [5, 8, 10], PB_TEAMS = [2, 3, 4, 5, 6, 7, 8];
 const PB_LEVELS = [["regulars", "Regulars", "Something for everyone at the table."], ["mixed", "Mixed", "Every round starts kind and ends hard."], ["anoraks", "Anoraks", "For the ones who bring their own reference books."]];
+/* how the night is scored: one model, the host's choice */
+const PB_MODES = [["tick", "Tick as you go", "After each answer, tap the teams that got it. The app keeps the table."],
+  ["end", "Answers at the end", "Teams write their answers down. At the end of each round you read the answers out, they swap papers and mark, and you put in each team’s score."]];
 /* the tier of each question of a round, 0 Easy to 4 BALL, and the tiers a level may use */
 const PB_PLAN = { regulars: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1], mixed: [0, 1, 2, 1, 3, 2, 0, 4, 1, 2], anoraks: [2, 3, 4, 2, 3, 4, 2, 3, 4, 2] };
 const PB_KEEP = { regulars: [0, 1], mixed: [0, 1, 2, 3, 4], anoraks: [2, 3, 4] };
@@ -32,12 +44,50 @@ let PB = null, PBS = null, PBK = null, PBK_BUSY = false, PB_TICK = null, PB_LEFT
 
 /* ---------- the rules ---------- */
 const pbNorm = a => String(a).toLowerCase().replace(/^(the|a|an)\s+/, "").replace(/[^a-z0-9à-ÿ]+/g, " ").trim();
+/* words only, no accents, no apostrophes: "Cup Winners' Cup", "DFB-Pokal" and "Liège" as plain words */
+const pbPlain = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 function pbShuffle(a, rnd){
   rnd = rnd || Math.random;
   const o = a.slice();
   for(let i = o.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
   return o;
 }
+/* ONE EVENT ONCE A NIGHT. An event is a year (a season by its first year) next to the competition it names: "the 1994 World Cup final
+   shootout" is 1994|world cup, and so is Baresi's knee before that final. "By the end of 2025-26" only dates a question, so it's left out */
+const PB_MONTH = "(?:January|February|March|April|May|June|July|August|September|October|November|December)";
+const PB_DATING = new RegExp("\\b(?:by|as of|up to|until|since)(?: the (?:end|start) of)?(?: " + PB_MONTH + ")? \\d{4}(?:[-\u2013/]\\d{2,4})?", "gi");
+const PB_SEASON = /\b((?:18|19|20)\d\d)[-\u2013/](?:\d\d\d\d|\d\d)\b/g;
+const PB_COMPS = [["club world cup"], ["world cup"], ["euro", "euros", "european championship"], ["champions league", "european cup"], ["cup winners cup"],
+  ["uefa cup", "europa league"], ["conference league"], ["fa cup"], ["league cup", "carabao cup"], ["knvb cup", "knvb beker"], ["dfb pokal"], ["copa del rey"],
+  ["coppa italia"], ["coupe de france"], ["scottish cup"], ["belgian cup"], ["copa libertadores"], ["copa america"], ["africa cup of nations"],
+  ["super cup", "supercoppa", "supercopa", "supercup", "community shield", "charity shield", "johan cruijff schaal", "johan cruijff shield", "trophee des champions"],
+  ["olympics", "olympic games"], ["nations league"], ["gold cup"], ["asian cup"], ["intercontinental cup"],
+  ["eredivisie"], ["premier league"], ["bundesliga"], ["la liga"], ["serie a"], ["ligue 1"], ["first division"]];
+const PB_COMP_OF = {}; PB_COMPS.forEach(g => g.forEach(n => { PB_COMP_OF[n] = g[0]; }));
+const PB_COMP_RE = new RegExp("\\b(" + Object.keys(PB_COMP_OF).sort((a, b) => b.length - a.length).join("|") + ")\\b", "g");
+const PB_EV = new Map();
+function pbEvents(q){
+  const k = String(q);
+  if(PB_EV.has(k)) return PB_EV.get(k);
+  const s = pbPlain(k.replace(PB_DATING, " ").replace(PB_SEASON, "$1"));
+  const years = [], comps = [], out = new Set();
+  let m;
+  const yre = /\b(18[6-9]\d|19\d\d|20[0-3]\d)\b/g;
+  while((m = yre.exec(s))) years.push({ at: m.index, y: m[1] });
+  PB_COMP_RE.lastIndex = 0;
+  while((m = PB_COMP_RE.exec(s))) comps.push({ at: m.index, end: m.index + m[0].length, c: PB_COMP_OF[m[1]] });
+  for(const c of comps){
+    let best = null, gap = 26;
+    for(const y of years){ const d = y.at > c.at ? y.at - c.end : c.at - (y.at + 4); if(d >= 0 && d < gap){ gap = d; best = y; } }
+    if(best) out.add(best.y + "|" + c.c);
+  }
+  const list = [...out];
+  if(PB_EV.size > 20000) PB_EV.clear();
+  PB_EV.set(k, list);
+  return list;
+}
+/* the card's tag says where a row comes from, unless the question already says it ("...against Brazil?" needs no Brazil tag) */
+const pbNamed = (q, label) => !!label && (" " + pbPlain(q) + " ").includes(" " + pbPlain(label) + " ");
 /* a theme by id: one of the pack's, the Surprise round (the whole pack), or a club's ("club:ajax") */
 function pbTheme(pack, id, clubName){
   if(/^club:/.test(id)){
@@ -68,48 +118,57 @@ function pbChoose(themes, n, picked, last, rnd){
 }
 /* A ROUND, DEALT. Each question has a tier to find. Best is a row nobody here has heard, at that tier or near it, with an answer not in the
    round yet and, in a theme that mixes sources, no more than a third of the round from one league. When a theme runs out it gives up
-   the tidiness first, then reaches for the questions used longest ago, and only then steps outside the level. Hardest last. */
+   the tidiness first, then reaches for the questions used longest ago, and only then steps outside the level. An event already asked tonight
+   stays out of every pass but the very last. Hardest last. */
 function pbDealRound(rows, plan, level, ctx, tag, rnd){
   rnd = rnd || Math.random;
+  if(!ctx.events) ctx.events = new Set();
   const keep = PB_KEEP[level], out = [], ans = new Set(), srcs = {}, cap = tag ? Math.ceil(plan.length / Math.min(3, new Set(rows.map(r => r[5])).size)) : Infinity;
   const near = t => [0, 1, 2, 3, 4].sort((a, b) => Math.abs(a - t) - Math.abs(b - t) || a - b);
   const tidy = r => !ans.has(pbNorm(r[2])) && (srcs[r[5]] | 0) < cap;
+  const clash = r => pbEvents(r[1]).some(k => ctx.events.has(k));
   const usedAt = r => ctx.used.has(r[0]) ? ctx.used.get(r[0]) : -1;
   const PASSES = [[1, 1, 1], [1, 0, 1], [0, 1, 1], [0, 0, 1], [1, 0, 0], [0, 0, 0]];   // fresh, tidy, inside the level
   for(const t of plan){
     let row = null;
-    for(const [fresh, neat, inside] of PASSES){
+    for(let p = 0; p < PASSES.length && !row; p++){
+      const [fresh, neat, inside] = PASSES[p], once = p < PASSES.length - 1;
       for(const k of near(t)){
         if(inside && !keep.includes(k)) continue;
-        const c = rows.filter(r => r[4] === k && !ctx.night.has(r[0]) && !(fresh && ctx.used.has(r[0])) && (!neat || tidy(r)));
+        const c = rows.filter(r => r[4] === k && !ctx.night.has(r[0]) && !(fresh && ctx.used.has(r[0])) && (!neat || tidy(r)) && !(once && clash(r)));
         if(!c.length) continue;
         row = fresh ? c[Math.floor(rnd() * c.length)] : c.reduce((a, b) => usedAt(b) < usedAt(a) ? b : a);
         break;
       }
-      if(row) break;
     }
     if(!row) break;
     ctx.night.add(row[0]); ans.add(pbNorm(row[2])); srcs[row[5]] = (srcs[row[5]] | 0) + 1;
+    pbEvents(row[1]).forEach(k => ctx.events.add(k));
     out.push(row);
   }
   return out.sort((a, b) => a[4] - b[4]);
 }
-/* a night from the host's choices. cfg: {rounds, per, level, pick, themes, paper, n, names} */
+/* the scoring model of a set-up or a night: "tick" or "end". A night or a set-up from before there was a choice: on paper is "end" */
+const pbModeOf = c => !c ? "tick" : c.mode === "end" || c.mode === "tick" ? c.mode : c.paper === true ? "end" : "tick";
+const pbEnd = N => pbModeOf(N) === "end";
+/* a night from the host's choices. cfg: {rounds, per, level, pick, themes, mode, n, names} */
 function pbBuild(pack, cfg, store, rnd, clubName){
   rnd = rnd || Math.random;
   const ids = pbChoose(pack.themes, cfg.rounds, cfg.pick ? cfg.themes : [], store.last, rnd);
-  const ctx = { night: new Set(), used: new Map((store.used || []).map((id, i) => [id, i])) };
+  const ctx = { night: new Set(), used: new Map((store.used || []).map((id, i) => [id, i])), events: new Set() };
   const plan = PB_PLAN[cfg.level].slice(0, cfg.per);
   const rounds = ids.map(id => {
     const T = pbTheme(pack, id, clubName);
     const rows = pbDealRound(T.rows, plan, cfg.level, ctx, T.tag, rnd);
-    return { t: id, name: T.name, line: T.line, rows: rows.map(r => [r[0], r[1], r[2], r[3], r[4], T.tag && r[5] >= 0 ? pack.src[r[5]] : ""]) };
+    return { t: id, name: T.name, line: T.line, rows: rows.map(r => { const src = T.tag && r[5] >= 0 ? pack.src[r[5]] : ""; return [r[0], r[1], r[2], r[3], r[4], src && !pbNamed(r[1], src) ? src : ""]; }) };
   });
-  const teams = cfg.paper ? [] : Array.from({ length: cfg.n }, (_, i) => ({ n: pbTeamName(cfg.names, i), j: -1 }));
-  return { rounds, paper: !!cfg.paper, level: cfg.level, teams, got: rounds.map(R => R.rows.map(() => 0)), r: 0, q: 0, shown: false, asked: false, view: "break", at: Date.now() };
+  const n = Math.max(2, Math.min(8, cfg.n | 0 || 4));
+  const teams = Array.from({ length: n }, (_, i) => ({ n: pbTeamName(cfg.names, i), j: -1 }));
+  return { rounds, mode: pbModeOf(cfg), paper: false, level: cfg.level, teams, got: rounds.map(R => R.rows.map(() => 0)), sc: rounds.map(() => teams.map(() => null)),
+    r: 0, q: 0, shown: false, asked: false, view: "break", at: Date.now() };
 }
 const pbTeamName = (names, i) => String((names || [])[i] || "").trim() || PB_NAMES[i % PB_NAMES.length];
-/* on the used list as its answer is shown, newest last, capped */
+/* on the used list as it's read out for good, newest last, capped */
 function pbUse(s, id, cap){
   const list = (s.used || []).filter(x => x !== id);
   list.push(id);
@@ -124,9 +183,19 @@ function pbJokerSet(N, r, t){
   T.j = T.j === r ? -1 : r;
   return T.j === r;
 }
-const pbRoundPts = (N, r, t) => N.got[r].filter(m => m & (1 << t)).length * (N.teams[t].j === r ? 2 : 1);
-/* the table after `upto` rounds. The most a team can have counts its own joker, so "of 40" never reads 44 of 40 */
-function pbBoard(N, upto){
+/* a round's score as put in at the end of the round (end), 0 to the round's questions */
+function pbScoreSet(N, r, t, v){
+  if(!N.sc) N.sc = N.rounds.map(() => N.teams.map(() => null));
+  while(N.sc.length <= r) N.sc.push(N.teams.map(() => null));
+  const most = N.rounds[r] ? N.rounds[r].rows.length : 0;
+  N.sc[r][t] = Math.max(0, Math.min(most, v | 0));
+  return N.sc[r][t];
+}
+const pbRaw = (N, r, t) => pbEnd(N) ? Math.max(0, ((N.sc && N.sc[r]) || [])[t] | 0) : N.got[r].filter(m => m & (1 << t)).length;
+const pbRoundPts = (N, r, t) => pbRaw(N, r, t) * (N.teams[t].j === r ? 2 : 1);
+/* the table after `upto` rounds. The most a team can have counts its own joker, so "of 40" never reads 44 of 40. At the end of the night a
+   tie at the top that went to the tie-breaker puts its winner first and the others it beat second (raw: leave the tie-breaker out) */
+function pbBoard(N, upto, raw){
   const n = upto == null ? N.rounds.length : upto;
   const rows = N.teams.map((T, t) => {
     let pts = 0, max = 0;
@@ -134,28 +203,130 @@ function pbBoard(N, upto){
     return { t, n: T.n, pts, max, j: T.j };
   }).sort((a, b) => b.pts - a.pts || a.t - b.t);
   rows.forEach((x, i) => { x.rank = i && rows[i - 1].pts === x.pts ? rows[i - 1].rank : i + 1; });
+  const w = N.tb && N.tb.w;
+  if(!raw && n >= N.rounds.length && w != null && w >= 0){
+    const top = rows.filter(x => x.rank === 1);
+    if(top.length > 1 && top.some(x => x.t === w)){
+      top.forEach(x => { x.rank = x.t === w ? 1 : 2; x.tb = x.t === w; });
+      rows.sort((a, b) => a.rank - b.rank || b.pts - a.pts || a.t - b.t);
+    }
+  }
   return rows;
 }
 const pbQuestions = N => N.rounds.reduce((a, R) => a + R.rows.length, 0);
 const pbMinutes = (rounds, per) => Math.round((rounds * per * 1.25 + rounds * 2) / 5) * 5;
 const pbPlural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+const pbList = names => names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0] || "";
+/* "That's the Eredivisie round done", "the Nineties", "the Surprise round", "the Ajax round" */
+const pbDoneLine = R => "That’s the " + String(R.name).replace(/^the /i, "").replace(/ round$/i, "") + " round done.";
 /* the night, cut where it stands: an early finish still has a winner */
 function pbCut(N){
   const asked = N.view === "play" ? N.q + (N.shown ? 1 : 0) : 0, n = N.r + (asked ? 1 : 0);
-  N.rounds = N.rounds.slice(0, n); N.got = N.got.slice(0, n);
-  if(asked){ N.rounds[n - 1] = Object.assign({}, N.rounds[n - 1], { rows: N.rounds[n - 1].rows.slice(0, asked) }); N.got[n - 1] = N.got[n - 1].slice(0, asked); }
+  N.rounds = N.rounds.slice(0, n); N.got = N.got.slice(0, n); if(N.sc) N.sc = N.sc.slice(0, n);
+  if(asked){ N.rounds[n - 1] = Object.assign({}, N.rounds[n - 1], { rows: N.rounds[n - 1].rows.slice(0, asked) }); N.got[n - 1] = N.got[n - 1].slice(0, asked);
+    if(N.sc && N.sc[n - 1]) N.sc[n - 1] = N.sc[n - 1].map(v => v == null ? v : Math.min(v, asked)); }
   N.r = n; N.q = 0; N.shown = false;
   return n;
 }
 function pbShareText(N){
-  const list = names => names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
   let line;
-  if(N.paper || !N.teams.length) line = pbPlural(N.rounds.length, "round") + ", " + pbPlural(pbQuestions(N), "question") + ", one quizmaster";
+  if(!N.teams.length) line = pbPlural(N.rounds.length, "round") + ", " + pbPlural(pbQuestions(N), "question") + ", one quizmaster";
   else {
     const B = pbBoard(N), top = B.filter(x => x.rank === 1);
-    line = top.length > 1 ? list(top.map(x => x.n)) + " tied on " + top[0].pts : top[0].n + " won with " + top[0].pts + " of " + top[0].max;
+    line = top.length > 1 ? pbList(top.map(x => x.n)) + " tied on " + top[0].pts : top[0].tb ? top[0].n + " won on the tie-breaker with " + top[0].pts : top[0].n + " won with " + top[0].pts + " of " + top[0].max;
   }
   return "BALL · Pub Night: " + line + "\nYou read, they shout. Who’s hosting next week?\nballquiz.app";
+}
+
+/* ---------- the tie-breaker: one number, closest wins ---------- */
+const PB_NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14,
+  fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50 };
+/* the number an answer is, or null: "13", "About 30,000", "Six", "112 goals" */
+function pbNum(a){
+  const s = String(a).trim().toLowerCase().replace(/(\d),(\d{3})/g, "$1$2");
+  const m = /^(?:about |around |over |more than |exactly )?(\d+(?:\.\d+)?|[a-z]+)(?: [a-z]+)?$/.exec(s);
+  if(!m) return null;
+  const v = /^\d/.test(m[1]) ? +m[1] : PB_NUMW[m[1]];
+  return Number.isFinite(v) ? v : null;
+}
+/* a question for the tie: a number, not one of tonight's rows or events; "How many..." before a year, one nobody here has heard before one they have */
+function pbTieRow(N, not, rnd){
+  rnd = rnd || Math.random;
+  const pack = PBK;
+  if(!pack || !pack.rows) return null;
+  const night = new Set(N.rounds.flatMap(R => R.rows.map(r => r[0])).concat(not || []));
+  const evs = new Set(N.rounds.flatMap(R => R.rows.flatMap(r => pbEvents(r[1]))));
+  let used = new Set(); try{ used = new Set(pubStore().used || []); }catch(e){}
+  const c = pack.rows.filter(r => !night.has(r[0]) && pbNum(r[2]) != null && !pbEvents(r[1]).some(k => evs.has(k)));
+  if(!c.length) return null;
+  const year = r => /^\d{4}$/.test(String(r[2]).trim()) && pbNum(r[2]) > 1850 && pbNum(r[2]) < 2040;
+  const worth = r => (/^how many\b/i.test(r[1]) ? 4 : 0) + (year(r) ? 0 : 2) + (used.has(r[0]) ? 0 : 1);
+  const best = Math.max(...c.map(worth)), top = c.filter(r => worth(r) === best), r = top[Math.floor(rnd() * top.length)];
+  return [r[0], r[1], r[2], r[3], r[4], ""];
+}
+/* after the last round: a tie at the top goes to the tie-breaker first. A night carried on after a reload may not have the pack yet */
+function pbToFinal(){
+  const N = PB;
+  if(!N) return;
+  if(N.teams.length){
+    const top = pbBoard(N, null, true).filter(x => x.rank === 1 && x.pts > 0);   // level on nothing is no contest
+    if(top.length > 1 && !PBK && !N.tb) return pbLoad().then(() => { if(PB === N) pbToFinal(); }, () => { if(PB === N) pbFinal(); });
+    if(top.length < 2) N.tb = null;   // a score put right after a tie-breaker: no tie any more
+    if(top.length > 1){
+      if(N.tb && N.tb.w >= 0 && top.some(x => x.t === N.tb.w)) return pbFinal();
+      if(!N.tb){ const row = pbTieRow(N); if(row) N.tb = { row, shown: false, w: -1, seen: [row[0]] }; }
+      else N.tb.w = -1;
+      if(N.tb){ N.r = N.rounds.length; return pbTo("tie"); }
+    }
+  }
+  pbFinal();
+}
+function pbTieShow(){
+  audio();
+  const N = PB;
+  if(!N || !N.tb || N.tb.shown || !pbSettled()) return;
+  pbClockStop();
+  N.tb.shown = true;
+  const s = pubStore(); pbUse(s, N.tb.row[0]); s.night = N; pubSave(s);
+  try{ haptic("select"); a11ySay(N.tb.row[2] + ". " + N.tb.row[3]); }catch(e){}
+  render();
+}
+function pbTiePick(t){
+  audio();
+  const N = PB;
+  if(!N || !N.tb || !N.tb.shown) return;
+  N.tb.w = N.tb.w === t ? -1 : t;
+  PB_POP = t;
+  try{ haptic("select"); }catch(e){}
+  pbKeep(); render();
+}
+/* still level, or a number nobody could get near: another one */
+function pbTieAgain(){
+  audio();
+  const N = PB;
+  if(!N || !N.tb) return;
+  if(!PBK) return pbLoad().then(() => { if(PB === N) pbTieAgain(); }, () => toast("That didn’t load. Try again in a moment.", true));
+  const row = pbTieRow(N, N.tb.seen);
+  if(!row) return toast("That’s every number question we have. Call it with a coin.");
+  N.tb = { row, shown: false, w: -1, seen: N.tb.seen.concat(row[0]) };
+  pbClockStop(); PB_POP = -1;
+  pbKeep(); render();
+  try{ window.scrollTo(0, 0); }catch(e){}
+}
+function pbTieHTML(){
+  const N = PB, T = N.tb, row = T.row, top = pbBoard(N, null, true).filter(x => x.rank === 1);
+  const who = x => { const on = T.w === x.t;
+    return '<button class="pbteam' + (on ? " on" : "") + (x.t === PB_POP ? " pop" : "") + '" aria-pressed="' + on + '" onclick="pbTiePick(' + x.t + ')"><span>' + esc(x.n) + '</span><i>' + (on ? "Closest" : "") + '</i></button>'; };
+  const card = !T.shown
+    ? '<div class="pbcard ask"><div class="pbq' + pbFit(row[1], 62, 92) + '">' + esc(row[1]) + '</div></div><div id="pbclock" class="pbclock" hidden></div>' +
+      '<div class="pbacts">' + b4Btn("Show answer", "pbTieShow()", "gold") + '<button id="pbclockgo" class="pbquiet" onclick="pbClock()">Give them ' + PB_CLOCK_S + ' seconds</button></div>'
+    : '<div class="pbcard said"><div class="pbq small">' + esc(row[1]) + '</div><div class="pba' + pbFit(row[2], 18, 34) + '">' + esc(row[2]) + '</div><div class="pbfact">' + esc(row[3]) + '</div></div>' +
+      '<div class="pbacts"><div class="pbwholbl" id="pbtiewho">Who was closest?</div><div class="pbwho" role="group" aria-labelledby="pbtiewho">' + top.map(who).join("") + '</div>' +
+      '<button class="b4btn gold" onclick="pbFinal()"' + (T.w >= 0 ? "" : " disabled") + '>The final scores</button>' +
+      '<button class="pbquiet" onclick="pbTieAgain()">Still level? Another question</button></div>';
+  const level = pbList(top.map(x => x.n)) + (top.length > 2 ? " are all level on " : " are level on ") + top[0].pts + ".";
+  return b4Page({ title: "Tie-breaker", ctx: "Level on " + top[0].pts, back: "pbBack()", leave: "pbAskLeave()", cls: "pbpage pb-play pb-tie qfit" + (T.shown ? " shown" : "") + (PB_POP >= 0 ? " still" : ""), body:
+    (!T.shown ? '<p class="pblead">' + esc(level) + ' One question: every team writes down a number, and the closest wins.</p>' : "") + card });
 }
 
 /* ---------- the pack ---------- */
@@ -186,15 +357,17 @@ function pbEnter(){
   try{ window.scrollTo(0, 0); }catch(e){}
 }
 function pbSetupOpen(s){
-  const c = (s || pubStore()).cfg || {}, names = (s || pubStore()).names;
-  PBS = { rounds: PB_ROUNDS.includes(c.rounds) ? c.rounds : 4, per: PB_PER.includes(c.per) ? c.per : 8, level: PB_PLAN[c.level] ? c.level : "mixed", paper: c.paper !== false,
-    n: PB_TEAMS.includes(c.n) ? c.n : 4, pick: false, themes: [], names: Array.isArray(names) ? names.slice(0, 8) : [] };
+  const c = (s || pubStore()).cfg || null, names = (s || pubStore()).names, o = c || {};
+  PBS = { rounds: PB_ROUNDS.includes(o.rounds) ? o.rounds : 4, per: PB_PER.includes(o.per) ? o.per : 8, level: PB_PLAN[o.level] ? o.level : "mixed", mode: pbModeOf(c),
+    n: PB_TEAMS.includes(o.n) ? o.n : 4, pick: false, themes: [], names: Array.isArray(names) ? names.slice(0, 8) : [] };
   PUB_VIEW = "setup";
 }
 
 /* ---------- the set-up ---------- */
 function pbSet(k, v){
   audio();
+  if(k === "n") v = Math.max(PB_TEAMS[0], Math.min(PB_TEAMS[PB_TEAMS.length - 1], v | 0));
+  if(k === "paper"){ k = "mode"; v = v ? "end" : "tick"; }   // the old switch, for anything still calling it
   PBS[k] = v;
   if(k === "rounds" && PBS.themes.length > v) PBS.themes = PBS.themes.slice(0, v);
   render();
@@ -208,6 +381,7 @@ function pbPick(id){
   else t.push(id);
   render();
 }
+/* a choice as full-width buttons, each a 48 px target: the chosen one white */
 const pbSeg = (label, vals, cur, key, text) => b4Sec(label) + '<div class="b6seg pbseg" role="group" aria-label="' + esc(label) + '">' +
   vals.map(v => '<button aria-pressed="' + (v === cur) + '" onclick="pbSet(\'' + key + '\',' + (typeof v === "string" ? "'" + v + "'" : v) + ')">' + (text ? text(v) : v) + '</button>').join("") + '</div>';
 function pbThemesHTML(){
@@ -217,8 +391,17 @@ function pbThemesHTML(){
   return (mine ? '<div class="pbgroup"><small>Your club</small><div class="pbths">' + chip(mine) + '</div></div>' : "") +
     PB_GROUPS.map(g => '<div class="pbgroup"><small>' + esc(g[1]) + '</small><div class="pbths">' + PBK.themes.filter(t => t.g === g[0]).map(chip).join("") + '</div></div>').join("");
 }
+/* how many teams: minus, the number, plus */
+function pbTeamsHTML(n){
+  const lo = PB_TEAMS[0], hi = PB_TEAMS[PB_TEAMS.length - 1];
+  return '<div class="pbcount" role="group" aria-label="How many teams">' +
+    '<button class="pbpm" onclick="pbSet(\'n\',' + (n - 1) + ')"' + (n <= lo ? " disabled" : "") + ' aria-label="One team fewer">−</button>' +
+    '<b aria-live="polite">' + pbPlural(n, "team") + '</b>' +
+    '<button class="pbpm" onclick="pbSet(\'n\',' + (n + 1) + ')"' + (n >= hi ? " disabled" : "") + ' aria-label="One team more">+</button></div>';
+}
 function pbSetupHTML(){
-  const c = PBS, head = { title: "Pub Night", ctx: "Set the night up", back: "pbClose()", cls: "pbpage pb-setup", rules: ["pub", "setup"] };
+  const c = PBS; c.mode = pbModeOf(c);
+  const head = { title: "Pub Night", ctx: "Set the night up", back: "pbClose()", cls: "pbpage pb-setup", rules: ["pub", "setup"] };
   if(!PBK) return b4Page(Object.assign(head, { ctx: "One moment" }));
   const left = c.rounds - c.themes.length;
   const pickHint = !c.pick ? (c.rounds >= 4 ? "A new mix every night, and the last round is the Surprise round." : "A new mix every night.")
@@ -231,19 +414,30 @@ function pbSetupHTML(){
     '<p class="pbhint">' + esc(PB_LEVELS.find(l => l[0] === c.level)[2]) + '</p>' +
     b4Sec("Themes") + '<div class="b6seg pbseg" role="group" aria-label="Themes"><button aria-pressed="' + !c.pick + '" onclick="pbSet(\'pick\',false)">Surprise me</button><button aria-pressed="' + c.pick + '" onclick="pbSet(\'pick\',true)">We’ll pick</button></div>' +
     '<p class="pbhint">' + esc(pickHint) + '</p>' + (c.pick ? pbThemesHTML() : "") +
-    b4Sec("Teams") + '<div class="b6seg pbseg pbsmall" role="group" aria-label="Teams"><button aria-pressed="' + c.paper + '" onclick="pbSet(\'paper\',true)">We’ll score on paper</button><button aria-pressed="' + !c.paper + '" onclick="pbSet(\'paper\',false)">Keep score here</button></div>' +
-    (c.paper ? '<p class="pbhint">No scoring screens. You read, the beer mats do the rest.</p>'
-      : '<div class="b6seg pbseg" role="group" aria-label="How many teams">' + PB_TEAMS.map(n => '<button aria-pressed="' + (n === c.n) + '" onclick="pbSet(\'n\',' + n + ')">' + n + '</button>').join("") + '</div><div class="partynames pbnames">' + names + '</div>') +
+    pbSeg("Scoring", PB_MODES.map(m => m[0]), c.mode, "mode", v => PB_MODES.find(m => m[0] === v)[1]) +
+    '<p class="pbhint">' + esc(PB_MODES.find(m => m[0] === c.mode)[2]) + '</p>' +
+    b4Sec("Teams") + pbTeamsHTML(c.n) + '<div class="partynames pbnames">' + names + '</div>' +
     '<p class="pbsum">' + pbPlural(c.rounds, "round") + ', ' + (c.rounds * c.per) + ' questions, about ' + pbMinutes(c.rounds, c.per) + ' minutes.</p>' +
-    b4Btn("Start the night", "pbStart()", "gold") }));
+    b4Btn("Kick off", "pbStart()", "gold") }));
+}
+/* THE QUIZMASTER ISN'T A TEAM (fix round). Whoever holds the phone sees every answer, so the phone's own member is taken off the night's
+   Together places (index.html's control won't offer them either); fewer than two members left and the night doesn't count for a league */
+function pbNoHost(tg){
+  try{
+    if(!tg || !Array.isArray(tg.ids) || typeof tgMine !== "function") return tg || null;
+    const L = (tgMine().leagues || []).find(l => l.id === tg.league), me = L && (L.members || []).find(m => m.me);
+    if(!me) return tg;
+    const ids = tg.ids.map(u => u === me.user_id ? null : u), min = typeof TG_MIN_MEMBERS === "number" ? TG_MIN_MEMBERS : 2;
+    return ids.filter(Boolean).length >= min ? Object.assign({}, tg, { ids }) : null;
+  }catch(e){ return tg || null; }
 }
 function pbStart(){
   audio();
   if(!PBK || !PBS) return;
   const c = PBS, s = pubStore(), mine = pbClub();
   PB = pbBuild(PBK, c, s, null, mine ? mine.name : null);
-  if(!c.paper && typeof tgTake === "function") PB.tg = tgTake("pub", PB.teams.map(T => T.n));   // Together: which teams are league members (index.html)
-  s.cfg = { rounds: c.rounds, per: c.per, level: c.level, paper: c.paper, n: c.n };
+  if(typeof tgTake === "function") PB.tg = pbNoHost(tgTake("pub", PB.teams.map(T => T.n)));   // Together: which teams are league members (index.html)
+  s.cfg = { rounds: c.rounds, per: c.per, level: c.level, mode: pbModeOf(c), n: c.n };
   s.names = c.names.map(n => String(n || "").trim());
   s.last = PB.rounds.map(R => R.t);
   s.night = PB;
@@ -254,16 +448,23 @@ function pbStart(){
 
 /* ---------- carrying on ---------- */
 function pbWhere(N){
-  if(N.r >= N.rounds.length) return "All the rounds are done";
+  if(N.r >= N.rounds.length) return N.view === "tie" ? "All the rounds are done, and there’s a tie at the top" : "All the rounds are done";
   return "Round " + (N.r + 1) + " of " + N.rounds.length + (N.view === "play" ? ", question " + (N.q + 1) : "");
+}
+/* who leads, from the real scores: the rounds done and, mid-round, the round under way */
+function pbLeadLine(N){
+  if(!N.teams.length) return "";
+  const upto = Math.min(N.r + (N.view === "play" ? 1 : 0), N.rounds.length), B = pbBoard(N, upto, true);
+  const top = B.length && B[0].pts ? B.filter(x => x.rank === 1) : [];
+  return top.length === 1 ? top[0].n + " lead on " + top[0].pts + "." : top.length > 1 ? pbList(top.map(x => x.n)) + " are level on " + top[0].pts + "." : "";
 }
 function pbResumeHTML(){
   const N = pubStore().night;
   if(!N){ pbSetupOpen(); return pbSetupHTML(); }
-  const B = N.teams.length ? pbBoard(N, Math.min(N.r, N.rounds.length)) : [], lead = B.length && B[0].pts ? B.filter(x => x.rank === 1) : [];
-  const sub = pbWhere(N) + (lead.length === 1 ? ". " + lead[0].n + " lead on " + lead[0].pts + "." : ".");
+  const lead = pbLeadLine(N), sub = pbWhere(N) + "." + (lead ? " " + lead : "");
+  const more = N.r < N.rounds.length;
   return b4Page({ title: "Pub Night", ctx: "Your night’s still going", back: "pbClose()", cls: "pbpage pb-resume", rules: ["pub", "resume"], body:
-    b4Q("Carry on where you left off?", esc(sub)) + '<div class="pbbreak"><small>' + esc(N.r < N.rounds.length ? "Up next" : "Last orders") + '</small><b>' + esc(N.r < N.rounds.length ? N.rounds[N.r].name : "The final scores") + '</b></div>' +
+    b4Q("Carry on where you left off?", esc(sub)) + '<div class="pbbreak"><small>' + esc(more ? "Up next" : "Last orders") + '</small><b>' + esc(more ? N.rounds[N.r].name : N.view === "tie" ? "The tie-breaker" : "The final scores") + '</b></div>' +
     b4Btn("Carry on", "pbCarryOn()", "gold") + b4Btn("Start a new night", "pbAskNew()", "quiet") });
 }
 function pbCarryOn(){
@@ -272,7 +473,8 @@ function pbCarryOn(){
   if(!N) return;
   PB = N;
   pbScreenOn();
-  pbTo(N.view === "play" ? "play" : "break");
+  pbLoad().catch(() => {});   // the pack, for a tie-breaker at the end
+  pbTo(N.view === "play" ? "play" : N.view === "tie" && N.tb ? "tie" : "break");
 }
 function pbAskNew(){
   audio();
@@ -299,7 +501,7 @@ function pbTo(view){
 }
 function pbScreenOn(){ try{ wakeLock(); }catch(e){} }
 /* the phone drops the screen lock when a call takes over */
-try{ document.addEventListener("visibilitychange", () => { if(!document.hidden && PUB_VIEW === "play") pbScreenOn(); }); }catch(e){}
+try{ document.addEventListener("visibilitychange", () => { if(!document.hidden && (PUB_VIEW === "play" || PUB_VIEW === "tie")) pbScreenOn(); }); }catch(e){}
 function pbClose(){
   pbClockStop();
   PUB_VIEW = null; PB = null; PBS = null;
@@ -312,9 +514,13 @@ function pbBack(){
   const N = PB;
   if(!N) return pbClose();
   pbClockStop();
-  if(N.view === "final") return pbTo("break");
+  if(N.view === "final") return pbTo(N.tb ? "tie" : "break");
+  if(N.view === "tie"){
+    if(N.tb && N.tb.shown){ N.tb.shown = false; N.tb.w = -1; pbKeep(); return render(); }
+    return pbTo("break");
+  }
   if(N.view === "break"){
-    if(N.r > 0){ N.r--; N.q = N.rounds[N.r].rows.length - 1; N.shown = true; return pbTo("play"); }
+    if(N.r > 0){ N.r--; N.q = N.rounds[N.r].rows.length - 1; N.shown = !pbEnd(N); return pbTo("play"); }
     if(N.asked) return pbAskLeave();
     pbForget();
     if(!PBS) pbSetupOpen();
@@ -323,22 +529,32 @@ function pbBack(){
   }
   PB_POP = -1;
   if(N.shown){ N.shown = false; pbKeep(); return render(); }
-  if(N.q > 0){ N.q--; N.shown = true; pbKeep(); return render(); }
+  if(N.q > 0){ N.q--; N.shown = !pbEnd(N); pbKeep(); return render(); }
   pbTo("break");
 }
+/* the clock stands still while this sheet (or any sheet) is up. The shared leave sheet (the sweep, wave 3): gold Keep going,
+   then Leave as the quiet choice (the place is kept), and End the night under it for a host who is done */
 function pbAskLeave(){
   audio();
-  sheet('<h2>Stop for now?</h2><p>Your place is kept. Open Pub Night and carry on.</p><button class="b4btn gold" onclick="closeSheet()">Keep going</button><button class="b4btn dark" onclick="pbStop()">Stop for now</button><button class="b4btn quiet pbonsheet" onclick="pbEndNight()">End the night</button>');
+  sheet('<h2>Leave for now?</h2><p>Your place is kept. Open Pub Night and carry on.</p><button class="b4btn gold" onclick="closeSheet()">Keep going</button><button class="b4btn quiet" onclick="pbStop()">Leave</button><button class="b4btn quiet pbonsheet" onclick="pbEndNight()">End the night</button>');
 }
 function pbStop(){ audio(); closeSheet(); pbKeep(); pbClose(); }
 function pbEndNight(){
   audio(); closeSheet();
   if(!PB) return;
-  if(!pbCut(PB)){ pbForget(); return pbClose(); }
-  pbFinal();
+  pbClockStop();
+  const N = PB;
+  /* answers at the end: the question on the screen has been read, so it counts, and the round's answers and scores come first */
+  if(pbEnd(N) && N.view === "play"){
+    const row = N.rounds[N.r].rows[N.q], s = pubStore(); pbUse(s, row[0]); pubSave(s);
+    N.asked = true; N.shown = true;
+  }
+  if(!pbCut(N)){ pbForget(); return pbClose(); }
+  if(pbEnd(N)) return pbTo("break");
+  pbToFinal();
 }
 
-/* ---------- the break: the round ahead, and from round two the swap ---------- */
+/* ---------- the break: the round ahead, and from round two the round just done ---------- */
 function pbJoker(t){
   audio();
   if(PB && pbJokerSet(PB, PB.r, t)) try{ haptic("select"); }catch(e){}
@@ -352,17 +568,44 @@ function pbJokersHTML(N){
 }
 const pbAnswersHTML = R => '<details class="pbagain"' + (PB_AGAIN ? " open" : "") + ' ontoggle="PB_AGAIN=this.open"><summary>All the answers again</summary><ol>' +
   R.rows.map(r => '<li><span>' + esc(r[1]) + '</span><b>' + esc(r[2]) + '</b></li>').join("") + '</ol></details>';
+/* answers at the end: the round's answers, big, for the host to read out one by one */
+const pbAnswersListHTML = R => '<ol class="pbans">' + R.rows.map((r, i) => '<li><small>' + (i + 1) + '. ' + esc(r[1]) + '</small><b>' + esc(r[2]) + '</b><em>' + esc(r[3]) + '</em></li>').join("") + '</ol>';
 function pbScoresHTML(N){
-  const r = N.r - 1, B = pbBoard(N, N.r);
-  return b4Table(["", "Team", "Round", "Total"], B.map(x => ({ cells: [x.rank, esc(x.n) + (x.j === r ? '<i class="pbj" title="Joker">J</i>' : ""), pbRoundPts(N, r, x.t), '<b>' + x.pts + '</b>'] })));
+  const r = N.r - 1, B = pbBoard(N, N.r, true);
+  return b4Table(["", "Team", "Round", "Total"], B.map(x => ({ cells: [x.rank, esc(x.n) + (x.j === r ? '<i class="pbj" title="Joker">J</i>' : ""), pbRoundPts(N, r, x.t), '<b>' + x.pts + '</b>'] })), { w: 76 });
+}
+/* answers at the end: each team's score for the round, minus and plus; a joker doubles it by itself */
+function pbStep(t, d){
+  audio();
+  const N = PB;
+  if(!N || !pbEnd(N) || N.r < 1) return;
+  const r = N.r - 1, now = ((N.sc && N.sc[r]) || [])[t];
+  pbScoreSet(N, r, t, (now == null ? 0 : now) + d);
+  try{ haptic("select"); }catch(e){}
+  pbKeep(); render();
+}
+function pbStepsHTML(N, r){
+  const most = N.rounds[r].rows.length, sc = (N.sc && N.sc[r]) || [];
+  const row = (T, t) => { const v = sc[t] == null ? 0 : sc[t], j = T.j === r;
+    return '<div class="pbstepper"><span class="n">' + esc(T.n) + (j ? '<i class="pbj" title="Joker">J</i>' : "") + '</span>' +
+      '<button class="pbpm" onclick="pbStep(' + t + ',-1)"' + (v <= 0 ? " disabled" : "") + ' aria-label="' + esc("One fewer for " + T.n) + '">−</button>' +
+      '<b aria-label="' + esc(T.n + ": " + v + (j ? ", doubled to " + v * 2 : "")) + '">' + v + (j ? '<small>×2</small>' : "") + '</b>' +
+      '<button class="pbpm" onclick="pbStep(' + t + ',1)"' + (v >= most ? " disabled" : "") + ' aria-label="' + esc("One more for " + T.n) + '">+</button></div>'; };
+  return b4Sec("Round " + (r + 1) + " scores") + '<div class="pbsteps">' + N.teams.map(row).join("") + '</div><p class="pbhint">How many each team got right, out of ' + most + '. A joker doubles it.</p>';
 }
 function pbBreakHTML(){
-  const N = PB, done = N.r >= N.rounds.length, R = N.rounds[N.r], prev = N.rounds[N.r - 1], scoring = !N.paper && N.teams.length;
+  const N = PB, done = N.r >= N.rounds.length, R = N.rounds[N.r], pr = N.r - 1, prev = N.rounds[pr], scoring = N.teams.length > 0, end = pbEnd(N);
   const cta = done ? (scoring ? "The final scores" : "That’s the night") : "Start round " + (N.r + 1);
-  return b4Page({ title: "Pub Night", ctx: done ? "End of the night" : "Round " + (N.r + 1) + " of " + N.rounds.length, back: "pbBack()", leave: "pbAskLeave()", cls: "pbpage pb-break", body:
-    (prev ? '<div class="pbswap"><b>Swap papers</b><small>That’s ' + esc(prev.name.replace(/^The /, "the ")) + ' done. Mark each other’s.</small></div>' + pbAnswersHTML(prev) + (scoring ? pbScoresHTML(N) : "") : "") +
+  let top = "";
+  if(prev && end) top = '<div class="pbswap"><b>The answers</b><small>' + esc(pbDoneLine(prev)) + ' Read the answers out, then the teams swap papers and mark each other’s.</small></div>' +
+    pbAnswersListHTML(prev) + (scoring ? pbStepsHTML(N, pr) : "") + (scoring && !done ? b4Sec("The table") + pbScoresHTML(N) : "");
+  else if(prev) top = '<div class="pbswap"><b>Round ' + (pr + 1) + ' done</b><small>' + esc(pbDoneLine(prev)) + (scoring && !done ? " Here’s how it stands." : "") + '</small></div>' +
+    (scoring && !done ? pbScoresHTML(N) : "") + pbAnswersHTML(prev);
+  return b4Page({ title: "Pub Night", ctx: done ? "End of the night" : "Round " + (N.r + 1) + " of " + N.rounds.length, back: "pbBack()", leave: "pbAskLeave()", cls: "pbpage pb-break" + (end ? " pb-end" : ""), body:
+    top +
+    (done && scoring ? '<p class="pblead">That was the last round. The final scores are next.</p>' : "") +
     (R ? '<div class="pbbreak"><small>Round ' + (N.r + 1) + ', ' + pbPlural(R.rows.length, "question") + '</small><b>' + esc(R.name) + '</b><em>' + esc(R.line) + '</em></div>' : "") +
-    (!prev ? '<p class="pblead">Phones away, pens out. No conferring with other tables.</p>' : "") +
+    (!prev ? '<p class="pblead">Phones away, pens out. No conferring with other tables.' + (end ? " Write your answers down: they come at the end of the round." : "") + '</p>' : "") +
     (R && scoring ? pbJokersHTML(N) : "") +
     b4Btn(cta, "pbBreakGo()", "gold") });
 }
@@ -370,7 +613,7 @@ function pbBreakGo(){
   audio();
   const N = PB;
   if(!N) return;
-  if(N.r >= N.rounds.length) return pbFinal();
+  if(N.r >= N.rounds.length) return pbToFinal();
   N.q = 0; N.shown = false;
   pbScreenOn();
   pbTo("play");
@@ -381,17 +624,21 @@ const pbTrk = () => "pb-" + PB.r + "-" + PB.q + (PB.shown ? "s" + PB.got[PB.r][P
 /* the MLS look (stream nov-a): a word of twelve letters or more takes the small size, so a long name keeps its word whole */
 const pbFit = (t, a, b) => /\S{12,}/.test(t) ? " long" : t.length <= a ? " big" : t.length > b ? " long" : "";
 function pbPlayHTML(){
-  const N = PB, R = N.rounds[N.r], row = R.rows[N.q], last = N.q + 1 >= R.rows.length, scoring = !N.paper && N.teams.length;
+  const N = PB, R = N.rounds[N.r], row = R.rows[N.q], last = N.q + 1 >= R.rows.length, scoring = N.teams.length > 0, end = pbEnd(N);
   const tag = row[5] ? '<span class="pbtag">' + esc(row[5]) + '</span>' : "";
   const who = (T, t) => { const on = !!(N.got[N.r][N.q] & (1 << t));
     return '<button class="pbteam' + (on ? " on" : "") + (t === PB_POP ? " pop" : "") + '" aria-pressed="' + on + '" onclick="pbGot(' + t + ')"><span>' + esc(T.n) + '</span><i>' + (on ? "Got it" : "") + '</i></button>'; };
-  const card = !N.shown
+  const clock = '<button id="pbclockgo" class="pbquiet" onclick="pbClock()">Give them ' + PB_CLOCK_S + ' seconds</button>';
+  const card = end
     ? '<div class="pbcard ask">' + tag + '<div class="pbq' + pbFit(row[1], 62, 92) + '">' + esc(row[1]) + '</div></div><div id="pbclock" class="pbclock" hidden></div>' +
-      '<div class="pbacts">' + b4Btn("Show answer", "pbShow()", "gold") + '<button id="pbclockgo" class="pbquiet" onclick="pbClock()">Give them ' + PB_CLOCK_S + ' seconds</button></div>'
+      '<div class="pbacts">' + b4Btn(last ? "End of the round" : "Next question", "pbNext()", "gold") + clock + '</div>'
+    : !N.shown
+    ? '<div class="pbcard ask">' + tag + '<div class="pbq' + pbFit(row[1], 62, 92) + '">' + esc(row[1]) + '</div></div><div id="pbclock" class="pbclock" hidden></div>' +
+      '<div class="pbacts">' + b4Btn("Show answer", "pbShow()", "gold") + clock + '</div>'
     : '<div class="pbcard said"><div class="pbq small">' + esc(row[1]) + '</div><div class="pba' + pbFit(row[2], 18, 34) + '">' + esc(row[2]) + '</div><div class="pbfact">' + esc(row[3]) + '</div></div>' +
-      '<div class="pbacts goon">' + (scoring ? '<div class="pbwho' + (N.teams.length > 4 ? " tight" : "") + '" role="group" aria-label="Who got it">' + N.teams.map(who).join("") + '</div>' : "") +
+      '<div class="pbacts goon">' + (scoring ? '<div class="pbwholbl" id="pbwho">Who got it?</div><div class="pbwho' + (N.teams.length > 4 ? " tight" : "") + '" role="group" aria-labelledby="pbwho">' + N.teams.map(who).join("") + '</div>' : "") +
       b4Btn(last ? "End of the round" : "Next question", "pbNext()", "gold") + '</div>';
-  return b4Page({ title: R.name, ctx: "Round " + (N.r + 1) + " of " + N.rounds.length + " · Question " + (N.q + 1) + " of " + R.rows.length, back: "pbBack()", leave: "pbAskLeave()", cls: "pbpage pb-play qfit" + (N.shown ? " shown" : "") + (PB_POP >= 0 ? " still" : ""), body:
+  return b4Page({ title: R.name, ctx: "Round " + (N.r + 1) + " of " + N.rounds.length + " · Question " + (N.q + 1) + " of " + R.rows.length, back: "pbBack()", leave: "pbAskLeave()", cls: "pbpage pb-play qfit" + (/\S{13,}/.test(R.name) ? " pblongword" : "") + (N.shown ? " shown" : "") + (end ? " pb-end" : "") + (PB_POP >= 0 ? " still" : ""), body:
     '<span hidden data-trk="' + pbTrk() + '"></span>' + card });
 }
 /* Show answer and Next sit in the same place, so a double tap on one mustn't also press the other */
@@ -399,7 +646,7 @@ function pbSettled(){ const now = Date.now(); if(now - PB_TAP < PB_SETTLE) retur
 function pbShow(){
   audio();
   const N = PB;
-  if(!N || N.shown || !pbSettled()) return;
+  if(!N || N.shown || pbEnd(N) || !pbSettled()) return;
   pbClockStop();
   N.shown = true; N.asked = true; PB_POP = -1;
   const row = N.rounds[N.r].rows[N.q], s = pubStore();
@@ -417,14 +664,19 @@ function pbGot(t){
 function pbNext(){
   audio();
   const N = PB;
-  if(!N || !N.shown || !pbSettled()) return;
+  if(!N) return;
+  const end = pbEnd(N);
+  if((!end && !N.shown) || !pbSettled()) return;
   PB_POP = -1;
-  if(N.q + 1 < N.rounds[N.r].rows.length){ N.q++; N.shown = false; pbKeep(); render(); try{ window.scrollTo(0, 0); }catch(e){} return; }
+  /* answers at the end: moving past a question is what reads it out for good */
+  if(end){ const row = N.rounds[N.r].rows[N.q], s = pubStore(); N.asked = true; pbUse(s, row[0]); s.night = N; pubSave(s); }
+  if(N.q + 1 < N.rounds[N.r].rows.length){ N.q++; N.shown = false; pbClockStop(); pbKeep(); render(); try{ window.scrollTo(0, 0); }catch(e){} return; }
   N.r++; N.q = 0; N.shown = false;
   pbTo("break");
 }
-/* the clock, only when asked: thirty seconds, a tap stops it, nobody waits for it */
+/* the clock, only when asked: thirty seconds, a tap stops it, nobody waits for it. It stands still while a sheet is up (Leave) */
 function pbClockStop(){ clearInterval(PB_TICK); PB_TICK = null; PB_LEFT = 0; }
+const pbSheetUp = () => { try{ const o = typeof $ === "function" ? $("#overlay") : document.getElementById("overlay"); return !!(o && o.classList && o.classList.contains("show")); }catch(e){ return false; } };
 function pbClockDraw(){
   try{
     const el = document.getElementById("pbclock");
@@ -441,6 +693,7 @@ function pbClock(){
   PB_LEFT = PB_CLOCK_S;
   pbClockDraw();
   PB_TICK = setInterval(() => {
+    if(pbSheetUp()) return;
     PB_LEFT--;
     if(PB_LEFT <= 0){ clearInterval(PB_TICK); PB_TICK = null; try{ document.getElementById("pbclock").dataset.done = "1"; whistlefx(1); haptic("wrong"); }catch(e){} }
     pbClockDraw();
@@ -451,11 +704,14 @@ function pbClock(){
 function pbFinal(){
   PB.r = PB.rounds.length;
   /* Your games (index.html, playLog): the night, once (kept on the night, which is saved), no XP and nobody's result */
-  if(!PB.pl){ PB.pl = 1; try{ const B = PB.paper || !PB.teams.length ? [] : pbBoard(PB), top = B.filter(x => x.rank === 1);
+  if(!PB.pl){ PB.pl = 1; try{ const B = !PB.teams.length ? [] : pbBoard(PB), top = B.filter(x => x.rank === 1);
     playLog({ game: "pub", xp: 0, label: pbPlural(PB.rounds.length, "round") + " · " + pbPlural(pbQuestions(PB), "question") + (top.length === 1 ? " · " + top[0].n + " won" : "") }); }catch(e){} }
-  if(!PB.paper && PB.teams.length && typeof tgSend === "function") try{ const B = pbBoard(PB); tgSend(PB, "pub", PB.teams.map((T, t) => (B.find(x => x.t === t) || {}).pts || 0)); }catch(e){}   // Together, once (PB.tgSent is kept with the night)
+  /* Together, once (PB.tgSent is kept with the night); the tie-breaker's winner places above the teams it beat. A night saved on
+     paper before the fix round kept no score, so it sends nothing */
+  if(!PB.paper && PB.teams.length && typeof tgSend === "function") try{ const B = pbBoard(PB), sc = PB.teams.map((T, t) => (B.find(x => x.t === t) || {}).pts || 0);
+    tgSend(PB, "pub", sc, sc.map((v, t) => v * 10 + ((B.find(x => x.t === t) || {}).tb ? 1 : 0))); }catch(e){}
   pbTo("final");
-  if(!PB.paper && PB.teams.length) try{ celebrate(3, { type: "pubWin", n: 80 }); ching(); }catch(e){}
+  if(PB.teams.length) try{ celebrate(3, { type: "pubWin", n: 80 }); ching(); }catch(e){}
 }
 function pbPodiumHTML(B){
   const step = x => x ? '<div class="pbstep s' + Math.min(x.rank, 3) + '"><span class="n">' + esc(x.n) + '</span><span class="p">' + x.pts + '</span><div class="blk">' + x.rank + '</div></div>' : "";
@@ -463,14 +719,14 @@ function pbPodiumHTML(B){
 }
 function pbFinalHTML(){
   const N = PB, head = { title: "Pub Night", ctx: "Full time", back: "pbBack()", cls: "pbpage pb-final" };
-  const btns = b4Btn("Share", "pbShare()", "gold") + b4Btn("Another night", "pbAnother()", "dark") + b4Btn("Done", "pbDone()", "quiet");
-  if(N.paper || !N.teams.length) return b4Page(Object.assign(head, { body:
+  const btns = b4Btn("Another night", "pbAnother()", "gold") + b4Btn("Share", "pbShare()", "dark") + b4Btn("Home", "pbDone()", "quiet");
+  if(!N.teams.length) return b4Page(Object.assign(head, { body:
     b4Q("That’s the night.", esc(pbPlural(N.rounds.length, "round") + " and " + pbPlural(pbQuestions(N), "question") + ". Add up the beer mats, and may the best table win.")) + btns }));
   const B = pbBoard(N), top = B.filter(x => x.rank === 1), one = top.length === 1;
   return b4Page(Object.assign(head, { body:
-    b4Q(one ? esc(top[0].n) : "A tie at the top", one ? "won with " + top[0].pts + " of " + top[0].max : esc(top.map(x => x.n).join(" and ")) + ", on " + top[0].pts) +
+    b4Q(one ? esc(top[0].n) : "A tie at the top", one ? (top[0].tb ? "won on the tie-breaker, with " + top[0].pts + " of " + top[0].max : "won with " + top[0].pts + " of " + top[0].max) : esc(pbList(top.map(x => x.n))) + ", on " + top[0].pts) +
     pbPodiumHTML(B) +
-    b4Table(["", "Team", "Score"], B.map(x => ({ cells: [x.rank, esc(x.n) + (x.j >= 0 ? '<i class="pbj" title="Joker played">J</i>' : ""), '<b>' + x.pts + '</b> of ' + x.max] }))) + btns }));
+    b4Table(["", "Team", "Score"], B.map(x => ({ cells: [x.rank, esc(x.n) + (x.j >= 0 ? '<i class="pbj" title="Joker played">J</i>' : ""), '<b>' + x.pts + '</b><small> of ' + x.max + '</small>'] })), { w: 84 }) + btns }));
 }
 function pbShare(){
   audio();
@@ -492,9 +748,12 @@ function pbRender(st){
     pbLoad().then(() => { PBK_BUSY = false; if(PUB_VIEW === "setup") render(); },
       () => { PBK_BUSY = false; if(PUB_VIEW === "setup"){ pbClose(); toast("That didn’t load. Try again in a moment.", true); } });
   }
-  if(["break", "play", "final"].includes(PUB_VIEW) && !PB) PUB_VIEW = "setup";
+  if(["break", "play", "tie", "final"].includes(PUB_VIEW) && !PB) PUB_VIEW = "setup";
+  if(PUB_VIEW === "tie" && !PB.tb) PUB_VIEW = "final";
   /* something landing while a question is up calls render(): the question stays where it is, and so does the clock */
   if(PUB_VIEW === "play" && PB){ try{ if(st.querySelector("[data-trk='" + pbTrk() + "']")){ b6Paper(true); return; } }catch(e){} }
-  st.innerHTML = PUB_VIEW === "play" ? pbPlayHTML() : PUB_VIEW === "break" ? pbBreakHTML() : PUB_VIEW === "final" ? pbFinalHTML() : PUB_VIEW === "resume" ? pbResumeHTML() : pbSetupHTML();
-  if(PUB_VIEW === "setup" && PBS && !PBS.paper && typeof tgPlace === "function") tgPlace(st, ".pbnames", "pub");   // Together: play for a league, above the teams (index.html)
+  st.innerHTML = PUB_VIEW === "play" ? pbPlayHTML() : PUB_VIEW === "break" ? pbBreakHTML() : PUB_VIEW === "tie" ? pbTieHTML() : PUB_VIEW === "final" ? pbFinalHTML() : PUB_VIEW === "resume" ? pbResumeHTML() : pbSetupHTML();
+  /* Together: play for a league, above the teams (index.html). Both ways of scoring keep a score now, so PBS.paper is never set;
+     the test is kept because _tests/together-test.js reads this line */
+  if(PUB_VIEW === "setup" && PBS && !PBS.paper && typeof tgPlace === "function") tgPlace(st, ".pbnames", "pub");
 }

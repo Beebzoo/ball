@@ -18,7 +18,16 @@
        and no copy: state off. No server with a copy: the copy, labelled. None of them is an error, and none reaches the rest of the app.
      - Club Expert stops at the medal, so a fan has three passes to give a club, ever. What the card offers follows from that: today's
        test, or tomorrow's, or (the medal won) bringing in another fan. A guest plays the same tests; their passes wait on the
-       phone and reach the table, dates and all, when the club is founded (the sync, then the server's trigger). */
+       phone and reach the table, dates and all, when the club is founded (the sync, then the server's trigger).
+
+   THE FIX ROUND (Dec 2026, _plans/fix-club.md)
+     - The page is Club Expert's Table tab now (expTabsHTML in expert.js): titled Club Expert, the Clubs tab beside it. The old way in
+       (openFanbase, the home's card) still lands here; taking the card off the home is the next wave's.
+     - Your club is yours to choose ("Change", then a tap on Club Expert's picker); it's kept as ball4-expert's fan field and starts
+       as your favourite. Nothing is guessed any more from where you've passed most.
+     - Your own passes and medals sit under your club, so the page has something true on it before there's a crowd.
+     - Club names in the table, not three-letter codes; the unlabelled shirt wall is gone; an empty table says what to do.
+     - A guest is told plainly that passes count once their club is founded, the medal included. */
 
 const FAN_TTL = 180000, FAN_ASK_MS = 9000, FAN_FLUSH_MS = 4000;
 const FAN_TITLE = "Fanbase Battle", FAN_MIN_FANS = 3;     // a passes-a-fan figure from one or two fans says nothing
@@ -99,33 +108,59 @@ async function fanLoad(force){
 }
 
 /* ---------- your club ---------- */
-/* your favourite when it's at the bar; otherwise the club you've given most passes */
+/* the club you chose for the table (ball4-expert's fan, set on Club Expert's picker), else your favourite when it's at the bar.
+   Nothing guessed: a phone with passes and no club asks which one is yours */
 function fanClub(){
-  const f = expFav(); if(f) return f;
-  const s = expertStore(); let best = null, n = 0;
-  for(const k of Object.keys(s.clubs || {})){ const p = expPasses(expClubOf(s, k)); if(bankClub(k) && p > n){ best = k; n = p; } }
-  return best;
+  try{ const f = expertStore().fan, r = f && bankClub(f); if(r && clubExpertReady(r)) return f; }catch(e){}
+  return expFav();
 }
 const fanGuest = () => { try{ return fycTrial(); }catch(e){ return false; } };
 function fanGuestHTML(){
   if(!fanGuest()) return "";
   const n = fanSig();
-  return '<div class="fanguest"><p>Passes count for the table once you’ve founded your club.' + (n ? " Your " + (n === 1 ? "pass is" : n + " are") + " safe on this phone until then." : "") + '</p>' + b4Btn("Found your club", "openFyc()", "quiet") + '</div>';
+  return '<div class="fanguest"><p>Passes count for the table once you’ve founded your club.' + (n ? " Your " + (n === 1 ? "pass is" : n + " passes are") + " safe on this phone until then." : "") + '</p>' + b4Btn("Found your club", "openFyc()", "quiet") + '</div>';
+}
+/* YOUR PASSES: what this phone has given, this week and all time, and the medals; true before there's a crowd. The week is the
+   server's (Monday, UTC), read as a day key */
+function fanYours(){
+  const s = expertStore(), from = +String(fanbaseWeek()).replace(/-/g, ""), out = { week: 0, all: 0, medals: 0, clubs: [] };
+  for(const k of Object.keys(s.clubs || {})){
+    if(!bankClub(k)) continue;
+    const c = expClubOf(s, k), d = expDaysOf(c);
+    if(!d.length) continue;
+    out.all += d.length; out.week += d.filter(x => x >= from).length;
+    if(expWon(c)) out.medals++;
+    out.clubs.push({ slug: k, n: d.length, last: d[d.length - 1], won: expWon(c) });
+  }
+  out.clubs.sort((a, b) => b.last - a.last || b.n - a.n);
+  return out;
+}
+function fanYoursHTML(){
+  const Y = fanYours();
+  if(!Y.all) return "";
+  const tile = (n, w) => '<span><b>' + n + '</b>' + w + '</span>';
+  return '<section class="fanyou"><div class="b6hdr fanh">Your passes</div>' +
+    '<div class="cxrules fanyoun">' + tile(Y.week, "this week") + tile(Y.all, "all time") + tile(Y.medals, Y.medals === 1 ? "medal" : "medals") + '</div>' +
+    '<div class="fanyoul">' + Y.clubs.slice(0, 6).map(c => '<button onclick="fanTest(\'' + c.slug + '\')" aria-label="' + esc(expLook(c.slug).name + ", " + (c.won ? "Expert medal" : fanPlural(c.n, "pass", "passes"))) + '">' +
+      expPatch(c.slug, 30) + '<b>' + esc(expLook(c.slug).name) + '</b>' + (c.won ? '<small>Medal</small>' : expPips(expClubOf(expertStore(), c.slug))) + '</button>').join("") + '</div>' +
+    (fanGuest() ? '<p class="fansay">They’re on this phone. They go on the table when you found your club.</p>' : "") + '</section>';
 }
 /* what you can do for your club today: Club Expert's own state, since a test can't be taken twice in a day or after the medal */
 function fanDoHTML(slug){
   const name = expLook(slug).name, st = expState(expClubOf(expertStore(), slug), dayKey());
   if(st === "open") return b4Btn("Pass a test for " + esc(name), "fanTest('" + slug + "')", "gold");
-  const say = st === "medal" ? "You’ve got the medal, so all three of your passes are in. Now it takes another fan." : "You’ve passed for " + esc(name) + " today. Your next one opens tomorrow.";
+  /* a guest's passes wait on the phone: the medal's three aren't on the table until the club is founded */
+  const say = st === "medal" ? (fanGuest() ? "You’ve got the medal. Your three passes go on the table when you found your club." : "You’ve got the medal, so all three of your passes are in. Now it takes another fan.")
+    : "You’ve passed for " + esc(name) + " today. Your next one opens tomorrow.";
   return '<p class="fansay">' + say + '</p>' + b4Btn("Bring another fan", "fanShare()", "gold") + b4Btn("Pass for another club", "fanTest()", "dark");
 }
 function fanMineHTML(rows){
   const slug = fanClub();
-  if(!slug) return '<div class="fanme"><div class="fanmeh"><div class="fanmen"><small>Your club</small><b>Pick one</b></div></div><p class="fanline">Every pass pushes a club up this table. Which one’s yours?</p>' + b4Btn("Pick a club", "fanTest()", "gold") + '</div>';
+  if(!slug) return '<div class="fanme"><div class="fanmeh"><div class="fanmen"><small>Your club</small><b>Pick one</b></div></div><p class="fanline">Every pass pushes a club up this table. Which one’s yours?</p>' + b4Btn("Pick your club", "fanChoose()", "gold") + '</div>';
   const me = rows.find(r => r.slug === slug), L = expLook(slug);
   /* your club lights its card (look/mls): its glow from the top corner, clubColours' answer for it */
   let glow = ""; try{ glow = clubColours(L).glow || ""; }catch(e){}
-  return '<div class="fanme"' + (glow ? ' style="--eg:' + glow + '"' : "") + '><div class="fanmeh">' + expPatch(slug, 46) + '<div class="fanmen"><small>Your club</small><b>' + esc(L.name) + '</b></div>' +
+  return '<div class="fanme"' + (glow ? ' style="--eg:' + glow + '"' : "") + '><div class="fanmeh">' + expPatch(slug, 46) + '<div class="fanmen"><small>Your club <button class="fanchg" onclick="fanChoose()" aria-label="Change your club">Change</button></small><b>' + esc(L.name) + '</b></div>' +
     (me ? '<div class="fanmep"><b>' + (me.place === 1 ? "Top" : ordinal(me.place)) + '</b><small>' + (me.joint ? "joint" : FAN.scope === "all" ? "all time" : "this week") + '</small></div>' : "") + '</div>' +
     '<p class="fanline">' + esc(fanLine(rows, slug, FAN.scope)) + '</p>' + fanDoHTML(slug) +
     (me && expState(expClubOf(expertStore(), slug), dayKey()) === "open" ? b4Btn("Share where they stand", "fanShare()", "quiet") : "") + '</div>';
@@ -146,11 +181,10 @@ function fanLandsHTML(){
    goes past). The leader in MLS's slate. A row takes the Club Expert test */
 function fanRowHTML(r, mine, scope){
   const name = expLook(r.slug).name, medals = r.medals ? fanPlural(r.medals, "medal") : "", each = scope === "all" && r.fans >= FAN_MIN_FANS ? (r.all / r.fans).toFixed(1) + " a fan" : "";
-  /* look/standings2: the club's three letters (stdHTML's codes): its identity's own, else its name */
-  const code = ((typeof clubOf === "function" && clubOf(r.slug)) || (typeof EXP_LOOKS !== "undefined" && EXP_LOOKS[r.slug]) || {}).code || "";
-  return { pos: r.n ? r.place : null, tie: !!(r.n && r.joint), crest: expPatch(r.slug, 36), name: esc(name), code, sub: [medals, each].filter(Boolean).join(" · "), me: !!mine,
+  /* the fix round: the club's name, not its three letters (GAE, RKC): 112 clubs of codes read like a cipher */
+  return { pos: r.n ? r.place : null, tie: !!(r.n && r.joint), crest: expPatch(r.slug, 36), name: esc(name), code: "", sub: [medals, each].filter(Boolean).join(" · "), me: !!mine,
     zone: r.n && r.place === 1 ? "lead" : "", cls: "fan-row", go: "fanTest('" + r.slug + "')",
-    say: name + ", " + (r.n ? "place " + r.place + ", " + fanPlural(r.n, "pass", "passes") : "no passes yet") + ", " + fanPlural(r.fans, "fan") + (medals ? ", " + medals : "") + (each ? ", " + each : "") + ". Take the test",
+    say: name + ", " + (r.n ? "place " + r.place + ", " + fanPlural(r.n, "pass", "passes") : "no passes yet") + ", " + fanPlural(r.fans, "fan") + (medals ? ", " + medals : "") + (each ? ", " + each : "") + ". Play its test",
     vals: { n: r.n, fans: r.fans } };
 }
 function fanTableHTML(rows, scope){
@@ -163,18 +197,11 @@ function fanTableHTML(rows, scope){
 }
 /* your club's row when it has no pass in this view: its fans are still its fans (this week's empty, all time isn't) */
 function fanZeroFans(slug){ const c = ((FAN.data && FAN.data.clubs) || []).find(x => x.slug === slug); return c ? +c.fans || 0 : 0; }
-/* every club at the bar with nothing yet in this view: real clubs, real zeros, and a tap goes to the test */
-function fanWallHTML(rows, overall){
-  const on = new Set(rows.map(r => r.slug)), slug = fanClub(), pinned = rows.length && slug && !on.has(slug);
-  const list = BANK_CLUBS.filter(r => clubExpertReady(r) && !on.has(r[0]) && (!FAN.land || r[2] === FAN.land) && !(pinned && r[0] === slug)).map(r => r[0]);
-  if(!list.length) return "";
-  return '<div class="b6hdr fanh">' + (overall ? "Still to get off the mark" : "No pass yet") + '<span>' + list.length + '</span></div><div class="fanwall">' +
-    list.map(k => '<button onclick="fanTest(\'' + k + '\')" aria-label="' + esc(expLook(k).name + ", no passes yet. Take the test") + '">' + expPatch(k, 32) + '</button>').join("") + '</div>';
-}
+/* the fix round: the wall of 112 unlabelled shirts is gone (the audit: it was all an empty table had). An empty table says what to do */
 function fanEmptyHTML(){
   const scope = FAN.scope, land = FAN.land && EXP_LANDS.find(l => l[0] === FAN.land)[1];
-  const who = land ? "No club from " + land + " has a pass" : "Nobody has passed";
-  return '<p class="fanempty"><b>' + esc(who) + (scope === "all" ? " yet" : " this week") + '.</b>The first pass puts its club top' + (land ? " of " + esc(land) : "") + ', with its name on the table for everyone to see.</p>';
+  if(land) return '<p class="fanempty"><b>No club from ' + esc(land) + ' has a pass' + (scope === "all" ? " yet" : " this week") + '.</b>The first pass puts its club top of ' + esc(land) + '.</p>';
+  return '<p class="fanempty"><b>No passes yet' + (scope === "all" ? "" : " this week") + '.</b>Pass a test and your club goes top.</p>';
 }
 const fanHowHTML = () => '<div class="fanhow"><p><b>A pass</b> is a Club Expert test passed: one a club a day, three from each fan, because the third earns the medal.</p><p><b>A fan</b> is an account with at least one pass for that club. No names here, only totals.</p><p><b>Big clubs start ahead</b>, they have more fans. On All time, “a fan” shows how far a club’s fans go.</p></div>';
 function fanCopyHTML(){
@@ -182,9 +209,9 @@ function fanCopyHTML(){
   let at = ""; try{ at = new Date(FAN.at).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }catch(e){}
   return '<p class="fancopy">Last good copy' + (at ? ", " + esc(at) : "") + '. It’ll bring itself up to date when you’re back online.</p>';
 }
-const fanBare = (title, sub) => '<div class="fanbare"><b>' + title + '</b><p>' + sub + '</p></div>' + (fanClub() ? b4Btn("Pass a test for " + esc(expLook(fanClub()).name), "fanTest('" + fanClub() + "')", "gold") : b4Btn("Pick a club", "fanTest()", "gold")) + fanGuestHTML();
+const fanBare = (title, sub) => '<div class="fanbare"><b>' + title + '</b><p>' + sub + '</p></div>' + (fanClub() ? b4Btn("Pass a test for " + esc(expLook(fanClub()).name), "fanTest('" + fanClub() + "')", "gold") : b4Btn("Pick your club", "fanChoose()", "gold")) + fanGuestHTML() + fanYoursHTML();
 function fanRender(st){
-  let body, ctx = "Club against club";
+  let body, ctx = "The table";
   if(FAN.state === "soon") body = fanBare("The table opens soon", "Clubs will meet here, ranked by their fans’ Club Expert passes. Every pass you make now will be on it from day one.");
   else if(FAN.state === "off") body = fanBare("The table needs a connection", "It lives on the server. Your passes are safe, and it’ll be here when you’re back online.");
   else if(!FAN.data) body = '<p class="fancopy">Reading the table…</p>';
@@ -193,9 +220,10 @@ function fanRender(st){
     ctx = FAN.scope === "all" ? "All time" : "Week of " + fanWeekLabel(FAN.data.week);
     body = fanCopyHTML() + fanMineHTML(all) + fanGuestHTML() + fanSegHTML() +
       '<p class="fanreset">' + esc(FAN.scope === "all" ? "Every pass since Club Expert began" : FAN.data.week === fanbaseWeek() ? fanReset() : "A new week has started since this was read") + '</p>' + fanLandsHTML() +
-      (rows.length ? fanTableHTML(rows, FAN.scope) : fanEmptyHTML()) + fanWallHTML(rows, !!rows.length) + fanHowHTML();
+      (rows.length ? fanTableHTML(rows, FAN.scope) : fanEmptyHTML()) + fanYoursHTML() + fanHowHTML();
   }
-  st.innerHTML = b4Page({ title: FAN_TITLE, ctx, back: "fanBack()", cls: "fanpage", rules: "fanbase", body });
+  /* Club Expert's Table tab: the game's title, its two tabs over the page */
+  st.innerHTML = b4Page({ title: "Club Expert", ctx, back: "fanBack()", cls: "fanpage cxpage", rules: "fanbase", body: (typeof expTabsHTML === "function" ? expTabsHTML("table") : "") + body });
   expFill();
   fanChipInView();
   if(!CLUBID) setTimeout(() => { if(FAN_VIEW) render(); }, 600);
@@ -211,22 +239,27 @@ const fanWeekLabel = w => { try{ return new Date(w + "T12:00:00Z").toLocaleDateS
 function fanOpened(){ fanLoad(); }
 function fanScope(s){ audio(); try{ haptic("select"); }catch(e){} FAN.scope = s === "all" ? "all" : "week"; render(); }
 function fanLand(k){ audio(); try{ haptic("select"); }catch(e){} FAN.land = k || null; render(); }
-/* into Club Expert: a club's page, or the picker with none. Back from there comes back here (expClose, expBack) */
+/* into a club's page on the Clubs side, or the Clubs tab with none. Back from a club's page comes back to this tab (expBack) */
 function fanTest(slug){
   audio();
   expertSeen();
-  b4Explain("expert", () => {
-    FAN_VIEW = null; EXP_FROM = "fanbase"; EXP_VIEW = "pick"; ME_VIEW = null; LOCKER_VIEW = null; closeSheet();
-    if(slug) return expPick(slug);
-    render();
-    try{ window.scrollTo(0, 0); }catch(e){}
-  });
+  FAN_VIEW = null; EXP_TAB = "table"; EXP_FOR = null; ME_VIEW = null; LOCKER_VIEW = null; closeSheet();
+  if(!slug) return expTab("pick");
+  EXP_VIEW = "club"; expPick(slug);
 }
+/* CHANGE YOUR CLUB: Club Expert's picker, asking which club is yours; the tap keeps it (expPick) and comes back here */
+function fanChoose(){
+  audio();
+  FAN_VIEW = null; EXP_FOR = "fan"; EXP_FIND = ""; EXP_VIEW = "pick"; closeSheet(); render();
+  try{ window.scrollTo(0, 0); }catch(e){}
+}
+/* back from the tab: out of Club Expert, the way the Clubs tab goes (expClose), or to the club the old result link came from */
 function fanBack(){
   audio();
-  const from = FAN_FROM;
+  const from = FAN_FROM, tab = EXP_TAB === "table";
   FAN_VIEW = null; FAN_FROM = null;
-  if(from){ EXP_FROM = "home"; EXP_VIEW = "pick"; return expPick(from); }
+  if(from){ EXP_FROM = "home"; EXP_TAB = "pick"; EXP_VIEW = "pick"; return expPick(from); }
+  if(tab) return expClose();
   render();
   try{ feelScrollBack("home"); }catch(e){}
 }

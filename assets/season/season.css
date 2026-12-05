@@ -137,7 +137,7 @@
   .snq{padding:10px;gap:6px}
   .snq .qtext{font-size:16.5px}
   .snopts{gap:4px}
-  .snopts .h2opt{min-height:40px;padding-top:4px;padding-bottom:4px;font-size:14.5px}
+  .snopts .h2opt{min-height:44px;padding-top:4px;padding-bottom:4px;font-size:14.5px}
   .snopts .h2opt .k{width:24px;height:24px}
 }
 
@@ -187,3 +187,47 @@
 .snbook.won .r b{color:var(--th-card-ink)}
 .snbook .r small{font:400 13px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--th-card-dim)}
 @media (prefers-reduced-motion:reduce){ .snsb .sb-mid b,.snstrike .snp,.snrays{animation:none!important} }
+
+/* ---------- the fix round (_plans/fix-solo.md) ---------- */
+/* the mode: on your own or with a mate, the game's own first choice */
+.snmode{margin:2px 0 4px}
+.snmode button{min-height:44px}
+/* a wrong answer waits for a tap: the answer and the bank's line about it, under the say line */
+.snfact{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:calc(12px * var(--th-round));background:var(--th-card);color:var(--th-card-ink);
+  font:400 14px/1.35 var(--ui);text-wrap:pretty}
+.snfact b{font:700 15px/1.3 var(--ui)}
+.snfact span{color:var(--th-card-dim)}
+/* the Leave sheet holds the clock and hides the question: a stopped clock is no time to think */
+.sn-play.held .snq .qtext,.sn-play.held .snq .snopts,.sn-play.held .snq .snabout{visibility:hidden}
+.sn-play.held .snclock{opacity:.5}
+@media (max-height:620px){ .snfact{padding:8px 10px;font-size:13px} .snfact b{font-size:14px} }
+
+/* ---------- season with a mate ---------- */
+.snlg.on{box-shadow:inset 0 0 0 2px var(--th-card-ink)}
+.smclubs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.smclub{display:flex;align-items:center;gap:10px;min-height:72px;padding:10px 12px;border:0;border-radius:calc(12px * var(--th-round));background:var(--th-card);color:var(--th-card-ink);
+  box-shadow:none;text-align:left;cursor:pointer;font:inherit;transition:transform var(--dur-press) var(--ease-out)}
+.smclub:active{transform:scale(.985)}
+.smclub:disabled{opacity:.5;cursor:default}
+.smclub.none{box-shadow:inset 0 0 0 1.5px var(--th-outline)}
+.smclub span{min-width:0;display:flex;flex-direction:column;gap:4px}
+.smclub small{font:500 13px/1.1 var(--ui);color:var(--th-card-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.smclub b{font:700 15px/1.15 var(--ui);overflow-wrap:anywhere}
+.smq{flex:none;display:grid;place-items:center;width:38px;height:44px;border-radius:10px;background:var(--th-raised);font:800 20px/1 var(--ui);color:var(--th-card-dim)}
+.smnext .snnm b{font-size:15px}
+.smwhere{font-weight:600;color:var(--th-ink)}
+/* the cover: the phone goes across (Derby Duel's, in Season's own pieces) */
+.smcover{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:8px 0}
+.smart{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 12px;border-radius:calc(14px * var(--th-round));
+  background:radial-gradient(80% 90% at 50% 0%,var(--cg,transparent),transparent 75%),var(--th-card);color:var(--th-card-ink)}
+.smart b{font:800 20px/1.1 var(--ui);font-stretch:var(--wide);text-align:center}
+/* a matchday's results, one card a player */
+.smres{display:flex;flex-direction:column;gap:6px;padding:12px 12px 10px;border-radius:calc(12px * var(--th-round));background:var(--th-card);color:var(--th-card-ink)}
+.smres .snr{border:0;min-height:40px}
+.smres p{margin:0;text-align:center;font:400 14px/1.35 var(--ui);color:var(--th-card-dim);text-wrap:pretty}
+.smwho{font:600 14px/1.2 var(--ui);color:var(--th-card-ink)}
+.smwhere2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.smwhere2 span{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;padding:10px 12px;border-radius:calc(12px * var(--th-round));background:var(--th-card);font:500 14px/1.2 var(--ui);color:var(--th-card-ink)}
+.smwhere2 b{font:800 22px/1 var(--ui);font-stretch:var(--wide)}
+.smwhere2 em{font:600 13px/1 var(--ui);font-style:normal;color:var(--th-card-dim)}
+.smwhere2 em.up{color:var(--pos-text)}

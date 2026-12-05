@@ -54,6 +54,17 @@
      - EZ is the quiz under way and EZD its result, EZW the win on screen; none of them is saved. A reload is a quiz abandoned: its questions went on seen as they came up.
      - EZ_NIGHT is memory only and the page never waits for it: it draws without the card, and the slot fills if the answer comes.
 
+   THE FIX ROUND (4 Dec 2026, from the games audit)
+     - Walking off after half time is a defeat, the way football awards one: 0-3, or the score on the pitch if that was worse, and it's one of the day's two games
+       (ezWalkOff). Before half time leaving still counts for nothing. The clock holds while the Leave sheet is open (ezClockHold).
+     - One code a club, on the cards and in the match (EZ_CODE, ezCodes): the identity file has JGK for Genk and FOR for Düsseldorf, the pool GLA for Gladbach.
+     - A loss gets its own page with the grounds still open (ezLostHTML); the final gets a real one, the trophy and the whole road (ezChampHTML).
+     - An away day asks about the host club only: a club's deck keeps the questions that name the club, its town or its ground (ezOnClub). The MVV deck had
+       the 1978 World Cup final in it. A tier that would be left with fewer than four keeps the lot.
+     - THE LOCAL DERBY: two of you on one phone pick two clubs off the map and play one Matchday against each other on both clubs' questions (ezDerby*). It's
+       Matchday's friend mode, the phone going across after every attack. Nothing on the road moves and it uses none of the day's games; the result goes on a
+       record between the two names (s.derby) and, with Together's control, on a league's table as any Matchday against a friend does.
+
    GETTING ABOUT
      - A club's tile goes to its Club Expert page and back here: EZ_VIEW goes to null on the way out, as Fanbase Battle's does, so nothing else
        on the phone can land on a stale Zone, and expClose brings it back (ezReturn).
@@ -118,10 +129,31 @@ const EZ_DECKS = {};
 const ezClubs = () => EZ_CLUBS.filter(c => clubExpertReady(bankClub(c.slug)));
 const ezQuizClubs = () => ezClubs().filter(c => !c.far);
 const ezDeckOf = slug => "club-" + slug;
+/* ONE CODE A CLUB, on the cards and in the match: the ones people use. The identity file says JGK for Genk and FOR for Düsseldorf (Fortuna Sittard's), and the
+   pool says GLA for Gladbach; the pool's own is set from these at the kick off (ezCodes) */
+const EZ_CODE = { genk: "GNK", "sint-truidense": "STV", "borussia-monchengladbach": "BMG", "fortuna-dusseldorf": "F95", koln: "KOE", "bayer-leverkusen": "B04" };
 function ezLook(slug){
   const r = bankClub(slug), name = r ? r[1] : slug, id = Object.keys(BANK_SPELT).find(k => BANK_SPELT[k] === slug) || slug;
-  return Object.assign({ code: name.slice(0, 3).toUpperCase(), c1: "#123D24", c2: "#F8F1DD", p: "plain" }, clubOf(slug) || clubOf(id) || {}, { name });
+  return Object.assign({ code: name.slice(0, 3).toUpperCase(), c1: "#123D24", c2: "#F8F1DD", p: "plain" }, clubOf(slug) || clubOf(id) || {}, { name }, EZ_CODE[slug] ? { code: EZ_CODE[slug] } : {});
 }
+function ezCodes(T){ for(const c of EZ_CLUBS){ const t = T && T[c.team]; if(t) t.abbr = ezLook(c.slug).code; } }
+/* ABOUT THE CLUB: an away day asks about its host. A question counts when it names the club, its town or its ground in the question or the answer (or the
+   bank tagged it to the club); a deck carries a few that don't (MVV's had the 1978 World Cup final). A tier left with fewer than four keeps the lot */
+const EZ_ALSO = { "mvv-maastricht": ["MVV"], "roda-jc": ["Roda"], "fortuna-sittard": ["Fortuna"], "vvv-venlo": ["VVV"], genk: ["Waterschei", "Winterslag"],
+  "sint-truidense": ["STVV", "Sint-Truidense", "Truiden"], "standard-liege": ["Standard"], "alemannia-aachen": ["Alemannia"], "fortuna-dusseldorf": ["Fortuna", "Düsseldorf"],
+  "borussia-monchengladbach": ["Gladbach", "Borussia"], koln: ["Köln", "Cologne"], "bayer-leverkusen": ["Leverkusen", "Bayer"] };
+function ezWordsOf(slug){
+  const x = EZ_STOPS.find(t => t.slug === slug) || {}, c = ezClubBy(slug) || {};
+  return [...new Set([ezLook(slug).name, c.team, x.city, x.ground, x.short].concat(EZ_ALSO[slug] || []).filter(Boolean).map(ezAns).filter(Boolean))];
+}
+const ezAbout = (slug, r, words) => { if(r && r.club === slug) return true; const t = " " + ezAns((r && r.q || "") + " " + (r && r.a || "")) + " "; return (words || ezWordsOf(slug)).some(w => t.indexOf(" " + w + " ") > -1); };
+function ezOnClub(slug, D){
+  if(!D) return D;
+  const words = ezWordsOf(slug), out = Object.assign({}, D);
+  for(const t of EZ_TIERS){ const all = D[t] || [], on = all.filter(r => ezAbout(slug, r, words)); out[t] = on.length >= Math.min(4, all.length) ? on : all; }
+  return out;
+}
+const ezOnCount = slug => { const D = EZ_DECKS[slug] ? ezOnClub(slug, EZ_DECKS[slug]) : null; return D ? EZ_TIERS.reduce((n, t) => n + (D[t] || []).filter(r => !r.x).length, 0) : (bankClub(slug) || [0, 0, 0, 0])[3]; };
 /* the generated patch; anywhere that can't draw (no canvas, tests) its colours and its code stand in */
 function ezPatch(slug, w, cls){
   const L = ezLook(slug), u = crestURL(slug, "patch", w * 3, L), c = "ezpatch" + (cls ? " " + cls : "");
@@ -618,7 +650,7 @@ function ezHead(me, id, score, label){
 function ezAwayHTML(){
   const s = ezStore(), me = ezSide(s), wins = ezWinsOf(s, me), home = ezStop(me.home), st = ezStates(me.home, wins), id = EZ_STOP, t = st[id], w = wins[id], final = id === "final", x = ezStop(id), left = ezLeft(s, dayKey()), play = ezPlayable(st, id);
   const name = final ? EZ_XI : ezLook(x.slug).name, n = ezWon(me.home, wins);
-  const total = final ? ezDecks().reduce((a, c) => a + (bankClub(c.slug) || [0, 0, 0, 0])[3], 0) : (bankClub(x.slug) || [0, 0, 0, 0])[3];
+  const total = final ? ezDecks().reduce((a, c) => a + ezOnCount(c.slug), 0) : ezOnCount(x.slug);
   const line = !play ? (w ? "You won here on " + ezDateLong(w.t) + ". Every ground can be played again once the whole road is won." : "Win a ground next to " + x.city + " first.") : !left ? "That’s today’s two games. Two more at midnight." : "First to three, or ninety minutes and then penalties. Two games a day, win or lose.";
   /* the MLS match preview (look/mls): both sides in the shared match header, its band in their two glows; before kick-off the pill is how good they are, a
      ground already won shows how it went */
@@ -666,9 +698,15 @@ function ezKickNow(id, ok){
     if(final){
       T[EZ_XI] = ezEleven(T, ezOthers(me.home).map(ezTeamOf));
       const D = {}, seen = new Set();
-      for(const t of EZ_TIERS){ D[t] = []; for(const c of ezDecks()) for(const r of ((EZ_DECKS[c.slug] || {})[t] || [])){ const q = ezAns(r.q); if(!seen.has(q) && !r.x){ seen.add(q); D[t].push(r); } } }
+      for(const t of EZ_TIERS){ D[t] = []; for(const c of ezDecks()) for(const r of ((ezOnClub(c.slug, EZ_DECKS[c.slug]) || {})[t] || [])){ const q = ezAns(r.q); if(!seen.has(q) && !r.x){ seen.add(q); D[t].push(r); } } }
       DECKS[EZ_ALL + "-mc"] = D;
-    }else DECKS["club-" + x.slug + "-mc"] = DECKS["club-" + x.slug + "-mc"] || EZ_DECKS[x.slug];
+    }else{
+      DECKS["club-" + x.slug + "-mc"] = DECKS["club-" + x.slug + "-mc"] || EZ_DECKS[x.slug];
+      DECKS["ezq-" + x.slug + "-mc"] = ezOnClub(x.slug, EZ_DECKS[x.slug] || DECKS["club-" + x.slug + "-mc"]);
+      /* the kept deck counts for XP where the club's own deck does (Genk's questions are Belgian football): topicOf reads the deck's id */
+      try{ const tk = topicKey("club-" + x.slug); if(tk) TOPIC_OF["ezq-" + x.slug] = tk; }catch(e){}
+    }
+    ezCodes(T);
     closeSheet();
     EZ_VIEW = null;
     /* starting a match saves it before it can be marked as ours (save knows S.ez only from here on), so the match that was parked goes back where it was */
@@ -676,7 +714,7 @@ function ezKickNow(id, ok){
     b4Go("classic", "pitch", { level: ezLevelOf(me.home, id), src: "own" });
     setupAiLevel = level;
     if(!S || !isPitch(S.play)){ EZ_VIEW = "away"; render(); return toast("That didn’t load. Try again in a moment.", true); }
-    S.mc = true; S.qdeck = final ? EZ_ALL : "club-" + x.slug; S.pool = EZ_POOL; S.lockPool = true;
+    S.mc = true; S.qdeck = final ? EZ_ALL : "ezq-" + x.slug; S.pool = EZ_POOL; S.lockPool = true;
     S.ez = { stop: id, scarf: final ? null : opp, as: me.as, name: me.name };
     try{ if(parked != null) localStorage.setItem(SAVE_KEY, parked); else clearSave(); }catch(e){}
     const H = h2();
@@ -687,15 +725,50 @@ function ezKickNow(id, ok){
     h2KickOff();
   });
 }
-/* LEAVING USES NOTHING: no game is written, and there is no parked match to come back to, so it asks first */
+/* LEAVING BEFORE HALF TIME USES NOTHING: no game is written, and there is no parked match to come back to, so it asks first. AFTER HALF TIME it's a defeat
+   and one of the day's games (ezWalkOff): "two games a day, win or lose" was a loss anybody could dodge by leaving at 0-1 */
+const ezPastHalf = () => !!(S && S.h2h && (S.h2h.min | 0) >= (typeof H2_MINUTES !== "undefined" ? H2_MINUTES : 90) / 2);
 function ezAskMatchLeave(){
   audio();
-  sheet('<h2>Leave the match?</h2><p>It won’t count, and it won’t use up a game.</p><button class="b4btn gold" onclick="closeSheet()">Keep playing</button><button class="b4btn quiet" onclick="ezMatchLeave()">Leave</button>');
+  ezClockHold();
+  sheet('<h2>Leave the match?</h2><p>' + (S && S.ezd ? "The derby ends here and counts for neither of you."
+    : ezPastHalf() ? "It’s past half time, so leaving counts as a defeat and uses one of today’s games."
+    : "It won’t count, and it won’t use up a game. After half time, leaving counts as a defeat.") + '</p>' +
+    '<button class="b4btn gold" onclick="ezKeepGoing()">Keep going</button><button class="b4btn quiet" onclick="ezMatchLeave()">Leave</button>');
 }
+/* THE CLOCK HOLDS while the sheet is open: what was left goes back on when it closes, by Keep going or any other way (a sheet can be swiped away) */
+let EZ_HELD = null, EZ_HELD_T = null;
+function ezClockHold(){
+  clearInterval(EZ_HELD_T); EZ_HELD_T = null; EZ_HELD = null;
+  try{ if(T.raf){ cancelAnimationFrame(T.raf); T.raf = null; EZ_HELD = Math.max(0, T.deadline - performance.now()); } }catch(e){}
+  if(EZ_HELD == null) return;
+  EZ_HELD_T = setInterval(() => { let open = false; try{ open = document.querySelector("#overlay").classList.contains("show"); }catch(e){} if(!open) ezClockGo(); }, 250);
+}
+function ezClockGo(){
+  clearInterval(EZ_HELD_T); EZ_HELD_T = null;
+  const left = EZ_HELD; EZ_HELD = null;
+  if(left == null || !S || !T.onDone) return;
+  try{ T.deadline = performance.now() + left; T.raf = requestAnimationFrame(tickTimer); }catch(e){}
+}
+function ezKeepGoing(){ closeSheet(); ezClockGo(); }
 function ezMatchLeave(){
-  closeSheet(); stopTimer();
-  S = null; EZ_VIEW = "map";
+  closeSheet(); clearInterval(EZ_HELD_T); EZ_HELD_T = null; EZ_HELD = null; stopTimer();
+  if(S && S.ez && ezPastHalf()) return ezWalkOff();
+  const derby = !!(S && S.ezd);
+  S = null; EZ_VIEW = derby ? "derby" : "map";
   render();
+}
+/* WALKED OFF: 0-3, or the score on the pitch if it was worse, as football awards it. Written, reported and logged like any defeat, and its page says so */
+function ezWalkOff(){
+  const z = S.ez, id = z.stop, gf = S.players[0].score | 0, ga = S.players[1].score | 0, worse = ga - gf >= 3, f = worse ? gf : 0, a = worse ? ga : 3;
+  const s = ezStore(), game = ezResult(s, z.as, id, z.name, f, a, null, Date.now(), dayKey()), they = id === "final" ? EZ_XI : ezLook(ezStop(id).slug).name;
+  ezSave(s);
+  ezReport(game);
+  try{ playLog({ id: "m-" + (S.mid || playId()), game: "euregio", xp: 0, score: f, result: "L", label: "Walked off, lost " + f + "–" + a + " v " + they }); }catch(e){}
+  S = null;
+  EZL = { id, gf: f, ga: a, pens: null, off: true, line: z.name + " " + f + "–" + a + " " + they };
+  EZ_VIEW = "lost"; render();
+  try{ window.scrollTo(0, 0); }catch(e){}
 }
 /* FULL TIME, from endGame, with the match still in S. Win or lose it's one of the day's two; a win writes the ground and gets its page, a loss goes back to the map. The
    XP, the scarf and the rest are the match's own, done by now (recordMatch). What's still queued (a rank, a title) comes up on the way back to the map */
@@ -720,16 +793,21 @@ function ezFullTime(){
     playLog({ id: "m-" + (mid || playId()), game: "euregio", xp: (+sum.xp || 0) + more + bonus, score: gf, result: game.win ? "W" : "L",
       label: (game.win ? "Won " : "Lost ") + gf + "–" + ga + (pens ? " (" + pens[0] + "–" + pens[1] + " pens)" : "") + " v " + they }); }catch(e){}
   if(!game.win){
-    EZ_VIEW = "map"; render();
-    toast(line + (pens ? " on penalties" : "") + ". " + ezLeftSay(ezLeft(s, dayKey())) + ".");
-    return ezMoments();
+    EZL = { id, gf, ga, pens, line: line + (pens ? " (" + pens[0] + "–" + pens[1] + " pens)" : "") };
+    ezMoments();   // on the way back to the map, never over the defeat
+    EZ_VIEW = "lost"; render();
+    try{ window.scrollTo(0, 0); }catch(e){}
+    return;
   }
   EZW = { id, line: line + (pens ? " (" + pens[0] + "–" + pens[1] + " pens)" : ""), gf, ga, pens };
+  ezMoments();
   EZ_VIEW = "won"; render();
   try{ window.scrollTo(0, 0); celebrate(3, { type: "matchWon" }); }catch(e){}
 }
-function ezMoments(){ try{ progKeep = true; progMoment(); }catch(e){ progKeep = false; } }
+/* what the full time queued (a rank, a title, the trophy) comes up on the map, the next calm screen (index.html, popsMaybe) */
+function ezMoments(){ try{ progMomentsLater(); }catch(e){} }
 function ezWonHTML(){
+  if(EZW.id === "final") return ezChampHTML();
   const W = EZW, id = W.id, final = id === "final", x = ezStop(id), s = ezStore(), me = ezSide(s), wins = ezWinsOf(s, me), st = ezStates(me.home, wins), home = ezStop(me.home);
   /* the road just won: from the nearest ground of yours next to it */
   const next = EZ_ROADS.concat([EZ_LAST]).flatMap(([a, b]) => a === id ? [b] : b === id ? [a] : []).map(ezStop).filter(n => st[n.id] === "home" || st[n.id] === "won").sort((a, b) => ezKm(a, x) - ezKm(b, x));
@@ -742,6 +820,169 @@ function ezWonHTML(){
     (final ? '<div class="ezgift"><span class="ezbigstar">' + EZ_STAR + '</span><b>The Euregio League trophy is in your Locker</b></div>'
       : '<div class="ezgift">' + ezScarfBand(x.slug, 2) + '<b>Their scarf is in your Locker</b></div>') +
     b4Btn("Back to the map", "ezBack()", "gold") });
+}
+
+/* THE FINAL WON (fix round): the trophy in gold, big, and the whole road under it, every ground with its score. It was a cropped map and a plain white star */
+function ezChampHTML(){
+  const W = EZW, s = ezStore(), me = ezSide(s), wins = ezWinsOf(s, me), home = ezStop(me.home);
+  const r = W.gf != null ? { m: W.gf, o: W.ga, p: W.pens } : wins.final || null, pens = r && r.p ? " · " + r.p[0] + "–" + r.p[1] + " on penalties" : "";
+  const road = ezOthers(me.home).map(ezStop).sort((a, b) => ezKm(home, a) - ezKm(home, b)).map(x => { const w = wins[x.id];
+    return '<div class="ezroadc" style="' + ezGlowCss(ezCol(x.slug)) + '">' + ezPatch(x.slug, 30) + '<span><b>' + esc(x.short || x.city) + '</b><i>' + (w ? esc(ezScore(w)) : "") + '</i></span></div>'; }).join("");
+  let cup = ""; try{ cup = trophySVG("star", "gold", 120); }catch(e){ cup = '<span class="ezbigstar">' + EZ_STAR + '</span>'; }
+  return b4Page({ title: "Champions", ctx: "Euregio League", back: "ezBack()", cls: "ezpage ezwon ezchamp", score: r ? ezHead(me, "final", [r.m, r.o], "Full time" + pens) : "", body:
+    '<div class="ezcup"><span class="ezcupart">' + cup + '</span><b>The Euregio League</b><i>' + esc(me.name) + ' won all twelve away days and beat the Euregio XI at the Three-Country Point. The trophy is in your Locker.</i></div>' +
+    '<div class="b6hdr ezh">Your road</div><div class="ezroad">' + road + '</div>' +
+    b4Btn("Back to the map", "ezBack()", "gold") + b4Btn("Home", "ezClose()", "quiet") });
+}
+/* A LOSS GETS A PAGE (fix round): who held on, the score, the grounds still open nearest first, and the same ground again while there's a game left today */
+let EZL = null;
+function ezLostHTML(){
+  const L = EZL, id = L.id, final = id === "final", x = ezStop(id), s = ezStore(), me = ezSide(s), wins = ezWinsOf(s, me), st = ezStates(me.home, wins), left = ezLeft(s, dayKey()), home = ezStop(me.home);
+  const they = final ? EZ_XI : ezLook(x.slug).name, open = EZ_STOPS.filter(o => o.id !== id && ezPlayable(st, o.id)).sort((a, b) => ezKm(home, a) - ezKm(home, b)).slice(0, 3);
+  const pens = L.pens ? " · " + L.pens[0] + "–" + L.pens[1] + " on penalties" : "";
+  const row = o => '<button class="ezpick" style="' + ezGlowCss(ezCol(o.slug)) + '" onclick="ezOpen(\'' + o.id + '\')">' + ezPatch(o.slug, 34) + '<span class="m"><b>' + esc(ezLook(o.slug).name) + '</b><small>' + esc(o.ground + ", " + o.city + " · " + ezKm(home, o) + " km") + '</small></span></button>';
+  const sub = L.off ? "You walked off after half time, so it counts as a defeat, " + L.gf + "–" + L.ga + "."
+    : L.pens ? (final ? "The Euregio XI" : they) + " won it on penalties after " + L.gf + "–" + L.ga + " at " + x.ground + "."
+    : (final ? "The Euregio XI" : they) + " won it " + L.ga + "–" + L.gf + " at " + x.ground + ".";
+  return b4Page({ title: L.off ? "You walked off" : (final ? "The XI" : ezShort(they)) + " held on", ctx: final ? "The final" : "Away day", back: "ezBack()", cls: "ezpage ezlost", score: ezHead(me, id, [L.gf, L.ga], (L.off ? "Forfeit" : "Full time") + pens), body:
+    '<p class="ezline">' + esc(sub + " " + (left ? ezLeftSay(left) + "." : "That’s today’s two games. Two more at midnight.")) + '</p>' +
+    (open.length ? '<div class="b6hdr ezh">Try another ground</div><div class="ezpicks">' + open.map(row).join("") + '</div>' : "") +
+    '<div class="pgbtns">' + (left ? b4Btn("Play again", "ezOpen(\'" + id + "\')", "gold") : '<button class="b4btn gold" disabled>Back at midnight</button>') + b4Btn("Home", "ezClose()", "quiet") + '</div>' });
+}
+
+/* ---------- THE LOCAL DERBY (fix round, 4 Dec 2026) ----------
+   Two of you on one phone, two clubs off the map, one Matchday: first to three or ninety minutes, then penalties, Matchday's friend mode with the phone going across
+   after every attack. The questions are both clubs', each deck kept to its own club (ezOnClub), so each of you is asked about one of the two. Nothing on the road moves
+   and it uses none of the day's games. Who's playing is the party's two names (the same two as Derby Duel); Together's control is Derby Duel's seats ("derby"), and the
+   result goes on a league's table as any Matchday against a friend does (S.tg, tgMatch). The record between two names is s.derby */
+const EZ_DERBY = "euregio-derby";
+let EZDB = null, EZDR = null;
+const ezDerbyNames = () => { const raw = partyRaw().names || []; return [0, 1].map(i => String(raw[i] || "").trim().slice(0, 16) || "Player " + (i + 1)); };
+const ezDerbyKey = names => names.map(n => String(n).trim().toLowerCase()).sort().join("|");
+function ezDerbyOpen(){
+  audio();
+  if(!EZDB){ const me = ezSide(); EZDB = { at: me.design ? 0 : 1, picks: [me.design ? null : ezStop(me.home).slug, null] }; }
+  EZ_VIEW = "derby"; render();
+  try{ window.scrollTo(0, 0); }catch(e){}
+}
+function ezDerbyName(i, v){ setPartyName(i, v); render(); }
+function ezDerbySeat(i){ audio(); EZDB.at = i ? 1 : 0; render(); }
+/* a club tapped goes to whoever's turn it is, then the turn goes to the one without */
+function ezDerbyPick(slug){
+  audio();
+  const D = EZDB, o = 1 - D.at;
+  if(D.picks[o] === slug) return toast(ezLook(slug).name + " is " + ezDerbyNames()[o] + "’s.", true);
+  D.picks[D.at] = slug;
+  if(!D.picks[o]) D.at = o;
+  try{ haptic("select"); }catch(e){}
+  render();
+}
+function ezDerbyRec(names){ const r = (ezStore().derby || {})[ezDerbyKey(names)]; return r && r.w ? r : null; }
+function ezDerbyRecSay(names){
+  const r = ezDerbyRec(names);
+  if(!r) return "";
+  const of = n => r.w[r.n.map(x => String(x).toLowerCase()).indexOf(String(n).toLowerCase())] | 0;
+  return "Between you: " + names[0] + " " + of(names[0]) + ", " + names[1] + " " + of(names[1]) + (r.d ? ", " + r.d + " level" : "") + ".";
+}
+function ezDerbyHTML(){
+  const D = EZDB, names = ezDerbyNames(), raw = partyRaw().names || [], ready = !!(D.picks[0] && D.picks[1]);
+  const seat = i => '<button class="ezdseat' + (D.at === i ? " on" : "") + '" aria-pressed="' + (D.at === i) + '" onclick="ezDerbySeat(' + i + ')">' + (D.picks[i] ? ezPatch(D.picks[i], 30) : '<span class="ezdnone" aria-hidden="true"></span>') +
+    '<span class="m"><b>' + esc(names[i]) + '</b><small>' + esc(D.picks[i] ? ezLook(D.picks[i]).name : D.at === i ? "Tap a club below" : "No club yet") + '</small></span></button>';
+  const club = x => { const who = D.picks.indexOf(x.slug);
+    return '<button class="ezdclub' + (who > -1 ? " on" : "") + '" style="' + ezGlowCss(ezCol(x.slug)) + '" onclick="ezDerbyPick(\'' + x.slug + '\')"' + (who > -1 ? ' aria-pressed="true"' : "") + '>' + ezPatch(x.slug, 30) +
+      '<span class="m"><b>' + esc(ezLook(x.slug).name) + '</b><small>' + esc(who > -1 ? names[who] : x.city) + '</small></span></button>'; };
+  const rec = ready ? ezDerbyRecSay(names) : "";
+  return b4Page({ title: "Local derby", ctx: "Two of you, one phone", back: "ezBack()", cls: "ezpage ezderby", rules: "ezderby", body:
+    '<p class="ezline">Two clubs from the map and one match on this phone. Every question is about one of the two clubs. First to three, or ninety minutes and then penalties. It doesn’t use a game.</p>' +
+    tgCtlHTML("derby") +
+    '<div class="b6hdr ezh">Who’s playing</div><div class="partynames">' + [0, 1].map(i => '<input class="partyname" maxlength="16" placeholder="Player ' + (i + 1) + '" aria-label="Player ' + (i + 1) + '" value="' +
+      esc(String(raw[i] || "")) + '" onchange="ezDerbyName(' + i + ',this.value)">').join("") + '</div>' +
+    '<div class="ezdseats" role="group" aria-label="Whose turn to pick">' + seat(0) + '<span class="ezdvs" aria-hidden="true">v</span>' + seat(1) + '</div>' +
+    (ready ? (rec ? '<p class="ezline">' + esc(rec) + '</p>' : "") + b4Btn(EZ_BUSY ? "One moment…" : "Kick off", "ezDerbyGo()", "gold") : '<p class="ezline ezdturn"><b>' + esc(names[D.at]) + ', tap your club.</b></p>') +
+    '<div class="b6hdr ezh">The clubs</div><div class="ezdclubs">' + EZ_STOPS.map(club).join("") + '</div>' });
+}
+/* both clubs' questions and the sides, then the phone goes to the one who kicks off */
+function ezDerbyGo(){
+  audio();
+  const D = EZDB;
+  if(EZ_BUSY || !D || !D.picks[0] || !D.picks[1]) return render();
+  const list = D.picks.map(ezClubBy), ready = () => list.every(c => EZ_DECKS[c.slug]) && TEAMS[EZ_POOL];
+  needPool(EZ_POOL);
+  const cover = ok => { EZ_BUSY = false; if(!ok){ render(); return toast("That didn’t load. Try again in a moment.", true); } EZ_VIEW = "dcover"; render(); try{ window.scrollTo(0, 0); }catch(e){} };
+  if(ready()) return cover(true);
+  EZ_BUSY = true; render();
+  let n = 0;
+  const wait = () => { if(TEAMS[EZ_POOL] || ++n > 40) return cover(ready()); setTimeout(wait, 100); };
+  return ezLoad(list).then(wait);
+}
+function ezDerbyCoverHTML(){
+  const D = EZDB, names = ezDerbyNames(), a = ezLook(D.picks[0]).name, b = ezLook(D.picks[1]).name;
+  return b4Page({ title: "Local derby", ctx: a + " v " + b, back: "ezBack()", cls: "ezpage ezderby ezdcover", body:
+    '<div class="ezdcov">' + b4Q("Give the phone to " + esc(names[0]), esc(names[0] + " calls the toss for " + a + ", and the phone goes across after every attack. " + names[1] + ", no peeking.")) +
+    '<div class="ezdpair">' + ezPatch(D.picks[0], 56) + '<span>v</span>' + ezPatch(D.picks[1], 56) + '</div>' +
+    b4Btn("I’m " + esc(names[0]) + " · kick off", "ezDerbyKick()", "gold") + '</div>' });
+}
+function ezDerbyKick(){
+  audio();
+  const D = EZDB, T = TEAMS[EZ_POOL], names = ezDerbyNames();
+  if(!D || !D.picks[0] || !D.picks[1] || !T) return render();
+  const ca = ezClubBy(D.picks[0]), cb = ezClubBy(D.picks[1]), deck = {}, seen = new Set();
+  for(const t of EZ_TIERS){ deck[t] = []; for(const c of [ca, cb]) for(const r of ((ezOnClub(c.slug, EZ_DECKS[c.slug]) || {})[t] || [])){ const q = ezAns(r.q); if(!seen.has(q) && !r.x){ seen.add(q); deck[t].push(r); } } }
+  DECKS[EZ_DERBY + "-mc"] = deck;
+  ezCodes(T);
+  closeSheet();
+  EZ_VIEW = null;
+  /* as an away day: starting a match parks it before it's marked as ours, so a match that was parked goes back where it was */
+  let parked = null; try{ parked = localStorage.getItem(SAVE_KEY); }catch(e){}
+  b4Go("classic", "pitch", { mate: true, src: "own" });
+  if(!S || !isPitch(S.play)){ EZ_VIEW = "derby"; render(); return toast("That didn’t load. Try again in a moment.", true); }
+  S.players[0].name = names[0]; S.players[1].name = names[1]; S.players[1].ai = null;
+  S.mc = true; S.qdeck = EZ_DERBY; S.pool = EZ_POOL; S.lockPool = true;
+  S.ezd = { a: ca.slug, b: cb.slug };
+  try{ if(parked != null) localStorage.setItem(SAVE_KEY, parked); else clearSave(); }catch(e){}
+  try{ S.tg = tgTake("derby", names); }catch(e){ S.tg = null; }
+  const H = h2();
+  H.teams = [ca.team, cb.team];
+  b4Step = null;
+  try{ tlmEvent("euregio_derby", { a: ca.slug, b: cb.slug }); }catch(e){}
+  /* the toss is Matchday's own, called by the first of you: from there the match hands the phone over itself */
+  S.phase = "h_toss";
+  render();
+}
+/* FULL TIME, from endGame (S.ezd) once the match is filed (recordMatch: the owner's XP for seat 1, Together). A winner, or a level score shared */
+function ezDerbyFullTime(){
+  const z = S && S.ezd;
+  if(!z) return;
+  const names = S.players.map(p => p.name), gf = S.players[0].score, ga = S.players[1].score, pens = S.pens || null;
+  const w = gf > ga ? 0 : gf < ga ? 1 : pens ? (pens[0] > pens[1] ? 0 : pens[1] > pens[0] ? 1 : -1) : -1;
+  const s = ezStore(), k = ezDerbyKey(names), d = s.derby = s.derby || {}, r = d[k] = d[k] || { n: names.slice(), w: [0, 0], d: 0 };
+  if(w < 0) r.d++; else r.w[r.n.map(x => String(x).toLowerCase()).indexOf(String(names[w]).toLowerCase())]++;
+  ezSave(s);
+  /* what seat 1 (the phone's owner) earned, as Your games has it: the match and anything won on it */
+  let xp = 0; try{ const p = progSumNow(); xp = p && !S.noXp ? (+p.xp || 0) + (S.playBonus | 0) : 0; }catch(e){}
+  EZDR = { a: z.a, b: z.b, names, gf, ga, pens, w, xp };
+  S = null;   // never parked (save), so a match parked before the derby is still there
+  EZ_VIEW = "dft"; render();
+  try{ window.scrollTo(0, 0); if(w > -1) celebrate(3, { type: "matchWon" }); }catch(e){}
+}
+function ezDerbyFtHTML(){
+  const R = EZDR, la = ezLook(R.a), lb = ezLook(R.b), pens = R.pens ? " · " + R.pens[0] + "–" + R.pens[1] + " on penalties" : "";
+  let head = ""; try{ head = b4Score({ home: { name: la.name, short: la.code, flag: ezPatchUrl(R.a), club: la }, away: { name: lb.name, short: lb.code, flag: ezPatchUrl(R.b), club: lb }, score: [R.gf, R.ga], label: "Full time" + pens }); }catch(e){}
+  const rows = [0, 1].map(i => ({ i, name: R.names[i], club: i ? lb.name : la.name, slug: i ? R.b : R.a, goals: i ? R.ga : R.gf, place: R.w < 0 ? 1 : R.w === i ? 1 : 2 })).sort((a, b) => a.place - b.place || a.i - b.i);
+  const say = R.w < 0 ? "All square" : R.names[R.w] + " wins" + (R.pens ? " on penalties" : "");
+  return b4Page({ title: "Full time", ctx: "Local derby", back: "ezBack()", cls: "ezpage ezderby ezdft", score: head, body:
+    b4Q(esc(say), esc(ezDerbyRecSay(R.names))) + ezXpLine({ xp: R.xp, party: true, names: R.names }) +
+    '<div class="ezdrows" role="list" aria-label="Full time">' + rows.map(r => '<div class="ezdrow' + (R.w === r.i ? " w" : "") + '" role="listitem"><span class="pos">' + r.place + '</span>' + ezPatch(r.slug, 28) +
+      '<span class="m"><b>' + esc(r.name) + '</b><small>' + esc(r.club) + '</small></span><span class="g">' + r.goals + (R.pens ? ' <small>(' + R.pens[r.i] + ')</small>' : "") + '</span></div>').join("") + '</div>' +
+    '<div class="pgbtns">' + b4Btn("Play again", "ezDerbyAgain()", "gold") + b4Btn("Home", "ezClose()", "quiet") + '</div>' });
+}
+/* the same two names and the same two clubs, straight to the cover */
+function ezDerbyAgain(){
+  audio();
+  const R = EZDB && EZDR ? EZDR : null;
+  if(R) EZDB.picks = [R.a, R.b];
+  EZDR = null;
+  ezDerbyGo();
 }
 
 /* ---------- the friends' table: a game goes out ---------- */
@@ -960,57 +1201,104 @@ function ezZoneHTML(){
   return b4Page({ title: "Euregio Zone", ctx: "Three countries, " + list.length + " clubs", back: "ezBack()", cls: "ezpage ez-zone", body:
     '<section class="ezquiz" aria-label="Euregio Quiz"><div class="ezqtop"><div class="m"><small>Euregio Quiz</small><b>The whole region, easy to hard</b><i>Ten questions, twenty seconds each.</i></div>' + stat + '</div>' +
       '<button class="b4btn gold" onclick="ezStart()"' + (EZ_BUSY ? " disabled" : "") + '>' + (EZ_BUSY ? "One moment…" : s.runs ? "Play again" : "Play") + '</button>' +
+      /* the fix round: two to four on one phone, the same ten each (ezPartyOpen) */
+      '<button class="b4btn dark ezfriends" onclick="ezPartyOpen()"' + (EZ_BUSY ? " disabled" : "") + '>Play with friends</button>' +
       /* How to play in the quiz's own card, under its Play, shut: never on a question, whose clock is running (rules-inline) */
       b4RulesHTML("ezquiz", "zone") + '</section>' +
     '<div id="eznight" class="ezslot">' + ezNightHTML() + '</div>' +
     '<div class="b6hdr ezh">The clubs<span>' + (medals ? medals + " of " + list.length + " medals" : "Club Expert") + '</span></div>' +
     (fav ? ezHero(fav, xs) : "") + '<div class="ezgrid">' + rest.map(c => ezTile(c.slug, xs)).join("") + '</div>' +
-    (PL_ON ? '<div class="b6hdr ezh">With your mates</div><section class="ezleague" aria-label="' + esc(EZ_LEAGUE.name) + '"><div class="ezlrow" aria-hidden="true">' + EZ_LEAGUE.slugs.map(x => ezPatch(x, 26)).join("") + '</div>' +
+    '<div class="b6hdr ezh">With your mates</div>' +
+    '<section class="ezleague ezdcard" aria-label="Local derby"><div class="ezlrow" aria-hidden="true">' + ezPatch("mvv-maastricht", 26) + ezPatch("roda-jc", 26) + '</div>' +
+      '<b>Local derby</b><p>Two of you on one phone. Pick two clubs off the map and play one match on both clubs’ questions.</p>' + b4Btn("Play a derby", "ezDerbyOpen()", "dark") + '</section>' +
+    (PL_ON ? '<section class="ezleague" aria-label="' + esc(EZ_LEAGUE.name) + '"><div class="ezlrow" aria-hidden="true">' + EZ_LEAGUE.slugs.map(x => ezPatch(x, 26)).join("") + '</div>' +
       '<b>' + esc(EZ_LEAGUE.name) + '</b><p>Eight local clubs, every match they play. Call the scores, beat your mates.</p>' + b4Btn("Start the league", "ezLeague()", "dark") + '</section>' : "") });
 }
 
-/* ---------- a quiz ---------- */
+/* ---------- a quiz ----------
+   THE FIX ROUND (Dec 2026, _plans/fix-club.md): the tier on every card and the tenth announced as the last and hardest; a miss says the
+   answer and the bank's fact; the clock stops under the Leave sheet (ezHold); the result lists what you missed, with the answers, and has
+   Home. WITH FRIENDS: two to four on one phone, the same ten each behind Derby Duel's cover, best score wins, full time as a table, Together
+   for a league. The phone's owner (player 1) earns the XP, and their ten count for their best. It's all on the "run" and "done" screens,
+   so the Zone's road and map are left as they are */
+const EZ_PARTY_MAX = 4;
 const ezQ = () => EZ.deal[EZ.i];
-const ezViewKey = () => EZ.i + (EZ.shown ? "s" : "q");
+/* the screen's key: a set-up always redraws (the Together control, a count), a question stays put while it's up */
+const ezViewKey = () => EZ.setup ? "setup" + Date.now() : (EZ.names ? EZ.p + ":" : "") + EZ.i + (EZ.cover ? "c" : EZ.shown ? "s" : "q");
+/* Together (index.html): the party's names and count, two to four here */
+const ezPartyN = () => Math.max(2, Math.min(EZ_PARTY_MAX, partyRaw().n | 0 || 2));
+try{ if(typeof TG_SEATS !== "undefined" && !TG_SEATS.ezquiz) TG_SEATS.ezquiz = { len: 16, max: () => EZ_PARTY_MAX, get: () => { const n = ezPartyN(); return { n, names: tgPad(partyRaw().names, n) }; },
+  put: (n, names) => { const p = partyRaw(); p.n = Math.max(2, Math.min(EZ_PARTY_MAX, n)); p.names = tgMerge(p.names, names); partySave(p); }, draw: () => render() }; }catch(e){}
+const ezTierLine = Q => (EZ.i === EZ_N - 1 ? "Last question, the hardest · " : "") + EZ_WORD[Q.tier];
+/* the names and their tens so far, the one playing lit */
+function ezStripHTML(){
+  const P = EZ, sc = p => p === P.p && !P.cover ? P.right : P.fin[p] ? P.rights[p] : "–";
+  return '<div class="ezpstrip n' + P.names.length + '" role="img" aria-label="' + esc(P.names.map((n, p) => n + " " + sc(p)).join(", ")) + '">' +
+    P.names.map((n, p) => '<span class="' + (p === P.p ? "on" : "") + '"><b>' + esc(n) + '</b><i>' + sc(p) + '</i></span>').join("") + '</div>';
+}
 function ezRunHTML(){
+  if(EZ.setup) return ezPartyHTML();
+  if(EZ.cover) return ezCoverHTML();
   const Q = ezQ(), shown = EZ.shown, picks = EZ.picks, right = picks.filter(Boolean).length;
   const pip = i => '<i class="' + (i < picks.length ? (picks[i] ? "hit" : "miss") : i === EZ.i ? "cur" : "") + '"></i>';
   const opts = Q.o.map((t, i) => '<button class="h2opt' + (shown ? (i === Q.k ? " right" : i === EZ.pick ? " wrong" : " dim") : "") + '"' + (shown ? " disabled" : "") + ' onclick="ezAnswer(' + i + ')"><span class="k">' + "ABCD"[i] + '</span>' + esc(String(t)) + '</button>').join("");
   const clock = shown ? "" : '<div class="clock ezclock" id="clock" role="timer"><div class="bar"><i style="width:100%"></i></div><div class="digits">' + EZ_SECS + '.0</div></div>';
-  const next = shown && !picks[EZ.i] ? goOn(b4Btn(EZ.i + 1 < EZ_N ? "Next question" : "See how you did", "ezNext()", "gold")) : "";
-  return b4Page({ title: "Euregio Quiz", ctx: (EZ.i + 1) + " of " + EZ_N + " · " + EZ_WORD[Q.tier], back: "ezAskLeave()", leave: "ezAskLeave()", cls: "ezpage ez-run qscreen qbare qfit", body:
-    '<span hidden data-ezk="' + ezViewKey() + '"></span>' +
+  const next = shown && !picks[EZ.i] ? goOn(b4Btn(ezNextLabel(), "ezNext()", "gold")) : "";
+  const ctx = EZ.i === EZ_N - 1 ? "Last question · " + EZ_WORD[Q.tier] : (EZ.i + 1) + " of " + EZ_N + " · " + EZ_WORD[Q.tier];
+  return b4Page({ title: EZ.names ? EZ.names[EZ.p] : "Euregio Quiz", ctx, back: "ezAskLeave()", leave: "ezAskLeave()", cls: "ezpage ez-run qscreen qbare qfit" + (EZ.names ? " ez-partyq" : ""), body:
+    '<span hidden data-ezk="' + ezViewKey() + '"></span>' + (EZ.names ? ezStripHTML() : "") +
     '<div class="ezdash"><span class="ezmark">' + (shown ? ezPatch(Q.slug, 26) : "") + '</span><span class="ezten qpips dots" role="img" aria-label="' + right + ' right so far">' + Array.from({ length: EZ_N }, (_, i) => pip(i)).join("") + '</span><b>' + right + '<small>/' + EZ_N + '</small></b></div>' + clock +
-    '<div class="qcard ezq' + (shown ? "" : " qin") + '"><div class="qtext">' + esc(String(Q.q)) + '</div><div class="h2mc ezopts">' + opts + '</div>' +
+    '<div class="qcard ezq' + (shown ? "" : " qin") + '"><div class="eztier ' + Q.tier + (EZ.i === EZ_N - 1 ? " last" : "") + '">' + esc(ezTierLine(Q)) + '</div><div class="qtext">' + esc(String(Q.q)) + '</div><div class="h2mc ezopts">' + opts + '</div>' +
       '<div class="ezsay" role="status">' + esc(EZ.say || "") + '</div></div>' + next });
 }
+function ezNextLabel(){
+  if(EZ.i + 1 < EZ_N) return "Next question";
+  if(!EZ.names) return "See how you did";
+  return EZ.p + 1 < EZ.names.length ? "Done · pass to " + esc(EZ.names[EZ.p + 1]) : "See who won";
+}
+/* THE COVER (Derby Duel's): whose turn, why; nothing of the questions and no clock until they tap */
+function ezCoverLine(){
+  const P = EZ, to = P.names[P.p], prev = P.names[P.p - 1], rest = P.names.filter((_, i) => i !== P.p);
+  if(P.p === 0) return to + " goes first: ten questions from the whole region, twenty seconds each. " + (rest.length === 1 ? rest[0] + ", look away." : "Everyone else, look away.") + " Tap when you’re ready.";
+  return prev + " got " + P.rights[P.p - 1] + " of " + EZ_N + ". " + to + ", the same ten are yours now. No hints from the others. Tap when you’re ready.";
+}
+function ezCoverHTML(){
+  const to = EZ.names[EZ.p];
+  return b4Page({ title: "Euregio Quiz", ctx: "With friends · " + (EZ.p + 1) + " of " + EZ.names.length, back: "ezAskLeave()", leave: "ezAskLeave()", cls: "ezpage ez-cover qfit", body:
+    '<span hidden data-ezk="' + ezViewKey() + '"></span>' + ezStripHTML() +
+    '<div class="ezcover">' + b4Q("Give the phone to " + esc(to), esc(ezCoverLine())) +
+    '<div class="ezcart" aria-hidden="true"><span class="ezcrow">' + ezQuizClubs().slice(0, 5).map(c => ezPatch(c.slug, 34)).join("") + '</span><b>Euregio Quiz</b><i>' + EZ_N + ' questions · ' + EZ_SECS + ' seconds each</i></div>' +
+    b4Btn("I’m " + esc(to) + " · show my questions", "ezUncover()", "gold") + '</div>' });
+}
+function ezUncover(){ if(!EZ || !EZ.cover) return; audio(); EZ.cover = false; ezShow(); }
 function ezShow(){
   const Q = ezQ();
   EZ.shown = false; EZ.pick = null; EZ.say = "";
-  const s = ezStore(); ezMark(s, [ezId(Q)]); ezSave(s);
+  /* on the seen list as it comes up; with friends, what the phone's owner has seen */
+  if(!EZ.names || EZ.p === 0){ const s = ezStore(); ezMark(s, [ezId(Q)]); ezSave(s); }
   render();
   try{ window.scrollTo(0, 0); }catch(e){}
-  startTimer(EZ_SECS, ezTimeUp, "euregio:" + EZ.n + ":" + EZ.i);
+  startTimer(EZ_SECS, ezTimeUp, "euregio:" + EZ.n + ":" + (EZ.p | 0) + ":" + EZ.i);
 }
 function ezAnswer(i){
-  if(!EZ || EZ.shown || EZ_VIEW !== "run") return;
+  if(!EZ || EZ.shown || EZ.cover || EZ.setup || EZ_VIEW !== "run") return;
   audio();
   stopTimer();
   ezReveal(i);
 }
-function ezTimeUp(){ if(!EZ || EZ.shown) return; stopTimer(); ezReveal(-1); }
+function ezTimeUp(){ if(!EZ || EZ.shown || EZ.cover || EZ.setup) return; stopTimer(); ezReveal(-1); }
 function ezReveal(i){
-  const Q = ezQ(), ok = i === Q.k;
+  const Q = ezQ(), ok = i === Q.k, own = !EZ.names || EZ.p === 0;
   EZ.shown = true; EZ.pick = i;
   EZ.picks.push(ok);
   if(ok) EZ.right++;
-  try{ playAdd(EZ, progAnswer({ ok, tier: Q.tier, topic: topicKey(Q.deck) || "general" })); }catch(e){}
+  if(own) try{ playAdd(EZ, progAnswer({ ok, tier: Q.tier, topic: topicKey(Q.deck) || "general" })); }catch(e){}
   try{ if(ok) fb.correct(null); else if(i >= 0) fb.wrong(null); else fb.run = 0; }catch(e){}
-  /* the green option is the answer, so what's said under it is the bank's fact */
-  EZ.say = ok ? "Right." : (i < 0 ? "Out of time. " : "") + String(Q.sub || "");
-  try{ a11ySay(ok ? "Right." : "It was " + Q.o[Q.k] + ". " + EZ.say); }catch(e){}
+  /* a miss says the answer in words as well as in green, then the bank's fact */
+  EZ.say = ok ? "Right." : (i < 0 ? "Out of time. " : "") + "It was " + String(Q.o[Q.k]) + "." + (Q.sub ? " " + String(Q.sub) : "");
+  try{ a11ySay(EZ.say); }catch(e){}
   render();
-  if(ok){ clearTimeout(EZ_TIMER); const run = EZ; EZ_TIMER = setTimeout(() => { if(EZ === run) ezNext(); }, EZ_RIGHT_MS); }
+  if(ok){ clearTimeout(EZ_TIMER); const run = EZ, at = EZ.i, p = EZ.p; EZ_TIMER = setTimeout(() => { EZ_TIMER = null; if(EZ === run && EZ.shown && EZ.i === at && EZ.p === p) ezNext(); }, EZ_RIGHT_MS); }
 }
 function ezNext(){
   if(!EZ || !EZ.shown) return;
@@ -1018,30 +1306,43 @@ function ezNext(){
   clearTimeout(EZ_TIMER); EZ_TIMER = null;
   EZ.i++;
   if(EZ.i < EZ_N) return ezShow();
+  if(EZ.names) return ezPartyNext();
   ezFinish();
 }
-/* the decks first, then the quiz */
-function ezStart(){
+/* the decks first, then the quiz. names: with friends */
+function ezStart(names){
   audio();
   if(EZ_BUSY) return;
   const list = ezQuizClubs();
   if(list.some(c => !EZ_DECKS[c.slug])){
     EZ_BUSY = true; render();
-    return ezLoad(list).then(() => { EZ_BUSY = false; ezGo(list); });
+    return ezLoad(list).then(() => { EZ_BUSY = false; ezGo(list, names); });
   }
-  ezGo(list);
+  ezGo(list, names);
 }
-function ezGo(list){
-  if(!EZ_VIEW || EZ) return;
+function ezGo(list, names){
+  /* alone from the Zone or a result (no quiz up); with friends only from their set-up, still open once the decks are down */
+  if(!EZ_VIEW || (names ? !(EZ && EZ.setup) : EZ)) return;
   const s = ezStore(), deal = ezDeal(ezPool(list, EZ_DECKS), s.seen || []);
   if(!deal){ render(); return toast("That didn’t load. Try again in a moment.", true); }
   try{ wakeLock(); }catch(e){}
   try{ fb.run = 0; }catch(e){}
-  EZ = { deal, n: Date.now(), i: 0, right: 0, picks: [], shown: false, pick: null, say: "" };
+  clearTimeout(EZ_TIMER); EZ_TIMER = null;
+  EZ = { deal, n: Date.now() + Math.random(), i: 0, right: 0, picks: [], shown: false, pick: null, say: "" };
   EZD = null;
   EZ_VIEW = "run";
+  if(Array.isArray(names) && names.length > 1){
+    const by = names.map(() => []);
+    Object.assign(EZ, { names: names.slice(0, EZ_PARTY_MAX), p: 0, cover: true, picksBy: by, picks: by[0], rights: names.map(() => 0), fin: names.map(() => false) });
+    try{ if(typeof tgTake === "function") EZ.tg = tgTake("ezquiz", EZ.names); }catch(e){}   // Together: who of them plays for a league
+    render();
+    try{ window.scrollTo(0, 0); }catch(e){}
+    return;
+  }
   ezShow();
 }
+/* what the result lists: every question, its answer, its club, and whether it was got */
+const ezRowsOf = (deal, picks) => deal.map((r, i) => ({ q: String(r.q), a: String(r.o[r.k]), slug: r.slug, ok: !!picks[i] }));
 function ezFinish(){
   if(!EZ) return;
   clearTimeout(EZ_TIMER); EZ_TIMER = null; stopTimer();
@@ -1051,16 +1352,62 @@ function ezFinish(){
   /* Your games (index.html, playLog): the Euregio Quiz, its own game beside the road's away days */
   try{ playLog({ game: "euregio-quiz", xp: EZ.xp, score: right, of: EZ.picks.length || 10, label: "Euregio Quiz · " + right + " of " + (EZ.picks.length || 10) }); }catch(e){}
   try{ tlmEvent("euregio_done", { right, best: rec.best ? 1 : 0 }); }catch(e){}
-  EZD = { right, picks: EZ.picks, clubs: EZ.deal.map(r => r.slug), best: rec.best, first: rec.first };
+  EZD = { right, picks: EZ.picks, clubs: EZ.deal.map(r => r.slug), rows: ezRowsOf(EZ.deal, EZ.picks), best: rec.best, first: rec.first, xp: EZ.xp | 0 };
   EZ = null; EZ_VIEW = "done";
   render();
   try{ window.scrollTo(0, 0); }catch(e){}
 }
+/* WITH FRIENDS: the next one's cover, or full time */
+function ezPartyNext(){
+  const P = EZ;
+  P.rights[P.p] = P.right; P.fin[P.p] = true;
+  if(P.p + 1 < P.names.length){
+    P.p++; P.i = 0; P.right = 0; P.picks = P.picksBy[P.p]; P.cover = true; P.shown = false; P.pick = null; P.say = "";
+    render(); try{ window.scrollTo(0, 0); }catch(e){}
+    return;
+  }
+  ezPartyFinish();
+}
+/* places for scores, the higher the better: level scores share one, and the next is skipped (1, 1, 3) */
+const ezPlaces = sc => sc.map(x => 1 + sc.filter(y => y > x).length);
+function ezPartyFinish(){
+  clearTimeout(EZ_TIMER); EZ_TIMER = null; stopTimer();
+  const P = EZ, sc = P.rights, places = ezPlaces(sc), top = places.filter(x => x === 1).length;
+  try{ progSave(progLoad()); }catch(e){}
+  /* the owner's ten are a quiz of their own too: their best can rise */
+  const s = ezStore(), rec = ezRecord(s, sc[0]); ezSave(s);
+  const result = places[0] === 1 ? (top > 1 ? "D" : "W") : "L";
+  try{ playLog({ game: "euregio-quiz", xp: P.xp, score: sc[0], of: EZ_N, result, label: ("Euregio Quiz · " + P.names.map((n, i) => n + " " + sc[i]).join(", ")).slice(0, 80) }); }catch(e){}
+  try{ if(typeof tgSend === "function") tgSend(P, "euregio-quiz", sc, sc); }catch(e){}   // Together: the result, for a league
+  try{ tlmEvent("euregio_party", { n: P.names.length, right: sc[0] }); }catch(e){}
+  const got = P.deal.map((_, i) => P.picksBy.filter(b => b[i]).length);
+  EZD = { party: true, names: P.names, ten: sc, places, rows: ezRowsOf(P.deal, P.deal.map((_, i) => got[i] === P.names.length)), got, best: rec.best, xp: P.xp | 0 };
+  EZ = null; EZ_VIEW = "done";
+  render();
+  try{ window.scrollTo(0, 0); }catch(e){}
+  try{ celebrate(3, { type: "derbyWin", n: 60 }); ching(); }catch(e){}
+}
+/* THE CLOCK STOPS UNDER A SHEET, and the same question goes on with what was left once it's gone (Keep going, the scrim, Escape) */
+function ezHold(){
+  try{
+    if(!T.raf || !EZ || EZ.shown || EZ.cover || EZ.setup) return;
+    const key = T.key, left = Math.max(0, T.deadline - performance.now()), o = document.getElementById("overlay");
+    cancelAnimationFrame(T.raf); T.raf = null;
+    const back = () => {
+      if(T.key !== key || T.raf || !EZ) return;
+      if(o && o.classList.contains("show")) return setTimeout(back, 120);
+      T.deadline = performance.now() + left; T.raf = requestAnimationFrame(tickTimer);
+    };
+    setTimeout(back, 120);
+  }catch(e){}
+}
 function ezAskLeave(){
   audio();
   if(EZ_TIMER) return;   // the answer is landing: a moment, and it's the next question
-  sheet('<h2>Leave the quiz?</h2><p>' + (EZ && EZ.right ? "You’d lose these " + EZ.right + " right. Your best stays as it is." : "Nothing is lost. Your best stays as it is.") + '</p>' +
+  const party = EZ && EZ.names;
+  sheet('<h2>' + (party ? "Leave the game?" : "Leave the quiz?") + '</h2><p>' + (party ? "Nobody wins, and nothing counts." : EZ && EZ.right ? "You’d lose these " + EZ.right + " right. Your best stays as it is." : "Nothing is lost. Your best stays as it is.") + '</p>' +
     '<button class="b4btn gold" onclick="closeSheet()">Keep going</button><button class="b4btn quiet" onclick="ezLeave()">Leave</button>');
+  ezHold();
 }
 function ezLeave(){
   audio(); closeSheet();
@@ -1070,19 +1417,92 @@ function ezLeave(){
 }
 /* the line under a revealed question reports this question */
 function ezQrep(){
-  if(!EZ || !EZ.shown) return null;
+  if(!EZ || !EZ.shown || EZ.cover || EZ.setup) return null;
   const Q = ezQ(), anchor = document.querySelector("#stage .ezq");
   return Q && anchor ? { q: Q.q, a: Q.o[Q.k], deck: Q.deck, tier: Q.tier, anchor } : null;
 }
 
+/* ---------- with friends: the set-up ----------
+   on the "run" screen (EZ.setup), so the Zone's screens and ezRender stay as the road's work left them */
+function ezPartyOpen(){
+  audio();
+  if(EZ_BUSY || (EZ && !EZ.setup)) return;
+  clearTimeout(EZ_TIMER); EZ_TIMER = null;
+  EZ = { setup: true }; EZD = null; EZ_VIEW = "run";
+  render();
+  try{ window.scrollTo(0, 0); }catch(e){}
+}
+function ezPartyHTML(){
+  const n = ezPartyN(), raw = partyRaw().names || [];
+  const box = i => '<input class="partyname" maxlength="16" autocomplete="off" placeholder="Player ' + (i + 1) + '" aria-label="Player ' + (i + 1) + '" value="' + esc(String(raw[i] || "")) + '" oninput="setPartyName(' + i + ',this.value)">';
+  /* how many: full-width segmented buttons, 44 tall (the fix round's rule: no small number tabs) */
+  const seg = '<div class="b6hdr">Who’s playing</div><div class="ezpcount" role="group" aria-label="How many players">' + [2, 3, 4].map(k => '<button aria-pressed="' + (k === n) + '" onclick="ezPartyCount(' + k + ')">' + k + ' players</button>').join("") + '</div>';
+  /* Together's control, as tgPlace would put it: right above the names (the screen is drawn whole, here) */
+  let tg = ""; try{ if(typeof tgCtlHTML === "function") tg = tgCtlHTML("ezquiz") || ""; }catch(e){}
+  return b4Page({ title: "Euregio Quiz", ctx: "With friends", back: "ezPartyBack()", cls: "ezpage ez-party", body:
+    '<span hidden data-ezk="' + ezViewKey() + '"></span>' +
+    '<p class="ezlead">Two to four of you, one phone. You each get the same ten questions from the whole region, one after the other, and the phone goes round in between. Best score wins.</p>' +
+    seg + tg + '<div class="partynames ezpnames">' + Array.from({ length: n }, (_, i) => box(i)).join("") + '</div>' +
+    '<div class="ezprules"><span><b>' + EZ_N + '</b>questions each</span><span><b>' + EZ_SECS + '</b>seconds each</span><span><b>' + n + '</b>players</span></div>' +
+    '<p class="ezlead ezfine">Player 1 is this phone’s owner: only their answers earn XP, and their ten count for their best.</p>' +
+    b4Btn(EZ_BUSY ? "One moment…" : "Kick off", "ezPartyKick()", "gold") });
+}
+function ezPartyCount(k){
+  audio(); try{ haptic("select"); }catch(e){}
+  const p = partyRaw(); p.n = Math.max(2, Math.min(EZ_PARTY_MAX, k | 0)); partySave(p);
+  render();
+}
+function ezPartyKick(){
+  audio();
+  try{ document.activeElement.blur(); }catch(e){}
+  const n = ezPartyN(), raw = partyRaw().names || [], names = Array.from({ length: n }, (_, i) => String(raw[i] || "").trim().slice(0, 16) || "Player " + (i + 1));
+  if(new Set(names.map(x => x.toLowerCase())).size < n) return toast("Everyone needs their own name, or nobody will know who won", true);
+  ezStart(names);
+}
+function ezPartyBack(){ audio(); EZ = null; EZ_VIEW = "zone"; render(); try{ window.scrollTo(0, 0); }catch(e){} }
+/* the same names again, a new ten: straight to the first cover (the set-up shows only while decks come down) */
+function ezPartyAgain(){ const D = EZD; if(!D || !D.party || EZ_BUSY) return; EZ = { setup: true }; EZ_VIEW = "run"; ezStart(D.names); }
+/* HOME, from a result: straight out */
+function ezHome(){
+  audio();
+  clearTimeout(EZ_TIMER); EZ_TIMER = null; stopTimer();
+  EZ = null; EZD = null; EZ_VIEW = null;
+  goHome();
+}
+
 /* ---------- after a quiz ---------- */
+/* WHAT YOU MISSED: each question you didn't get, the answer, and its club's patch; with friends, every question and how many got it */
+function ezMissedHTML(D){
+  const rows = D.party ? D.rows.map((r, i) => Object.assign({}, r, { got: D.got[i] })) : D.rows.filter(r => !r.ok);
+  if(!rows.length) return '<p class="ezlead ezall">Ten out of ten. Nothing missed.</p>';
+  return '<section class="ezmissed" aria-label="' + (D.party ? "The ten questions" : "What you missed") + '"><div class="b6hdr ezh">' + (D.party ? "The ten, and who got them" : "What you missed") + '<span>' + (D.party ? "" : rows.length) + '</span></div><ol>' +
+    rows.map(r => '<li>' + ezPatch(r.slug, 26) + '<div><p>' + esc(r.q) + '</p><b>' + esc(r.a) + '</b>' + (D.party ? '<small>' + (r.got === D.names.length ? "Everyone got it" : r.got ? r.got + " of " + D.names.length + " got it" : "Nobody got it") + '</small>' : "") + '</div></li>').join("") + '</ol></section>';
+}
+/* the XP line, the same look in every game (index.html xpLineHTML, the sweep): with friends it is the phone's player's */
+const ezXpLine = D => typeof xpLineHTML === "function" ? xpLineHTML(D.xp, D.party ? D.names[0] : "") : "";
 function ezDoneHTML(){
-  const D = EZD, s = ezStore(), best = s.best | 0;
+  const D = EZD;
+  if(D.party) return ezPartyDoneHTML();
+  const s = ezStore(), best = s.best | 0;
   const sub = D.first ? "That’s your score to beat." : D.best ? "A new best." : D.right === best ? "Level with your best." : "Your best is " + best + " of " + EZ_N + ".";
   const row = D.clubs.map((x, i) => '<span class="' + (D.picks[i] ? "hit" : "miss") + '">' + ezPatch(x, 24) + '</span>').join("");
   return b4Page({ title: "Euregio Quiz", ctx: D.best && !D.first ? "New best" : "Full time", back: "ezBack()", cls: "ezpage ez-done", body:
-    '<div class="ezres" role="img" aria-label="' + D.right + ' of ' + EZ_N + ' right">' + row + '</div>' + b4Q(esc(D.right + " of " + EZ_N), esc(sub + " The ones you’ve just seen come last next time.")) +
-    b4Btn("Play again", "ezStart()", "gold") + b4Btn("Back to the Zone", "ezBack()", "quiet") });
+    '<div class="ezres" role="img" aria-label="' + D.right + ' of ' + EZ_N + ' right">' + row + '</div>' + b4Q(esc(D.right + " of " + EZ_N), esc(sub + " The ones you’ve just seen come last next time.")) + ezXpLine(D) +
+    b4Btn("Play again", "ezStart()", "gold") + b4Btn("Play with friends", "ezPartyOpen()", "dark") + (D.rows ? ezMissedHTML(D) : "") +
+    b4Btn("Back to the Zone", "ezBack()", "quiet") + b4Btn("Home", "ezHome()", "quiet") });
+}
+/* FULL TIME WITH FRIENDS (the fix round's shared pattern): everyone, sorted, a shared place for a level score, the owner lit */
+function ezPartyDoneHTML(){
+  const D = EZD, n = D.names, top = n.filter((_, i) => D.places[i] === 1);
+  const head = top.length === n.length ? "All square" : top.length > 1 ? esc(top.slice(0, -1).join(", ")) + " and " + esc(top[top.length - 1]) + " share it" : esc(top[0]) + " wins";
+  const sub = top.length === n.length ? "Everyone on " + D.ten[0] + "." : "With " + D.ten[n.indexOf(top[0])] + " of " + EZ_N + ".";
+  const order = n.map((_, i) => i).sort((a, b) => D.places[a] - D.places[b] || a - b);
+  const table = stdHTML({ label: "Full time", rank: true, crest: false, fit: true, head: "Player", cls: "ezptable",
+    cols: [{ k: "r", h: "Right", b: true, w: 64, a: "right" }],
+    rows: order.map(i => ({ pos: D.places[i], tie: D.places.filter(p => p === D.places[i]).length > 1, name: esc(n[i]), sub: i === 0 ? "This phone" : "", me: i === 0, vals: { r: D.ten[i] } })) });
+  return b4Page({ title: "Euregio Quiz", ctx: "With friends · Full time", back: "ezBack()", cls: "ezpage ez-done ez-partydone", body:
+    b4Q(head, sub) + ezXpLine(D) + table + b4Btn("Play again", "ezPartyAgain()", "gold") + ezMissedHTML(D) +
+    b4Btn("Back to the Zone", "ezBack()", "quiet") + b4Btn("Home", "ezHome()", "quiet") });
 }
 
 /* ---------- getting about ---------- */
@@ -1097,7 +1517,9 @@ function ezBack(){
   audio();
   if(EZ_VIEW === "done"){ EZD = null; EZ_VIEW = "zone"; render(); try{ window.scrollTo(0, 0); }catch(e){} return; }
   if(EZ_VIEW === "pick" && !ezStore().as) return ezClose();   // nothing chosen yet: there's no map to go back to
-  if(EZ_VIEW === "zone" || EZ_VIEW === "away" || EZ_VIEW === "won" || EZ_VIEW === "pick" || EZ_VIEW === "table"){ const won = EZ_VIEW === "won"; EZW = null; EZ_VIEW = "map"; render(); if(won) ezMoments(); return; }
+  if(EZ_VIEW === "derby"){ EZ_VIEW = "zone"; render(); try{ window.scrollTo(0, 0); }catch(e){} return; }
+  if(EZ_VIEW === "dcover" || EZ_VIEW === "dft"){ EZDR = null; EZ_VIEW = "derby"; render(); try{ window.scrollTo(0, 0); }catch(e){} return; }
+  if(EZ_VIEW === "zone" || EZ_VIEW === "away" || EZ_VIEW === "won" || EZ_VIEW === "lost" || EZ_VIEW === "pick" || EZ_VIEW === "table"){ EZW = null; EZL = null; EZ_VIEW = "map"; render(); return; }
   ezClose();
 }
 /* A CLUB'S TILE: its Club Expert page, once Club Expert is here, and back comes back (expBack, expClose). Fanbase Battle's way in */
@@ -1126,10 +1548,14 @@ function ezRender(st){
   if(EZ_VIEW === "run" && !EZ) EZ_VIEW = "zone";
   if(EZ_VIEW === "done" && !EZD) EZ_VIEW = "zone";
   if(EZ_VIEW === "won" && !EZW) EZ_VIEW = "map";
+  if(EZ_VIEW === "lost" && !EZL) EZ_VIEW = "map";
+  if((EZ_VIEW === "derby" || EZ_VIEW === "dcover") && !EZDB) EZ_VIEW = "zone";
+  if(EZ_VIEW === "dcover" && !(EZDB.picks[0] && EZDB.picks[1])) EZ_VIEW = "derby";
+  if(EZ_VIEW === "dft" && !EZDR) EZ_VIEW = EZDB ? "derby" : "zone";
   if(EZ_VIEW === "map" && !ezStore().as) EZ_VIEW = "pick";   // the first time in: who do you take on the road?
   if(EZ_VIEW === "away" && !ezStop(EZ_STOP)) EZ_VIEW = "map";
   b6Paper(true);
-  st.innerHTML = EZ_VIEW === "run" ? ezRunHTML() : EZ_VIEW === "done" ? ezDoneHTML() : EZ_VIEW === "zone" ? ezZoneHTML() : EZ_VIEW === "away" ? ezAwayHTML() : EZ_VIEW === "won" ? ezWonHTML() : EZ_VIEW === "pick" ? ezPickHTML() : EZ_VIEW === "table" ? ezTableHTML() : ezMapPage();
+  st.innerHTML = EZ_VIEW === "run" ? ezRunHTML() : EZ_VIEW === "done" ? ezDoneHTML() : EZ_VIEW === "zone" ? ezZoneHTML() : EZ_VIEW === "away" ? ezAwayHTML() : EZ_VIEW === "won" ? ezWonHTML() : EZ_VIEW === "lost" ? ezLostHTML() : EZ_VIEW === "derby" ? ezDerbyHTML() : EZ_VIEW === "dcover" ? ezDerbyCoverHTML() : EZ_VIEW === "dft" ? ezDerbyFtHTML() : EZ_VIEW === "pick" ? ezPickHTML() : EZ_VIEW === "table" ? ezTableHTML() : ezMapPage();
   ezPaint(st);
   ezMapAfter(st);
   if(!EZ_MIGRATED){ EZ_MIGRATED = true; const s = ezStore(); if(ezMigrate(s)) ezSave(s); }

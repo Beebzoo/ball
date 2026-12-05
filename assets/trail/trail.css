@@ -97,3 +97,41 @@
 @media (prefers-reduced-motion:reduce){
   .trlst.fresh,.trlopt.right,.trlnote{animation:none}
 }
+
+/* ---------- fix/career (4 Dec 2026): the way to play, three clubs on Easy, every level's best, the end card's two rows, One step each ---------- */
+.trlmode{margin:0}
+.trl-pick .trllead{padding-top:2px}
+.trllvl .r.go{min-width:44px;background:transparent}
+.trllvl .r.go b{font:400 30px/1 var(--ui);color:var(--th-card-dim)}
+.trlnames{margin-top:2px}
+.trlnote2{margin:0;padding:0 4px;font:400 14px/1.4 var(--ui);color:var(--th-dim);text-wrap:pretty}
+/* Easy's three: one under the other, the patch beside the name */
+.trlopts.three{grid-template-columns:minmax(0,1fr)}
+.trlopts.three .trlopt{flex-direction:row;justify-content:flex-start;gap:12px;min-height:60px;padding:8px 14px;text-align:left}
+.trlopts.three .trlopt .p{height:auto;width:40px}
+/* whose turn: lit in the strip and named in the question */
+.trlseats{margin:0 0 2px;justify-content:center}
+.trlseats span{padding:8px 12px;font-size:17px;box-shadow:none}
+.trlseats span b{font:600 14px/1 var(--ui)}
+.trlseats span.on{background:var(--th-acc);color:var(--th-acc-ink)}
+.trlseats span.on b{color:var(--th-acc-ink)}
+.trlwho{font-style:normal;color:var(--th-mark)}
+.trl-party .trlq{flex-wrap:wrap;text-align:center}
+.trlacts{display:flex;gap:10px}
+.trlacts .b4btn{flex:1;min-width:0;margin-top:0}
+.trlbests{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:6px 14px;padding:2px 4px;font:400 14px/1.2 var(--ui);color:var(--th-dim)}
+.trlbests small{width:100%;text-align:center;font:400 13px/1 var(--ui);letter-spacing:0;text-transform:none}
+.trlbests b{font:700 16px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--th-ink)}
+.trlbests .on{color:var(--th-ink)}
+.trlbests .on b{color:var(--th-mark)}
+/* One step each on a short phone: the strip and the question take a little less, so the four clubs and the line under them fit */
+@media (max-height:700px){
+  .trl-party .trlseats span{padding:6px 10px;font-size:15px}
+  .trl-party .trlseats span b{font-size:13px}
+  .trl-party .trlq b{font-size:17px}
+  .trl-party .trlq{padding-top:0}
+  .trl-party .trlopt{min-height:68px;gap:4px;padding:8px 6px}
+  .trl-party .trlopt .p{height:32px}
+  .trl-party .trlopt .p img{width:28px}
+  .trlopts.three .trlopt{min-height:54px}
+}

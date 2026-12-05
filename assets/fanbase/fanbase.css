@@ -2,7 +2,8 @@
 
    THE MLS LOOK (look/mls, round 2, stream nov-b; ball-look-mls/plan.md): your club's card in its own glow, the two tables as underlined tabs, the leagues
    one strip of MLS chips that runs sideways (the chosen one white, each with its competition's badge), the table MLS's standings (rows the full width,
-   a hairline between them, quiet column heads, the figures tabular and the passes bold, your row lit white and pinned), the patch wall still a grid. */
+   a hairline between them, quiet column heads, the figures tabular and the passes bold, your row lit white and pinned). The fix round made it
+   Club Expert's Table tab, with your own passes under it and no patch wall. */
 .fanpage .b6body{gap:12px}
 .fanpage .fanseg{margin:4px 0 0}
 .fanpage .cxpatch{flex:none}
@@ -43,15 +44,26 @@
 .fanempty b{display:block;margin-bottom:4px;font:700 20px/1.2 var(--ui);font-stretch:var(--wide);color:var(--th-card-ink)}
 .fanh{margin-top:14px}
 .fanh span{order:1;font:400 15px/1 var(--ui);font-stretch:100%;letter-spacing:0;color:var(--th-dim)}
-/* the patch wall stays a grid */
-.fanwall{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px 2px}
-.fanwall button{display:grid;place-items:center;min-height:50px;padding:0;border:0;background:none;cursor:pointer;transition:transform .12s var(--ease-pop)}
-.fanwall button:active{transform:scale(.9)}
-.fanwall .cxpatch{opacity:.92}
+/* the fix round: your own passes, this week, all time and the medals (Club Expert's stat tiles, .cxrules), then the clubs you've
+   passed for, a tap each to its page. The unlabelled patch wall is gone */
+.fanyou{display:flex;flex-direction:column;gap:8px}
+.fanyou .fanh{margin-top:6px}
+.fanyou .cxrules{margin:0}
+.fanyoul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fanyoul button{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 10px;border:0;border-radius:calc(12px * var(--th-round));background:var(--th-card);color:var(--th-card-ink);
+  text-align:left;cursor:pointer;font:inherit;transition:transform .12s var(--ease-pop)}
+.fanyoul button:active{transform:scale(.97)}
+.fanyoul b{flex:1;min-width:0;font:700 14px/1.15 var(--ui);overflow-wrap:anywhere}
+.fanyoul small{flex:none;font:600 12px/1 var(--ui);color:var(--th-card-dim)}
+.fanyoul .cxpips{flex:none}
+.fanyou .fansay{text-align:center;color:var(--th-dim)}
+/* Change your club: a quiet word beside "Your club", its finger zone 44px */
+.fanchg{position:relative;margin-left:6px;padding:0;border:0;background:none;color:var(--th-card-ink);font:600 14px/1 var(--ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.fanchg::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,56px);height:44px;transform:translate(-50%,-50%)}
 .fanhow{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:0 2px}
 .fanhow p{margin:0;font:400 14px/1.45 var(--serif);color:var(--th-dim);text-wrap:pretty}
 .fanhow b{font:600 14px/1 var(--ui);color:var(--th-ink)}
 .fanbare{display:flex;flex-direction:column;align-items:center;gap:8px;margin:4px 0 2px;padding:22px 16px;text-align:center;border:0;border-radius:var(--r-card);background:var(--th-card);color:var(--th-card-ink);box-shadow:none}
 .fanbare b{font:800 22px/1.15 var(--ui);font-stretch:var(--wide);letter-spacing:-.01em;text-transform:none}
 .fanbare p{margin:0;font:400 15px/1.45 var(--serif);color:var(--th-card-dim);text-wrap:pretty}
-@media (prefers-reduced-motion:reduce){.fanwall button{transition:none}}
+@media (prefers-reduced-motion:reduce){.fanyoul button{transition:none}}

@@ -22,7 +22,7 @@
 
    THE SCREENS are LEAGUE_VIEW.cl.s: home (the Predictions segment), card (call
    the matches), calls (your calls and lock in), new, invite, join, table,
-   reveal (the calls are in) and quiz (the Matchday Quiz, assets/pl/pl-quiz.js).
+   reveal (the calls are in) and quiz (the Round quiz, assets/pl/pl-quiz.js; it was the Matchday Quiz).
    Copy rule (06-ux.md): no gambling words, ever. */
 
 var CL = { cards: null, card: {}, leagues: null, table: {}, board: {}, teams: null, skew: 0, err: null,
@@ -47,7 +47,7 @@ const CL_SERIES = [
 
 /* ---------- small things ---------- */
 const clV = () => (typeof LEAGUE_VIEW !== "undefined" && LEAGUE_VIEW && LEAGUE_VIEW.cl) || { s: "home" };
-/* on one of the Match Centre's own segments (Matches, Tables, Call It: pl.js draws them; Quiz week is index.html's) */
+/* on one of the Match Centre's own segments (Matches, Tables, Call It: pl.js draws them all; Quiz week left in the fix round, 4 Dec 2026) */
 const CL_SEGS = ["matches", "tables", "callit"];
 const clOn = () => typeof LEAGUE_VIEW !== "undefined" && !!LEAGUE_VIEW && CL_SEGS.includes(LEAGUE_VIEW.seg);
 const clNow = () => Date.now() + CL.skew;
@@ -231,7 +231,7 @@ function clLate(id, late){
 function clArmSaid(code){
   toast(({ played: "The armband stays where it is: that match has kicked off.",
            locked: "Too late for the armband there: that match has kicked off.",
-           needs_quiz: "Play the Matchday Quiz first to unlock the armband." })[code] || "The armband didn't move.", true);
+           needs_quiz: "Play the Round quiz first to unlock the armband." })[code] || "The armband didn't move.", true);
 }
 let clClubAsked = 0;
 function clFoundClub(){
@@ -372,6 +372,7 @@ async function clGuestStart(next){
   if(acctLocal().join){ acctJoinPending(); return; }   // came by an invite: its league opens
   if(next === "join") return clGo("join");
   render();
+  if(next === "fill" && LEAGUE_VIEW && LEAGUE_VIEW.fill) clNeedName();   // the Limburg League's door: the username, then the age check
 }
 /* THE MATCH CENTRE'S HEAD (MC v3, the hub stream): the band, "Match Centre", the four segments, and on Matches and
    Tables the pinned competitions as chips (mchChipsHTML, at the end of this file) */
@@ -385,6 +386,7 @@ function clHub(body){
 function clHome(){
   const why = clBlocked();
   if(why === "connecting") return clHub('<div class="lgskel"></div>');
+  if(clFillShow(why)) return clHub(clFillHTML(LEAGUE_VIEW.fill, why));
   if(why === "offline") return clHub('<div class="lgempty"><b>Predictions need the internet</b><span>The rounds and the tables live on the server, so they are not available right now.</span></div>');
   if(why === "signedout") return clHub(fycTrial() ? fycCardHTML("league") : acctSaveHTML(false));
   if(why === "guest") return clHub(clGuestHTML());
@@ -396,7 +398,7 @@ function clHome(){
   const t = clTop();
   return clHub(clRevealBanner() + clNextCard() + (t ? clQzHTML(t.card) : "") + clOtherCards() + clLeaguesHTML());
 }
-/* THE MATCHDAY QUIZ (assets/pl/pl-quiz.js): the warm-up under a round. It comes after the screens, the first time a
+/* THE ROUND QUIZ (assets/pl/pl-quiz.js; was the Matchday Quiz): the warm-up under a round. It comes after the screens, the first time a
    round is drawn; a phone without that file simply has no quiz */
 let CL_QZ = 0;
 function clQzHTML(id){
@@ -684,16 +686,54 @@ function clNew(){ if(!clNeedName()) return; clGo("new", { pick: "week", comps: [
    teams, names, back}; back is what the page's ‹ does instead of going to Call It's home */
 function clNewFilled(o){
   LEAGUE_VIEW.fill = o;
-  if(!clBlocked()) clNeedName();
   render();
 }
 function clFilledGo(){
   const f = LEAGUE_VIEW && LEAGUE_VIEW.fill, a = acct();
-  if(!f || clV().s !== "home" || clBlocked() || !a.username || !a.asked16 || !a.ageOk) return;
+  if(f && !f.go && !f.seen && clFillReady()) f.go = true;     /* all there before the card was ever drawn: straight to the page */
+  if(!f || clV().s !== "home" || clBlocked() || !a.username || !a.asked16 || !a.ageOk || !f.go) return;
   LEAGUE_VIEW.fill = null;
   LEAGUE_VIEW.cl = { s: "new", pick: "clubs", comps: [], teams: f.teams.slice(), names: f.names, name: f.name, back: f.back };
   try{ window.scrollTo(0, 0); }catch(e){}
 }
+/* THE DOOR (fix round, 4 Dec 2026; audit B "Limburg League"): a guest used to land on Call It's general intro with no word of
+   the league they came for. Until every rule is met, Call It's home is this card instead: what the league is, what a new league
+   needs (a username the others see, the 16+ answer), each ticked once done, and Go on, which asks for what's missing in turn
+   (a guest starts calling first, as the fast lane does). clFilledGo opens the filled page once go is set and all is met. */
+function clFillReady(){ const a = acct(); return !clBlocked() && !!a.username && !!a.asked16 && !!a.ageOk; }
+function clFillShow(why){
+  const f = typeof LEAGUE_VIEW !== "undefined" && LEAGUE_VIEW && LEAGUE_VIEW.fill;
+  if(!f || why === "connecting" || why === "offline") return false;
+  return !(f.go && why === "signedout");      /* signed out on purpose: Go on hands over to the sign-in card below */
+}
+function clFillHTML(f, why){
+  const a = acct(), mine = !why;
+  f.seen = true;
+  const names = (f.teams || []).map(k => clStr(f.names && f.names[k])).filter(Boolean);
+  const list = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names.join("");
+  const no16 = mine && a.asked16 && !a.ageOk;
+  const need = [[mine && !!a.username, "A username", "The name your mates see in the table."],
+    [mine && !!a.asked16 && !!a.ageOk, "The age check", "Leagues are for players aged 16 and over."]];
+  const row = n => '<li class="' + (n[0] ? "ok" : "") + '"><i aria-hidden="true">' + (n[0] && typeof ico === "function" ? ico("check") : "") + '</i><span><b>' + n[1] + (n[0] ? '<em class="cl-sr"> (done)</em>' : "") + '</b><small>' + n[2] + '</small></span></li>';
+  return '<div class="b4card dark cl-next cl-fill"><span class="cl-kick">Call It · a league of your own</span><h2>' + clE(f.name) + '</h2>' +
+    '<p class="cl-when">A prediction league on ' + (names.length || "") + ' local clubs: ' + clE(list) + '. Every match they play, in every competition. Call the scores and beat your mates.</p>' +
+    (no16 ? '<p class="cl-fillno">Leagues are for players aged 16 and over, so this one has to wait.</p>' + b4Btn("Back", f.back || "clFillOff()", "dark")
+      : '<div class="cl-fillneed"><b>What you need</b><ul>' + need.map(row).join("") + '</ul></div>' +
+        b4Btn(CL.starting ? "Starting…" : "Go on ›", "clFillGo()") + b4Btn("Not now", f.back || "clFillOff()", "dark") +
+        (why === "guest" ? '<p class="cl-guestnote">You start as a guest, no email needed. Found your club any time and the league comes with you.</p>' : "")) + '</div>';
+}
+function clFillGo(){
+  audio();
+  const f = LEAGUE_VIEW && LEAGUE_VIEW.fill;
+  if(!f) return;
+  const why = clBlocked();
+  f.go = true;
+  if(why === "guest") return clGuestStart("fill");
+  if(why){ render(); return; }
+  clNeedName();
+  render();
+}
+function clFillOff(){ audio(); if(LEAGUE_VIEW) LEAGUE_VIEW.fill = null; render(); }
 /* the name box starts with your own league's name; your club's, when you have one, is among the chips */
 function clNameSug(){
   const a = acct(), u = a.username ? a.username.replace(/_/g, " ") : "";
@@ -1069,11 +1109,10 @@ async function clLook(code){
   try{
     const d = await clRpc("pl_league_preview", { p_code: code });
     if(d.ok){ v.preview = d; return render(); }
-    if(d.code === "not_found"){
-      /* one code, one group: it may be a quiz league's code */
-      if(!leagueBlocked()){ LEAGUE_VIEW.seg = "quiz"; LEAGUE_VIEW.cl = null; render(); return leagueJoin(code); }
-      v.err = "No prediction league with that code. A quiz league's code works once you have founded your club.";
-    } else v.err = d.code === "slow_down" ? "Too many looks for now. Try again in a while." : "Couldn't look that up right now.";
+    /* the old quiz leagues have no screen any more (Quiz week left the Match Centre in the fix round, 4 Dec 2026),
+       so a code that isn't a prediction league's is no league at all */
+    if(d.code === "not_found") v.err = "No league with that code. Check it with whoever sent it.";
+    else v.err = d.code === "slow_down" ? "Too many looks for now. Try again in a while." : "Couldn't look that up right now.";
   }catch(e){ v.err = "Couldn't look that up right now."; }
   render();
 }
@@ -1092,7 +1131,8 @@ async function clJoin(){
     render(); clLoad(true);
   }catch(e){ toast("Couldn't join right now.", true); }
 }
-/* a ?join= code that arrived with the link: a prediction league's opens its invite, anything else goes to the quiz leagues */
+/* a ?join= code that arrived with the link: a prediction league's opens its invite; any other code is let go with a
+   word (the old quiz leagues have no screen since the fix round, 4 Dec 2026) */
 async function clJoinPending(code){
   if(!code || !acct().signedIn) return false;
   try{
@@ -1105,10 +1145,8 @@ async function clJoinPending(code){
       render();
       return true;
     }
+    if(d.code === "not_found"){ try{ acctLocalSet({ join: null }); }catch(e){} toast("No league with that code. Check it with whoever sent it.", true); }
   }catch(e){ return false; }
-  /* a quiz league's code: join it, or (a guest) show the Quiz week, which says it joins once the club is founded */
-  if(!leagueBlocked()) leagueJoin(code);
-  else if(LEAGUE_VIEW && clOn()){ LEAGUE_VIEW.seg = "quiz"; LEAGUE_VIEW.cl = null; render(); }
   return false;
 }
 
@@ -1210,8 +1248,7 @@ function clQuizTableHTML(L){
   if(!S || (S.at || 0) < Date.now() - CL_QT_STALE) clQtLoad(L.id);
   const chips = '<div class="cl-qtchips" role="group" aria-label="Which quiz table">' + [["week", "This week"], ["season", "Season"]].map(x =>
     '<button class="tapchip" aria-pressed="' + (tab === x[0]) + '" onclick="clQtTab(\'' + x[0] + '\')">' + x[1] + '</button>').join("") + '</div>';
-  const links = stdLinksHTML([{ label: "Invite friends", sub: "Code " + clE(clCode(L.code)), go: "clInviteFrom('" + clE(L.id) + "')" },
-    { label: "Quiz week", sub: "The weekly table of your quiz leagues", go: "lgSeg('quiz')" }], "The league");
+  const links = stdLinksHTML([{ label: "Invite friends", sub: "Code " + clE(clCode(L.code)), go: "clInviteFrom('" + clE(L.id) + "')" }], "The league");
   const empty = (b, t) => '<div class="lgempty cl-qtnone"><b>' + clE(b) + '</b><span>' + clE(t) + '</span></div>';
   const d = S && S.d;
   if(!d){
@@ -1363,7 +1400,8 @@ function clTgTableHTML(L){
   const R = rows.map((r, i) => ({ pos: T[i].pos, tie: tied[T[i].pos] > 1, crest: clCrest(r, 36), name: clE(r.display_name), me: !!r.me, zone: zone(T[i]),
     sub: sup[r.user_id] ? '<span class="std-keys">' + supMark() + '</span>' : "",
     vals: { pts: n(r, "pts"), played: n(r, "played"), wins: n(r, "wins"), form: clTgForm((r[tab] || {}).form) } }));
-  const used = Object.keys(CL_TZONES).filter(k => R.some(r => r.zone === k));
+  /* no "Top and bottom" key here (fix round, 4 Dec 2026; audit C): with a handful of players its two swatches, as faint as the rows'
+     own tints, read as empty boxes. The rows keep their tints; the places say the rest */
   const keys = [form ? ['<span class="cl-tgform"><i class="w">1</i><i class="d">1</i><i class="l">4</i></span>', "The last five places, the newest on the right: won it, a shared first, last"] : null,
     rows.some(r => sup[r.user_id]) ? [supMark(), "A BALL Supporter"] : null];
   const notes = pts + '<p><b>Played</b> the games played together for the league. <b>Wins</b> the outright firsts.' + (form ? ' <b>Form</b> the last five places.' : "") + '</p>' +
@@ -1371,7 +1409,7 @@ function clTgTableHTML(L){
     '<p>Every game says who recorded it. Whoever recorded a game, and anyone who played in it, can remove a wrong one.</p>';
   return chips + waiting + you +
     stdHTML({ label: L.name + ", together, " + (tab === "week" ? "this week" : "the season"), key: "tg:" + L.id + ":" + tab, head: "Player", nameW: 140, cols, rows: R, zones: CL_TZONES }) +
-    stdKeyHTML({ keys, zones: CL_TZONES, show: used, head: "Top and bottom" }) + stdNotesHTML(notes) + recentHTML + links;
+    stdKeyHTML({ keys }) + stdNotesHTML(notes) + recentHTML + links;
 }
 /* the dropdown pill: your prediction leagues, where you stand in each, and a way into another */
 function clLeagueSheet(cur){
@@ -2190,7 +2228,7 @@ function clCardDone(cardId){
 
 /* ---------- MC v3: THE HUB (_plans/match-centre-v3.md §1.1 items 1-5, the hub stream, 2 Nov 2026) ----------
    Martijn: "much more like a Sofascore type of league tracking app ... and an option to pin leagues you are more
-   interested in". The tab is the Match Centre: Matches · Tables · Call It · Quiz week (lgSegHTML in index.html).
+   interested in". The tab is the Match Centre: Matches · Tables · Call It (lgSegHTML in index.html; Quiz week left in the fix round).
    - Matches and Tables show the PINNED competitions (chips under the switch: one tap shows only that one, a second
      tap all of them again), read with the match centre's own loader (clMcLoad: one public read of pl_fixtures per
      competition, kept five minutes), at most once per competition each time the tab is opened (mchNeed).

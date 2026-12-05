@@ -85,6 +85,11 @@ const SYNC_KEYS = {
   "ball4-dd": { rule: SYNC_GAME({ seen: syncK(SYNC_LATEST) }) },
   "ball4-lb": { rule: SYNC_GAME() },
   "ball4-yr": { rule: SYNC_GAME() },
+  /* fix/today's modes for friends (Shootout with a mate, Guess the player's Head to head, The Lists' One name each): how
+     many, the names, the games played, as Letter Box's and Year's names follow you */
+  "ball4-dsmate": { rule: SYNC_GAME() },
+  "ball4-gtph": { rule: SYNC_GAME() },
+  "ball4-lists-each": { rule: SYNC_GAME() },
   /* Club Expert: a pass is never lost. Days and the ids of passed tests are unions, a day both phones passed keeps the better
      score, and the medal the earlier date. seen (questions of failed tests, tried last) is only a preference: this phone's */
   "ball4-expert": { rule: syncF({ v: SYNC_MAX, seen: SYNC_LOCAL, "*": SYNC_LATEST,
@@ -117,6 +122,7 @@ const SYNC_KEYS = {
   "ball4-mc-pins": { rule: SYNC_LATEST },
   "ball4-mc-club": { rule: SYNC_LATEST },
   "ball4-answer": { raw: true, rule: SYNC_LATEST },
+  "ball4-cup-ans": { raw: true, rule: SYNC_LATEST },   // the Cup's own answer mode, asked before a run (fix round)
   "ball4-mute": { raw: true, rule: SYNC_LATEST },
   "ball4-tackle": { raw: true, rule: SYNC_LATEST },
   "ball4-h2h-flat": { raw: true, rule: SYNC_LATEST },
@@ -127,11 +133,14 @@ const SYNC_KEYS = {
   "ball4-crew": { raw: true, rule: SYNC_LATEST },
   "ball4-first-match": { raw: true, rule: SYNC_LATEST },
   "ball4-lg-seg": { raw: true, rule: SYNC_LATEST },
+  /* Matchday's own settings (fix round): the clock, the two names of a friend match, the last quick pairing */
+  "ball4-h2-prefs": { rule: SYNC_LATEST },
 };
 /* AND EVERY KEY THAT STAYS ON THE PHONE, with why (sync-test.js checks that every ball4-* key in the app is in one
    of the two lists, so a new key has to be decided on) */
 const SYNC_NEVER = {
   "ball4-quiz-v1": "the match in progress",
+  "ball4-tt-match": "a Tiki-Taka-Toe match under way on this phone (two captains passing it, or one against the computer): it carries on here after a reload, never on another phone",
   "ball4-quiz-history-v1-bak": "the record book's second copy on this phone",
   "ball4-outbox": "the queue of matches and dailies on their way to the server",
   "ball4-p2-outbox": "player 2's queue",
@@ -160,6 +169,7 @@ const SYNC_NEVER = {
   "ball4-outcomes-": "not a key: the name of the downloaded log",
   "ball4-lb-fix": "Letter Box appeals kept for a later data fix",
   "ball4-club": "the club design: the profile carries it (set_club checks it), so it comes down from there",
+  "ball4-career": "Career Path's first-screen choices on this phone: players or managers, who's playing, the computer's level",
 };
 
 /* ---------- the pure part ---------- */

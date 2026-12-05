@@ -30,7 +30,7 @@ const SUP_BENEFITS = [
   { ico: "card", title: "Your own round", sub: "Pick the matches of a round yourself from the competition's fixtures.", soon: true },
   { ico: "share", title: "A season page to share", sub: "Your league's table on one link, all season.", soon: true },
 ];
-const SUP_FREE = "Every question. Matchday against the computer, a friend or online. Daily Ball, Guess the player, the Lists (ten days back), Higher or Lower, The Cup, Career Path, Tiki-Taka-Toe, Deadline Day, all of it. Your club, your pennant, your scarves, your trophies. Every theme you earn. Friends' quiz leagues. Call It: the Card of the week, every preset, leagues of up to fifty, the table, the armband. Party mode for six round one phone. Your career on the server, export and delete. No ads, ever.";
+const SUP_FREE = "Every question. Matchday against the computer or a friend. Daily Ball, Guess the player, the Lists (ten days back), Higher or Lower, The Cup, Career Path, Tiki-Taka-Toe, Deadline Day, all of it. Your club, your pennant, your scarves, your trophies. Every theme you earn. Friends' quiz leagues. Call It: the Card of the week, every preset, leagues of up to fifty, the table, the armband. Party mode for six round one phone. Your career on the server, export and delete. No ads, ever.";
 const supFreeHTML = () => '<div class="sup-free"><span class="kick">Free, for everyone, for ever</span><p>' + SUP_FREE + '</p></div>';
 
 /* the gates' words: warm, short, one gold pill, one quiet way out */

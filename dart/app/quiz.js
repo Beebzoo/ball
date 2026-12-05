@@ -31,7 +31,7 @@
     sport = sport === "snooker" ? "snooker" : "darts";
     const S = SP[sport], pref = prefs[sport], sn = sport === "snooker";
     let timer = null, alive = true;
-    const stop = () => { clearInterval(timer); timer = null; };
+    const stop = () => { if(timer){ timer.stop(); timer = null; } };
     const deckName = d => d === "alles" ? T("Everything", "Alles") : D.esc(D.qs.name(d));
 
     function setup(){
@@ -50,7 +50,8 @@
           '<div class="d-goon hs-sticky"><p class="count" id="cnt"></p><button class="go" id="go">' + (sn ? T("Break off", "Afstoten") : "Game on") + "</button></div>";
         const upd = () => {
           const c = D.qs.count(pref.deck, pref.tier, sport);
-          el.querySelector("#cnt").textContent = T(c + " questions in this set", c + " vragen in deze bak");
+          const r = !sn && D.store.rec(D.store.me, S.key + "@" + pref.tier);
+          el.querySelector("#cnt").textContent = T(c + " questions in this set", c + " vragen in deze bak") + (r ? T(" · record on " + tierName(pref.tier).toLowerCase() + " ", " · record op " + tierName(pref.tier).toLowerCase() + " ") + r.best : "");
           el.querySelector("#go").disabled = c < 4;
         };
         [["#decks", "deck"], ["#tiers", "tier"]].forEach(([id, k]) => el.querySelectorAll(id + " button").forEach(b => b.onclick = () => {
@@ -64,6 +65,7 @@
 
     function play(list){
       let i = 0, total = 0, brk = 0, hb = 0, log = [];
+      if(!sn) D.ball.event("game_start", { game: "quiz", deck: pref.deck, level: pref.tier });
       el.innerHTML = '<div class="g-top">' + D.back(S.back, "Stop") + '<b id="qn"></b><span class="chalk sm" id="tot">0</span></div>' +
         '<div class="g-body quiz"><div class="pips" id="pips">' + list.map(() => "<i></i>").join("") + '</div><div class="tbar"><div class="clock" id="clk"><i id="bar"></i></div><span class="secs" id="secs"></span></div>' +
         (sn ? '<p class="q-brk" id="brk">' + T("Break", "Break") + " <b>0</b></p>" : "") +
@@ -71,7 +73,7 @@
         '<div class="after" id="after" hidden>' + (sn ? "" : '<p class="q-res" id="res" aria-live="polite"></p>') + '<p id="sub"></p><button class="go" id="nx"></button></div></div><div class="visit' + (sn ? " sn" : "") + '" id="vis"></div>';
       const $ = s => el.querySelector(s);
       function ask(){
-        const q = list[i], t0 = performance.now(); let done = false;
+        const q = list[i]; let done = false;
         $("#qn").textContent = T("Question ", "Vraag ") + (i + 1) + " / " + list.length;
         $("#q").textContent = q.q;
         $("#qd").textContent = D.qs.name(q.deck);
@@ -81,14 +83,15 @@
         $("#ans").innerHTML = q.opts.map((o, k) => '<button data-k="' + k + '"><i>' + "ABCD"[k] + "</i><span>" + D.esc(o) + "</span></button>").join("");
         D.fx.stagger($("#ans"), null, 1);
         const clk = $("#clk"), secs = $("#secs"); clk.classList.remove("low"); secs.className = "secs"; secs.textContent = TIME;
-        const bar = $("#bar"); bar.style.transition = "none"; bar.style.transform = "scaleX(1)";
-        requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = "transform " + TIME + "s linear"; bar.style.transform = "scaleX(0)"; }));
+        const bar = $("#bar");
+        /* the time it took, without any time out of sight: the clock stops then (clock.js) */
+        const clock = () => timer ? timer.used() / 1000 : TIME;
         const answer = k => {
-          if(done) return; done = true; stop();
-          const secs = (performance.now() - t0) / 1000, right = k >= 0 && q.opts[k] === q.a, pts = right ? S.pts(secs) : 0;
+          if(done) return; done = true;
+          const secs = clock(); stop();
+          const right = k >= 0 && q.opts[k] === q.a, pts = right ? S.pts(secs) : 0;
           total += pts; log.push({ q, pick: k >= 0 ? q.opts[k] : null, pts });
           if(pts){ brk += pts; hb = Math.max(hb, brk); } else brk = 0;
-          bar.style.transition = "none"; bar.style.transform = getComputedStyle(bar).transform;
           el.querySelectorAll("#ans button").forEach((b, j) => { b.disabled = true; if(q.opts[j] === q.a) b.classList.add("right"); else if(j === k) b.classList.add("wrong"); });
           clk.classList.remove("low");
           const pip = el.querySelectorAll("#pips i")[i]; pip.className = pts === S.top ? "max" : pts ? "ok" : "no";
@@ -116,38 +119,64 @@
           $("#nx").onclick = () => { i++; i < list.length ? ask() : end(); };
         };
         el.querySelectorAll("#ans button").forEach(b => b.onclick = () => answer(+b.dataset.k));
-        let left = TIME;
-        timer = setInterval(() => {
-          left--; secs.textContent = Math.max(0, left);
+        stop();
+        timer = D.clock(TIME * 1000, () => { if(alive) answer(-1); }, { bar, tick: left => {
+          if(left >= TIME) return;
+          secs.textContent = Math.max(0, left);
           if(left <= 4){ clk.classList.add("low"); secs.className = "secs"; void secs.offsetWidth; secs.className = "secs low"; }
           if(left <= 3 && left > 0) D.sfx.tick();
-          if(left <= 0) answer(-1);
-        }, 1000);
+        } });
       }
       function end(){
         const nb = D.store.result(S.key, total);
         D.store.result(S.key + ":" + pref.deck, total);
         if(sn) D.store.result("squizbrk", hb);
-        const max = log.filter(l => l.pts === S.top).length, right = log.filter(l => l.pts).length, rec = (D.store.rec(D.store.me, S.key) || {}).best || 0;
+        const max = log.filter(l => l.pts === S.top).length, right = log.filter(l => l.pts).length;
+        /* records per level too (round 12): Mix and Hard don't share one best any more. The old key keeps the best overall */
+        const lvKey = S.key + "@" + pref.tier, lvOld = (D.store.rec(D.store.me, lvKey) || {}).best || 0, lvNew = D.store.result(lvKey, total);
+        /* a question can be reported to BALL from the review (only in BALL, where it can go somewhere) */
+        const rep = !sn && D.ball.has("report");
+        if(!sn){
+          /* to BALL (round 12): Your games and the Quiz table. XP: a tenth of the score, so ten 180s are 180 */
+          D.ball.log("quiz", { score: total, max: S.max, mode: pref.deck, level: pref.tier, xp: Math.round(total / 10), id: "quiz-" + Date.now().toString(36),
+            label: total + " · " + right + "/" + log.length + T(" right", " goed") + (max ? " · " + max + "×180" : "") });
+          D.ball.event("game_finish", { game: "quiz", score: total, right, deck: pref.deck, level: pref.tier });
+        }
         el.innerHTML = '<div class="g-top">' + D.back(S.back, "Menu") + "<b>" + T("Result", "Uitslag") + '</b><span></span></div>' +
           '<div class="g-body end"><p class="lbl">' + D.esc(D.store.name) + " · " + deckName(pref.deck) + '</p><div class="score-hero"><p class="chalk huge" id="big">' + total + '</p><small>' + T("points out of " + S.max, "punten van de " + S.max) + "</small></div>" +
-          (nb ? '<p class="nb">' + T("New record!", "Nieuw record!") + "</p>" : "") + '<p class="verdict">' + S.verdict(total) + "</p>" +
+          (nb || lvNew ? '<p class="nb">' + (nb ? T("New record!", "Nieuw record!") : T("New record on " + tierName(pref.tier) + "!", "Nieuw record op " + tierName(pref.tier).toLowerCase() + "!")) + "</p>" : "") + '<p class="verdict">' + S.verdict(total) + "</p>" +
           '<div class="stats"><div><b><em data-count="' + right + '">' + right + "</em>/" + log.length + "</b><span>" + T("right", "goed") + '</span></div>' +
             (sn ? '<div><b data-count="' + hb + '">' + hb + "</b><span>" + T("highest break", "hoogste break") + "</span></div>"
               : '<div><b data-count="' + max + '">' + max + "</b><span>" + T("times 180", "keer 180") + "</span></div>") +
-            '<div><b data-count="' + rec + '">' + rec + "</b><span>record</span></div></div>" +
-          '<div class="review">' + log.map(l => '<div class="' + (l.pts === S.top ? "mx" : l.pts ? "ok" : "no") + '"><span>' + D.esc(l.q.q) + "</span><b>" + D.esc(l.q.a) + "</b><i>" + (l.pts || "–") + "</i></div>").join("") + "</div>" +
+            '<div><b data-count="' + Math.max(lvOld, total) + '">' + Math.max(lvOld, total) + "</b><span>" + T("record · ", "record · ") + D.esc(tierName(pref.tier)).toLowerCase() + "</span></div></div>" +
+          '<div class="review">' + log.map((l, j) => '<div class="' + (l.pts === S.top ? "mx" : l.pts ? "ok" : "no") + '"><span>' + D.esc(l.q.q) + "</span><b>" + D.esc(l.q.a) + "</b><i>" + (l.pts || "–") + "</i>" +
+            (rep && D.ball.reportable(l.q) ? '<button class="q-rep" type="button" data-j="' + j + '">' + T("Report", "Melden") + "</button>" : "") + "</div>").join("") + "</div>" +
           '<div class="row"><button class="go" id="again">' + T("Again", "Nog een keer") + '</button><a class="go ghost" href="' + S.back + '">Menu</a></div></div>';
         el.querySelector("#again").onclick = () => play(D.qs.pick(pref.deck, pref.tier, N, sport));
+        el.querySelectorAll(".q-rep").forEach(b => b.onclick = () => report(log[+b.dataset.j].q, b));
         const g = el.querySelector(".g-body");
         D.fx.count(el.querySelector("#big"), total, { dur: 1300 });
         D.fx.counts(el.querySelector(".stats"), { delay: 500 });
         D.fx.stagger(g, ".verdict, .stats, .review > div, .row", 2);
-        if(nb){ D.sfx.good(); setTimeout(() => alive && D.fx.party(), 700); }
+        if(nb || lvNew){ D.sfx.good(); setTimeout(() => alive && D.fx.party(), 700); }
         else if(total >= S.good) setTimeout(() => alive && D.fx.sparks(el.querySelector("#big")), 1200);
       }
       ask();
     }
+
+    /* Report: what's wrong with it, then it goes to BALL's report_question through the bridge */
+    function report(q, btn){
+      /* BALL's report_question takes these five */
+      const why = [["wrong", T("The answer is wrong", "Het antwoord klopt niet")], ["two_answers", T("More than one answer is right", "Er is meer dan één goed antwoord")], ["out_of_date", T("It’s out of date", "Het is verouderd")], ["unclear", T("The question is unclear", "De vraag is onduidelijk")], ["other", T("Something else", "Iets anders")]];
+      const sh = D.sheet(T("Report this question", "Deze vraag melden"), '<p class="lead q-rep-q">' + D.esc(q.q) + '</p><div class="hs-rows">' +
+        why.map(([v, l]) => '<button class="hs-row" type="button" data-v="' + v + '"><span><b>' + l + "</b></span></button>").join("") + "</div>");
+      sh.querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
+        D.ball.report({ qid: q.id, text: q.q, answer: q.a, reason: b.dataset.v, deck: q.deck, tier: q.tier });
+        D.ball.event("report", { game: "quiz", id: q.id, reason: b.dataset.v });
+        D.closeSheet(); btn.textContent = T("Thanks", "Bedankt"); btn.disabled = true; D.fx.buzz(10);
+      });
+    }
+    const tierName = t => { const x = TIERS.find(r => r[0] === t); return x ? T(x[1][0], x[1][1]) : t; };
 
     setup();
     return () => { alive = false; stop(); };

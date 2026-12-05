@@ -20,7 +20,8 @@
       /* a deck is { id, sport, name: [en, nl] } (an old plain id is a darts deck) */
       const decks = (Array.isArray(j) ? j : j.decks).map(d => typeof d === "string" ? { id: d, sport: "darts", name: [d, d] } : d);
       decks.forEach(d => META[d.id] = d);
-      return Promise.all(decks.map(d => fetch(BASE + d.id + ".jsonl", { cache: "no-cache" }).then(r => r.ok ? r.text() : "").then(t =>
+      /* snooker is parked (D.SNOOKER): its six decks stay on the server, not downloaded on every load (audit 5 Dec 2026) */
+      return Promise.all(decks.filter(d => d.sport !== "snooker" || D.SNOOKER).map(d => fetch(BASE + d.id + ".jsonl", { cache: "no-cache" }).then(r => r.ok ? r.text() : "").then(t =>
         t.split("\n").map(l => { try { return l.trim() ? JSON.parse(l) : null; } catch(e){ return null; } })
           .filter(q => q && q.status === "ok" && q.q && q.a && Array.isArray(q.o) && q.o.length >= 3)
           .map(q => Object.assign(q, { deck: d.id, sport: d.sport })))));

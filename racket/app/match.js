@@ -11,9 +11,11 @@
   const T = R.T, RA = R.rally, SC = R.score;
   const QT = { serve: 12, return: 8, rally: 9 }; // seconds per question; 3 less on a big point
   const FORMATS = [
-    { id: "tb", n: ["Tiebreak", "Tiebreak"], d: ["First to 7. About 2 minutes.", "Eerste tot 7. Ongeveer 2 minuten."], d3: ["First to 7. Live Balls from 5 points on.", "Eerste tot 7. Live balls vanaf 5 punten."] },
-    { id: "short", n: ["Short set", "Korte set"], d: ["First to 4 games. About 6 minutes.", "Eerste tot 4 games. Ongeveer 6 minuten."], d3: ["First to 4 games.", "Eerste tot 4 games."] },
-    { id: "set", n: ["Full set", "Hele set"], d: ["First to 6 games. About 10 minutes.", "Eerste tot 6 games. Ongeveer 10 minuten."], d3: ["First to 6 games.", "Eerste tot 6 games."] }
+    /* the lengths as played (the round 1-2 audit, 5 Dec 2026): on the flat court a short set took 11.7 minutes and a
+       friends' tiebreak 4.1; in 3D a short set takes 8 to 12 minutes at reading speed, a tiebreak about 4 */
+    { id: "tb", n: ["Tiebreak", "Tiebreak"], d: ["First to 7. About 4 minutes.", "Eerste tot 7. Ongeveer 4 minuten."], d3: ["First to 7, Live Balls from 5 points on. About 4 minutes.", "Eerste tot 7, live balls vanaf 5 punten. Ongeveer 4 minuten."] },
+    { id: "short", n: ["Short set", "Korte set"], d: ["First to 4 games. About 12 minutes.", "Eerste tot 4 games. Ongeveer 12 minuten."], d3: ["First to 4 games. About 10 minutes.", "Eerste tot 4 games. Ongeveer 10 minuten."] },
+    { id: "set", n: ["Full set", "Hele set"], d: ["First to 6 games. About 20 minutes.", "Eerste tot 6 games. Ongeveer 20 minuten."], d3: ["First to 6 games. About 15 minutes.", "Eerste tot 6 games. Ongeveer 15 minuten."] }
   ];
   const SURF_SAY = { hard: ["Balanced. Now and then a rally question.", "In balans. Af en toe een rallyvraag."], clay: ["Long rallies: often a second question per point.", "Lange rally’s: vaak een tweede vraag per punt."], grass: ["Short points. The serve rules.", "Korte punten. De opslag regeert."] };
   const SURF_3D = { hard: ["Balanced: normal time on the clock.", "In balans: de normale tijd op de klok."], clay: ["More time on the clock, and Live Balls last longer.", "Meer tijd op de klok, en Live balls duren langer."], grass: ["Less time on the clock, and Live Balls start heavier.", "Minder tijd op de klok, en Live balls beginnen zwaarder."] };
@@ -21,7 +23,13 @@
   const PCOL = ["#ff6b4a", "#2fc56f", "#9a6bff"];
   const PREF = "racket.match";
   let pref;
-  try { pref = Object.assign({ mode: "cpu", opp: "fox", friend: null, surf: "hard", fmt: "short", view: "3d" }, JSON.parse(localStorage.getItem(PREF) || "{}")); } catch(e){ pref = { view: "3d", mode: "cpu", opp: "fox", friend: null, surf: "hard", fmt: "short" }; }
+  /* a new player starts against the Club player (Gerrit Bos), whom a casual quizzer can beat; the Tour pro was the old
+     default, beaten 6-10% of the time. Friends start on a tiebreak (ffmt), the computer on a short set (fmt) */
+  const PREF0 = () => ({ mode: "cpu", opp: "captain", friend: null, surf: "hard", fmt: "short", ffmt: "tb", view: "3d" });
+  try { pref = Object.assign(PREF0(), JSON.parse(localStorage.getItem(PREF) || "{}")); } catch(e){ pref = PREF0(); }
+  if(!["tb", "short", "set"].includes(pref.ffmt)) pref.ffmt = "tb";
+  /* the format key for the opponent picked */
+  const FK = () => pref.mode === "friend" ? "ffmt" : "fmt";
   const savePref = () => { try { localStorage.setItem(PREF, JSON.stringify(pref)); } catch(e){} };
   const esc = s => R.esc(s);
 
@@ -35,11 +43,14 @@
     return R.m3d;
   })().catch(e => { load3d = null; throw e; }));
   const HOW3 = [[["Answer", "Antwoord"], ["The ball hangs while you answer, and your answer is where you run. Right gets you there, close is a lunge, wrong is the wrong way.", "De bal hangt terwijl je antwoordt, en je antwoord is waar je heen rent. Goed en je bent er, bijna is een uitval, fout is de verkeerde kant."]],
-    [["Timing", "Timing"], ["Tap when the ring meets the circle. On your serve: pick a target and time the toss.", "Tik als de ring de cirkel raakt. Bij je opslag: kies een doel en time de toss."]],
+    [["Timing", "Timing"], ["Tap when the ring meets the circle. A clean tap gives you the better of the point.", "Tik als de ring de cirkel raakt. Een zuivere tik geeft je de beste kans op het punt."]],
+    [["Your serve", "Je opslag"], ["No question on a serve: pick a target, then time the toss. Body is safe: the widest timing. Corner is solid: tighter timing, a better start to the point. Line is risky: the tightest timing, a chance of an ace, but the ball comes back harder (a hard question). Miss the timing and it goes in as a safe serve.", "Geen vraag bij je opslag: kies een doel en time de toss. Lichaam is veilig: de ruimste timing. Hoek is stevig: krappere timing, een betere start van het punt. Lijn is riskant: de krapste timing, kans op een ace, maar de bal komt harder terug (een moeilijke vraag). Mis je de timing, dan gaat hij erin als veilige opslag."]],
     [["Big points", "Grote punten"], ["Break, set and match point are Live Balls: every shot is a question, and a right answer sends a heavier ball.", "Break-, set- en matchpoint zijn Live balls: elke slag is een vraag, en een goed antwoord geeft een zwaardere bal."]]];
-  const HOW2 = [[["Serve", "Opslag"], ["Pick Easy, Medium or Hard per game. Hard and right is an ace chance; wrong risks a double fault.", "Kies per game Makkelijk, Gemiddeld of Moeilijk. Moeilijk en goed is kans op een ace; fout riskeert een dubbele fout."]],
+  const HOW2 = [[["Serve", "Opslag"], ["Pick Easy, Medium or Hard questions per service game. Harder and right serves bigger, with more aces; harder and wrong brings more double faults.", "Kies per servicegame makkelijke, gemiddelde of moeilijke vragen. Moeilijker en goed slaat harder op, met meer aces; moeilijker en fout geeft meer dubbele fouten."]],
     [["Return", "Return"], ["A quick question. Fast and right is a winner down the line.", "Een snelle vraag. Snel en goed is een winner langs de lijn."]],
-    [["Big points", "Grote punten"], ["Break, set and match point: less time, more nerves.", "Break-, set- en matchpoint: minder tijd, meer zenuwen."]]];
+    [["Big points", "Grote punten"], ["Break, set and match point: less time, more nerves.", "Break-, set- en matchpoint: minder tijd, meer zenuwen."]],
+    [["Two players", "Twee spelers"], ["Before each question the phone goes to whoever has to answer it: the question only shows once they tap.", "Voor elke vraag gaat de telefoon naar wie hem moet beantwoorden: de vraag komt pas als die tikt."]]];
+  R.HOW3 = HOW3;
   const CREDIT = () => T("3D strokes adapted from ", "3D-slagen bewerkt uit ") + '<a href="https://github.com/jdpulgarin/Tennis-MoCap" target="_blank" rel="noopener">Tennis-MoCap</a>' +
     T(" (J.D. Pulgarin-Giraldo and others), ", " (J.D. Pulgarin-Giraldo e.a.), ") + '<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>' +
     T(". We cut the strokes and moved them onto our own player. The changed clips carry the same licence.", ". We knipten de slagen en zetten ze op onze eigen speler. De bewerkte clips hebben dezelfde licentie.");
@@ -64,11 +75,11 @@
       const oppCard = o => '<button class="opp' + (o.id === pref.opp ? " on" : "") + '" data-o="' + o.id + '" style="--oc:' + COL[o.id] + '"><span class="o-top">' + R.flag(o.flag) + '<span class="o-lv">' + "●".repeat(o.lvl + 1) + "<i>" + "●".repeat(4 - o.lvl) + "</i></span></span>" +
         "<b>" + esc(o.name) + "</b><em>“" + esc(R.L(o.nick)) + "”</em><small>" + esc(R.L(o.style)) + "</small>" + (beaten.has(o.id) ? '<span class="o-won hs-pill">' + T("Beaten", "Verslagen") + "</span>" : "") + "</button>";
       el.innerHTML = R.glow() + '<div class="g-top hs-gbar"><a class="back hs-back" href="#play" aria-label="Menu">' + R.chev + "</a><b></b><span></span></div>" +
-        '<div class="g-body"><div class="m-head hs-photo">' + R.photo("match-head", "a-net") + '<h1 class="g-h">Match point</h1><p>' + T("A real match against the computer or a friend. Every answer is a shot.", "Een echte partij tegen de computer of een vriend. Elk antwoord is een slag.") + "</p></div>" +
+        '<div class="g-body"><div class="m-head hs-photo">' + R.photo("match-head", "a-net") + '<h1 class="g-h">' + T("Match point", "Matchpoint") + '</h1><p>' + T("A real match against the computer or a friend. Every answer is a shot.", "Een echte partij tegen de computer of een vriend. Elk antwoord is een slag.") + "</p></div>" +
         '<h2 class="sub-h">' + T("Opponent", "Tegenstander") + '</h2><div class="seg" id="mode"><button data-v="cpu"' + (pref.mode === "cpu" ? ' class="on"' : "") + ">" + T("Computer", "Computer") + '</button><button data-v="friend"' + (pref.mode === "friend" ? ' class="on"' : "") + ">" + T("A friend", "Een vriend") + "</button></div>" +
         '<div id="pick"></div>' +
         '<h2 class="sub-h">' + T("Surface", "Ondergrond") + '</h2><div class="chips" id="surf">' + ["hard", "clay", "grass"].map(c => '<button data-v="' + c + '"' + (c === pref.surf ? ' class="on"' : "") + '><i class="sw ' + c + '"></i>' + R.L(RA.SURF[c].name) + "</button>").join("") + '</div><p class="hint" id="surfsay"></p>' +
-        '<h2 class="sub-h">' + T("Format", "Lengte") + '</h2><div class="seg" id="fmt">' + FORMATS.map(f => '<button data-v="' + f.id + '"' + (f.id === pref.fmt ? ' class="on"' : "") + ">" + R.L(f.n) + "</button>").join("") + '</div><p class="hint" id="fmtsay"></p>' +
+        '<h2 class="sub-h">' + T("Format", "Lengte") + '</h2><div class="seg" id="fmt">' + FORMATS.map(f => '<button data-v="' + f.id + '"' + (f.id === pref[FK()] ? ' class="on"' : "") + ">" + R.L(f.n) + "</button>").join("") + '</div><p class="hint" id="fmtsay"></p>' +
         '<div id="viewrow"><h2 class="sub-h">' + T("Court", "Baan") + '</h2><div class="seg" id="view"><button data-v="3d"' + (pref.view !== "flat" ? ' class="on"' : "") + '>3D</button><button data-v="flat"' + (pref.view === "flat" ? ' class="on"' : "") + ">" + T("Flat, for older phones", "Plat, voor oudere telefoons") + "</button></div></div>" +
         '<div class="hs-rows m-how"><button class="hs-row" id="how"><span>' + T("How to play", "Zo speel je") + "<small>" + T("Serve, return and the big points", "Opslag, return en de grote punten") + "</small></span></button></div>" +
         '<p class="hint m-credit">' + CREDIT() + '</p><div class="hs-sticky"><p class="count" id="cnt"></p><button class="go hs-btn" id="go">' + T("Walk on court", "De baan op") + "</button></div></div>";
@@ -88,14 +99,16 @@
         }
       };
       const says = () => {
-        const three = want3d(), F = FORMATS.find(f => f.id === pref.fmt);
+        const three = want3d(), F = FORMATS.find(f => f.id === pref[FK()]);
         el.querySelector("#surfsay").textContent = R.L(three ? SURF_3D[pref.surf] : SURF_SAY[pref.surf]);
         el.querySelector("#fmtsay").textContent = R.L(three ? F.d3 : F.d);
         el.querySelector("#viewrow").hidden = pref.mode !== "cpu" || !CAN3D;
       };
       [["#mode", "mode"], ["#surf", "surf"], ["#fmt", "fmt"], ["#view", "view"]].forEach(([id, k]) => el.querySelectorAll(id + " button").forEach(b => b.onclick = () => {
-        pref[k] = b.dataset.v; savePref(); el.querySelectorAll(id + " button").forEach(x => x.classList.toggle("on", x === b));
-        if(k === "mode"){ pick(); gate(); } if(k === "surf"){ R.paint(pref.surf); R.sfx.bounce(pref.surf); } says();
+        pref[k === "fmt" ? FK() : k] = b.dataset.v; savePref(); el.querySelectorAll(id + " button").forEach(x => x.classList.toggle("on", x === b));
+        /* each opponent keeps its own format: a friend's tiebreak, the computer's short set */
+        if(k === "mode"){ pick(); gate(); el.querySelectorAll("#fmt button").forEach(x => x.classList.toggle("on", x.dataset.v === pref[FK()])); }
+        if(k === "surf"){ R.paint(pref.surf); R.sfx.bounce(pref.surf); } says();
       }));
       pick(); says();
       /* the explainer, for this court and this opponent, in a sheet from the row at the foot */
@@ -113,7 +126,8 @@
     }
 
     /* ---------- the players ---------- */
-    let P, s, st, fmt, surf, asked = [];
+    /* holder: who has the phone in a friends' match (the last to answer or pick) */
+    let P, s, st, fmt, surf, asked = [], holder = null;
     function makePlayers(){
       const a = { human: true, idx: me, name: R.store.players[me], col: PCOL[me % 3], hand: "R", tier: null, tierKey: null, run: 0 };
       let b;
@@ -135,7 +149,7 @@
     /* ---------- walk-on and coin toss ---------- */
     function walkOn(){
       makePlayers();
-      surf = pref.surf; fmt = pref.fmt; flat = false;
+      surf = pref.surf; fmt = pref[FK()]; flat = false; holder = null;
       if(want3d()){ R.load3d().catch(() => {}); if(R.PHOTOS["match-loading"]) new Image().src = "app/photos/" + R.PHOTOS["match-loading"]; }
       const toss = Math.random() < 0.5 ? 0 : 1;
       el.innerHTML = '<div class="walk">' + glows() + '<p class="lbl">' + esc(R.L(RA.SURF[surf].name)) + " · " + esc(R.L(FORMATS.find(f => f.id === fmt).n)) + "</p>" +
@@ -191,6 +205,7 @@
       }
       if(!court){ flat = true; screen(false); court = R.court.mount($("#court"), { surf, players: P }); }
       drawScore();
+      R.ball.event("game_start", { game: modeOf() === "3d" ? "match3d" : "match", mode: modeOf(), level: P[1].human ? null : P[1].o.lvl, opp: P[1].human ? null : P[1].o.id, surf, fmt });
       R.sfx.call("Quiet, please. " + P[server].name + " to serve. Play.");
       later(loop, 1400);
     }
@@ -222,19 +237,34 @@
     /* ---------- the questions ---------- */
     function pickTier(p){
       return new Promise(res => {
-        const sh = $("#sheet"), S = RA.SURF[surf], ret = P[1 - p].human ? 0 : P[1 - p].o.ret;
-        const pct = x => Math.round(x * 100) + "%";
+        const sh = $("#sheet");
         sh.hidden = false; sh.className = "sheet tiers-sheet";
         sh.innerHTML = (pref.mode === "friend" ? '<p class="pass">' + T("Phone to ", "Telefoon naar ") + "<b>" + esc(P[p].name) + "</b></p>" : "") +
           '<p class="lbl">' + esc(P[p].name) + T(", your service game. Pick your question:", ", jouw servicegame. Kies je vraag:") + '</p><div class="tiers">' +
-          ["easy", "medium", "hard"].map(t => { const X = RA.SERVE[t]; return '<button class="tier t-' + t + (P[p].tier === t ? " last" : "") + '" data-t="' + t + '"><b>' + R.L(X.name) + "</b><small>" + R.L(X.say) + "</small>" +
-            '<span class="tt"><em>' + T("Ace", "Ace") + " " + pct(X.ace * S.ace * (1 - RA.clamp(ret, -0.5, 0.6) * 0.5)) + "</em><em>" + T("DF risk", "DF-risico") + " " + pct(X.df) + "</em></span></button>"; }).join("") + "</div>" +
-          '<p class="hint">' + T("Ace: chance when you answer right. DF risk: the double fault chance when you answer wrong.", "Ace: de kans als je goed antwoordt. DF-risico: de kans op een dubbele fout als je fout antwoordt.") + "</p>";
-        sh.querySelectorAll(".tier").forEach(b => b.onclick = () => { P[p].tier = b.dataset.t; R.sfx.tick(); sh.hidden = true; res(); });
+          /* words, not percentages: chances on a button read like a betting slip */
+          ["easy", "medium", "hard"].map(t => { const X = RA.SERVE[t]; return '<button class="tier t-' + t + (P[p].tier === t ? " last" : "") + '" data-t="' + t + '"><b>' + R.L(X.name) + "</b><small>" + R.L(X.say) + "</small></button>"; }).join("") + "</div>" +
+          '<p class="hint">' + T("Harder and right serves bigger, with more aces. Harder and wrong brings more double faults.", "Moeilijker en goed slaat harder op, met meer aces. Moeilijker en fout geeft meer dubbele fouten.") + "</p>";
+        sh.querySelectorAll(".tier").forEach(b => b.onclick = () => { P[p].tier = b.dataset.t; holder = p; R.sfx.tick(); sh.hidden = true; res(); });
       });
     }
     let stake = null;
-    function ask(p, kind, info){
+    /* friends: the phone goes to whoever answers next, and the question waits until they tap, so the other can't read
+       it over their shoulder first */
+    function pass(p){
+      if(pref.mode !== "friend" || holder === p || !P[p].human) return Promise.resolve();
+      return new Promise(res => {
+        const sh = $("#sheet");
+        sh.hidden = false; sh.className = "sheet pass-sheet p" + p;
+        sh.innerHTML = '<p class="pass">' + T("Phone to ", "Telefoon naar ") + "<b>" + esc(P[p].name) + '</b></p><p class="hint">' + T("The question shows when you tap. No peeking from the other side.", "De vraag komt als je tikt. Niet meekijken van de andere kant.") + "</p>" +
+          '<button class="go hs-btn" id="ready">' + R.av(P[p].idx) + T("I’m ready", "Ik ben er klaar voor") + "</button>";
+        R.sfx.tick(); R.fx.buzz(10);
+        sh.querySelector("#ready").onclick = () => { holder = p; sh.hidden = true; R.sfx.tick(); res(); };
+      });
+    }
+    async function ask(p, kind, info){
+      await pass(p);
+      if(!alive) return new Promise(() => {});
+      holder = p;
       return new Promise(res => {
         const tier = kind === "serve" ? P[p].tier : "mix";
         const q = R.qs.pick("all", tier, 1)[0] || R.qs.pick("all", "mix", 1)[0];
@@ -347,10 +377,34 @@
     }
 
     /* ---------- the end ---------- */
+    /* how it was played, for BALL: a friend on this phone, or the computer on the 3D or the flat court */
+    const modeOf = () => pref.mode === "friend" ? "friend" : court && court.point ? "3d" : "flat";
+    /* after a win against the computer: the next step up, the first opponent there you haven't beaten (or the other) */
+    function nextUp(){
+      if(P[1].human) return null;
+      const lv = P[1].o.lvl; if(lv >= RA.LEVELS.length - 1) return null;
+      const beaten = new Set(R.store.log.filter(m => m.a === me && typeof m.b === "string" && m.w === 0).map(m => m.b.slice(4)));
+      const up = RA.OPP.filter(o => o.lvl === lv + 1);
+      return up.find(o => !beaten.has(o.id)) || up[0] || null;
+    }
+    /* BALL hears of every finished match: the owner's side of it (app/ball.js keeps friends' matches on the phone). On
+       BALL's list the 3D court is "match3d", the flat court (a friend, an older phone) "match" */
+    function logIt(w, line){
+      const mode = modeOf(), lvl = P[1].human ? null : P[1].o.lvl, game = mode === "3d" ? "match3d" : "match";
+      const side = pref.mode === "friend" ? (P[0].idx === 0 ? 0 : P[1].idx === 0 ? 1 : -1) : 0;
+      if(side >= 0){
+        const S = st[side], won = w === side, t = R.store.log.length ? R.store.log[R.store.log.length - 1].t : Date.now();
+        R.ball.log(game, { score: S.pts, max: st[0].pts + st[1].pts, won, mode: mode === "friend" ? "friends" : "cpu", level: lvl == null ? null : R.ball.LEVEL[lvl],
+          xp: R.ball.XP.match(S.qr, won, lvl, mode === "friend"), id: "m" + t,
+          detail: { vs: P[1 - side].name, line, surf, fmt, aces: S.aces, winners: S.win, right: S.qr, asked: S.q } }, 0);
+      }
+      R.ball.event("game_finish", { game, mode, won: w === 0, level: lvl, opp: P[1].human ? null : P[1].o.id, surf, fmt, line });
+    }
     function end(w){
       const line = SC.line(s, w), won = w === 0;
       /* one log entry per match; a friend is side b of it */
       R.store.addMatch({ a: P[0].idx, b: P[1].human ? P[1].idx : "cpu:" + P[1].o.id, w, line, surf, fmt, aces: st[0].aces, qr: st[0].qr, q: st[0].q });
+      logIt(w, line);
       $("#sheet").hidden = true;
       /* one call at the end: the status line held the same words, and on the 3D court it sat under the banner */
       status("");
@@ -371,7 +425,7 @@
         const cmp = (a, b, more) => a === b ? -1 : (more ? a > b : a < b) ? 0 : 1;
         const pc = (a, b) => b ? Math.round(a / b * 100) + "%" : "–";
         const fs = x => x ? x.toFixed(1) + " s" : "–";
-        const S0 = st[0], S1 = st[1];
+        const S0 = st[0], S1 = st[1], nx = won ? nextUp() : null;
         el.innerHTML = glows() + '<div class="g-top hs-gbar"><a class="back hs-back" href="#play" aria-label="Menu">' + R.chev + '</a><b class="hs-gtitle">' + T("Match report", "Verslag") +
           '<small class="hs-gctx">' + esc(R.L(RA.SURF[surf].name)) + " · " + esc(R.L(FORMATS.find(f => f.id === fmt).n)) + "</small></b><span></span></div>" +
           '<div class="g-body end m-end"><div class="m-win">' + [0, 1].map(i => '<div class="m-side' + (i === w ? " won" : "") + '">' + badge(i) + "<b>" + esc(first(P[i].name)) + "</b></div>").join('<p class="m-line">' + esc(line) + "</p>") + "</div>" +
@@ -392,8 +446,18 @@
           '<p class="note">' + T("Longest rally: ", "Langste rally: ") + S0.long + T(" shots.", " slagen.") + (fps && R.FEEDBACK ? " " + T("The court ran at ", "De baan draaide op ") + fps + " fps." : "") + "</p>" +
           '<details class="m-qs"><summary class="hs-row"><span>' + T("Questions in this match", "Vragen in deze partij") + " (" + asked.length + ')</span></summary><div class="review">' +
             asked.map(x => '<div class="' + (x.g ? "no" : "ok") + '"><span>' + esc(x.q.q) + "</span><b>" + esc(x.q.a) + "</b>" + R.fb.flag(x.q) + "</div>").join("") + "</div></details>" +
-          '<div class="end-go"><button class="go hs-btn" id="again">' + T("Rematch", "Revanche") + '</button><a class="go ghost hs-btn dark" href="#play">Menu</a></div></div>';
+          (nx ? '<div class="m-next hs-card">' + '<i class="av cpu">' + R.flag(nx.flag) + "</i><span><small>" + T("Next up, ", "Volgende stap, ") + esc(R.L(RA.LEVELS[nx.lvl])) + "</small><b>" + esc(nx.name) + "</b></span>" +
+            '<button class="go hs-btn" id="next">' + T("Play", "Spelen") + "</button></div>" : "") +
+          '<div class="end-go">' + (nx ? "" : '<button class="go hs-btn" id="again">' + T("Rematch", "Revanche") + "</button>") + R.share.button() +
+          (nx ? '<button class="go ghost hs-btn dark" id="again">' + T("Rematch", "Revanche") + "</button>" : "") + '<a class="go ghost hs-btn dark" href="#play">Menu</a></div></div>';
         el.querySelector("#again").onclick = () => walkOn();
+        if(nx) el.querySelector("#next").onclick = () => { pref.opp = nx.id; savePref(); R.sfx.pock(0.8); walkOn(); };
+        /* the share picture: both players, the line, three stats, the level beaten */
+        R.share.wire(el.querySelector(".share-btn"), () => R.share.match({
+          players: P.map(x => ({ name: x.name, col: x.col, flag: x.human ? null : x.flag })), w, line, surf, surfName: R.L(RA.SURF[surf].name), fmtName: R.L(FORMATS.find(f => f.id === fmt).n),
+          friend: pref.mode === "friend", level: P[1].human ? null : T("Opponent level: ", "Niveau tegenstander: ") + R.L(RA.LEVELS[P[1].o.lvl]) + (w === 0 ? T(", beaten", ", verslagen") : ""),
+          stats: [[T("points won", "punten"), S0.pts, S1.pts], [T("aces", "aces"), S0.aces, S1.aces], P[1].human ? [T("questions right", "vragen goed"), S0.qr + "/" + S0.q, S1.qr + "/" + S1.q] : [T("questions right", "vragen goed"), S0.qr + "/" + S0.q, ""]]
+        }));
         R.fx.stagger(el.querySelector(".g-body"), ".m-win, .verdict, .m-say, .mst, .note, .m-qs, .end-go", 0);
       }, 3200);
     }

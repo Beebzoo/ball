@@ -9,8 +9,9 @@ window.DART = window.DART || {};
 /* Inside the BALL app DART runs in a frame, and BALL's sport switch says when it is out of sight (app.js). */
 window.DART.EMBED = typeof window.parent !== "undefined" && window.parent !== window;
 window.DART.SNOOKER = typeof location !== "undefined" && /[?&]snooker=1/.test(location.search);
-/* The predictor is parked too, until it runs on BALL's server with the draw filled in: the code stays, ?poule=1 brings it back. */
-window.DART.POULE = typeof location !== "undefined" && /[?&]poule=1/.test(location.search);
+/* The one-phone predictor is retired from the screens (5 Dec 2026): the Worlds are played in BALL's Call It, with a card on
+   Home (app.js, worlds). Its code stays, dormant: app/poule.js and _tests/poule-test.js. ?poule=1 no longer brings it back. */
+window.DART.POULE = false;
 (function(D){
   const KEY = "dart.v1", MAX = 6;
   const blank = () => ({ players: [""], me: 0, sound: true, lang: "en", rec: {}, sport: {}, room: {} });

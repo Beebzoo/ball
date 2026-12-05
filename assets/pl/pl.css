@@ -934,3 +934,100 @@ button.mch-dayl{cursor:pointer}
 .cl-fill .b4btn.dark{border-color:rgba(255,255,255,.5)}
 .cl-fillno{margin:14px 0;font:500 15px/1.35 var(--ui);color:var(--th-card-ink)}
 .cl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- DARTS IN CALL IT: the World Championship (026_darts_call_it.sql; the DARTS section at the end of pl.js) ----------
+   The calling card in the same MLS look, with two players' flags where the clubs' patches were and no glow (no club colours);
+   the sets as two rows of chips, white when chosen; the champion card and its page; the league's champion picks; the admin */
+.cl-flag{display:inline-block;flex:none;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.18);vertical-align:middle}
+.cl-noflag{background:rgba(255,255,255,.12)}
+.cl-dside{gap:8px}
+.cl-dside .cl-flag{border-radius:4px}
+.cl-dside b{font-size:18px;line-height:1.15}
+.cl-dpick .cl-vs{align-items:start}
+.cl-dfmt{margin-top:12px;text-align:center;font:400 13.5px/1.2 var(--ui);color:var(--th-card-dim)}
+.cl-dpick .cl-drow{margin-top:12px}
+.cl-drow{display:flex;flex-direction:column;gap:6px}
+.cl-dwho{display:flex;align-items:center;gap:8px;min-width:0;font:400 14px/1.2 var(--ui);color:var(--th-card-dim)}
+.cl-dwho b{font-weight:600;color:var(--th-card-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-dsets{display:grid;gap:8px}
+.cl-dsets button{height:44px;min-width:0;border-radius:999px;border:1px solid var(--th-outline);background:none;cursor:pointer;
+  font:600 16px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--th-card-ink)}
+.cl-dsets button.sel{background:var(--th-pill);color:var(--th-acc-ink);border-color:transparent}
+.cl-dsets button:active{background:var(--th-line)}
+.cl-dpick .cl-read{margin-top:14px}
+.cl-dico{display:inline-flex;align-items:center;justify-content:center;color:var(--th-acc-text);vertical-align:middle}
+.cl-kick .cl-dico{margin:-4px 2px 0 0}
+.cl-kick .cl-dico svg{width:16px;height:16px}
+.cl-dwait .b4btn{margin-top:14px}
+/* the champion */
+.cl-champ{display:flex;flex-direction:column}
+.cl-champ h2{margin-top:6px}
+.cl-champ .b4btn{margin-top:14px}
+.cl-champ .cl-also{margin:10px 0 0;padding:0;color:var(--th-card-ink);align-self:flex-start}
+.cl-champpick{display:flex;align-items:center;gap:12px;margin-top:12px;min-width:0}
+.cl-champpick span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cl-champpick b{font:700 22px/1.1 var(--ui);font-stretch:var(--wide);color:var(--th-card-ink);overflow-wrap:anywhere}
+.cl-champpick small{font:400 13.5px/1.2 var(--ui);color:var(--th-card-dim)}
+.cl-champpick.big b{font-size:26px}
+.cl-champtime{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-top:14px}
+.cl-champtime small{font:400 14px/1.2 var(--ui);color:var(--th-card-dim)}
+.cl-champtime b{font:800 24px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--th-card-ink)}
+.cl-champtime span{flex-basis:100%;font:400 13.5px/1.2 var(--ui);color:var(--th-card-dim)}
+.cl-champrule{margin:12px 0 0;font:400 14px/1.35 var(--ui);color:var(--th-card-dim)}
+.cl-champlist{display:flex;flex-direction:column;margin-top:8px}
+.cl-champlist .cl-also{margin-top:6px}
+.cl-champlist .cl-tpick,.cl-dahits .cl-tpick{grid-template-columns:28px minmax(0,1fr) auto;min-height:52px}
+.cl-tpick>b{min-width:0;font:600 16px/1.15 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-pn{justify-self:end;font:400 13px/1 var(--ui);color:var(--th-dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cl-tpick.on{background:color-mix(in srgb,var(--th-pill) 18%,transparent);border-radius:10px}
+.cl-tpick.on .cl-pn{color:var(--th-ink);font-weight:700}
+.cl-tpick.out{opacity:.45;cursor:default}
+.cl-tpick.out b{text-decoration:line-through}
+.cl-champpage .cl-input{margin-top:4px}
+/* the league's champion picks, under its table */
+.cl-cboard{margin-top:12px;padding:14px 14px 12px}
+.cl-cbhead{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
+.cl-cbhead small{font:400 13.5px/1.3 var(--ui);color:var(--th-card-dim)}
+.cl-cbhead small b{color:var(--th-card-ink);font-variant-numeric:tabular-nums}
+.cl-cbrow{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;align-items:center;gap:10px;min-height:44px;border-top:1px solid var(--th-outline)}
+.cl-cbrow>b{min-width:0;font:600 15px/1.2 var(--ui);color:var(--th-card-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-cbrow.me>b{font-weight:800}
+.cl-cbpick{display:flex;align-items:center;gap:6px;justify-self:end;max-width:150px;font:500 14px/1.2 var(--ui);color:var(--th-card-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-cbpick.out{opacity:.5;text-decoration:line-through}
+.cl-cbpick.wait{font-weight:400;color:var(--th-card-dim);white-space:normal;text-align:right;font-size:13px}
+.cl-cbpts{font:800 15px/1 var(--ui);color:var(--th-card-ink);font-variant-numeric:tabular-nums}
+.cl-cboard .b4btn{margin-top:10px}
+/* the admin: big targets, one card a match, nothing to read twice */
+.cl-adminrow .cl-pos{color:var(--th-acc-text)}
+.cl-dastat{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px;font:400 13.5px/1.3 var(--ui);color:var(--th-dim)}
+.cl-dares,.cl-daadd,.cl-dachamp{display:flex;flex-direction:column;gap:12px;margin-bottom:10px;padding:14px}
+.cl-dahead{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 14px/1.2 var(--ui);color:var(--th-card-ink)}
+.cl-dahead small{font:400 13px/1 var(--ui);color:var(--th-card-dim)}
+.cl-daconf{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.07)}
+.cl-daconf span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cl-daconf small{font:400 13px/1.2 var(--ui);color:var(--th-card-dim)}
+.cl-daconf b{font:700 17px/1.2 var(--ui);color:var(--th-card-ink)}
+.cl-daconf .b4btn{flex:none;width:auto;margin:0;padding:0 18px}
+.cl-dares .cl-two,.cl-daadd>.b4btn{margin-top:0}
+.cl-darow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:8px 2px;border-bottom:1px solid color-mix(in srgb,var(--th-ink) 10%,transparent)}
+.cl-darow .t{grid-column:1;font:400 12.5px/1.2 var(--ui);color:var(--th-dim)}
+.cl-darow .p{grid-column:1;display:flex;align-items:center;gap:6px;min-width:0;font:600 15px/1.2 var(--ui);color:var(--th-ink);white-space:nowrap;overflow:hidden}
+.cl-darow>button,.cl-darow>.cl-tag{grid-column:2;grid-row:1/span 2}
+.cl-dastages,.cl-dasess,.cl-dapairs{display:flex;flex-wrap:wrap;gap:6px}
+.cl-dastages button,.cl-dasess button,.cl-dapairs button{min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--th-outline);background:none;cursor:pointer;
+  font:500 14px/1 var(--ui);color:var(--th-card-ink)}
+.cl-dasess button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;border-radius:12px;padding:6px 12px}
+.cl-dasess button small{font:400 12px/1.1 var(--ui);color:var(--th-card-dim)}
+.cl-dastages button.on,.cl-dasess button.on{background:var(--th-pill);color:var(--th-acc-ink);border-color:transparent}
+.cl-dasess button.on small{color:var(--th-acc-ink)}
+.cl-dapairs small{flex-basis:100%;font:400 13px/1.2 var(--ui);color:var(--th-card-dim)}
+.cl-dapl.on{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 4px 0 12px;border-radius:12px;background:rgba(255,255,255,.07)}
+.cl-dapl.on b{flex:1;min-width:0;font:600 16px/1.2 var(--ui);color:var(--th-card-ink)}
+.cl-dapl .cl-change{color:var(--th-card-ink)}
+.cl-dahits{display:flex;flex-direction:column}
+.cl-dahits .cl-tpick{color:var(--th-card-ink);border-bottom-color:var(--th-outline)}
+.cl-dahits .cl-pn,.cl-daadd .cl-sum,.cl-dachamp .cl-sum{color:var(--th-card-dim)}
+.cl-dachamp .cl-when{margin:0}
+.cl-dachamp code{font-size:12px;overflow-wrap:anywhere}
+.cl-dadmin .cl-champlist .cl-tpick{cursor:default}
+.cl-dadmin .cl-champlist .cl-change{justify-self:end}

@@ -25,6 +25,8 @@
     D.hidden = e.data.ball === "hide";
     if(D.hidden) D.caller.stop();
     D.sfx.sight();
+    /* the question clocks stop while out of sight (clock.js) */
+    D.sight.tell();
   });
   const toBall = e => { if(D.EMBED){ e.preventDefault(); parent.postMessage({ to: "ball" }, location.origin); } };
 
@@ -253,12 +255,41 @@
     const poule = !D.POULE ? "" : '<a class="poule-card" href="#poule"><span class="mi">' + ICON.poule + "</span><b>" + T("World Championship predictor", "WK-poule") + "</b><span>" + T("Pick the winners, round by round", "Voorspel de winnaars, ronde na ronde") + "</span><i>›</i></a>";
     return room === "tafel" ? tafel(el, doors, poule) : oche(el, doors, poule);
   }
+  /* THE WORLDS CARD (5 Dec 2026): the World Darts Championship is predicted in BALL's Call It, with leagues and push, not on
+     one phone. From 11 Dec to 3 Jan, by the phone's date, Home shows a card under Today that opens it: in BALL's frame
+     through the bridge (open("callit:darts")), on its own a link to BALL */
+  const worldsOn = d => { d = d || new Date(); const m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 11) || (m === 1 && day <= 3); };
+  D.worlds = { on: worldsOn };
+  function worlds(){
+    if(!worldsOn()) return "";
+    const inBall = D.EMBED && D.ball.has("open");
+    if(D.EMBED && !inBall) return "";
+    const tag = inBall ? "button" : "a";
+    return "<" + tag + ' class="d-worlds" ' + (inBall ? 'type="button" data-open="callit:darts"' : 'href="https://ballquiz.app/" target="_blank" rel="noopener"') + '>' +
+      '<span class="dw-mi" aria-hidden="true">' + ICON.poule + '</span><span class="dw-t"><span class="lbl">' + T("World Championship · Call It", "WK darts · Call It") + "</span>" +
+      "<b>" + T("Pick the winners", "Voorspel de winnaars") + "</b><small>" + T("In BALL, against your leagues. Till 3 Jan.", "In BALL, tegen je competities. Tot 3 jan.") + "</small></span><i>›</i></" + tag + ">";
+  }
+  document.addEventListener("click", e => {
+    const a = e.target && e.target.closest ? e.target.closest("[data-open]") : null;
+    if(!a) return;
+    e.preventDefault(); e.stopPropagation();
+    D.ball.event("worlds_card", { where: "home" });
+    D.ball.open(a.dataset.open);
+  }, true);
+  /* a match left behind (match.js keeps it through a reload): a card under Today to carry on */
+  function resume(){
+    const s = D.match.live && D.match.live();
+    if(!s) return "";
+    const [a, b] = s.pl, o = s.pref.vs === "cpu" && D.hand.opp(s.pref.opp), nm = x => x.cpu && o ? T(o.nick[0], o.nick[1]) : x.name;
+    return '<a class="d-worlds d-resume" href="' + (s.game === "quick" ? "#match-quick" : "#match") + '"><span class="dw-mi" aria-hidden="true">' + ICON.match + '</span><span class="dw-t"><span class="lbl">' + T("Your match is waiting", "Je match wacht op je") + "</span>" +
+      "<b>" + esc(nm(a)) + " " + a.legs + "–" + b.legs + " " + esc(nm(b)) + "</b><small>Leg " + s.leg + " · " + s.pref.start + " · " + T("carry on where you were", "speel verder waar je was") + "</small></span><i>›</i></a>";
+  }
   function oche(el, doors, poule){
     const q = D.match.quick();
     /* Home, BALL's: the greeting and the title, Checkout of the day as the featured card (Today), then the games in a rail */
     el.innerHTML = D.top() + doors +
       '<section class="d-hi"><p class="hs-meta">' + greet() + ", " + esc(D.store.name) + '</p><h1 class="hs-title">Game on.</h1></section>' +
-      D.daily.card() +
+      D.daily.card() + resume() + worlds() +
       '<h2 class="hs-h2 d-games">' + T("Games", "Spellen") + "</h2>" +
       '<div class="modes">' +
         mode("m-quick", "#match-quick", ICON.quick, T("Quick match", "Snelle match"), q.text, '<small class="mr">' + (q.first ? T("Start here", "Begin hier") : T("Your last settings", "Je laatste keuze")) + "</small>") +
@@ -268,7 +299,7 @@
       "</div>" +
       poule;
     fx.stagger(el.querySelector(".modes"), null, 3);
-    fx.stagger(el, ".rooms, .cod, .poule-card", 1);
+    fx.stagger(el, ".rooms, .cod, .d-worlds, .poule-card", 1);
   }
   function tafel(el, doors, poule){
     const bd = breakOfDay(), TB = D.table, P = D.phys;

@@ -271,7 +271,7 @@
     const r0 = run, server = o.server, sx = sideX(o.side); let th = 1, heat = H.heat(opp, rnd), spots = RALLY, P;
     shots = 0;
     if(server === 0){
-      const tgt = await target({ score: o.score, prompt: T("Pick a target, then time the toss.", "Kies een doel en time de toss."), items: [T("safe", "veilig"), T("solid", "stevig"), T("risky", "riskant")] });
+      const tgt = await target({ score: o.score, prompt: T("Pick a target, then time the toss. Riskier is tighter timing, with a chance of an ace.", "Kies een doel en time de toss. Riskanter is krappere timing, met kans op een ace."), items: [T("safe", "veilig"), T("solid", "stevig"), T("risky", "riskant")] });
       if(r0 !== run) return null;
       const box = farBox(sx, tgt), m = await serveMotion(me, box, r0); if(!m) return null;
       const hit = await contact(m.t, [240, 160, 95][tgt]); if(hit == null) return null;

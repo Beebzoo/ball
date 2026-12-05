@@ -40,7 +40,12 @@
     all.filter(f => f.round > 0).forEach(f => {
       const a = all.find(x => x.round === f.round - 1 && x.slot === 2 * f.slot), b = all.find(x => x.round === f.round - 1 && x.slot === 2 * f.slot + 1);
       const na = a && a.winner || null, nb = b && b.winner || null;
-      if(f.a !== na || f.b !== nb){ f.a = na; f.b = nb; if(f.winner && f.winner !== na && f.winner !== nb){ f.winner = null; f.settled_at = null; } }
+      if(f.a !== na || f.b !== nb){
+        f.a = na; f.b = nb;
+        if(f.winner && f.winner !== na && f.winner !== nb){ f.winner = null; f.settled_at = null; }
+        /* an undo that changes who plays: a pick on a player no longer in the match goes (it used to count, as wrong) */
+        S.calls = S.calls.filter(x => x.comp !== cid || x.fixture !== f.id || x.pick === na || x.pick === nb);
+      }
     });
   }
   const open = f => !!(f && f.a && f.b && !f.winner);
@@ -81,7 +86,7 @@
       const r = { user: u, pts: 0, right: 0, played: 0, rounds: c.rules.pts.map(() => 0), champ: callOf(S, cid, "champion", u), champOk: false };
       fs.forEach(f => {
         if(!f.winner) return;
-        const p = callOf(S, cid, f.id, u); if(!p) return;
+        const p = callOf(S, cid, f.id, u); if(!p || (p !== f.a && p !== f.b)) return;
         r.played++;
         if(p === f.winner){ r.right++; r.pts += c.rules.pts[f.round]; r.rounds[f.round] += c.rules.pts[f.round]; }
       });

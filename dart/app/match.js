@@ -48,13 +48,64 @@
   /* who starts on what: [you, the other]. Against a friend the auto handicap lowers the weaker one's score */
   const startsOf = () => {
     if(pref.vs !== "friend" || pref.hcap !== "auto" || !hasFriend()) return [pref.start, pref.start];
-    return D.hand.handicap(call("progress", "form", [D.store.me]) || 60, call("progress", "form", [pref.friend]) || 60, pref.start);
+    return startsFor(D.store.me, pref.friend, pref.start);
   };
+  /* the auto handicap for friends a and b on this phone: the weaker form (the average of their last five matches) starts
+     lower. But the head start never goes to whoever won the last match between the two: read on the average alone it
+     went to the winner whenever the loser had scored more (audit 5 Dec 2026). Then both start in full, and .won says
+     who won that match (the setup's note) */
+  function startsFor(a, b, start){
+    const s = D.hand.handicap(call("progress", "form", [a]) || 60, call("progress", "form", [b]) || 60, start);
+    if(s[0] === s[1]) return s;
+    const low = s[0] < s[1] ? a : b, h = call("progress", "h2h", [a, b]), last = h && h.list && h.list[h.list.length - 1];
+    if(last && (last.w ? a : b) === low){ const lv = [start, start]; lv.won = low; return lv; }
+    return s;
+  }
   const TIER = {
     easy: { n: ["Easy", "Makkelijk"], say: ["right = slight tremble", "goed = licht trillend"] },
     medium: { n: ["Medium", "Gemiddeld"], say: ["right = steady hand", "goed = vaste hand"] },
     hard: { n: ["Hard", "Moeilijk"], say: ["right = ice · wrong = yips", "goed = ijs · fout = bibberen"] }
   };
+
+  /* HOW TO PLAY, the whole of it (round 12: the tiers, the bull-up, the handicap, momentum and nerves were missing): on the
+     setup's foot, and on the walk-on, where a Quick match starts */
+  const rules501 = () => T(
+    "<p>A real leg of darts, from 501 or 301 down to zero, the last dart on a double (the bull counts as one). Too much, a 1 left or no double at the end is a bust: the visit scores nothing.</p>" +
+    "<p><b>Every visit starts with a question</b>, and you pick how hard. The answer sets your hand for all three darts:</p>" +
+    "<ul><li><b>Easy</b>: right is a slight tremble.</li><li><b>Medium</b>: right is a steady hand.</li><li><b>Hard</b>: right is an ice-cold hand, anything else the yips.</li>" +
+    "<li>On Easy and Medium a wrong answer shakes you more the further off it was: the nearest wrong one trembles, the furthest gives you the yips, which pull your darts towards the 1. Too late is the yips.</li></ul>" +
+    "<p><b>The throw.</b> Touch the board where you want to throw and keep your finger down: the ring around the aim breathes. <b>Let go when it turns gold</b> for a PERFECT or GOOD release; too early or too late and the dart strays. Slide your finger to fine-tune in the loupe, or tap an Aim chip and hold anywhere. A PERFECT shakes off the yips for the rest of the visit.</p>" +
+    "<p><b>Momentum.</b> A right answer and two clean releases in a visit earn a pip. Three pips and you’re on fire: a longer gold moment and a stiller hand. A close answer costs a pip, a wrong or late one wipes them all.</p>" +
+    "<p><b>Nerves.</b> Every dart at a double that doesn’t win the leg adds a nerve, up to three: the gold moment gets shorter and the ring breathes faster. On a finish you get a pressure question: right calms the nerves.</p>" +
+    "<p><b>Against a pro</b> you play one of twelve characters, from the pub to the world stage, each with an average and habits of their own. <b>Against a friend</b> you pass the phone, and a bull-up decides who starts: one dart each at the bull, the closest throws first. With the handicap on Auto the weaker player, by the average of their last five matches, starts lower, but never the one who won your last match.</p>" +
+    "<p>Best of 3 or 5: the first to win two or three legs. Who throws first changes every leg.</p>",
+    "<p>Een echte leg darts, van 501 of 301 naar nul, de laatste pijl op een dubbel (de bull telt als dubbel). Te veel, 1 over of niet op een dubbel geëindigd is bust: de beurt telt niet.</p>" +
+    "<p><b>Elke beurt begint met een vraag</b>, en jij kiest hoe moeilijk. Het antwoord bepaalt je hand voor alle drie de pijlen:</p>" +
+    "<ul><li><b>Makkelijk</b>: goed is licht trillend.</li><li><b>Gemiddeld</b>: goed is een vaste hand.</li><li><b>Moeilijk</b>: goed is een ijskoude hand, al het andere bibberen.</li>" +
+    "<li>Op makkelijk en gemiddeld trilt je hand meer naarmate je fout antwoord verder weg zat: het dichtstbijzijnde trilt licht, het verste laat je bibberen, en dat trekt je pijlen naar de 1. Te laat is bibberen.</li></ul>" +
+    "<p><b>De worp.</b> Raak het bord waar je wilt gooien en houd je vinger erop: de ring rond je mikpunt ademt. <b>Laat los als hij goud wordt</b> voor een PERFECT of GOOD; te vroeg of te laat en de pijl wijkt af. Schuif je vinger om in de loep bij te mikken, of tik op een Mik op-knop en houd je vinger ergens op het bord. Een PERFECT schudt het bibberen af voor de rest van de beurt.</p>" +
+    "<p><b>Momentum.</b> Een goed antwoord en twee schone worpen in een beurt geven een streepje. Drie streepjes en je bent lekker bezig: het gouden moment duurt langer en je hand is rustiger. Een bijna-goed antwoord kost een streepje, fout of te laat wist ze allemaal.</p>" +
+    "<p><b>Zenuwen.</b> Elke pijl op een dubbel die de leg niet wint, geeft een zenuw, tot drie: het gouden moment wordt korter en de ring ademt sneller. Op een finish krijg je een drukvraag: goed kalmeert de zenuwen.</p>" +
+    "<p><b>Tegen een prof</b> speel je tegen een van twaalf types, van de kroeg tot het wereldpodium, elk met een eigen gemiddelde en eigen gewoontes. <b>Tegen een vriend</b> geef je de telefoon door, en een bull-up beslist wie begint: elk één pijl op de bull, wie het dichtst zit, gooit eerst. Met de handicap op Auto begint de zwakkere speler, naar het gemiddelde van de laatste vijf matches, lager, maar nooit wie jullie laatste match won.</p>" +
+    "<p>Best of 3 of 5: wie het eerst twee of drie legs wint. Wie eerst gooit, wisselt elke leg.</p>");
+
+  /* A MATCH SURVIVES A RELOAD (round 12). The match as it stands is kept under "dart.live.v1": at the start of every visit,
+     once the question is answered (with the hand it gave, so a reload can't buy a new question), when a visit ends and
+     when a leg is won (as the next leg starts). Coming back to the 501 Match or Quick match, or Home's card, offers to
+     carry on; darts thrown after the answer are thrown again. Leave, and the end of the match, wipe it. A day old, it goes.
+     The daily is not kept: its go counts as it stood (daily.js) */
+  const LIVE = "dart.live.v1", LIVE_MS = 864e5;
+  const clearLive = () => { try { localStorage.removeItem(LIVE); } catch(e){} };
+  function readLive(){
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(LIVE) || "null"); } catch(e){}
+    if(!s || s.v !== 1 || !Array.isArray(s.pl) || s.pl.length !== 2 || !s.pref || !(Date.now() - s.t < LIVE_MS)) return null;
+    /* the players must still be on this phone under the same names */
+    const P = D.store.players;
+    if(s.pl.some(p => !p.cpu && P[p.idx] !== p.name)) return null;
+    if(s.pref.vs === "cpu" && !D.hand.OPP.some(o => o.id === s.pref.opp)) return null;
+    return s;
+  }
 
   /* Home's Quick match card: the first match, or your last settings */
   const lenOf = b => b === 1 ? T("One leg", "Eén leg") : "Best of " + b;
@@ -71,10 +122,12 @@
   /* how: "quick" (Home's card), or a mode: another game on the real throw (app/daily.js) */
   D.match = function(el, how){
     const mode = how && how.pref ? how : null;
+    let game = mode ? null : how === "quick" ? "quick" : "match";
     let alive = true, raf = 0;
     const timers = new Set();
     const later = (f, ms) => { const t = setTimeout(() => { timers.delete(t); if(alive) f(); }, ms); timers.add(t); return t; };
-    const stopAll = () => { timers.forEach(clearTimeout); timers.clear(); cancelAnimationFrame(raf); };
+    let qc = null;
+    const stopAll = () => { timers.forEach(clearTimeout); timers.clear(); cancelAnimationFrame(raf); if(qc){ qc.stop(); qc = null; } };
     let stopChase = () => {};
     /* fresh from the device each time; someone who has never played starts on the short first match */
     pref = mode ? mode.pref : readPref();
@@ -94,7 +147,7 @@
         line("Start", "start", chip(501, "501") + chip(301, "301")) +
         line(T("Questions", "Vragen"), "tier", chip("pick", T("Pick", "Kies")) + H.TIERS.map(t => chip(t, L(TIER[t].n))).join(""), "wide") +
         line(T("Clock", "Klok"), "clock", chip(15, "15 s") + chip(8, "8 s")) +
-        D.rules(T("<p>A real leg of darts, from 501 or 301 down to zero, the last dart on a double. Every visit starts with a question.</p><p><b>A right answer</b> steadies your hand: the aim barely sways. <b>A wrong one</b> shakes it and pulls your darts towards the 1.</p><p>Touch the board where you want to throw and keep your finger down: the ring breathes. <b>Let go when it turns gold.</b> Slide your finger to fine-tune the aim in the loupe.</p><p>Against a pro you play one of twelve characters, from the pub to the world stage; against a friend you pass the phone.</p>", "<p>Een echte leg darts, van 501 of 301 naar nul, de laatste pijl op een dubbel. Elke beurt begint met een vraag.</p><p><b>Een goed antwoord</b> geeft een vaste hand: het mikpunt beweegt amper. <b>Een fout</b> laat je hand trillen en trekt je pijlen naar de 1.</p><p>Raak het bord waar je wilt gooien en houd je vinger erop: de ring ademt. <b>Laat los als hij goud wordt.</b> Schuif je vinger om in de loep bij te mikken.</p><p>Tegen een prof speel je tegen een van twaalf types, van de kroeg tot het wereldpodium; tegen een vriend geef je de telefoon door.</p>")) +
+        D.rules(rules501()) +
         '<div class="ms-go"><button class="go" id="go">Game on</button><p class="count" id="ld"></p></div></div>';
       const go = el.querySelector("#go"), ld = el.querySelector("#ld");
       const mark = () => {
@@ -118,10 +171,11 @@
           x.innerHTML = '<div class="ms-row"><span>' + T("Who?", "Wie?") + '</span><div id="fr"></div></div>';
           D.addForm(x.querySelector("#fr"), T("Your friend’s name", "Naam van je vriend"), i => { pref.friend = i; setup(); });
         } else {
-          const [sa, sb] = startsOf(), low = sa < sb ? P[me] : sb < sa ? P[pref.friend] : null;
+          const ST = startsOf(), [sa, sb] = ST, low = sa < sb ? P[me] : sb < sa ? P[pref.friend] : null;
           x.innerHTML = line(T("Who?", "Wie?"), "fr", P.map((p, i) => i === me ? "" : '<button data-v="' + i + '"' + (i === pref.friend ? ' class="on"' : "") + ">" + esc(p) + "</button>").join("")) +
             (!hasFriend() ? "" : line(T("Handicap", "Handicap"), "hc", chip("auto", T("Auto", "Auto")) + chip("off", T("Off", "Uit"))) +
-              (pref.hcap === "auto" ? '<p class="ms-note">' + (low ? esc(low) + T(" starts on <b>", " begint op <b>") + Math.min(sa, sb) + "</b>" : T("Level: you both start on <b>", "Gelijk: jullie beginnen allebei op <b>") + sa + "</b>") + "</p>" : ""));
+              (pref.hcap === "auto" ? '<p class="ms-note">' + (low ? esc(low) + T(" starts on <b>", " begint op <b>") + Math.min(sa, sb) + "</b>"
+                : (ST.won != null ? esc(P[ST.won]) + T(" won your last match, so no head start. ", " won jullie laatste match, dus geen voorsprong. ") : "") + T("Level: you both start on <b>", "Gelijk: jullie beginnen allebei op <b>") + sa + "</b>") + "</p>" : ""));
           x.querySelectorAll("#fr button").forEach(b => b.onclick = () => { pref.friend = +b.dataset.v; mark(); });
           x.querySelectorAll("#hc button").forEach(b => { b.classList.toggle("on", b.dataset.v === pref.hcap); b.onclick = () => { pref.hcap = b.dataset.v; mark(); }; });
         }
@@ -149,20 +203,25 @@
     }
 
     /* ---------- the match ---------- */
-    function start(){
+    function start(snap){
+      snap = snap && snap.v === 1 && !mode ? snap : null;
       stopAll(); stopChase();
       const H = D.hand, me = D.store.me, PL = D.store.players, OP = pref.vs === "cpu" ? H.opp(pref.opp) : null, QTIME = pref.clock, BEST = bestOf(), ST = startsOf();
       /* the very first match against the computer opens with one guided dart */
-      const coach = !!OP && !played(me);
+      const coach = !!OP && !played(me) && !snap;
       const mk = (name, idx, cpu, st) => ({ name, idx, cpu, start: st, left: st, legs: 0, darts: 0, legDarts: 0, scored: 0, n180: 0, n140: 0, hiCo: 0, atD: 0, bo: 0,
         qRight: 0, qAll: 0, pq: 0, pqRight: 0, last: null, mom: 0, missD: 0, perfect: 0, good: 0, robin: 0, offDart: 0, hits: [], legWon: [], checkouts: [], busts: 0, pv: 0, dDone: 0, tier: pref.last[idx] || "medium", form: null, nine: false, right: false });
       const pl = [mk(PL[me], me, false, ST[0]), OP ? mk(OP.name, -1, true, pref.start) : mk(PL[pref.friend], pref.friend, false, ST[1])];
       if(mode) pl.length = 1;
-      const need = Math.ceil(BEST / 2);
-      let leg = 1, starter = 0, turn = 0, phase = "idle", free = null, handOver = false, grade = 0, ph = 0, visit = [], visitStart = 0, visitPts = [], visitClean = 0, visitPerf = 0,
+      /* carrying on: the players as they were kept */
+      if(snap) snap.pl.forEach((x, i) => Object.assign(pl[i], x));
+      const need = Math.ceil(BEST / 2), matchId = snap && snap.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      let resumeQ = snap && snap.q || null;
+      let leg = snap ? snap.leg : 1, starter = snap ? snap.starter : 0, turn = snap ? snap.turn : 0, phase = "idle", free = null, handOver = false, grade = 0, ph = 0, visit = [], visitStart = 0, visitPts = [], visitClean = 0, visitPerf = 0,
         aim = D.board.target({ m: 3, n: 20 }), hold = null, locked = null, t0 = performance.now(), chase = null;
 
       arena("unmount");
+      if(game && !snap) D.ball.event("game_start", { game, mode: OP ? "cpu" : "friend", level: OP ? OP.id : null, start: pref.start, best: BEST });
       el.innerHTML = '<div class="g-top d-mtop"><span></span><b id="legx"></b><button class="back" id="stop">' + T("Leave", "Stoppen") + "</button></div>" +
         '<div class="g-body m">' +
         '<div class="sb" id="sb">' + pl.map((p, i) => '<div class="sbp" data-i="' + i + '" style="--pc:var(--p' + (p.cpu ? 2 : p.idx % 3) + ')"><i class="dot"></i><b class="nm">' + esc(p.name) + (p.cpu ? "<small>" + OP.flag + "</small>" : "") + '</b><span class="lg"></span><span class="chalk lf"></span><span class="sbx"></span></div>').join("") + "</div>" +
@@ -173,11 +232,11 @@
       const $ = s => el.querySelector(s), svg = el.querySelector(".m-board .board"), NS = "http://www.w3.org/2000/svg";
       const lp = $("#lp"), lsvg = lp.querySelector(".board"), lpl = $("#lpl"), mb = $("#mb");
       if(call("timing", "on", [])) mb.insertAdjacentHTML("beforeend", '<div class="m-timing" id="tm">' + esc(D.timing.line()) + "</div>");
-      /* Stop asks first (a match can't be resumed): a second tap within three seconds leaves */
+      /* Stop asks first (Leave ends the match for good; a reload or the back button keeps it, see LIVE): a second tap within three seconds leaves */
       const stopB = $("#stop");
       let sure = 0;
       stopB.onclick = () => {
-        if(sure) return D.go("#spelen");
+        if(sure){ if(!mode) clearLive(); return D.go("#spelen"); }
         stopB.textContent = mode && mode.sure ? mode.sure() : T("Sure? Tap again", "Zeker? Tik nog eens"); stopB.classList.add("sure"); buzz(10);
         sure = later(() => { sure = 0; stopB.textContent = T("Leave", "Stoppen"); stopB.classList.remove("sure"); }, 3000);
       };
@@ -207,7 +266,7 @@
           row.classList.toggle("fire", p.mom >= 3);
           row.querySelector(".lg").textContent = BEST > 1 ? p.legs : "";
           row.querySelector(".lf").textContent = p.left;
-          const r = p.left <= 170 && D.co.route(p.left);
+          const r = p.left <= 170 && D.co.show(p.left);
           row.querySelector(".sbx").innerHTML = (r ? "<em>" + r.map(D.co.label).join(" ") + "</em>" : "") +
             (p.mom ? '<i class="mpips" title="' + T("In the zone", "In de zone") + '">' + "<b></b>".repeat(p.mom) + "</i>" : "") +
             '<span class="ag">' + T("avg ", "gem ") + (p.dDone ? (p.scored / p.dDone * 3).toFixed(1) : "–") + "</span>" +
@@ -217,7 +276,7 @@
       }
       /* "on a finish": the route big above the slots, the next dart's bed glowing on the board */
       function finish(){
-        const p = pl[turn], k = 3 - visit.length, r = onFinish(p.left) && D.co.route(p.left), fin = $("#fin");
+        const p = pl[turn], k = 3 - visit.length, r = onFinish(p.left) && D.co.show(p.left), fin = $("#fin");
         svg.querySelectorAll(".bed.tgt").forEach(x => x.remove());
         if(!r || r.length > k || phase === "after"){ fin.innerHTML = ""; fin.className = "m-fin"; return; }
         fin.className = "m-fin show";
@@ -226,7 +285,7 @@
       }
       const same = (a, b) => a && b && a.m === b.m && a.n === b.n;
       /* the first dart of a finish that fits the darts left */
-      function finNow(p){ const r = D.co.route(p.left); return r && r.length <= 3 - visit.length ? r[0] : null; }
+      function finNow(p){ const r = D.co.show(p.left); return r && r.length <= 3 - visit.length ? r[0] : null; }
       function aimOpts(p){
         const f = finNow(p), opts = f ? [f] : [];
         [{ m: 3, n: 20 }, { m: 3, n: 19 }, { m: 2, n: 25 }].forEach(d => { if(!opts.some(o => same(o, d))) opts.push(d); });
@@ -552,6 +611,7 @@
       function beginVisit(){
         const p = pl[turn];
         visit = []; visitStart = p.left; visitPts = []; visitClean = 0; visitPerf = 0; locked = null; stopChase(); D.board.clear(svg); board();
+        keep({ q: resumeQ });
         $("#ac").innerHTML = ""; $("#ht").className = "handtag"; $("#fin").innerHTML = ""; $("#fin").className = "m-fin";
         arena("event", "turn", { name: p.name, cpu: p.cpu });
         if(onFinish(p.left)) caller("require", p.name, p.left);
@@ -577,6 +637,12 @@
           return;
         }
         if(mode) return ask(mode.tier());
+        /* carrying on after the question was answered: the same hand, no new question */
+        if(resumeQ){
+          const r = resumeQ; resumeQ = null;
+          grade = r.grade; p.tier = r.tier || p.tier;
+          return throwPhase();
+        }
         const other = pl[1 - turn], pass = !other.cpu && (handOver || pl.some(x => x.darts > 0));
         handOver = false;
         choose(p, pass);
@@ -586,7 +652,7 @@
         if(pref.tier !== "pick" && !pass) return ask(pref.tier);
         phase = pass ? "pass" : "choose";
         $("#hint").textContent = "";
-        const sh = $("#sheet"), pressure = onFinish(p.left), r = pressure && D.co.route(p.left);
+        const sh = $("#sheet"), pressure = onFinish(p.left), r = pressure && D.co.show(p.left);
         sh.hidden = false; sh.className = "sheet choose" + (pass ? " pass" : "") + (pressure ? " pressure" : "");
         sh.innerHTML = (pass ? '<p class="lbl">' + T("Pass the phone", "Telefoon doorgeven") + '</p><p class="pass-n">' + esc(p.name) + '</p><p class="lead">' + T("to the oche, needs <b>", "aan de oche, nog <b>") + p.left + "</b></p>"
             : '<p class="lbl">' + esc(p.name) + T(", pick your question · needs ", ", kies je vraag · nog ") + p.left + "</p>") +
@@ -599,7 +665,7 @@
         const ok = sh.querySelector("#ok"); if(ok) ok.onclick = () => ask(pref.tier);
       }
       function ask(tier){
-        const p = pl[turn], pressure = onFinish(p.left), r = pressure && D.co.route(p.left);
+        const p = pl[turn], pressure = onFinish(p.left), r = pressure && D.co.show(p.left);
         let q = mode ? mode.question() : D.qs.pick("alles", tier, 1, "darts")[0];
         if(!q) q = D.qs.pick("alles", "mix", 1, "darts")[0];
         phase = "question";
@@ -612,14 +678,14 @@
           '<p class="lbl"><i class="tb t-' + tier + '">' + L(TIER[tier].n) + "</i>" + esc(p.name) + (pressure ? T(", on a finish", ", op een finish") + (p.missD ? T(": a right answer calms the nerves", ": goed antwoord kalmeert de zenuwen") : "") : T(" · needs ", " · nog ") + p.left) + '</p><p class="q">' + esc(q.q) + '</p><div class="answers">' +
           q.opts.map((o, k) => '<button data-k="' + k + '"><i>' + "ABCD"[k] + "</i><span>" + esc(o) + "</span></button>").join("") + '</div><div class="verdict-h" id="vh"></div>';
         const bar = $("#qbar");
-        requestAnimationFrame(() => requestAnimationFrame(() => { if(!bar.dataset.done){ bar.style.transition = "transform " + QTIME + "s linear"; bar.style.transform = "scaleX(0)"; } }));
         let done = false;
-        const tm = later(() => answer(-1), QTIME * 1000);
+        /* the clock stops while DART is out of sight (BALL hid the frame, or the phone another app): clock.js */
+        if(qc) qc.stop();
+        const clk = qc = D.clock(QTIME * 1000, () => { if(alive) answer(-1); }, { bar });
         const answer = k => {
-          if(done) return; done = true; clearTimeout(tm); timers.delete(tm);
-          /* freeze the clock where it is: read the running value before stopping the transition */
-          const now = getComputedStyle(bar).transform;
-          bar.dataset.done = "1"; bar.style.transition = "none"; bar.style.transform = now;
+          if(done) return; done = true;
+          /* freeze the clock where it is */
+          clk.stop(); bar.dataset.done = "1";
           const pick = k >= 0 ? q.opts[k] : null;
           const ans = pick === q.a ? 0 : pick == null ? 3 : Math.min(3, 1 + Math.max(0, q.o.indexOf(pick)));
           grade = H.gradeFor(tier, ans);
@@ -634,6 +700,7 @@
           const say = tier === "hard" && ans > 0 ? T("A hard one missed: the yips.", "Een moeilijke gemist: bibberen.") : tier === "easy" && ans === 0 ? T("Right, but an easy one: a slight tremble.", "Goed, maar een makkelijke: licht trillend.") : L(Hd.say);
           $("#vh").innerHTML = '<b class="h' + grade + '">' + L(Hd.name) + "</b><span>" + (pick == null ? T("Too late. ", "Te laat. ") : "") + say + (grade === 3 ? T(" A PERFECT shakes it off.", " Een PERFECT schudt het af.") : "") + (calmed ? T(" The nerves are gone.", " De zenuwen zijn weg.") : "") + (ans ? T(" It was: ", " Goed was: ") + esc(q.a) + "." : "") + "</span>";
           if(ans === 0){ D.sfx.good(); buzz(10); } else { D.sfx.bad(); buzz([30, 40, 30]); }
+          keep({ q: { grade, tier } });
           later(() => throwPhase(), ans === 0 ? 1100 : 1700);
         };
         sh.querySelectorAll(".answers button").forEach(b => b.onclick = () => answer(+b.dataset.k));
@@ -679,16 +746,19 @@
         const more = !mode || mode.visit(p, how, visit.length);
         if(how === "out"){
           const match = p.legs + 1 >= need;
+          /* the match is over: nothing to carry on (end() records it). A leg: kept as the next one starts */
+          if(!mode){ if(match) clearLive(); else keepNextLeg(); }
           p.hiCo = Math.max(p.hiCo, visitStart); p.legs++;
           p.legWon.push(p.legDarts); p.checkouts.push([visitStart, D.co.label(visit[visit.length - 1])]);
           caller("moment", "gameshot", { name: p.name, score: visitStart, leg, match });
           if(p.start === 501 && p.legDarts === 9) caller("moment", "ninedarter", { name: p.name, cpu: p.cpu });
           buzz([20, 40, 20, 40, 200]);
-          arena("event", "checkout", { score: visitStart, name: p.name });
+          arena("event", "checkout", { score: visitStart, name: p.name, cpu: p.cpu });
           if(!mode) arena("event", "leg", { name: p.name, legs: [pl[0].legs, pl[1].legs] });
           return later(() => legOver(p), 1500);
         }
         if(!more) return later(() => end(p), 1500);
+        if(!mode) keep({ turn: 1 - turn });
         later(() => { turn = mode ? 0 : 1 - turn; beginVisit(); }, p.cpu ? 1500 : 1700);
       }
       function legOver(w){
@@ -703,8 +773,9 @@
       }
       function end(w){
         stopAll(); stopChase(); phase = "over";
+        if(!mode) clearLive();
         if(mode){ arena("unmount"); return mode.end(w); }
-        arena("event", "match", { name: w.name }); arena("unmount");
+        arena("event", "match", { name: w.name, cpu: w.cpu }); arena("unmount");
         const human = pl.filter(p => !p.cpu), pbs = [];
         human.forEach(p => {
           if(p.darts < 9) return;
@@ -716,13 +787,14 @@
             coHits: p.legs, coDarts: p.atD, qRight: p.qRight, qAll: p.qAll, pressRight: p.pqRight, pressAll: p.pq, perfect: p.pv, perfectReleases: p.perfect, good: p.good, hits: p.hits,
             legDarts: p.legWon, checkouts: p.checkouts, robin: p.robin, busts: p.busts, bounce: p.bo, offDart: p.offDart })) }]);
         const won = !w.cpu && w.idx === D.store.me;
+        toBall(w);
         const row = (l, f) => "<tr><th>" + l + "</th>" + pl.map(p => "<td>" + f(p) + "</td>").join("") + "</tr>";
         el.innerHTML = '<div class="g-top">' + D.back("#spelen", "Menu") + "<b>" + T("Result", "Uitslag") + "</b><span></span></div>" +
-          '<div class="g-body end m-end"><p class="lbl">' + lenOf(BEST) + " · " + pref.start + (OP ? " · " + esc(L(OP.nick)) : "") + '</p>' +
+          '<div class="g-body end m-end' + (w.cpu ? " lost" : "") + '"><p class="lbl">' + lenOf(BEST) + " · " + pref.start + (OP ? " · " + esc(L(OP.nick)) : "") + '</p>' +
           '<p class="verdict">' + esc(w.name) + (w.cpu ? T(" wins. Rematch?", " wint. Revanche?") : T(" wins!", " wint!")) + '</p><p class="chalk huge">' + pl[0].legs + "–" + pl[1].legs + "</p>" +
           pbs.map(b => '<div class="m-pb"><span>' + T("New personal best", "Nieuw persoonlijk record") + "</span><b>" + esc(b.name) + "</b><em>" + (b.old ? b.old.toFixed(1) + " → " : "") + b.v.toFixed(1) + "</em></div>").join("") +
           '<div class="prog-slot"></div>' +
-          '<div class="row m-act"><button class="go" id="again">' + T("Rematch", "Revanche") + '</button><a class="go ghost" href="#spelen">Menu</a></div>' +
+          '<div class="row m-act"><button class="go" id="again">' + T("Rematch", "Revanche") + '</button><button class="go ghost" id="share">' + T("Share", "Delen") + '</button><a class="go ghost" href="#spelen">Menu</a></div>' +
           '<div class="chalkboard"><table class="st"><thead><tr><th></th>' + pl.map(p => "<th>" + esc(p.name) + "</th>").join("") + "</tr></thead><tbody>" +
           (pl[0].start !== pl[1].start ? row(T("Started on", "Begon op"), p => p.start) : "") +
           row(T("Average", "Gemiddelde"), p => p.darts ? avg(p).toFixed(1) : "–") + row(T("Darts", "Pijlen"), p => p.darts) + row("180s", p => p.n180) + row("140+", p => p.n140) + row(T("Highest checkout", "Hoogste finish"), p => p.hiCo || "–") +
@@ -735,11 +807,48 @@
           (pl.some(p => p.bo) ? row(T("Bounce-outs", "Uitstuiteraars"), p => p.bo) : "") +
           "</tbody></table></div></div>";
         /* the XP bar fills once the "wins the match" sting has cleared, not under it */
-        call("progress", "render", [el.querySelector(".prog-slot"), res, 2600]);
+        /* no confetti when the computer wins, also for a personal best on the way (audit 5 Dec 2026) */
+        call("progress", "render", [el.querySelector(".prog-slot"), res, 2600, { party: !w.cpu }]);
         el.querySelector("#again").onclick = start;
-        if(pbs.length){ D.sfx.good(); setTimeout(() => alive && call("fx", "party", []), 600); }
+        /* the result as a picture (card.js) */
+        const sb = el.querySelector("#share"), pic = D.card.ready(() => D.card.match(cardOf(w)));
+        sb.onclick = () => { D.ball.event("share", { game }); D.card.share(pic, shareLine(w), sb, "DART", "dart-match.png"); };
+        if(pbs.length && !w.cpu){ D.sfx.good(); setTimeout(() => alive && call("fx", "party", []), 600); }
+        else if(pbs.length) D.sfx.good();
         else if(won) D.sfx.good();
       }
+
+      /* ---------- keeping the match (round 12): see LIVE at the top ---------- */
+      const plain = p => Object.assign({}, p, { hits: p.hits.slice(-120), form: p.form ? Object.assign({}, p.form) : null });
+      function keep(over){
+        if(mode) return;
+        try {
+          const s = { v: 1, t: Date.now(), game, id: matchId, pref: { vs: pref.vs, opp: pref.opp, friend: pref.friend, best: pref.best, fbest: pref.fbest, start: pref.start, tier: pref.tier, clock: pref.clock, hcap: pref.hcap },
+            pl: pl.map(plain), leg, starter, turn, q: null };
+          localStorage.setItem(LIVE, JSON.stringify(Object.assign(s, over)));
+        } catch(e){}
+      }
+      /* a leg won: kept as the next leg starts, so a reload can't play the winning visit again */
+      const keepNextLeg = () => keep({ leg: leg + 1, starter: 1 - starter, turn: 1 - starter,
+        pl: pl.map(p => Object.assign(plain(p), { left: p.start, last: null, legDarts: 0, missD: 0, mom: 0, form: null, nine: false })) });
+
+      /* ---------- to BALL (round 12): the finish for Your games and the Quiz table, and the share picture ----------
+         XP for BALL's table, from the player on this phone: 40 to play, 10 a right answer, 20 a leg, and a win 60 plus 25
+         a level of the character beaten (most 300; a friend match has no level) */
+      function xpFor(p, won){ return Math.min(game === "quick" ? 200 : 400, 40 + 10 * p.qRight + 20 * p.legs + (won ? 60 + (OP ? 25 * OP.lvl : 0) : 0)); }
+      function toBall(w){
+        const me = pl.find(p => !p.cpu && p.idx === D.store.me) || pl[0], other = pl.find(p => p !== me), won = w === me;
+        D.ball.log(game, { score: me.legs, max: need, won, mode: OP ? "cpu" : "friend", level: OP ? OP.id : null, xp: xpFor(me, won), id: matchId,
+          detail: { vs: OP ? L(OP.nick) : other.name } });
+        D.ball.event("game_finish", { game, won, legs_for: me.legs, legs_against: other.legs, opp: OP ? OP.id : "friend", start: pref.start, best: BEST,
+          avg: r1(avg(me)), right: me.qRight, asked: me.qAll });
+      }
+      const coPct = p => p.atD ? Math.round(p.legs / p.atD * 100) : null;
+      const cardOf = w => ({ head: (game === "quick" ? T("Quick match", "Snelle match") : "501 Match") + " · " + (BEST > 1 ? "Best of " + BEST : T("One leg", "Eén leg")) + " · " + pref.start,
+        verdict: w.name + T(" wins", " wint") + (OP ? " · " + L(OP.nick) : ""), lost: !!w.cpu,
+        players: pl.map(p => ({ name: p.name, legs: p.legs, avg: p.darts ? avg(p) : 0, n180: p.n180, hiCo: p.hiCo, co: coPct(p) })),
+        foot: T("Questions right ", "Vragen goed ") + pl.filter(p => !p.cpu).map(p => p.qRight + "/" + p.qAll).join(" · ") });
+      const shareLine = w => "DART · " + pl[0].name + " " + pl[0].legs + "–" + pl[1].legs + " " + pl[1].name + " · " + pref.start + (pl[0].darts ? T(" · avg ", " · gem ") + avg(pl[0]).toFixed(1) : "");
 
       /* for tests and tuning: a read-only peek at the throw */
       D.matchDbg = { get phase(){ return phase; }, get grade(){ return grade; }, get turn(){ return turn; }, get free(){ return !!free; }, get best(){ return BEST; }, get hold(){ return hold && { t0: hold.t0, id: hold.id, first: hold.first }; }, get lastRelease(){ return lastRel; },
@@ -747,8 +856,8 @@
         get players(){ return pl.map(p => ({ name: p.name, start: p.start, darts: p.darts, left: p.left, mom: p.mom, missD: p.missD, perfect: p.perfect, good: p.good, tier: p.tier })); },
         get visitPts(){ return visitPts.map(v => v.pt); }, get aim(){ return aim.slice(); } };
 
-      /* a mode goes straight to the first visit */
-      if(mode){ board(); cancelAnimationFrame(raf); loop(); return beginVisit(); }
+      /* a mode goes straight to the first visit, and so does a match carried on */
+      if(mode || snap){ board(); cancelAnimationFrame(raf); loop(); return beginVisit(); }
       /* walk-on, then the first visit */
       const ban = $("#ban"); ban.hidden = false; ban.className = "banner walk";
       const low = pl[0].start < pl[1].start ? pl[0] : pl[1].start < pl[0].start ? pl[1] : null;
@@ -770,12 +879,35 @@
         if(v){ D.caller.unlock(); walkOn(); } else caller("stop");
       };
       voMark(); $("#gl").before(vo);
+      /* How to play on the walk-on: a Quick match has no setup page to carry it (round 12) */
+      $("#gl").insertAdjacentHTML("afterend", D.rules(rules501()));
       board(); cancelAnimationFrame(raf); loop();
       $("#gl").onclick = () => { ban.hidden = true; ban.className = "banner"; if(!OP) bullUp(); else if(coach) warmUp(); else beginVisit(); };
     }
 
-    if(mode) start(); else if(how === "quick") quick(); else setup();
+    /* a match left behind (a reload, the phone's back, another tab): carry on, or a new one */
+    function offer(live){
+      const [a, b] = live.pl, best = live.pref.vs === "friend" ? live.pref.fbest : live.pref.best, p = live.pl[live.turn] || a;
+      el.innerHTML = '<div class="g-top">' + D.back("#spelen", "Menu") + "<b>" + (live.game === "quick" ? T("Quick match", "Snelle match") : "501 Match") + "</b><span></span></div>" + D.band("match-head") +
+        '<div class="g-body ms d-live"><p class="lbl">' + T("Your match is waiting", "Je match wacht op je") + '</p>' +
+        '<div class="dl-sb">' + [a, b].map(x => '<div><b>' + esc(x.name) + '</b><span class="chalk">' + x.legs + '</span><em>' + T("needs ", "nog ") + x.left + "</em></div>").join("") + "</div>" +
+        '<p class="lead">' + "Leg " + live.leg + (best > 1 ? " · best of " + best : "") + " · " + live.pref.start + " · " + esc(p.name) + T(" to throw", " gooit") + "</p>" +
+        '<div class="ms-go"><button class="go" id="carry">' + T("Carry on", "Verder spelen") + '</button><button class="go ghost" id="fresh">' + T("New match", "Nieuwe match") + '</button><p class="count" id="ld"></p></div></div>';
+      const go = el.querySelector("#carry");
+      go.onclick = () => {
+        go.disabled = true; el.querySelector("#ld").textContent = T("Loading questions…", "Vragen laden…");
+        pref = Object.assign(readPref(), live.pref); game = live.game === "quick" ? "quick" : "match";
+        D.ball.event("game_resume", { game: live.game, leg: live.leg });
+        D.qs.load().then(() => alive && start(live)).catch(() => { go.disabled = false; el.querySelector("#ld").textContent = T("The questions won’t load. Try again in a moment.", "De vragen laden niet. Probeer het zo nog eens."); });
+      };
+      el.querySelector("#fresh").onclick = () => { clearLive(); pref = readPref(); if(!played(D.store.me)) Object.assign(pref, FIRST); how === "quick" ? quick() : setup(); };
+    }
+    const live = !mode && readLive();
+    if(mode) start(); else if(live) offer(live); else if(how === "quick") quick(); else setup();
     return () => { alive = false; stopAll(); stopChase(); caller("stop"); arena("unmount"); };
   };
   D.match.quick = quickCard;
+  D.match.startsFor = startsFor;
+  D.match.live = readLive;
+  D.match.clearLive = clearLive;
 })(window.DART);

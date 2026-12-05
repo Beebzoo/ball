@@ -33,6 +33,11 @@
   for(const a of ALL) for(const b of ALL) for(const z of DOUBLES) consider(val(a) + val(b) + val(z), [a, b, z]);
 
   const route = n => BEST[n] ? BEST[n].route : null;
+  /* THE ROUTE SHOWN TO PLAYERS: route(), except where players throw another one that is just as short. 66 is T10 D18 on
+     the oche, not D13 D20 (audit 5 Dec 2026). The computer keeps route(): its aim is part of the throw, frozen for the
+     Worlds (hand.js, _tests/throw-pin.js) */
+  const SHOWN = { 66: [{ m: 3, n: 10 }, { m: 2, n: 18 }] };
+  const show = n => SHOWN[n] ? SHOWN[n].slice() : route(n);
   const minDarts = n => BEST[n] ? BEST[n].route.length : 0;
   const possible = n => !!BEST[n];
   /* the famous scores under 171 that can't be finished in three darts */
@@ -51,5 +56,5 @@
     return { left, state: "open" };
   }
 
-  D.co = { ALL, val, label, route, minDarts, possible, play, BOGEY };
+  D.co = { ALL, val, label, route, show, minDarts, possible, play, BOGEY };
 })(window.DART);

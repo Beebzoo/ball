@@ -46,6 +46,18 @@
     save();
     return days(p)[k];
   }
+  /* XP for BALL's Quiz table, the counted go only: 40 for playing, 15 a right answer, and for checking out 35 plus 5 for
+     every dart left over (most 150 at a three-dart finish with three right: BALL's cap for the daily) */
+  const xpOf = r => 40 + 15 * (r.right || 0) + (r.out ? 35 + 5 * Math.max(0, 9 - (r.darts || 9)) : 0);
+  /* the day's counted go, to BALL (Your games, the Quiz table), once: when its result shows, or on Home after a Stop or a
+     reload (it counts from the first question). Marked on the day (lg) only once BALL's bridge took it */
+  function logDay(p, k){
+    const r = days(p)[k];
+    if(!r || r.lg || !D.ball || !D.ball.on) return;
+    r.lg = 1; save();
+    D.ball.log("daily", { score: r.out ? r.darts : 0, xp: xpOf(r), mode: r.out ? "out" : "not_out", id: "daily-" + k + "-" + p,
+      label: r.n + " · " + (r.out ? D.T("out in " + r.darts + " darts", "uit in " + r.darts + " pijlen") : D.T("not out, " + r.left + " left", "niet uit, nog " + r.left)) + " · " + r.right + "/" + r.asked + D.T(" right", " goed") });
+  }
   /* one line for the group chat: no route, no questions */
   const shareLine = (k, r, st) => "DART " + stamp(k) + " · " + r.n + (r.out ? T(" in " + r.darts + " darts", " in " + r.darts + " pijlen") : T(" not out", " niet uit")) + " · " + T("streak ", "reeks ") + st;
   const inRow = n => n === 1 ? T("1 day in a row", "1 dag op rij") : T(n + " days in a row", n + " dagen op rij");
@@ -56,6 +68,7 @@
     S = read();
     const k = today(), p = D.store.me, r = days(p)[k], st = streak(p, k);
     shown = k;
+    logDay(p, k);
     const t = r ? outText(r) + "<br>" + inRow(st) : st ? inRow(st) + "<br>" + T("Throw today to keep it", "Gooi vandaag om het te houden") : T("Nine darts. Today’s first go counts", "Negen pijlen. Je eerste poging vandaag telt");
     return '<a class="cod dy-card' + (r ? " done" : "") + '" href="#daily" data-photo="daily"><span class="cod-board">' + D.board.svg() + '</span><span class="cod-txt"><span class="lbl">' + name() + '</span><span class="cod-t"><span>' + t + '</span></span></span><b class="chalk' + (r && r.out ? " out" : "") + '">' + number(k) + "</b></a>";
   }
@@ -78,7 +91,9 @@
       },
       visit(p, how, darts){
         v++;
-        Object.assign(rec, { darts: rec.darts + (how === "bust" ? VISITS : darts), left: p.left, out: how === "out", right: p.qRight, asked: p.qAll });
+        Object.assign(rec, { darts: rec.darts + (how === "bust" ? VISITS : darts), left: p.left, out: how === "out", right: p.qRight, asked: p.qAll,
+          /* where the darts landed (board mm and the bed), for the share picture */
+          h: (p.hits || []).slice(0, VISITS * 3).map(x => [x[0], x[1], x[2]]) });
         save();
         return v < VISITS;
       },
@@ -99,6 +114,7 @@
       const m = mode(rec ? rec.n : number(k), go, rec && D.qs.daily("darts", VISITS, dayNo(k)), () => result(k, rec, !rec && Object.assign({ n: number(k) }, go)));
       /* Stop on a counted go says what it costs: it won't come back */
       if(rec) m.sure = () => T("Sure? It counts", "Zeker? Hij telt");
+      D.ball.event("game_start", { game: "daily", mode: rec ? "counted" : "practice", n: rec ? rec.n : number(k) });
       stop = D.match(el, m);
     }
     function practice(k, btn){
@@ -113,6 +129,15 @@
         '<p class="lead">' + T("The answer sets your hand, as in the 501 Match: Easy first, Hard last. Your first go counts from the first question, also if you stop. After that you can practise.",
           "Het antwoord bepaalt je hand, net als in de 501 Match: eerst makkelijk, als laatste moeilijk. Je eerste poging telt vanaf de eerste vraag, ook als je stopt. Daarna kun je oefenen.") + "</p>" +
         (st ? '<p class="dy-st">' + inRow(st) + "</p>" : "") +
+        /* How to play, the house's row at the foot (round 12: the daily was the one game page without it) */
+        D.rules(T("<p>One number from 61 to 170, the same for everyone today. Check it out with nine darts: three visits of three, the last dart on a double (the bull counts as one). A bust costs the whole visit.</p>" +
+          "<p>Before each visit comes a question: Easy first, then Medium, then Hard. The answer sets your hand, as in the 501 Match: right steadies it, wrong shakes it. Then touch the board, hold, and <b>let go when the ring turns gold</b>.</p>" +
+          "<p><b>Your first go counts</b> from the first question, also if you stop. Your score is the darts you used: out in fewer is better. After that you can practise, with other questions; nothing is kept.</p>" +
+          "<p>Every day with a counted go adds to your streak. A new number comes at midnight.</p>",
+          "<p>Eén getal van 61 tot 170, vandaag voor iedereen hetzelfde. Gooi het uit met negen pijlen: drie beurten van drie, de laatste pijl op een dubbel (de bull telt als dubbel). Bust kost de hele beurt.</p>" +
+          "<p>Voor elke beurt komt een vraag: eerst makkelijk, dan gemiddeld, dan moeilijk. Het antwoord bepaalt je hand, net als in de 501 Match: goed maakt hem vast, fout laat hem trillen. Raak dan het bord, houd vast en <b>laat los als de ring goud wordt</b>.</p>" +
+          "<p><b>Je eerste poging telt</b> vanaf de eerste vraag, ook als je stopt. Je score is het aantal pijlen dat je nodig had: minder is beter. Daarna kun je oefenen, met andere vragen; er wordt niets bewaard.</p>" +
+          "<p>Elke dag met een poging die telt, telt mee voor je reeks. Om middernacht komt een nieuw getal.</p>")) +
         '<div class="d-goon hs-sticky"><button class="go" id="go">Game on</button><p class="count" id="ld"></p></div></div>';
       const go = el.querySelector("#go");
       go.onclick = () => {
@@ -144,13 +169,15 @@
         '<p class="note">' + (now ? T("A new number tomorrow.", "Morgen een nieuw getal.") : T("Today’s number is ready.", "Het getal van vandaag staat klaar.")) + "</p></div>";
       const again = el.querySelector("#again"), btn = el.querySelector("#share");
       if(again) again.onclick = () => practice(k, again);
-      btn.onclick = () => share(btn, text);
+      /* the picture: the board with your nine darts and the score (card.js) */
+      /* drawn as the screen opens, so the tap can share at once (BALL's share sheet needs the tap itself) */
+      const pic = D.card.ready(() => D.card.daily({ n: r.n, out: r.out, darts: r.darts, left: r.left, right: r.right, asked: r.asked, hits: r.h, day: stamp(k), streak: st }));
+      btn.onclick = () => { D.ball.event("share", { game: "daily" }); D.card.share(pic, text, btn, name(), "dart-daily.png"); };
       fx.stagger(el.querySelector(".g-body"), ".verdict, .stats, .dy-line, #share, .dy-row, .note", 2);
+      logDay(me, k);
+      if(fresh) D.ball.event("game_finish", { game: "daily", out: !!r.out, darts: r.darts, right: r.right });
+      else if(tried) D.ball.event("game_finish", { game: "daily", mode: "practice", out: !!tried.out });
       if(fresh && r.out){ D.sfx.good(); setTimeout(() => alive && fx.party(), 500); }
-    }
-    async function share(btn, text){
-      try { if(navigator.share){ await navigator.share({ text }); return; } } catch(e){ if(e && e.name === "AbortError") return; }
-      try { await navigator.clipboard.writeText(text); btn.textContent = T("Copied", "Gekopieerd"); fx.buzz(10); } catch(e){ btn.textContent = T("Copy the line above", "Kopieer de regel hierboven"); }
     }
     S = read();
     days(me)[today()] ? result(today()) : intro();
@@ -159,5 +186,5 @@
 
   /* today's go is in (the tab bar's raised Play turns into a Quick match) */
   const done = () => { S = read(); return !!days(D.store.me)[today()]; };
-  D.daily = { card, screen, today, done, dayNo, shift, number, streak, bestStreak, begin, shareLine, mode, _reload: () => { S = read(); } };
+  D.daily = { card, screen, today, done, dayNo, shift, number, streak, bestStreak, begin, shareLine, mode, xpOf, logDay, _reload: () => { S = read(); } };
 })(window.DART);

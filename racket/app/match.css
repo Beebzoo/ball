@@ -177,6 +177,20 @@ body:has(.m-ban.show) .c-call{ visibility: hidden; }
 /* pass the phone: the one line before the serve pick */
 .pass{ margin: 0 0 10px; text-align: center; font: 700 20px/1.2 var(--ui); font-stretch: var(--wide); }
 .pass b{ color: var(--th-mark); }
+/* friends: the phone changes hands before the question shows */
+.pass-sheet{ text-align: center; }
+.pass-sheet .pass{ margin: 10px 0 6px; font-size: 26px; }
+.pass-sheet .hint{ margin: 0 auto; max-width: 30ch; }
+.pass-sheet .go{ display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 16px; }
+.pass-sheet .go .av{ width: 26px; height: 26px; font-size: 13px; }
+/* after a win: the next level up, one tap away */
+.m-next{ display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 14px; text-align: left; }
+.m-next .av{ flex: none; width: 40px; height: 40px; }
+.m-next .av .flag{ width: 100%; height: 100%; }
+.m-next span{ flex: 1; min-width: 0; display: grid; gap: 2px; }
+.m-next span small{ color: var(--th-card-dim); font-size: 13px; }
+.m-next span b{ font: 800 17px/1.2 var(--ui); font-stretch: var(--wide); }
+.m-next .go{ flex: none; width: auto; min-height: 44px; margin: 0; padding: 0 16px; font-size: 16px; }
 .tiers{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 .tier{ position: relative; display: grid; gap: 4px; align-content: start; justify-items: start; padding: 14px 10px 12px; border-radius: var(--r-card); border: 1px solid transparent; text-align: left; color: var(--th-card-ink); background: var(--th-raised); font-family: var(--ui); transition: transform .1s; overflow: hidden; }
 .tier:active{ transform: scale(.97); }

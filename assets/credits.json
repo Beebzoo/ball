@@ -1067,6 +1067,49 @@
     "Valentin Kremer",
     "Vienna Reyes"
    ]
+  },
+  {
+   "title": "Photographs in DART, the darts quiz",
+   "count": 8,
+   "source": "Unsplash",
+   "note": "Cropped and graded for DART: a card and a page header for each darts game, the maker’s names on the boards taken out. Used under the Unsplash License.",
+   "licences": [
+    {
+     "l": "Unsplash License",
+     "n": 8
+    }
+   ],
+   "authors": [
+    "Ameer Basheer",
+    "Artem Balashevsky",
+    "Clem Onojeghuo",
+    "Julian Hochgesang",
+    "Keno Santos",
+    "Lukas Wenzel",
+    "Megan O'Hanlon",
+    "William Bereza"
+   ]
+  },
+  {
+   "title": "Photographs in RACKET, the tennis quiz",
+   "count": 7,
+   "source": "Unsplash",
+   "note": "Cropped and graded for RACKET in BALL’s photo grade: one crop for each place a photo shows. Used under the Unsplash License.",
+   "licences": [
+    {
+     "l": "Unsplash License",
+     "n": 7
+    }
+   ],
+   "authors": [
+    "Andrew Heald",
+    "Moises Alex",
+    "Rodrigo Kugnharski",
+    "Tahamie Farooqui",
+    "Todd Trapani",
+    "Valentin Balan",
+    "Xavier Teo"
+   ]
   }
  ],
  "notes": [

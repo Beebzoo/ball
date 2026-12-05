@@ -21,11 +21,21 @@
 
    flags, the same bits the server stores: 1 result · 2 goal difference · 4 exact · 8 against the crowd.
 
+   DARTS (026_darts_call_it.sql, pl_points_darts; the World Championship): a call is the sets, one side has the
+   round's first_to (last 32: 4-0 to 4-3 either way), so there is no draw. In the spirit of football's 2 / 3 / 5:
+     the right winner                                    2
+     + near: the sets margin within one (4-2 on 4-3)     +1, so 3
+     + the exact sets score                              +2, so 5
+     against the crowd, as football                      +1
+   flags: 1 winner · 2 near · 4 exact · 8 against the crowd (the same bits, so the tables count them the same way).
+
    Loads in a browser as window.PLScore, and in node with require(). */
 (function(root){
 "use strict";
 
 const RULES = Object.freeze({ result: 2, diff: 1, exact: 2, crowd: 1, crowd_cut: 0.2, crowd_min: 200, armband: 2 });
+const RULES_DARTS = Object.freeze({ result: 2, near: 1, exact: 2, crowd: 1, crowd_cut: 0.2, crowd_min: 200, armband: 2,
+  first_to: Object.freeze({ R1: 3, R2: 3, R3: 4, R4: 4, QF: 5, SF: 6, F: 7 }) });
 const FLAG = Object.freeze({ RESULT: 1, DIFF: 2, EXACT: 4, CROWD: 8 });
 const rulesOf = R => Object.assign({}, RULES, R || {});
 const sgn = n => n > 0 ? 1 : n < 0 ? -1 : 0;
@@ -59,13 +69,31 @@ function points(ch, ca, fh, fa, R, crowd){
   return { pts, flags };
 }
 
+/* the points for one darts call (ch-ca sets) on one result (fh-fa): {pts, flags}. A level call or a level result
+   (never a finished darts match) scores nothing. */
+function pointsDarts(ch, ca, fh, fa, R, crowd){
+  R = Object.assign({}, RULES_DARTS, R || {});
+  if(![ch, ca, fh, fa].every(isGoals)) return { pts: 0, flags: 0 };
+  if(ch === ca || fh === fa || sgn(ch - ca) !== sgn(fh - fa)) return { pts: 0, flags: 0 };
+  let pts = R.result, flags = FLAG.RESULT;
+  if(Math.abs((ch - ca) - (fh - fa)) <= 1){ pts += R.near; flags |= FLAG.DIFF; }
+  if(ch === fh && ca === fa){ pts += R.exact; flags |= FLAG.EXACT; }
+  const brave = typeof crowd === "boolean" ? crowd : crowdWin(crowd, fh, fa, R);
+  if(brave){ pts += R.crowd; flags |= FLAG.CROWD; }
+  return { pts, flags };
+}
+/* a darts call that the server takes: a finished match in the round's format (one side first_to, the other fewer) */
+const validDarts = (a, b, firstTo) => isGoals(a) && isGoals(b) && Number.isInteger(firstTo) && Math.max(a, b) === firstTo && Math.min(a, b) < firstTo;
+/* the points of either sport: f.sport === "darts" picks pointsDarts */
+const pointsOf = (sport, ch, ca, fh, fa, R, crowd) => sport === "darts" ? pointsDarts(ch, ca, fh, fa, R, crowd) : points(ch, ca, fh, fa, R, crowd);
+
 /* what a flags value is made of, as [key, points] pairs for the UI to word:
    result, diff, exact, crowd (the armband is the card's, see card()) */
-function parts(flags, R){
-  R = rulesOf(R);
+function parts(flags, R, sport){
+  R = sport === "darts" ? Object.assign({}, RULES_DARTS, R || {}) : rulesOf(R);
   const out = [];
   if(flags & FLAG.RESULT) out.push(["result", R.result]);
-  if(flags & FLAG.DIFF) out.push(["diff", R.diff]);
+  if(flags & FLAG.DIFF) out.push(sport === "darts" ? ["near", R.near] : ["diff", R.diff]);
   if(flags & FLAG.EXACT) out.push(["exact", R.exact]);
   if(flags & FLAG.CROWD) out.push(["crowd", R.crowd]);
   return out;
@@ -88,7 +116,7 @@ function card(fixtures, calls, armband, R){
     if(!c) continue;
     out.called++;
     if(f.void || !Array.isArray(f.ft) || !isGoals(f.ft[0]) || !isGoals(f.ft[1])) continue;
-    const p = points(c[0], c[1], f.ft[0], f.ft[1], R, f.crowd);
+    const p = pointsOf(f.sport, c[0], c[1], f.ft[0], f.ft[1], f.sport === "darts" ? Object.assign({}, RULES_DARTS, f.rules || {}) : R, f.crowd);
     const arm = armband != null && String(armband) === String(f.id);
     const pts = arm ? p.pts * R.armband : p.pts;
     out.by[f.id] = { pts, flags: p.flags, armband: arm };
@@ -127,7 +155,18 @@ function parity(R){
   return s;
 }
 
-const api = { RULES, FLAG, rulesOf, crowdWin, points, parts, card, rank, parity };
+/* the same for darts: every call and result from 0-0 to 7-7 (most aren't finished matches; the SQL must still agree) */
+function parityDarts(R){
+  let s = "";
+  for(let ch = 0; ch < 8; ch++) for(let ca = 0; ca < 8; ca++) for(let fh = 0; fh < 8; fh++) for(let fa = 0; fa < 8; fa++)
+    for(const brave of [false, true]){
+      const p = pointsDarts(ch, ca, fh, fa, R, brave);
+      s += String(p.pts) + p.flags.toString(16);
+    }
+  return s;
+}
+
+const api = { RULES, RULES_DARTS, FLAG, rulesOf, crowdWin, points, pointsDarts, validDarts, pointsOf, parts, card, rank, parity, parityDarts };
 if(typeof module !== "undefined" && module.exports) module.exports = api;
 else root.PLScore = api;
 })(typeof window !== "undefined" ? window : globalThis);

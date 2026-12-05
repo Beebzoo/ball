@@ -36,6 +36,51 @@ const syncS = o => Object.assign({ r: "streak", n: "played", last: "last" }, o |
 const syncP = by => ({ r: "pick", by });                                   // the better of two, by SYNC_BETTER[by]
 const SYNC_GAME = extra => syncF(Object.assign({ played: SYNC_MAX, won: SYNC_MAX, best: SYNC_MAX, "*": SYNC_LATEST }, extra || {}));
 
+/* the sports' records: { best, plays, last, when } */
+const SYNC_SPORT_REC = syncF({ best: SYNC_MAX, plays: SYNC_MAX, "*": SYNC_LATEST });
+/* what goes up of a sport's long value, trimmed until it fits (SYNC_ROOM); the phone keeps all of it.
+   DART's progress: the darts of each match (the heat map) go first, the newest 20 matches a player keeping theirs, then
+   all of them, then the oldest matches. RACKET's log: the oldest matches. A dictionary of days: the oldest days */
+function syncFitDartProgress(v){
+  if(!syncObj(v) || !syncObj(v.p) || syncBytes(JSON.stringify(v)) <= SYNC_ROOM) return v;
+  const o = JSON.parse(JSON.stringify(v)), logs = Object.values(o.p).filter(p => syncObj(p) && Array.isArray(p.log)).map(p => p.log);
+  const fits = () => syncBytes(JSON.stringify(o)) <= SYNC_ROOM, at = e => +(e && e.t) || 0;
+  for(const keep of [20, 0]){
+    if(fits()) return o;
+    for(const L of logs) L.slice().sort((a, b) => at(b) - at(a)).slice(keep).forEach(e => { if(e) delete e.h; });
+  }
+  while(!fits() && logs.some(L => L.length)){
+    for(const L of logs){ L.sort((a, b) => at(a) - at(b)); L.splice(0, Math.max(1, Math.ceil(L.length / 10))); }
+  }
+  return o;
+}
+function syncFitLog(field){
+  return v => {
+    if(!syncObj(v) || !Array.isArray(v[field]) || syncBytes(JSON.stringify(v)) <= SYNC_ROOM) return v;
+    let L = v[field].slice().sort((a, b) => (+(a && a.t) || 0) - (+(b && b.t) || 0));
+    const out = () => Object.assign({}, v, { [field]: L });
+    while(L.length && syncBytes(JSON.stringify(out())) > SYNC_ROOM) L = L.slice(Math.max(1, Math.ceil(L.length / 10)));
+    return out();
+  };
+}
+function syncFitDays(field){
+  return v => {
+    if(!syncObj(v) || !syncObj(v[field]) || syncBytes(JSON.stringify(v)) <= SYNC_ROOM) return v;
+    const o = Object.assign({}, v, { [field]: {} });
+    for(const p of Object.keys(v[field])) o[field][p] = syncObj(v[field][p]) ? Object.assign({}, v[field][p]) : v[field][p];
+    while(syncBytes(JSON.stringify(o)) > SYNC_ROOM){
+      let cut = 0;
+      for(const p of Object.keys(o[field])){
+        const d = o[field][p]; if(!syncObj(d)) continue;
+        const ks = Object.keys(d).sort((a, b) => (syncDayNum(a) ?? 0) - (syncDayNum(b) ?? 0));
+        for(const k of ks.slice(0, Math.max(1, Math.ceil(ks.length / 10)))){ delete d[k]; cut++; }
+      }
+      if(!cut) break;
+    }
+    return o;
+  };
+}
+
 /* EVERY KEY THAT FOLLOWS YOU (the table with what each holds is _plans/sync.md). raw: a plain string, not JSON.
    fit: how a long value is trimmed on the way up (the phone keeps all of it). */
 const SYNC_KEYS = {
@@ -135,7 +180,30 @@ const SYNC_KEYS = {
   "ball4-lg-seg": { raw: true, rule: SYNC_LATEST },
   /* Matchday's own settings (fix round): the clock, the two names of a friend match, the last quick pairing */
   "ball4-h2-prefs": { rule: SYNC_LATEST },
+  /* THE SPORTS (DART and RACKET in their frames; _plans/sports-bridge.md): their own keys under their own names on the
+     phone, and under a ball4-x- name on the server, which takes ball4- names only (019; syncWire). A frame writes them
+     in its own window, so this page hears of it from the storage event (syncInstall), not from its setItem. Records per
+     player (rec[player][game]): the best and the count the higher, the last the newer. The match logs are joined by
+     id, a match with its darts kept over the same match without (the phone's heat map outlives the cloud's trimmed
+     copy); what goes up is trimmed to fit (syncFitDartProgress, syncFitLog, syncFitDays) and the phone keeps all of it */
+  "dart.v1": { rule: syncF({ rec: syncK(syncK(SYNC_SPORT_REC)), "*": SYNC_LATEST }) },
+  "dart.progress.v1": { fit: syncFitDartProgress, rule: syncF({ v: SYNC_MAX, "*": SYNC_LATEST,
+      p: syncK(syncF({ xp: SYNC_MAX, ach: syncU({ each: SYNC_MIN }), best: syncF({ leg: SYNC_MIN, "*": SYNC_MAX }), tot: SYNC_MAX, beat: SYNC_MAX,
+        log: syncU({ id: "id", sort: "t", cap: 200, each: syncP("hits") }), "*": SYNC_LATEST })) }) },
+  "dart.daily.v1": { fit: syncFitDays("p"), rule: syncF({ p: syncK(syncD({})), "*": SYNC_LATEST }) },
+  "dart.seen": { rule: syncU({ cap: 1500 }), fit: "list" },
+  "dart.matchPref": { rule: SYNC_LATEST },
+  "dart.framePref": { rule: SYNC_LATEST },
+  "racket.v1": { fit: syncFitLog("log"), rule: syncF({ rec: syncK(syncK(SYNC_SPORT_REC)), log: syncU({ id: "t", sort: "t", cap: 300 }),
+      daily: syncK(syncK(SYNC_LATEST)), "*": SYNC_LATEST }) },   // daily[date][player] = { ok, ms, id, left }: every day, a player's the newer write
+  "racket.seen": { rule: syncU({ cap: 1500 }), fit: "list" },
+  "racket.match": { rule: SYNC_LATEST },
 };
+/* the server's name for a key: a ball4- key's own, a sport's under ball4-x- (dart.progress.v1 is ball4-x-dart-progress-v1) */
+const syncWire = k => /^ball4-/.test(k) ? k : "ball4-x-" + String(k).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const SYNC_FROM_WIRE = {};
+for(const k of Object.keys(SYNC_KEYS)) SYNC_FROM_WIRE[syncWire(k)] = k;
+const syncLocal = w => Object.prototype.hasOwnProperty.call(SYNC_FROM_WIRE, w) ? SYNC_FROM_WIRE[w] : w;
 /* AND EVERY KEY THAT STAYS ON THE PHONE, with why (sync-test.js checks that every ball4-* key in the app is in one
    of the two lists, so a new key has to be decided on) */
 const SYNC_NEVER = {
@@ -170,6 +238,13 @@ const SYNC_NEVER = {
   "ball4-lb-fix": "Letter Box appeals kept for a later data fix",
   "ball4-club": "the club design: the profile carries it (set_club checks it), so it comes down from there",
   "ball4-career": "Career Path's first-screen choices on this phone: players or managers, who's playing, the computer's level",
+  /* the sports' keys that stay (the sports' bridge) */
+  "dart.timing": "DART's throw timings, kept only behind a test switch, for the people building it",
+  "dart.live.v1": "DART's match in play, kept a day so a reload can carry on, on the phone it was played on",
+  "dart.poule.v1": "DART's parked predictor, one phone's on purpose (Call It is the shared one)",
+  "racket.qstats": "RACKET's answer counts per question, for the bank tool on the phone they were played on",
+  "racket.quizrun": "a Quiz round left part-way, kept a day on the phone it was played on",
+  "racket.reports": "RACKET's reports from before the bridge, kept on the phone; a new one goes to the server (report_question)",
 };
 
 /* ---------- the pure part ---------- */
@@ -193,6 +268,7 @@ const syncKeysOf = (a, b) => Object.keys(a).concat(Object.keys(b).filter(k => !O
 const SYNC_MEDAL = { bronze: 1, silver: 2, gold: 3 };
 /* which of two is better: > 0 the first, < 0 the second, 0 a tie (the phone's stays) */
 const SYNC_BETTER = {
+  hits: (a, b) => syncLen(a.h) - syncLen(b.h),                                    // a DART match: the one that still has its darts
   n: (a, b) => (+a.n || 0) - (+b.n || 0),                                         // a topic's counters: the one with more answers
   rated: (a, b) => (+a.rated || 0) - (+b.rated || 0),                             // rating, placement, shield: more rated games
   week: (a, b) => syncCmp(a.week, b.week) || (+b.left || 0) - (+a.left || 0),     // the freeze: the later week; a spent one stays spent
@@ -252,7 +328,11 @@ function syncMerge(rule, a, b, c){
         let o = b.slice();
         if(rule.id){
           const ids = new Set(b.map(x => x && x[rule.id]));
-          for(const x of a){ const id = x && x[rule.id]; if(id === undefined || !ids.has(id)){ o.push(x); ids.add(id); } }
+          for(const x of a){
+            const id = x && x[rule.id];
+            if(id === undefined || !ids.has(id)){ o.push(x); ids.add(id); }
+            else if(rule.each){ const i = o.findIndex(y => y && y[rule.id] === id); if(i >= 0) o[i] = syncMerge(rule.each, x, o[i], c); }
+          }
         } else {
           const has = new Set(b.map(syncCanon));
           for(const x of a){ const k = syncCanon(x); if(!has.has(k)){ o.push(x); has.add(k); } }
@@ -363,6 +443,7 @@ function syncFit(k, v){
     if(loc.length){ v = Object.assign({}, v); for(const f of loc) delete v[f]; }
   }
   if(!spec.fit || syncBytes(JSON.stringify(v)) <= SYNC_ROOM) return v;
+  if(typeof spec.fit === "function"){ try{ return spec.fit(v); }catch(e){ return v; } }
   if(spec.fit === "list" && Array.isArray(v)){
     let o = v.slice();
     while(o.length && syncBytes(JSON.stringify(o)) > SYNC_ROOM) o = o.slice(Math.max(1, Math.ceil(o.length / 10)));
@@ -447,6 +528,7 @@ function syncCalm(){
     if(ov && ov.classList && ov.classList.contains("show")) return false;
     if(typeof CLUB_VIEW !== "undefined" && CLUB_VIEW) return false;
     if(typeof FYC_VIEW !== "undefined" && FYC_VIEW) return false;
+    if(typeof sportOn !== "undefined" && sportOn) return false;   // a sport's frame on screen holds its keys in memory
     if(typeof b6ScreenKey !== "function" || typeof b6RootOf !== "function") return typeof S === "undefined" || !S;
     const root = b6RootOf(b6ScreenKey());
     if(root === "play") return typeof b4AtHome === "function" ? b4AtHome() : true;
@@ -511,7 +593,7 @@ function syncRows(){
     if(size > SYNC_LIMITS.value){ SYNC.big[k] = size; clean.push(k); continue; }
     delete SYNC.big[k];
     if(rows.length >= SYNC_LIMITS.rows) continue;
-    const row = { k, v, base: known ? known[0] : 0 };
+    const row = { k: syncWire(k), v, base: known ? known[0] : 0 };
     if(+r.t[k] > 0) row.at = +r.t[k];
     rows.push(row); hashes[k] = h;
   }
@@ -543,14 +625,15 @@ async function syncPush(o){
   }
   SYNC.fails = 0; SYNC.state = "ok"; SYNC.at = Date.now();
   const done = new Set();
-  for(const s of d.saved || []){
-    if(!hashes[s.k]) continue;
+  for(const s0 of d.saved || []){
+    const s = s0 && s0.k ? Object.assign({}, s0, { k: syncLocal(s0.k) }) : s0;
+    if(!s || !hashes[s.k]) continue;
     r.keys[s.k] = [+s.rev, hashes[s.k]];
     /* changed again while it was on its way: it stays to go */
     const now = syncRead(s.k);
     if(now.v !== undefined && syncHash(syncFit(s.k, now.v)) === hashes[s.k]) done.add(s.k);
   }
-  for(const x of d.rejected || []){ if(x && x.k){ SYNC.big[x.k] = x.code; done.add(x.k); } }
+  for(const x of d.rejected || []){ if(x && x.k){ const k = syncLocal(x.k); SYNC.big[k] = x.code; done.add(k); } }
   r.dirty = r.dirty.filter(k => !done.has(k));
   if(d.conflicts && d.conflicts.length){ syncPend(d.conflicts, 0); }
   if(all && !(d.conflicts && d.conflicts.length)) SYNC.scan = false;
@@ -617,7 +700,11 @@ async function syncPull(){
 }
 function syncPend(rows, rev){
   const P = SYNC.pending || (SYNC.pending = { rows: {}, rev: 0 });
-  for(const x of rows){ if(x && x.k && (!P.rows[x.k] || +x.rev > +P.rows[x.k].rev)) P.rows[x.k] = x; }
+  for(const x0 of rows){
+    if(!x0 || !x0.k) continue;
+    const x = Object.assign({}, x0, { k: syncLocal(x0.k) });   // the server's name back to the phone's (syncWire)
+    if(!P.rows[x.k] || +x.rev > +P.rows[x.k].rev) P.rows[x.k] = x;
+  }
   P.rev = Math.max(P.rev, rev || 0);
 }
 function syncApplyWhenCalm(){
@@ -675,6 +762,8 @@ function syncApply(){
   refresh(took);
   r.dirty = [...dirty];
   syncRecSave();
+  /* a sport whose keys changed: its frame, out of sight, is let go and reads them afresh at its next open */
+  for(const sp of new Set([...changed].map(k => (/^([a-z]+)\./.exec(k) || [])[1]).filter(Boolean))) try{ if(typeof sportDrop === "function") sportDrop(sp); }catch(e){}
   if(changed.size) try{ render(); }catch(e){}
   syncShow();
   if(r.dirty.length || SYNC.scan) syncPushSoon(0);
@@ -789,6 +878,14 @@ function syncInstall(){
       document.addEventListener("visibilitychange", () => { if(document.hidden) syncHide(); else syncBack(); });
     if(typeof window !== "undefined" && window.addEventListener){
       window.addEventListener("pagehide", syncHide);
+      /* a sport's key written in its frame (same origin, its own window): this page hears it here, not in setItem */
+      window.addEventListener("storage", e => {
+        try{
+          if(!e || !e.key || /^ball4-/.test(e.key) || !Object.prototype.hasOwnProperty.call(SYNC_KEYS, e.key)) return;
+          if(e.storageArea && e.storageArea !== localStorage) return;
+          if(e.oldValue !== e.newValue) syncTouched(e.key);
+        }catch(err){}
+      });
       window.addEventListener("online", () => { if(SYNC.on) syncRun(SYNC.pulled ? () => syncPush() : () => syncPull()); });
     }
   }catch(e){}
@@ -805,4 +902,4 @@ function syncInstall(){
 if(typeof ACCT !== "undefined" && typeof localStorage !== "undefined") syncInstall();
 
 if(typeof module !== "undefined" && module.exports) module.exports = { SYNC_KEYS, SYNC_NEVER, SYNC_LIMITS, SYNC_BETTER, syncMerge, syncCanon,
-  syncHash, syncFit, syncDayNum, syncInventory };
+  syncHash, syncFit, syncDayNum, syncInventory, syncWire, syncLocal };

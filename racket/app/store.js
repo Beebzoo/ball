@@ -30,7 +30,9 @@ window.RACKET.FEEDBACK = typeof location !== "undefined" && /[?&]feedback=1/.tes
     get needsName(){ return s.players.length === 1 && !s.players[0]; },
     /* the name BALL knows you by, to fill in: your club's username, else the name you gave for a room ("" outside BALL or if it has none) */
     get ballName(){
-      let u = ""; try { u = ((JSON.parse(ball("ball4-fyc")) || {}).draft || {}).username; } catch(e){}
+      /* BALL's bridge says it best (app/ball.js); else BALL's own storage, read the old way */
+      let u = ""; try { const b = R.ball && R.ball.user(); u = b && b.name; } catch(e){}
+      if(!u) try { u = ((JSON.parse(ball("ball4-fyc")) || {}).draft || {}).username; } catch(e){}
       const n = String(u || ball("ball4-mp-name") || "").replace(/_+/g, " ").trim();
       return (n.charAt(0).toUpperCase() + n.slice(1)).slice(0, 14).trim();
     },

@@ -10453,6 +10453,19 @@
   .shpl{display:block;margin-top:2px;font:500 12px/1.3 var(--ui);letter-spacing:.01em;color:var(--th-dim);text-wrap:pretty}
   .shfeat .shpl{font-size:13px}
   .shpls{white-space:nowrap}
+  /* MORE SPORTS (the sports row, round 1 of DART and RACKET): smaller squares, one height, and a sport's big event wider
+     at the front with its pill (Live in the gold while it is on) */
+  .shsports .shrail{align-items:flex-start}
+  .shsp{flex:0 0 min(36vw,156px)}
+  .shsp .shph{aspect-ratio:auto;height:min(36vw,156px)}
+  .shsp .shtx{margin-top:-46px}
+  /* a square holds its words lower than a tall card: the fade starts sooner and goes deeper (RACKET's bright balls) */
+  .shsp .shph::after{background:linear-gradient(180deg,transparent 18%,color-mix(in srgb,var(--th-page) 62%,transparent) 54%,var(--th-page) 96%)}
+  .shsp .shtl{font-size:17px}
+  .shsp .shln{font-size:13px}
+  .shsp.shseason{flex-basis:min(74vw,312px)}
+  .shsplive{position:absolute;left:10px;top:10px;z-index:1;padding:5px 9px;border-radius:999px;background:var(--th-ink);color:var(--th-page);font:600 12px/1 var(--ui)}
+  .shseason.live .shsplive{background:var(--th-mark);color:var(--th-acc-ink)}
   .shc:active .shph,.shfgo:active .shph{transform:scale(.98);transition:transform var(--dur-press) var(--ease-out)}
   .shc:focus-visible,.shfgo:focus-visible{outline:none}
   .shc:focus-visible .shph,.shfgo:focus-visible .shph{box-shadow:0 0 0 3px var(--focus)}
@@ -14131,7 +14144,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 5 Dec 2026 · DART and RACKET in the house look";
+const BUILD = "BALL 4 · 6 Dec 2026 · The darts Worlds league, DART and RACKET in BALL";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five
@@ -31145,7 +31158,9 @@ const FYC_STASH_KEYS = ["ball4-prog", "ball4-club", "ball4-best", "ball4-mine", 
   /* Your games: the log of every finished game (playLog) */
   "ball4-plays",
   /* fix/today: the names for Shootout with a mate, Head to head and One name each */
-  "ball4-dsmate", "ball4-gtph", "ball4-lists-each"];
+  "ball4-dsmate", "ball4-gtph", "ball4-lists-each",
+  /* the sports' own (DART and RACKET in their frames, the cloud save's sport keys): the next account starts its own */
+  "dart.v1", "dart.progress.v1", "dart.daily.v1", "dart.seen", "dart.matchPref", "dart.framePref", "racket.v1", "racket.seen", "racket.match"];
 const FYC_STASH_ACCT = ["founded", "fav", "marketing", "replayed", "clubSeen", "clubRenamed", "fycAsked", "reported", "mky", "favPending"];
 function fycStash(uid){
   if(!uid) return false;
@@ -31155,6 +31170,7 @@ function fycStash(uid){
   try{ localStorage.setItem("ball4-stash:" + uid, JSON.stringify(o)); }catch(e){ return false; }
   for(const k of FYC_STASH_KEYS) localStorage.removeItem(k);
   const clear = {}; for(const k of FYC_STASH_ACCT) clear[k] = null; acctLocalSet(clear);
+  try{ sportDrop(); }catch(e){}   // a sport's frame holds the last account's in memory
   PROG = null; PROG_AT = null; MINE = null;
   try{ FEEL = {}; }catch(e){}
   return true;
@@ -31167,6 +31183,7 @@ function fycUnstash(uid){
   for(const k of Object.keys(o.keys)) try{ localStorage.setItem(k, o.keys[k]); }catch(e){}
   acctLocalSet(o.acct || {});
   localStorage.removeItem("ball4-stash:" + uid);
+  try{ sportDrop(); }catch(e){}
   PROG = null; PROG_AT = null; MINE = null;
   try{ FEEL = JSON.parse(localStorage.getItem(FEEL_KEY)) || {}; }catch(e){ try{ FEEL = {}; }catch(x){} }
   return true;
@@ -32080,7 +32097,9 @@ function playMatch(){ try{ if(S && !S.ez && !S.noXp){ const r = playOfMatch(); i
 const PLAY_LOOK = { classic: ["Let's Ball", "full-house"], lists: ["Lists", "pitch-lines"], "euregio-quiz": ["Euregio Quiz", "hills-pitch"], mdquiz: ["Round quiz", "full-house"] };
 function playGameLook(g){
   const s = (typeof SHELF_GAME !== "undefined" && SHELF_GAME[g]) || PLAY_LOOK[g];
-  return s ? { name: s[0], photo: s[1] } : null;
+  if(s) return { name: s[0], photo: s[1] };
+  /* a sport's game (dart.match, racket.quiz: the sports' bridge), its photo from the sport's own folder */
+  try{ return typeof sportGameLook === "function" ? sportGameLook(g) : null; }catch(e){ return null; }
 }
 const PLAY_LOW = { gtp: 1, dd: 1 };   // fewer is better: guesses, rumours
 /* WHAT THE GAMES KEPT BEFORE THE LOG: each game's own key, read as it is, only where it really counts finished games
@@ -32712,6 +32731,7 @@ const TLM_EVENTS = {
   push_ask: "the one-time reminders ask shown (why: daily, lockin)",
   push_on: "reminders turned on (why: ask, settings)",
   push_off: "reminders turned off",
+  sport_done: "a game of DART's or RACKET's finished, through the sports' bridge (sport, game, result, mode, level); the sports' own events come in as dart.<name> and racket.<name> (_plans/sports-bridge.md)",
 };
 function tlmTid(){
   try{
@@ -34777,7 +34797,8 @@ const playsGuest = () => { try{ return typeof FYC_ON !== "undefined" && FYC_ON ?
 const playsSignInHTML = () => !playsGuest() ? "" : typeof fycSignInStart === "function" && typeof FYC_ON !== "undefined" && FYC_ON
   ? '<button class="ygsign" onclick="fycSignInStart()"><span><u>Sign in</u> to keep this on every device</span></button>'
   : '<p class="ygsign">Sign in to keep this on every device</p>';
-const playsThumb = g => { const L = playGameLook(g); return '<span class="ygph" aria-hidden="true">' + (L && L.photo ? phImg(L.photo, "card", { low: true }) : "") + '</span>'; };
+const playsThumb = g => { const L = playGameLook(g); return '<span class="ygph" aria-hidden="true">' + (L && L.photo ? phImg(L.photo, "card", { low: true })
+  : L && L.src ? '<img class="phi" src="' + esc(L.src) + '" alt="" loading="lazy" decoding="async">' : "") + '</span>'; };
 const playsName = g => (playGameLook(g) || { name: String(g) }).name;
 const playsTime = r => { try{ return new Date(r.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); }catch(e){ return ""; } };
 function playsDayName(k, today){
@@ -46879,6 +46900,74 @@ function b6Shelf(){
       '<div class="shrail" data-rail="' + g + '" onscroll="shelfRailX(this)">' + I.map(x => shelfCard(x, g)).join("") + '</div></section>';
   }).join("");
 }
+/* ---------- THE SPORTS ROW (round 1, "plug into BALL"; Martijn's pick: a row on the home, not only the ≡ menu) ----------
+   Under the games: More sports, MLS's head and one rail. A sport's big event leads it while it is on and a week before
+   (SPORT_SEASONS, by the date), then each sport that is live (SPORTS, sportSeen) as a small square card with its own
+   photo from its own folder; a tap opens it in its frame (openSport), as the ≡ menu does. A new sport is a line in
+   SPORTS and one here (SPORT_CARD); a new event is a line in SPORT_SEASONS, with its dates. */
+const SPORT_CARD = {
+  dart: { line: "The darts quiz", photo: "dart/app/photos/quick-card.webp" },
+  racket: { line: "The tennis quiz", photo: "racket/app/photos/home-quiz.webp" } };
+/* from and to: the first and the last day, the phone's date; lead: how many days before it shows. go: the sport to
+   open, or a door of the bridge's (sportOpen: "callit:darts" once Call It has the darts) */
+const SPORT_SEASONS = [
+  { id: "wdc27", sport: "dart", name: "World Darts Championship", where: "Alexandra Palace", from: "2026-12-11", to: "2027-01-03", lead: 7,
+    photo: "dart/app/photos/daily-head-band.webp", go: "callit:darts" } ];
+let SPORT_NOW = null;   // a test's date
+const sportToday = () => { const d = SPORT_NOW ? new Date(SPORT_NOW) : new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const sportDay = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || "")); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+const sportDays = (a, b) => Math.round((b - a) / 864e5);
+const sportDate = (d, wd) => d.toLocaleDateString("en-GB", wd ? { weekday: "short", day: "numeric", month: "short" } : { day: "numeric", month: "short" });
+/* the events on the home today: [{ ...event, state }], state the pill's words */
+function sportSeasonsNow(){
+  const today = sportToday(), out = [];
+  for(const E of SPORT_SEASONS){
+    try{
+      const from = sportDay(E.from), to = sportDay(E.to);
+      if(!from || !to || !SPORTS[E.sport] || !sportSeen(E.sport)) continue;
+      const before = sportDays(today, from), after = sportDays(to, today);
+      if(after > 0 || before > (E.lead | 0)) continue;
+      const state = before > 1 ? "Starts in " + before + " days" : before === 1 ? "Starts tomorrow" : before === 0 ? "Starts today"
+        : after === 0 ? "Final today" : "On now · final " + sportDate(to, true);
+      out.push(Object.assign({}, E, { state, live: before <= 0, dates: sportDate(from) + " – " + sportDate(to) }));
+    }catch(e){}
+  }
+  return out;
+}
+function sportGo(go){
+  audio();
+  try{ tlmEvent("game_open", { g: "sport:" + String(go).slice(0, 20) }); }catch(e){}
+  if(SPORTS[go]) return openSport(go);
+  return sportOpen(go);
+}
+/* a sport's count on the home: its games this week, from Your games */
+function sportWeekN(k){
+  try{
+    const from = Date.now() - 7 * 864e5;
+    return playsAll().filter(r => r.at >= from && String(r.game).indexOf(k + ".") === 0).length;
+  }catch(e){ return 0; }
+}
+function b6SportsRow(){
+  try{
+    const ks = Object.keys(SPORTS).filter(k => sportSeen(k) && SPORT_CARD[k]);
+    if(!ks.length) return "";
+    const img = src => '<img class="phi" src="' + esc(src) + '" alt="" loading="lazy" decoding="async">';
+    const seasons = sportSeasonsNow().map(E =>
+      '<button class="shc shsp shseason' + (E.live ? " live" : "") + '" data-season="' + esc(E.id) + '" onclick="sportGo(\'' + esc(E.go) + '\')" aria-label="' +
+        esc(E.name + ", " + E.dates + ". " + E.state + ". Open " + SPORTS[E.sport].name) + '">' +
+        '<span class="shph">' + img(E.photo) + '<span class="shsplive">' + esc(E.live ? "Live" : sportWord(E.sport)) + '</span></span>' +
+        '<span class="shtx"><b class="shtl">' + esc(E.name) + '</b><span class="shln">' + esc(E.dates + " · " + E.where) + '</span>' +
+        '<span class="shst">' + esc(E.state) + '</span></span></button>').join("");
+    const cards = ks.map(k => {
+      const C = SPORT_CARD[k], n = sportWeekN(k), state = n ? n + (n === 1 ? " game" : " games") + " this week" : "";
+      return '<button class="shc shsp" data-sport="' + k + '" onclick="sportGo(\'' + k + '\')" aria-label="' + esc(SPORTS[k].name + ": " + C.line + (state ? ". " + state : "")) + '">' +
+        '<span class="shph">' + img(C.photo) + '</span><span class="shtx"><b class="shtl">' + esc(SPORTS[k].name) + '</b><span class="shln">' + esc(C.line) + '</span>' +
+        (state ? '<span class="shst">' + esc(state) + '</span>' : "") + '</span></button>';
+    }).join("");
+    return '<section class="shgrp shsports" data-grp="sports" aria-label="More sports"><div class="b6hdr shhd"><h2>More sports</h2>' + shelfNav("sports") + '</div>' +
+      '<div class="shrail" data-rail="sports" onscroll="shelfRailX(this)">' + seasons + cards + '</div></section>';
+  }catch(e){ return ""; }
+}
 /* ALL ›: every game once, MLS's compact rows (a thumbnail, the title, its line, how many can play), in a sheet, with a
    chip for each way of playing (fix round wave 3). A game shows under every chip it fits: the Cup under Against the
    computer and under With friends. A group's All › opens on its own chip, its own games first */
@@ -47406,7 +47495,7 @@ function b6FrontDaily(saved){
   b6CountdownTick();
   const mc = b6McCard();
   return '<div class="t3band">' + hdHomePills(b6HomeParts(mc)) + hdRight("home") + '</div>' +
-    b6StatusHTML(T, S3) + (saved ? b6ContinueHTML(saved) : "") + b6ThreeCards(T, S3) + mc + b6MatchdayCard() + b6Shelf() +
+    b6StatusHTML(T, S3) + (saved ? b6ContinueHTML(saved) : "") + b6ThreeCards(T, S3) + mc + b6MatchdayCard() + b6Shelf() + b6SportsRow() +
     (isStandalone() || installHidden ? "" : '<div class="b6inst"><button class="b6instgo" onclick="installApp()">Add BALL to your home screen</button><button class="b6instx" onclick="b6InstallHide()" aria-label="Hide this">×</button></div>');
 }
 /* THE APP HEADER (Martijn, 3 Dec 2026, from MLS's: "can we also make our header look like this, and then the three dots
@@ -47481,7 +47570,7 @@ function b6FrontDone(saved){
     mc + threeStreakCard(S3, { hi: true }) + (saved ? b6ContinueHTML(saved) : "") +
     '<div class="t3next"><div class="kick">Next three in</div><div class="t3cd" id="t3cd">' + threeClock() + '</div></div>' +
     /* look/mls round 3: the two pills became the featured Matchday card, which leads the shelf here too */
-    b6MatchdayCard() + b6Shelf();
+    b6MatchdayCard() + b6Shelf() + b6SportsRow();
 }
 /* THE QUICK MATCH (plan §4.2): first to 2 or 45 minutes, no toss, tackles or bench, straight onto the pitch.
    It was England v Brazil on Easy every single time (games audit, 4 Dec 2026). Now it is played at the level you
@@ -47890,6 +47979,219 @@ try{
     window.addEventListener("message", e => { if(e.origin === location.origin && e.data && e.data.to === "ball") sportClose(); });
   }
 }catch(e){}
+/* a sport's frame that is out of sight is let go, so its next open reads the phone afresh: after the cloud save merged
+   its keys (sync.js) or an account was put away or brought back (fycStash, fycUnstash). One on screen is left alone */
+function sportDrop(k){
+  try{
+    for(const s of k ? [k] : Object.keys(sportFrames)){
+      const f = sportFrames[s];
+      if(!f || sportOn === s) continue;
+      if(f.parentNode) f.parentNode.removeChild(f);
+      delete sportFrames[s];
+    }
+  }catch(e){}
+}
+
+/* ---------- THE SPORTS' BRIDGE: DART and RACKET inside BALL (round 1, "plug into BALL"; _plans/sports-bridge.md) ----------
+   The sports run in a same-origin frame (openSport) and call parent.ballSport: a finished game goes into Your games and
+   the league Quiz table (playLog, as every BALL game does), a question report to the server (report_question, the queue
+   qrepSend uses), an event to app_events (tlmEvent), a share through the phone's share sheet, who is playing, and a door
+   into BALL (Call It). The contract is the plan's, and the app agents code against it: change it there first.
+   Every method answers and never throws into the frame; share answers with a promise that never rejects.
+   THE GAME IDS on BALL's side are the sport's and the game's, dotted: dart.match, racket.quiz (023 takes no dot; 027 lets
+   a sport's in). Each has a name and a photo here (SPORT_GAMES): an id not listed is still logged, as "DART · <id>". */
+const SPORT_IDS = ["dart", "racket"];
+const SPORT_GAME_RE = /^[a-z][a-z0-9_-]{0,15}$/;
+/* [name, its photo in the sport's own folder] */
+const SPORT_GAMES = {
+  dart: { daily: ["Checkout of the day", "daily-wide.webp"], quick: ["Quick match", "quick-card.webp"], match: ["501 Match", "match-card.webp"],
+    quiz: ["Darts quiz", "quiz-card.webp"], checkout: ["Checkout", "co-card.webp"], drill: ["Checkout drill", "co-card.webp"] },
+  racket: { daily: ["Match point of the day", "home-daily.webp"], quiz: ["Tennis quiz", "home-quiz.webp"], match: ["Match point", "home-match.webp"],
+    match3d: ["Match point 3D", "home-match.webp"] }
+};
+/* THE MOST XP ONE FINISH COUNTS FOR (027's _qt_max_xp says the same; sports-test.js compares them). A sport's game is
+   measured against BALL's own: a daily as Guess the player's (150), ten questions as Club Expert's (300), a whole match
+   at BALL's Daily cap (400), so one darts win can't outweigh a football Daily. More is cut to the cap here, so the
+   server never refuses it; a game not listed counts for SPORT_XP_ELSE */
+const SPORT_XP_MAX = {
+  dart: { daily: 150, quick: 200, match: 400, quiz: 300, checkout: 150, drill: 150 },
+  racket: { daily: 150, quiz: 300, match: 400, match3d: 400 } };
+const SPORT_XP_ELSE = 150;
+/* games against someone: their won is a W or an L; any other game's won says nothing (a quiz isn't won or lost) */
+const SPORT_VS = { quick: 1, match: 1, match3d: 1 };
+const sportOk = s => SPORT_IDS.includes(s);
+const sportXpMax = (s, g) => { const m = SPORT_XP_MAX[s] || {}; return Object.prototype.hasOwnProperty.call(m, g) ? m[g] : SPORT_XP_ELSE; };
+const sportWord = s => (SPORTS[s] && SPORTS[s].name) || String(s).toUpperCase();
+/* a game id as BALL keeps it ("dart.match"), or null */
+function sportGameId(s, g){
+  g = String(g == null ? "" : g).trim().toLowerCase();
+  return sportOk(s) && SPORT_GAME_RE.test(g) ? s + "." + g : null;
+}
+/* "dart.match" -> { name, src } for Your games and Together; null for any other id */
+function sportGameLook(id){
+  const m = /^([a-z]+)\.([a-z][a-z0-9_-]{0,15})$/.exec(String(id || ""));
+  if(!m || !sportOk(m[1])) return null;
+  const G = (SPORT_GAMES[m[1]] || {})[m[2]];
+  return G ? { name: G[0], src: m[1] + "/app/photos/" + G[1] }
+    : { name: sportWord(m[1]) + " · " + m[2].charAt(0).toUpperCase() + m[2].slice(1).replace(/[_-]+/g, " "), src: null };
+}
+/* the sport a call is for when it doesn't say: the one on screen */
+const sportOf = s => sportOk(s) ? s : sportOk(sportOn) ? sportOn : null;
+const sportNum = v => v == null || v === "" || typeof v === "boolean" || !isFinite(+v) ? null : Math.round(+v);
+function sportLog(sport, game, r){
+  try{
+    const id = sportGameId(sport, game);
+    if(!id) return null;
+    r = r && typeof r === "object" ? r : {};
+    const score = sportNum(r.score);
+    if(score == null) return null;
+    const g = id.slice(sport.length + 1), max = sportNum(r.max), xp = Math.max(0, Math.min(sportXpMax(sport, g), sportNum(r.xp) || 0));
+    const vs = !!SPORT_VS[g] || r.vs === true;
+    const result = r.result === "W" || r.result === "D" || r.result === "L" ? r.result : vs && typeof r.won === "boolean" ? (r.won ? "W" : "L") : null;
+    /* one finish, once: the sport's own id for it, or the day's for a daily, else a new one */
+    const own = r.id != null && String(r.id).trim() ? String(r.id).trim().replace(/[^A-Za-z0-9_.:-]/g, "_").slice(0, 40) : null;
+    const pid = id + "-" + (own || (g === "daily" ? dayKey(new Date()) : playId()));
+    const name = sportGameLook(id).name;
+    let label = typeof r.label === "string" && r.label.trim() ? r.label.trim() : "";
+    if(!label){
+      const opp = r.detail && typeof r.detail === "object" && typeof r.detail.vs === "string" ? r.detail.vs.trim().slice(0, 30) : "";
+      label = result ? (result === "W" ? "Won" : result === "D" ? "Drew" : "Lost") + (opp ? " v " + opp : " · " + name)
+        : score + (max != null && max > 0 ? " of " + max : score === 1 ? " point" : " points");   // the game's name is on the line under it
+    }
+    const rec = playLog({ id: pid, game: id, xp, score, of: max != null && max > 0 ? max : null, result, label: label.slice(0, 80) });
+    if(rec) tlmEvent("sport_done", { s: sport, g, won: result === "W" ? 1 : 0, mode: r.mode == null ? null : String(r.mode).slice(0, 20),
+      level: r.level == null ? null : String(r.level).slice(0, 20) });
+    return rec ? Object.assign({}, rec) : null;
+  }catch(e){ return null; }
+}
+/* the sports' report reasons, as 008 takes them: the server's five, and any other (RACKET's "the options don't work")
+   as Something else, with the sport's own word at the front of the note */
+const SPORT_REASONS = { wrong: "wrong", unclear: "unclear", two_answers: "two_answers", out_of_date: "out_of_date", other: "other" };
+function sportReport(row){
+  try{
+    row = row && typeof row === "object" ? row : {};
+    const sport = sportOf(row.sport);
+    if(!sport) return false;
+    const qkey = String(row.qid != null ? row.qid : row.qkey != null ? row.qkey : "").trim().toLowerCase();
+    const question = String(row.text != null ? row.text : row.question != null ? row.question : "").trim();
+    if(!/^[a-z0-9]{1,16}$/.test(qkey) || question.length < 3) return false;
+    const why = String(row.reason || "other").trim().toLowerCase(), reason = SPORT_REASONS[why] || "other";
+    let note = String(row.note || "").trim();
+    if(!SPORT_REASONS[why] && why) note = ("(" + why.slice(0, 20) + ") " + note).trim();
+    if(qrepDone(qkey)) return true;   // reported from this phone already: taken, once
+    const deck = String(row.deck || "").trim();
+    const it = { tid: tlmTid(), qkey, deck: (sport + (deck ? ":" + deck : "")).slice(0, 40), tier: String(row.tier || "").slice(0, 20),
+      question: question.slice(0, 600), answer: String(row.answer || "").slice(0, 300), reason, note: note.slice(0, 300), build: BUILD, at: Date.now() };
+    const q = tlmLoad(QREP_KEY); q.push(it); tlmSave(QREP_KEY, q, 100);
+    const done = tlmLoad(QREP_DONE_KEY); if(!done.includes(qkey)) done.push(qkey); tlmSave(QREP_DONE_KEY, done, 500);
+    tlmEvent("report_sent", { reason, s: sport });
+    setTimeout(() => { try{ tlmFlush(); }catch(e){} }, 300);
+    return true;
+  }catch(e){ return false; }
+}
+/* an event under the sport's name: "match_done" from DART is dart.match_done in app_events (008 takes a-z 0-9 _ : . -).
+   Plain values only (a number, a word, true or false), twenty at most */
+function sportEvent(name, props){
+  try{
+    props = props && typeof props === "object" && !Array.isArray(props) ? props : {};
+    let n = String(name || "").trim().toLowerCase(), sport = sportOk(props.sport) ? props.sport : null;
+    const m = /^([a-z]+)\.(.+)$/.exec(n);
+    if(m && sportOk(m[1])){ sport = sport || m[1]; n = m[2]; }
+    sport = sportOf(sport);
+    n = n.replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40);
+    if(!sport || !n) return false;
+    const p = {};
+    for(const k of Object.keys(props).slice(0, 21)){
+      if(k === "sport") continue;
+      const v = props[k];
+      if(v == null || typeof v === "number" || typeof v === "boolean") p[k.slice(0, 30)] = v == null ? null : v;
+      else if(typeof v === "string") p[k.slice(0, 30)] = v.slice(0, 120);
+    }
+    if(JSON.stringify(p).length > 1500) return false;
+    return tlmEvent(sport + "." + n, p) === true;
+  }catch(e){ return false; }
+}
+/* a share: a picture with its words where the phone shares files, else the words (and the link) through the share sheet,
+   else copied. True once it went somewhere; false when it didn't, or the player closed the sheet. The frame's tap
+   counts for the page too (a tap in a frame activates the pages around it), so the sheet may open from here */
+function sportShare(o){
+  try{
+    o = o && typeof o === "object" ? o : {};
+    const sport = sportOf(o.sport);
+    const title = String(o.title || "").slice(0, 120), text = String(o.text || "").slice(0, 1000);
+    const url = /^https:\/\/\S{1,300}$/.test(String(o.url || "")) ? String(o.url) : "";
+    const b = o.blob && typeof o.blob.size === "number" && typeof o.blob.type === "string" ? o.blob : null;
+    if(!text && !url && !b) return Promise.resolve(false);
+    tlmEvent("share", { what: (sport || "sport") + (b ? ".picture" : ".text") });
+    const nav = typeof navigator !== "undefined" ? navigator : null;
+    const yes = () => true, no = () => false;
+    if(b && typeof File === "function" && nav && nav.share){
+      try{
+        const f = new File([b], String(o.file || (sport || "ball") + ".png").replace(/[^A-Za-z0-9_.-]/g, "-").slice(0, 60), { type: b.type || "image/png" });
+        if(nav.canShare && nav.canShare({ files: [f] }))
+          return Promise.resolve(nav.share({ files: [f], title: title || undefined, text: [text, url].filter(Boolean).join(" ") || undefined })).then(yes, no);
+      }catch(e){}
+    }
+    if(nav && nav.share && (text || url)) return Promise.resolve(nav.share({ title: title || undefined, text: text || undefined, url: url || undefined })).then(yes, no);
+    const words = [text, url].filter(Boolean).join(" ");
+    if(words && nav && nav.clipboard && nav.clipboard.writeText)
+      return Promise.resolve(nav.clipboard.writeText(words)).then(() => { try{ toast("Copied. Send it on."); }catch(e){} return true; }, no);
+    return Promise.resolve(false);
+  }catch(e){ return Promise.resolve(false); }
+}
+/* who is playing: the club's username, else the sign-up draft's, else the name given for a room; signed in is an
+   account with a way back in (not a guest's anonymous one). Nothing else of the account goes to the frame */
+function sportUser(){
+  try{
+    let name = "", a = null;
+    try{ a = acct(); name = a.username || ""; }catch(e){}
+    if(!name) try{ name = ((JSON.parse(localStorage.getItem("ball4-fyc") || "null") || {}).draft || {}).username || ""; }catch(e){}
+    if(!name) try{ name = localStorage.getItem("ball4-mp-name") || ""; }catch(e){}
+    return { name: String(name).slice(0, 30), signedIn: !!(a && a.linked) };
+  }catch(e){ return { name: "", signedIn: false }; }
+}
+/* a door into BALL: "callit" (Call It's list), "callit:<competition>" (its card once the cards are in, else the list),
+   "home" (back to BALL's home). The sport's frame steps aside first; true when the target is one BALL knows */
+function sportOpen(target){
+  try{
+    const t = String(target || "").trim().toLowerCase(), m = /^callit(?::([a-z0-9_-]{1,40}))?$/.exec(t);
+    if(t !== "home" && !m) return false;
+    const was = !!sportOn;
+    if(was) sportClose();
+    let n = 0;
+    /* once the back that closed the frame has landed (its popstate, else a moment), and any sheet's back with it (hdSport's
+       wait), BALL's screen; then Call It's card when it has one. Opened before the back lands, the back would undo it */
+    const go = () => {
+      if(typeof b4HistSkip !== "undefined" && b4HistSkip > 0 && n++ < 40) return setTimeout(go, 25);
+      if(t === "home"){ try{ goHome(); }catch(e){} return; }
+      try{ openLeague("callit"); }catch(e){ return; }
+      const comp = m[1] || null;
+      if(!comp) return;
+      let k = 0;
+      const look = () => {
+        try{
+          if(!LEAGUE_VIEW || LEAGUE_VIEW.seg !== "callit" || LEAGUE_VIEW.cl) return;   // the player went elsewhere meanwhile
+          if(typeof CL !== "undefined" && CL && Array.isArray(CL.cards) && CL.cards.length){
+            const c = CL.cards.find(x => x && (x.series === comp || x.sport === comp || String(x.series || "").indexOf(comp + "-") === 0));
+            if(c && typeof clOpenCard === "function") clOpenCard(c.id || c.card);
+            return;
+          }
+        }catch(e){ return; }
+        if(++k < 40) setTimeout(look, 150);
+      };
+      look();
+    };
+    if(was && typeof window !== "undefined" && window.addEventListener){
+      let done = false;
+      const landed = () => { if(done) return; done = true; try{ window.removeEventListener("popstate", landed); }catch(e){} setTimeout(go, 30); };
+      window.addEventListener("popstate", landed);
+      setTimeout(landed, 700);
+    } else setTimeout(go, 0);
+    return true;
+  }catch(e){ return false; }
+}
+const ballSport = Object.freeze({ v: 1, log: sportLog, report: sportReport, event: sportEvent, share: sportShare, user: sportUser, open: sportOpen });
+try{ if(typeof window !== "undefined") window.ballSport = ballSport; }catch(e){}
 /* ---------- HOW EACH GAME IS PLAYED, ON ITS OWN FIRST SCREEN ----------
    The front page explains nothing. The first tap on a game used to show one
    card saying what it is; since 3 Dec 2026 (Martijn: "it'd be better if that's

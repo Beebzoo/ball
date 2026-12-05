@@ -10,7 +10,7 @@
      D.arena.mount(rootEl)            when the match screen is built (rootEl = the .g-body.m element)
      D.arena.event(name, data)        "walkon" {a, b}, "turn" {name, cpu}, "dart" {label, score},
                                       "visit" {total, name}, "180" {name}, "bust" {name},
-                                      "checkout" {score, name}, "leg" {name, legs}, "match" {name}
+                                      "checkout" {score, name, cpu}, "leg" {name, legs}, "match" {name, cpu}
      D.arena.unmount()                when leaving the match
    Every call is safe at any time (no-ops until mounted; events sent a moment before the
    mount are replayed). Until match.js sends events, the arena mounts itself when a match
@@ -467,7 +467,7 @@
       bg.classList.add("result");
       if(!st.matchShown){
         const v = document.querySelector("#app .verdict"), won = v ? v.textContent.replace(/ (wins|wint)\b.*$/, "").trim() : "";
-        handle("match", { name: won });
+        handle("match", { name: won, cpu: !!document.querySelector("#app .m-end.lost") });
       }
       layout(true); kick();
     };
@@ -586,7 +586,8 @@
         cheer(1, 2800); setLed("gold", 2800); pulse("hot", 2800); S.flash(16); roar(1, 2.8);
         document.body.classList.add("ar-co"); S.later(() => document.body.classList.remove("ar-co"), 1500);
         sting("sgs", "Game shot", (nm ? nm + (sc ? " · " : "") : "") + (sc ? T(sc + " checkout", sc + " uitgegooid") : ""), 1900);
-        confetti(sc >= 100 ? 110 : 60);
+        /* the computer's checkout gets the crowd, not the confetti */
+        if(!d.cpu) confetti(sc >= 100 ? 110 : 60);
         break;
       }
       case "leg":
@@ -597,7 +598,8 @@
         S.matchShown = true;
         cheer(1, 4200); setLed("gold", 4200); pulse("hot", 4000); S.flash(20); roar(1.1, 3.6);
         sting("smatch", nm || T("Match", "Wedstrijd"), T("wins the match", "wint de wedstrijd"), 3400);
-        confetti(160);
+        /* no confetti when the computer wins (audit 5 Dec 2026) */
+        if(!d.cpu) confetti(160);
         break;
     }
     S.kick();

@@ -86,7 +86,7 @@
     { id: "avg60", g: "60", tier: "b", n: ["Sixty Club", "Sixty Club"], d: ["Average 60+ in a match", "Een gemiddelde van 60+ in een match"], t: e => e.d >= 9 && e.a >= 60 },
     { id: "avg80", g: "80", tier: "s", n: ["Tour Average", "Tourgemiddelde"], d: ["Average 80+ in a match", "Een gemiddelde van 80+ in een match"], t: e => e.d >= 9 && e.a >= 80 },
     { id: "avg100", g: "100", tier: "g", n: ["Ton Average", "Ton-gemiddelde"], d: ["Average 100+ in a match", "Een gemiddelde van 100+ in een match"], t: e => e.d >= 9 && e.a >= 100 },
-    { id: "perfv", g: "star", tier: "b", n: ["Perfect Visit", "Perfecte beurt"], d: ["A perfect-question visit", "Een beurt met een perfecte vraag"], t: e => e.pf > 0 },
+    { id: "perfv", g: "star", tier: "b", n: ["Perfect Visit", "Perfecte beurt"], d: ["A right answer, then a PERFECT release with every dart of the visit", "Een goed antwoord, en daarna elke pijl van de beurt een PERFECT-worp"], t: e => e.pf > 0 },
     { id: "brain", g: "q", tier: "s", n: ["Know-it-all", "Weetal"], d: ["Every question right in a match (5+)", "Alle vragen goed in een match (5+)"], t: e => e.q[1] >= 5 && e.q[0] === e.q[1] },
     { id: "ice", g: "ice", tier: "g", n: ["Ice in the Veins", "IJskoud"], d: ["Three or more pressure questions, all right", "Drie of meer drukvragen, allemaal goed"], t: e => e.pq[1] >= 3 && e.pq[0] === e.pq[1] },
     { id: "whitewash", g: "W", tier: "s", n: ["Whitewash", "Whitewash"], d: ["Win a best of 3+ without dropping a leg", "Win een best of 3+ zonder een leg te verliezen"], t: e => e.w && e.bo >= 3 && e.l[1] === 0 },
@@ -369,7 +369,8 @@
     m180: [T.bind(null, "Most 180s in a match", "Meeste 180's in een match"), v => v], leg: [T.bind(null, "Fewest darts in a leg", "Minste pijlen in een leg"), v => v]
   };
   const lvBadge = n => '<span class="pg-lv"><small>LV</small><b>' + n + "</b></span>";
-  function render(el, res, wait){
+  /* o.party === false: no confetti (the computer won the match) */
+  function render(el, res, wait, o){
     if(!el) return;
     if(!res || !res.players || !res.players.length){ el.innerHTML = ""; return; }
     const still = calm();
@@ -387,9 +388,9 @@
         (r.ach.length ? '<div class="pg-new"><p class="lbl">' + T("Unlocked", "Ontgrendeld") + '</p><div class="pg-achs">' + r.ach.map((id, j) => { const a = byId(id); return '<div class="pg-ach t-' + a.tier + '" style="--j:' + j + '">' + badge(a) + "<div><b>" + esc(T(a.n[0], a.n[1])) + "</b><span>" + esc(T(a.d[0], a.d[1])) + "</span></div></div>"; }).join("") + "</div></div>" : "") +
         "</section>";
     }).join("");
-    res.players.forEach((r, k) => animate(el.querySelector('.pg-card[data-k="' + k + '"]'), r, still, k, wait));
+    res.players.forEach((r, k) => animate(el.querySelector('.pg-card[data-k="' + k + '"]'), r, still, k, wait, !(o && o.party === false)));
   }
-  function animate(card, r, still, k, wait){
+  function animate(card, r, still, k, wait, party){
     if(!card) return;
     const bar = card.querySelector(".pg-bar i"), lv = card.querySelector(".pg-lv b"), ttl = card.querySelector(".pg-ttl"), up = card.querySelector(".pg-up");
     const xpn = card.querySelector(".pg-xpn"), nxt = card.querySelector(".pg-barl span:last-child");
@@ -434,7 +435,7 @@
       if(F && j === 0 && (a.classList.contains("t-g") || a.classList.contains("t-l"))) F.sparks(a.querySelector(".pg-badge"));
       if(D.sfx && D.sfx.tick) D.sfx.tick();
     }, t + j * 260));
-    if(r.bests.length && F) at(() => F.party(), t + achs.length * 260 + 100);
+    if(r.bests.length && F && party) at(() => F.party(), t + achs.length * 260 + 100);
   }
 
   /* ---------- reading the log ---------- */

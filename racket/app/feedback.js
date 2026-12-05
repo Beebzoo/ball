@@ -20,10 +20,17 @@
   }
   const reports = () => read(REPORTS, []);
   const reported = id => reports().some(x => x.id === id && x.p === R.store.me);
+  /* BALL's server takes these reasons; RACKET's other two go as "other", named in the note */
+  const BALL_WHY = { wrong: "wrong", unclear: "unclear", old: "out_of_date", options: "other", level: "other" };
   function report(q, why){
     const list = reports();
-    if(!list.some(x => x.id === q.id && x.why === why && x.p === R.store.me)) list.push({ id: q.id, why, p: R.store.me, t: Date.now(), q: String(q.q).slice(0, 140), a: q.a });
+    const fresh = !list.some(x => x.id === q.id && x.why === why && x.p === R.store.me);
+    if(fresh) list.push({ id: q.id, why, p: R.store.me, t: Date.now(), q: String(q.q).slice(0, 140), a: q.a });
     write(REPORTS, list);
+    /* inside BALL the report also goes to BALL's server (report_question), so it reaches whoever keeps the bank; on its
+       own it stays on this phone, for Copy for Claude */
+    if(fresh) R.ball.report({ qid: q.id, deck: q.deck, tier: q.tier, text: String(q.q), answer: String(q.a), reason: BALL_WHY[why] || "other",
+      note: (REASONS.find(r => r[0] === why) || [why, [why]])[1][0] + " (RACKET, " + (q.deck || "") + ", " + R.store.lang + ")" });
   }
 
   /* the Report button; a click anywhere on one opens the reasons (see below) */
@@ -72,5 +79,5 @@
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => done(true), old); else old();
   }
 
-  R.fb = { note, flag, counts, copy, dump, reports };
+  R.fb = { note, flag, counts, copy, dump, reports, report };
 })(window.RACKET);

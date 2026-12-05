@@ -225,16 +225,20 @@
       '<h2 class="hs-h2">' + T("Games", "Spellen") + "</h2>" +
       '<div class="modes">' +
         mode("m-quiz", "home-quiz", "a-ball", "#quiz", "Quiz", T("Ten questions. Fast is an ace.", "Tien vragen. Snel is een ace."),
+          R.quizPaused && R.quizPaused() ? '<small class="mr best">' + T("Your round is waiting", "Je ronde wacht") + "</small>" :
           qb && qb.plays ? '<small class="mr best">' + T("Best ", "Record ") + qb.best + "</small>" : '<small class="mr">' + T("Not played yet", "Nog niet gespeeld") + "</small>") +
-        mode("m-match", "home-match", "a-net", "#match", "Match point", T("A real match. Every answer is a shot.", "Een echte partij. Elk antwoord is een slag."),
+        mode("m-match", "home-match", "a-net", "#match", T("Match point", "Matchpoint"), T("A real match. Every answer is a shot.", "Een echte partij. Elk antwoord is een slag."),
           mw.n ? '<small class="mr best">' + mw.w + T(" won", " gewonnen") + " · " + mw.n + T(" played", " gespeeld") + "</small>" : '<small class="mr">' + T("Not played yet", "Nog niet gespeeld") + "</small>") +
       "</div>" +
-      '<div class="hs-rows h-foot"><button class="hs-row" id="howto"><span>' + T("How to play", "Zo speel je") + "<small>" + T("Points, aces and the match", "Punten, aces en de partij") + "</small></span></button></div>";
+      '<div class="hs-rows h-foot"><button class="hs-row" id="howto"><span>' + T("How to play", "Zo speel je") + "<small>" + T("Points, aces, the 3D match and your serve", "Punten, aces, de 3D-partij en je opslag") + "</small></span></button></div>";
     fx.stagger(el, ".dly, .hs-h2, .mode, .h-foot", 1);
     el.querySelector("#howto").onclick = () => R.sheet(
       "<h2>" + T("How to play", "Zo speel je") + "</h2>" +
       "<h3>Quiz</h3><div class=\"how\">" + [[T("Ace", "Ace"), T("Right within 3 seconds: 100 points.", "Binnen 3 seconden goed: 100 punten.")], [T("Winner", "Winner"), T("Right within 6 seconds: 75. Within 10: 50. Later: 25.", "Binnen 6 seconden goed: 75. Binnen 10: 50. Later: 25.")], [T("Just wide", "Net naast"), T("The nearly-right answer. No points, but close.", "Het bijna-goede antwoord. Geen punten, wel dichtbij.")]].map(h => "<div><b>" + h[0] + "</b><span>" + h[1] + "</span></div>").join("") + "</div>" +
-      "<h3>Match point</h3><div class=\"how\">" + [[T("A real score", "Een echte stand"), T("15, 30, 40, deuce and advantage, games and a tiebreak.", "15, 30, 40, deuce en voordeel, games en een tiebreak.")], [T("Every answer is a shot", "Elk antwoord is een slag"), T("Your serve, your return and the rally ride on your answers.", "Je opslag, je return en de rally hangen af van je antwoorden.")], [T("Big points", "Grote punten"), T("Break, set and match point: less time, more nerves.", "Break-, set- en matchpoint: minder tijd, meer zenuwen.")]].map(h => "<div><b>" + h[0] + "</b><span>" + h[1] + "</span></div>").join("") + "</div>" +
+      /* the 3D court's rules (match.js's HOW3, the same rows as its setup), then a line for the flat court */
+      "<h3>" + T("Match point", "Matchpoint") + "</h3><div class=\"how\">" + [[T("A real score", "Een echte stand"), T("15, 30, 40, deuce and advantage, games and a tiebreak.", "15, 30, 40, deuce en voordeel, games en een tiebreak.")]].concat((R.HOW3 || []).map(h => [esc(R.L(h[0])), esc(R.L(h[1]))]))
+        .concat([[T("Flat court", "Platte baan"), T("Against a friend, or on an older phone: every answer is a shot, and you pick easy, medium or hard questions for your serve.", "Tegen een vriend, of op een oudere telefoon: elk antwoord is een slag, en je kiest makkelijke, gemiddelde of moeilijke vragen voor je opslag.")]])
+        .map(h => "<div><b>" + h[0] + "</b><span>" + h[1] + "</span></div>").join("") + "</div>" +
       "<h3>" + T("Match point of the day", "Matchpoint van de dag") + "</h3><p>" + T("One hard question a day, the same on every phone. Right and you win the match.", "Elke dag één moeilijke vraag, dezelfde op elke telefoon. Goed en je wint de partij.") + "</p>", "howsheet");
   }
 

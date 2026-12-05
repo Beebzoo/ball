@@ -30,7 +30,8 @@
   /* recently asked ids are kept so the next rounds don't repeat them */
   const SEEN = "racket.seen";
   const seen = () => { try { return JSON.parse(localStorage.getItem(SEEN) || "[]"); } catch(e){ return []; } };
-  const match = (q, deck, tier) => (deck === "all" || q.deck === deck) && (tier === "mix" || q.tier === tier);
+  /* rows the fun pass marked dull ("dull": true) stay out of every game until they're rewritten */
+  const match = (q, deck, tier) => !q.dull && (deck === "all" || q.deck === deck) && (tier === "mix" || q.tier === tier);
   function pick(deck, tier, n){
     const pool = all.filter(q => match(q, deck, tier));
     const old = new Set(seen()), fresh = pool.filter(q => !old.has(q.id));
@@ -43,19 +44,43 @@
   /* 0 right, 1 close (o[0]), 2 off (o[1]), 3 wrong (o[2]) or no answer */
   const grade = (q, choice) => choice == null ? 3 : choice === q.a ? 0 : Math.min(3, 1 + Math.max(0, q.o.indexOf(choice)));
 
-  /* the daily question: one hard question per date, the same on every phone */
+  /* the daily question: one hard question per date, the same on every phone. The hard rows (not the dull ones) stand in
+     one fixed shuffled order, by a hash of their ids, and the days walk it from WALK0 on: day n takes the row at n in
+     that order, or the next one along that none of the days before it had, so nothing comes back until the whole order
+     has been played. A day only counts the rows added before it, so a new question never changes a day that has been. */
+  const WALK0 = Date.UTC(2026, 11, 1), DAY = 864e5, RESEED = "racket-daily:";
+  const dayNo = d => Math.round((Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) - WALK0) / DAY);
+  const dateOf = n => new Date(WALK0 + n * DAY).toISOString().slice(0, 10);
+  const fnv = s => { let h = 2166136261; for(const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+  let walk = null;
+  function walkTo(n){
+    if(!walk){
+      let hard = all.filter(q => q.tier === "hard" && !q.dull);
+      if(!hard.length) hard = all.filter(q => q.tier === "hard");
+      const k = new Map(hard.map(q => [q.id, fnv(RESEED + q.id)]));
+      walk = { order: hard.sort((a, b) => k.get(a.id) - k.get(b.id) || (a.id < b.id ? -1 : 1)), days: [] };
+    }
+    const W = walk;
+    if(!W.order.length) return null;
+    /* before the walk began: no memory, just the place in the order */
+    if(n < 0){ const pool = W.order.filter(q => !q.added || q.added < dateOf(n)), L = pool.length || 1; return (pool.length ? pool : W.order)[((n % L) + L) % L]; }
+    while(W.days.length <= n){
+      const d = W.days.length, date = dateOf(d);
+      let pool = W.order.filter(q => !q.added || q.added < date); if(!pool.length) pool = W.order;
+      const L = pool.length, back = new Set(W.days.slice(Math.max(0, d - (L - 1))).map(q => q.id));
+      let pick = pool[d % L];
+      for(let j = 0; j < L; j++){ const q = pool[(d + j) % L]; if(!back.has(q.id)){ pick = q; break; } }
+      W.days.push(pick);
+    }
+    return W.days[n];
+  }
   function today(){ const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function daily(date){
-    date = date || today();
-    /* only rows added before that date, so new questions never change a day's question;
-       rows marked dull in the fun pass stay out until they're rewritten */
-    let hard = all.filter(q => q.tier === "hard" && !q.dull && (!q.added || q.added < date));
-    if(!hard.length) hard = all.filter(q => q.tier === "hard");
-    hard.sort((a, b) => a.id < b.id ? -1 : 1);
-    if(!hard.length) return null;
-    let h = 2166136261; for(const c of date) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-    return local(hard[(h >>> 0) % hard.length]);
+    const q = walkTo(dayNo(date || today()));
+    return q ? local(q) : null;
   }
+  /* one row by its id, in the chosen language (a paused quiz, the daily you already played) */
+  const byId = id => { const q = all && all.find(x => x.id === id); return q ? local(q) : null; };
 
-  R.qs = { DECKS: Object.keys(NAMES), load, pick, count, name, shuffle, grade, daily, today, get decks(){ return all ? Object.keys(NAMES).filter(d => all.some(q => q.deck === d)) : []; } };
+  R.qs = { DECKS: Object.keys(NAMES), load, pick, count, name, shuffle, grade, daily, today, byId, dayNo, get decks(){ return all ? Object.keys(NAMES).filter(d => all.some(q => q.deck === d)) : []; } };
 })(window.RACKET);

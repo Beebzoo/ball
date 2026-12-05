@@ -46,7 +46,7 @@
 
     /* one dart: which double finishes it */
     scores(2, 50, n => co.minDarts(n) === 1).forEach(n => {
-      const z = co.route(n)[0];
+      const z = co.show(n)[0];
       add("double", n, "easy", ["Which double checks out " + n + "?", "Welke dubbel gooit " + n + " uit?"], L(z), doubles(z, hash("d" + n)),
         [L(z) + " is 2 × " + z.n + ".", L(z) + " is 2 × " + z.n + "."], { n });
     });
@@ -66,7 +66,7 @@
     }));
     /* the double a route leaves */
     scores(41, 170, co.possible).forEach(n => {
-      const r = co.route(n), z = r[r.length - 1];
+      const r = co.show(n), z = r[r.length - 1];
       if(r.length === 2) add("after", n, n <= 60 ? "easy" : "medium", ["You’re on " + n + " and hit " + L(r[0]) + ". Which double is left?", "Je staat op " + n + " en raakt " + L(r[0]) + ". Welke dubbel houd je over?"], L(z), doubles(z, hash("a" + n)),
         [n + " − " + co.val(r[0]) + " = " + co.val(z) + ": " + L(z) + ".", n + " − " + co.val(r[0]) + " = " + co.val(z) + ": " + L(z) + "."], { n, route: r.map(L) });
       if(r.length === 3) add("after3", n, "hard", ["You’re on " + n + " and hit " + L(r[0]) + " and " + L(r[1]) + ". Which double is left?", "Je staat op " + n + " en raakt " + L(r[0]) + " en " + L(r[1]) + ". Welke dubbel houd je over?"], L(z), doubles(z, hash("t" + n)),
@@ -82,7 +82,7 @@
     const fewest = (n, tier) => {
       const i = co.possible(n) ? co.minDarts(n) - 1 : 3, o = [0, 1, 2, 3].filter(x => x !== i).sort((x, y) => Math.abs(x - i) - Math.abs(y - i) || y - x).map(x => WORDS[x]);
       add("fewest", n, tier, ["What’s the fewest darts to check out " + n + "?", "Wat is het minste aantal pijlen om " + n + " uit te gooien?"], WORDS[i], o,
-        co.possible(n) ? [line(co.route(n)) + ".", line(co.route(n)) + "."] : [n + " is a bogey number.", n + " is een bogey-nummer."], { n });
+        co.possible(n) ? [line(co.show(n)) + ".", line(co.show(n)) + "."] : [n + " is a bogey number.", n + " is een bogey-nummer."], { n });
     };
     scores(60, 120, n => n % 5 === 0 && (n < 99 || n > 110)).forEach(n => fewest(n, "medium"));
     scores(99, 110, () => true).concat(scores(159, 170, () => true)).forEach(n => fewest(n, "hard"));
@@ -108,12 +108,12 @@
     bogey.filter(n => n !== 169).forEach(n => add("bogey", n, "medium", ["Which of these scores has no three-dart checkout?", "Welke van deze scores is niet uit te gooien in drie pijlen?"], n, closest(n, can),
       [n + " is a bogey number.", n + " is een bogey-nummer."], { n }));
     can.filter(n => n >= 160 && n !== 167).forEach(n => add("can", n, "hard", ["Which of these scores does have a three-dart checkout?", "Welke van deze scores is wel uit te gooien in drie pijlen?"], n, closest(n, bogey),
-      [line(co.route(n)) + ".", line(co.route(n)) + "."], { n }));
+      [line(co.show(n)) + ".", line(co.show(n)) + "."], { n }));
     const two = scores(99, 110, n => co.minDarts(n) === 2), three = scores(99, 110, n => co.minDarts(n) === 3);
     two.forEach(n => add("two", n, "hard", ["Which of these scores has a two-dart checkout?", "Welke van deze scores is uit te gooien in twee pijlen?"], n, closest(n, three),
-      [line(co.route(n)) + ".", line(co.route(n)) + "."], { n }));
+      [line(co.show(n)) + ".", line(co.show(n)) + "."], { n }));
     three.filter(n => n !== 99).forEach(n => add("three", n, "hard", ["Which of these scores needs three darts?", "Welke van deze scores kost drie pijlen?"], n, closest(n, two),
-      [line(co.route(n)) + ".", line(co.route(n)) + "."], { n }));
+      [line(co.show(n)) + ".", line(co.show(n)) + "."], { n }));
     return rows;
   };
 })(window.DART);

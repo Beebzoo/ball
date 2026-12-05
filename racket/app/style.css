@@ -378,6 +378,11 @@ body.lowend .sk::after{ animation: none; opacity: 0; }
 .shot.out b{ color: var(--neg); }
 
 /* ---------- quiz ---------- */
+/* a round left part-way, waiting on the setup */
+.q-paused{ margin-top: 20px; }
+.q-paused p{ margin: 0 0 12px; color: var(--th-card-dim); line-height: 1.4; }
+.q-paused p b{ display: block; margin-bottom: 4px; color: var(--th-card-ink); font-size: 18px; }
+.q-paused .go{ margin-top: 0; }
 /* progress: a short bar a question (house.css's .hs-pips), white the one you're on */
 .pips i.cur{ background: var(--th-ink); }
 .pips{ margin: 4px 0 0; }
@@ -438,6 +443,9 @@ body.lowend .sk::after{ animation: none; opacity: 0; }
 .review i{ grid-column: 2; grid-row: 1 / 3; align-self: center; font: 700 20px var(--num); font-style: normal; font-variant-numeric: tabular-nums; }
 .end-go{ display: grid; gap: 10px; margin-top: 18px; }
 .end-go .go{ margin-top: 0; }
+/* Share: the picture card (app/share.js), with the share arrow before the word */
+.share-btn{ display: flex; align-items: center; justify-content: center; gap: 8px; }
+.share-btn svg{ width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- daily ---------- */
 .dq-card{ margin-top: 6px; }

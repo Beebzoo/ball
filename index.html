@@ -10825,6 +10825,19 @@
   .partyscores span.on{border-color:var(--th-acc)}
   .cpacts{display:flex;gap:10px;margin-top:14px}
   .cpacts .b4btn{flex:1;margin-top:0}
+  /* Quick (career-quick): the phone holder's box, empty until held (no name in it till then), tall enough for a name on
+     two lines so Right and Wrong don't move under the other hand; and the Right/Wrong call */
+  .cpcheck .b4q{margin-top:2px}
+  .cppeek{display:flex;align-items:center;justify-content:center;width:100%;min-height:88px;margin:12px 0 14px;padding:14px 16px;border:2px dashed var(--th-line);
+    border-radius:var(--r-card);background:var(--th-card);color:var(--th-card-ink);cursor:pointer;touch-action:none;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  .cppeek .cppk-off{display:inline-flex;align-items:center;gap:8px;font:600 16px/1.2 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-card-dim)}
+  .cppeek .cppk-off .ic{width:20px;height:20px}
+  .cppeek .cppk-on{display:none;font:800 22px/1.15 var(--ui);font-stretch:var(--wide);letter-spacing:-.01em;text-transform:none;text-align:center;overflow-wrap:anywhere}
+  .cppeek.on{border-style:solid;border-color:var(--th-acc)}
+  .cppeek.on .cppk-off{display:none}
+  .cppeek.on .cppk-on{display:block}
+  .cpcalls .bigbtn{flex:1;margin:0}
   .cp-ft .b4q{margin-bottom:12px}
   .cp-ft .pgcard{margin-top:14px}
   @media (max-width:440px){ .b4sb .sb-t .cpthe{display:none} } /* "The Scout" cut to "The Sc…" at 390: on a phone the header says Scout, the table under it the full name */
@@ -14118,7 +14131,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 5 Dec 2026 · a launch screen, new photos, Letter Box in today’s three";
+const BUILD = "BALL 4 · 5 Dec 2026 · no freeze at the start, Career Path Quick";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five
@@ -14780,7 +14793,7 @@ function kitShirtSVG(k, o){
   if(/^rgba/.test(body)) return open + '<path d="' + D + '" fill="' + body + '" stroke="' + trim + '" stroke-width="3" stroke-linejoin="round"/>' +
     (num ? '<text x="100" y="146" text-anchor="middle" font-family="' + KIT_FONT + '" font-weight="700" font-size="92" fill="' + trim + '">' + esc(num) + '</text>' : "") + '</svg>';
   /* the real cloth (THE SHIRT IN 3D, below) once its light has loaded; anything it can't do falls through to the drawing */
-  try{ if(SHIRT3D.on){ const s3 = shirt3dSVG(k, o, { n, front, body, collar, ink, trim, accent, sleeve, num, open }); if(s3) return s3; } }catch(e){}
+  try{ const s3 = shirt3dSVG(k, o, { n, front, body, collar, ink, trim, accent, sleeve, num, open }); if(s3) return s3; }catch(e){}
   const neck = front ? (KIT_D.neck[collar] || KIT_D.neck.crew) : KIT_D.neck.back;
   /* the light, in the shirt's own box: across (the sides fall away), down (the hem darker), the underarms, the shoulder blades */
   const defs = '<clipPath id="' + id("c") + '"><path d="' + D + '"/></clipPath>' +
@@ -14856,47 +14869,104 @@ function kitShirtSVG(k, o){
    coverage as its mask, cached per kit, inside the same <svg> kitShirtSVG returns, so every caller and its CSS keep
    working; a founded club's crest, a nation's flag and the hanger go on top as before. The drawing stays for what the
    cloth hasn't got (a ghost, a v or polo neck from the front), off a page (the tests) and until the light is in. */
-const SHIRT3D = { maps: {}, cache: new Map(), on: false, loading: false, q: [], ids: new Map(), n: 0 };
-const S3_LIN = new Float32Array(256), S3_OUT = new Uint8Array(16384);
+/* miss: a shirt drew without the light (or the big one) since the last redraw; hurry: a shirt is waiting for it; wip
+   and busy: the big pictures being turned into JPEGs (perf, _plans/shirt-light-perf.md) */
+const SHIRT3D = { maps: {}, cache: new Map(), on: false, loading: false, q: [], ids: new Map(), n: 0, miss: false, hurry: false, wip: new Set(), busy: 0 };
+const S3_LIN = new Float32Array(256), S3_OUT = new Uint8Array(16384), S3_DEC = new Float32Array(256);
 for(let i = 0; i < 256; i++){ const c = i / 255; S3_LIN[i] = c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }
 for(let i = 0; i < 16384; i++){ const l = Math.min(1, i / 4095); S3_OUT[i] = Math.round(255 * (l <= .0031308 ? l * 12.92 : 1.055 * Math.pow(l, 1 / 2.4) - .055)); }
+for(let i = 0; i < 256; i++) S3_DEC[i] = 2 * Math.pow(i / 255, 2.2);   /* a byte of the light to its value */
+/* THE LIGHT'S WORK IN SLICES (5 Dec 2026, _plans/shirt-light-perf.md). Unpacked in one go right after the home drew,
+   the maps held the page for 0.7 to 1 s on a desktop: a million pixels in all, in a loop the engine hadn't compiled
+   yet while the app's own start kept it busy. Now nothing heavy is done in the first seconds (the home has no shirt),
+   then the work goes in slices of at most S3_SLICE ms when the page has a moment (requestIdleCallback; Safari, a
+   short wait), at least one every 200 ms (the app's start keeps a slow phone busy for seconds, and a game drawn
+   before the light is in shows its shirts flat until its next draw). Once a shirt waits for the maps (s3Want) their
+   slices follow each other on a timer of 0, so the page still draws and answers between them; when that timer waited
+   over 50 ms (the page busy with the app's start), a slice may take S3_BUSY ms, still under a long task, or the light
+   comes seconds late. The pictures are decoded off the page (createImageBitmap), the big data URLs made by toBlob.
+   The sums are the same, pixel for pixel; s3Map and s3Paint still do it all at once where that is wanted.
+   wait: the paint queue's own deadline (it never hurries: its list-size pictures are already showing) */
+const S3_SLICE = 8, S3_BUSY = 40;
+function s3Idle(f, wait){
+  const now = () => performance.now(), at = now();
+  if(!wait && SHIRT3D.hurry) return setTimeout(() => { const t = now(); f(t + (t - at > 50 ? S3_BUSY : S3_SLICE)); }, 0);
+  if(typeof requestIdleCallback === "function")
+    requestIdleCallback(d => f(now() + (d.didTimeout ? S3_SLICE : Math.min(S3_SLICE, Math.max(2, d.timeRemaining())))), { timeout: wait || 200 });
+  else setTimeout(() => f(now() + S3_SLICE), wait ? 30 : 16);
+}
+/* a canvas as a data URL without the encoding in one long task where the browser can (toBlob), else at once */
+function s3URL(cv, type, q, done){
+  const now = () => { let u = null; try{ u = cv.toDataURL(type, q); }catch(e){} done(u); };
+  if(typeof cv.toBlob !== "function" || typeof FileReader === "undefined") return now();
+  try{ cv.toBlob(b => { if(!b) return done(null); const r = new FileReader(); r.onload = () => done(r.result); r.onerror = () => done(null); r.readAsDataURL(b); }, type, q); }
+  catch(e){ now(); }
+}
 /* one view and size, unpacked: the light, the place in the frame, the part, the cloth's pixels, the coverage as a mask
    picture (white, its alpha the coverage, so it masks the same as luminance or alpha), and where the flag, the crest
-   and the floor are */
-function s3Map(Li, Ci){
-  const w = Li.width, h = Li.height, n = w * h, l = Li.data, c = Ci.data;
-  const D = new Float32Array(n), Sh = new Float32Array(n), U = new Float32Array(n), V = new Float32Array(n), P = new Uint8Array(n);
-  const dec = new Float32Array(256);
-  for(let i = 0; i < 256; i++) dec[i] = 2 * Math.pow(i / 255, 2.2);
+   and the floor are. s3MapJob puts the two pictures (an ImageBitmap or an <img>) on canvases, s3MapRun unpacks them
+   a band of rows at a time until its time is up (the band grows while it is quick, and is never more rows than fit
+   in what is left, at the last band's pace), s3MapEnd makes the mask picture */
+function s3MapJob(Li, Ci){
+  const w = Li.naturalWidth || Li.width, h = Li.naturalHeight || Li.height, n = w * h;
+  const pic = im => { const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0); return x; };
+  /* the mask's canvas kept off the GPU: toBlob on a GPU canvas waited 0.3 to 0.6 s for it to read back while the app started */
   const mk = document.createElement("canvas"); mk.width = w; mk.height = h;
-  const mx = mk.getContext("2d"), md = mx.createImageData(w, h), mdd = md.data;
-  let neck = 214, hem = 0, cloth = 0;
-  for(let i = 0, j = 0; i < n; i++, j += 4){
+  const mx = mk.getContext("2d", { willReadFrequently: true });
+  return { w, h, lx: pic(Li), cx: pic(Ci), mk, mx, md: mx.createImageData(w, h),
+    D: new Float32Array(n), S: new Float32Array(n), U: new Float32Array(n), V: new Float32Array(n), P: new Uint8Array(n), all: new Uint32Array(n),
+    cloth: 0, neck: 214, hem: 0, best: 1e9, bi: -1, y: 0, rows: 1, ms: 0 };
+}
+/* rows y0 to y1, their pixels l and c (the band's own, from its first row) */
+function s3MapRows(J, l, c, y0, y1){
+  const w = J.w, h = J.h, D = J.D, Sh = J.S, U = J.U, V = J.V, P = J.P, all = J.all, mdd = J.md.data, dec = S3_DEC;
+  /* the left chest (the wearer's), where kitShirtSVG puts a founded club's crest: the cloth nearest it */
+  const cu = 100 - .085 * 280, cv = 198 - .5 * 280;
+  let neck = J.neck, hem = J.hem, cloth = J.cloth, best = J.best, bi = J.bi;
+  for(let i = y0 * w, e = y1 * w, j = 0, k = i * 4; i < e; i++, j += 4, k += 4){
     D[i] = dec[l[j]]; Sh[i] = dec[l[j + 1]];
-    mdd[j] = mdd[j + 1] = mdd[j + 2] = 255; mdd[j + 3] = l[j + 2];
+    mdd[k] = mdd[k + 1] = mdd[k + 2] = 255; mdd[k + 3] = l[j + 2];
     const b = c[j + 2], X = (c[j] << 2) | ((b >> 2) & 3), Z = (c[j + 1] << 2) | (b & 3);
     P[i] = b >> 4; U[i] = 100 - (X / 1023 * .64 - .32) * 280; V[i] = 198 - (Z / 1023 * .74 - .02) * 280;
-    if(P[i]) cloth++;
+    if(P[i]) all[cloth++] = i;
     if(l[j + 2] > 128){
       const fy = (Math.floor(i / w) + .5) / h * 214;
       if(fy > hem) hem = fy;
       if(P[i] === 1 && Math.abs(U[i] - 100) < 2 && fy < neck) neck = fy;
     }
+    if(P[i] === 1){
+      const d = (U[i] - cu) * (U[i] - cu) + (V[i] - cv) * (V[i] - cv);
+      if(d < best){ best = d; bi = i; }
+    }
   }
-  mx.putImageData(md, 0, 0);
-  const idx = new Uint32Array(cloth);
-  for(let i = 0, t = 0; i < n; i++) if(P[i]) idx[t++] = i;
-  /* the left chest (the wearer's), where kitShirtSVG puts a founded club's crest */
-  let best = 1e9, bi = -1;
-  const cu = 100 - .085 * 280, cv = 198 - .5 * 280;
-  for(let i = 0; i < n; i++){
-    if(P[i] !== 1) continue;
-    const d = (U[i] - cu) * (U[i] - cu) + (V[i] - cv) * (V[i] - cv);
-    if(d < best){ best = d; bi = i; }
-  }
-  const chest = bi < 0 ? [130, 58] : [(bi % w + .5) / w * 200, (Math.floor(bi / w) + .5) / h * 214];
-  return { w, h, D, S: Sh, U, V, P, idx, mask: mk.toDataURL("image/png"), neck, hem, chest };
+  J.neck = neck; J.hem = hem; J.cloth = cloth; J.best = best; J.bi = bi;
 }
+function s3MapRun(J, until){
+  const w = J.w, h = J.h;
+  while(J.y < h){
+    const t = performance.now(), fit = J.ms > 0 ? Math.floor((until - t) / J.ms) : J.rows;
+    const r = Math.max(1, Math.min(J.rows, fit, h - J.y)), y1 = J.y + r;
+    s3MapRows(J, J.lx.getImageData(0, J.y, w, r).data, J.cx.getImageData(0, J.y, w, r).data, J.y, y1);
+    J.y = y1;
+    const now = performance.now(), dt = now - t;
+    J.ms = dt / r;
+    J.rows = dt < 1 ? Math.min(J.rows * 2, 256) : dt > 3 ? Math.max(1, J.rows >> 1) : J.rows;
+    if(now >= until) break;
+  }
+  return J.y >= h;
+}
+/* the map; its mask now (done null, or a list-size map: 2 ms, where toBlob's answer waits for the page to be idle) or
+   once toBlob has it (done(map)) */
+function s3MapEnd(J, done){
+  const w = J.w, h = J.h, bi = J.bi;
+  J.mx.putImageData(J.md, 0, 0);
+  const m = { w, h, D: J.D, S: J.S, U: J.U, V: J.V, P: J.P, idx: J.all.slice(0, J.cloth), mask: "", neck: J.neck, hem: J.hem,
+    chest: bi < 0 ? [130, 58] : [(bi % w + .5) / w * 200, (Math.floor(bi / w) + .5) / h * 214] };
+  if(!done || w < 400){ m.mask = J.mk.toDataURL("image/png"); return done ? done(m) : m; }
+  s3URL(J.mk, "image/png", undefined, u => { m.mask = u || J.mk.toDataURL("image/png"); done(m); });
+}
+function s3Map(Li, Ci){ const J = s3MapJob(Li, Ci); s3MapRun(J, Infinity); return s3MapEnd(J, null); }
 /* kitPattern's markup on a canvas: rects, paths and a group's opacity are all it draws */
 function s3Draw(ctx, markup){
   const al = [1], re = /<(\/?)(g|rect|path)\b([^>]*?)\/?>/g;
@@ -14954,8 +15024,10 @@ function s3Mono(ctx, code, cands){
   ctx.fillStyle = col; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillText(code, 0, .35 * fs);
   ctx.restore(); ctx.textAlign = "left";
 }
-/* the lit picture of one kit on one map, as a JPEG data URL. ex: {city (the back, above the name), mono (the chest)} */
-function s3Paint(m, k, f, nm, num, ex){
+/* the lit picture of one kit on one map, as a JPEG data URL. ex: {city (the back, above the name), mono (the chest)}.
+   s3PaintJob paints the flat shirt and reads it back, s3PaintRun lights the cloth's pixels until its time is up (a
+   big picture, from the queue, in slices); s3Paint does it all at once */
+function s3PaintJob(m, k, f, nm, num, ex){
   ex = ex || {};
   const T = m.w > 400 ? 4 : 1.6, tw = Math.ceil(200 * T), th = Math.ceil(214 * T);
   const x = s3Ctx("tc", tw, th);
@@ -14997,9 +15069,15 @@ function s3Paint(m, k, f, nm, num, ex){
   const L = S3_LIN, bd = rgb(f.body), lin = c => [L[c[0]], L[c[1]], L[c[2]]], body = lin(bd);
   /* each part's colour (linear) when it is one flat colour, null when it is looked up in the flat shirt */
   const flat = [null, base || pr ? null : body, base ? null : body, f.sleeve ? lin(rgb(f.sleeve)) : base ? null : body, lin(rgb(k.cuff || f.trim)), lin(rgb(f.trim))];
-  const oc = s3Ctx("oc", m.w, m.h), out = oc.createImageData(m.w, m.h), o32 = new Uint32Array(out.data.buffer);
+  const out = s3Ctx("oc", m.w, m.h).createImageData(m.w, m.h);
+  return { m, T, tw, th, base, pr, bd, flat, out, o32: new Uint32Array(out.data.buffer), t: 0 };
+}
+function s3PaintRun(J, until){
+  const m = J.m, T = J.T, tw = J.tw, th = J.th, base = J.base, pr = J.pr, bd = J.bd, flat = J.flat, o32 = J.o32, L = S3_LIN;
   const P = m.P, U = m.U, V = m.V, D = m.D, S = m.S, idx = m.idx, Q = S3_OUT, row = tw * 4, xm = tw - 1.001, ym = th - 1.001;
-  for(let t = 0, nn = idx.length; t < nn; t++){
+  let t = J.t;
+  for(const nn = idx.length, t0 = t; t < nn; t++){
+    if(!(t & 1023) && t > t0 && performance.now() >= until) break;
     const i = idx[t], p = P[i], fc = flat[p];
     let R, G, B;
     if(fc){ R = fc[0]; G = fc[1]; B = fc[2]; }
@@ -15029,39 +15107,60 @@ function s3Paint(m, k, f, nm, num, ex){
     const d = D[i], s = S[i];
     o32[i] = 0xff000000 | Q[(B * d + s) * 4095 + .5 | 0] << 16 | Q[(G * d + s) * 4095 + .5 | 0] << 8 | Q[(R * d + s) * 4095 + .5 | 0];
   }
-  oc.putImageData(out, 0, 0);
+  J.t = t;
+  return t >= idx.length;
+}
+function s3Paint(m, k, f, nm, num, ex){
+  const J = s3PaintJob(m, k, f, nm, num, ex);
+  if(!J) return null;
+  s3PaintRun(J, Infinity);
+  const oc = s3Ctx("oc", m.w, m.h);
+  oc.putImageData(J.out, 0, 0);
   return oc.canvas.toDataURL("image/jpeg", .9);
 }
 /* the pictures painted, the most recently used last; 240 kept */
 function s3Got(ck){ const u = SHIRT3D.cache.get(ck); if(u){ SHIRT3D.cache.delete(ck); SHIRT3D.cache.set(ck, u); } return u || null; }
 function s3Put(ck, u){ if(u){ SHIRT3D.cache.set(ck, u); if(SHIRT3D.cache.size > 240) SHIRT3D.cache.delete(SHIRT3D.cache.keys().next().value); } return u; }
-/* the big pictures are painted one at a time when the page has a moment, and swapped into every copy on the page */
-function s3Queue(ck, run){
+/* the big pictures are painted one at a time when the page has a moment, a few ms at a time (the flat shirt, then
+   the cloth's pixels in slices), made a JPEG by toBlob and swapped into every copy on the page */
+function s3Queue(ck, make){
   let id = SHIRT3D.ids.get(ck);
   if(!id){ if(SHIRT3D.ids.size > 600) SHIRT3D.ids.clear(); id = ++SHIRT3D.n; SHIRT3D.ids.set(ck, id); }
-  if(!SHIRT3D.q.some(j => j.ck === ck)){ SHIRT3D.q.push({ ck, id, run }); if(SHIRT3D.q.length === 1) s3Next(); }
+  if(!SHIRT3D.wip.has(ck) && !SHIRT3D.q.some(j => j.ck === ck)){ SHIRT3D.q.push({ ck, id, make, J: null }); if(SHIRT3D.q.length === 1) s3Next(); }
   return id;
 }
 function s3Next(){
-  const go = () => {
+  s3Idle(until => {
     const j = SHIRT3D.q[0];
     if(!j) return;
-    let u = null;
-    try{ u = j.run(); }catch(e){}
-    SHIRT3D.q.shift();
-    if(u){ s3Put(j.ck, u); try{ document.querySelectorAll('image.s3img[data-s3="' + j.id + '"]').forEach(el => el.setAttribute("href", u)); }catch(e){} }
+    let end = true;
+    try{
+      if(!j.J) end = !(j.J = j.make());
+      else if(s3PaintRun(j.J, until)){
+        const oc = s3Ctx("oc", j.J.m.w, j.J.m.h);
+        oc.putImageData(j.J.out, 0, 0);
+        SHIRT3D.wip.add(j.ck); SHIRT3D.busy++;
+        s3URL(oc.canvas, "image/jpeg", .9, u => {
+          SHIRT3D.wip.delete(j.ck); SHIRT3D.busy--;
+          if(u){ s3Put(j.ck, u); try{ document.querySelectorAll('image.s3img[data-s3="' + j.id + '"]').forEach(el => el.setAttribute("href", u)); }catch(e){} }
+        });
+      } else end = false;
+    }catch(e){}
+    if(end) SHIRT3D.q.shift();
     if(SHIRT3D.q.length) s3Next();
-  };
-  if(typeof requestIdleCallback === "function") requestIdleCallback(go, { timeout: 150 }); else setTimeout(go, 30);
+  }, 150);
 }
 /* kitShirtSVG's shirt on the cloth. f is what kitShirtSVG has worked out (n, front, body, collar, ink, trim, accent,
    sleeve, num, open). null when the cloth can't: a v or polo neck from the front, o.flat (a picker of drawn options),
-   the light not in yet. A big shirt shows the list size's picture (a couple of ms) until its own is painted, unless
-   o.sync (a picture made once and kept, like crestURL's patch) */
+   the light not in yet (asked for at once: s3Want). A big shirt shows the list size's picture (a couple of ms) until
+   its own is painted, unless o.sync (a picture made once and kept, like crestURL's patch); before the big light is in,
+   the list size's picture until the redraw that brings it */
 function shirt3dSVG(k, o, f){
-  if(!SHIRT3D.on || o.flat || (f.front && f.collar !== "crew")) return null;
-  const view = f.front ? "front" : "back", want = o.mini ? 264 : 660;
-  const key = view + "-" + (SHIRT3D.maps[view + "-" + want] ? want : 264), m = SHIRT3D.maps[key];
+  if(o.flat || (f.front && f.collar !== "crew")) return null;
+  if(!SHIRT3D.on){ s3Want(); return null; }
+  const view = f.front ? "front" : "back", want = o.mini ? 264 : 660, has = !!SHIRT3D.maps[view + "-" + want];
+  if(!has) SHIRT3D.miss = true;
+  const key = view + "-" + (has ? want : 264), m = SHIRT3D.maps[key];
   if(!m) return null;
   const nm = f.front ? "" : String(o.name || "").toUpperCase(), num = f.front ? "" : f.num;
   const ex = { city: f.front ? "" : String(o.city || "").toUpperCase(), mono: f.front && !o.crest ? String(o.mono || "").toUpperCase().slice(0, 4) : "" };
@@ -15072,7 +15171,7 @@ function shirt3dSVG(k, o, f){
     if(m.w > 400 && !o.sync){
       const ck2 = view + "-264|" + kit;
       url = s3Got(ck2) || s3Put(ck2, s3Paint(SHIRT3D.maps[view + "-264"], k, f, nm, num, ex));
-      tag = ' data-s3="' + s3Queue(ck, () => s3Paint(m, k, f, nm, num, ex)) + '"';
+      tag = ' data-s3="' + s3Queue(ck, () => s3PaintJob(m, k, f, nm, num, ex)) + '"';
     } else url = s3Put(ck, s3Paint(m, k, f, nm, num, ex));
   }
   if(!url) return null;
@@ -15085,28 +15184,65 @@ function shirt3dSVG(k, o, f){
   return f.open + '<defs>' + defs + '</defs>' + (o.hanger ? KIT_HANGER : "") + shadow +
     '<image class="s3img"' + tag + ' href="' + url + '" width="200" height="214" preserveAspectRatio="none" mask="url(#' + id + ')"/>' + flag + crest + '</svg>';
 }
-/* the light comes in after the first screen: the list size first, then the big one, each a redraw of a screen that
-   shows shirts at rest (home, the club pages); a screen mid-game picks it up at its next draw */
+/* the light comes in after the first screen: the list size first, then the big one, each a redraw of a screen at rest
+   (home, the club pages) that drew a shirt without it (SHIRT3D.miss: the home has none, so it is not drawn again for
+   nothing); a screen mid-game picks it up at its next draw */
 function s3Redraw(){
+  if(!SHIRT3D.miss) return;
+  SHIRT3D.miss = false;
   try{ crestCache.clear(); }catch(e){}
   try{ if(!S || S.phase === "setup" || /^c_/.test(S.phase || "")) render(); }catch(e){}
 }
-function s3Load(){
-  if(SHIRT3D.loading || typeof document === "undefined" || typeof Image === "undefined") return;
-  SHIRT3D.loading = true;
-  const img = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
-  const pix = im => { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight;
-    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0); return x.getImageData(0, 0, c.width, c.height); };
-  const one = key => Promise.all([img("assets/shirt3d/" + key + "-l.webp"), img("assets/shirt3d/" + key + "-c.webp")])
-    .then(([l, c]) => { SHIRT3D.maps[key] = s3Map(pix(l), pix(c)); });
+/* a shirt was drawn without the light: it comes in now rather than at its quiet time, and that screen is drawn again */
+function s3Want(){ SHIRT3D.miss = true; if(!SHIRT3D.hurry){ SHIRT3D.hurry = true; s3Load(); } }
+/* a light picture, decoded off the page (createImageBitmap), else an <img>. Not an <img> with decode(): the canvas
+   decoded it again, on the page, at its first read (33 ms a big picture at 4x, 1.5 from a bitmap) */
+function s3Pic(src){
+  const img = () => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
+  if(typeof createImageBitmap !== "function" || typeof fetch !== "function") return img();
+  return fetch(src).then(r => { if(!r.ok) throw new Error("" + r.status); return r.blob(); }).then(b => createImageBitmap(b)).catch(img);
+}
+const s3Pics = key => { const p = Promise.all([s3Pic("assets/shirt3d/" + key + "-l.webp"), s3Pic("assets/shirt3d/" + key + "-c.webp")]); p.catch(() => {}); return p; };
+/* the four list-size pictures (100 KB) come down early, as before, and are decoded off the page: a shirt asked for
+   while the app starts then waits for the unpacking only (asked for then, fetch's answers came back 4 s late at 4x) */
+let S3_PICS = null;
+function s3Early(){
+  if(S3_PICS || typeof window === "undefined" || typeof document === "undefined" || typeof Image === "undefined") return;
+  /* and the shirt font, its letters with accents too (the names on the backs) */
   const fonts = document.fonts && document.fonts.load
     ? Promise.all(["600", "700"].map(w => document.fonts.load(w + " 20px 'Barlow Semi Condensed'", "AZ09ĄĆČĎĘĚŁŃŇŐŘŚŠŞŢŤŰŮŹŻŽĞİ"))).catch(() => {})
     : Promise.resolve();
-  fonts.then(() => Promise.all([one("back-264"), one("front-264")])).then(() => { SHIRT3D.on = true; s3Redraw(); })
-    .then(() => Promise.all([one("back-660"), one("front-660")])).then(() => s3Redraw())
+  S3_PICS = { back: s3Pics("back-264"), front: s3Pics("front-264"), fonts };
+}
+/* one view and size, unpacked in slices: its canvases, the rows, the mask (a slice goes on to the next step while it
+   has time left: while the app starts, each wait for the next slice can be long) */
+function s3Build(key, pics){
+  return (pics || s3Pics(key)).then(([l, c]) => new Promise(done => {
+    let J = null;
+    const fin = m => { SHIRT3D.maps[key] = m; done(); };
+    const step = until => {
+      if(!J){
+        J = s3MapJob(l, c);
+        [l, c].forEach(b => { try{ if(b.close) b.close(); }catch(e){} });   /* a bitmap's pixels are on the canvas now */
+        if(performance.now() >= until) return s3Idle(step);
+      }
+      if(!s3MapRun(J, until)) return s3Idle(step);
+      if(performance.now() < until) return s3MapEnd(J, fin);
+      s3Idle(() => s3MapEnd(J, fin));
+    };
+    s3Idle(step);
+  }));
+}
+function s3Load(){
+  if(SHIRT3D.loading || typeof window === "undefined" || typeof document === "undefined" || typeof Image === "undefined") return;
+  SHIRT3D.loading = true;
+  s3Early();
+  Promise.all([S3_PICS.fonts, s3Build("back-264", S3_PICS.back).then(() => s3Build("front-264", S3_PICS.front))]).then(() => { SHIRT3D.on = true; s3Redraw(); })
+    .then(() => s3Build("back-660")).then(() => s3Build("front-660")).then(() => s3Redraw())
     .catch(() => {});
 }
-if(typeof window !== "undefined" && typeof Image !== "undefined") setTimeout(s3Load, 250);
+/* the first screen (the home) has no shirt: the light waits out the start, then comes in when the page has a moment */
+if(typeof window !== "undefined" && typeof Image !== "undefined"){ setTimeout(s3Early, 250); setTimeout(s3Load, 3000); }
 /* ---------- THE SHIRT RAIL (look/mls, round 4: ball-look-mls/plan.md "Round 4", item 2) ----------
    MLS's onboarding, "Select your favorite club" and "Customize jersey": one big shirt from the back in the middle, its
    neighbours smaller and dimmed, peeking in at both sides, and the club's glow behind it turning to the shirt in the
@@ -36068,7 +36204,7 @@ function renderMain(){
   }
 
   /* CAREER PATH: cpPlayRender (fix/career), the route and each phase on it */
-  if(["c_play","c_who","c_type","c_cpu","c_judge","c_dead"].includes(S.phase)) return cpPlayRender(st);
+  if(["c_play","c_who","c_type","c_check","c_cpu","c_judge","c_dead"].includes(S.phase)) return cpPlayRender(st);
 
   if(["sp_q","sp_a"].includes(S.phase)){
     const Qs=SPEC[S.spec.qi];
@@ -47773,7 +47909,7 @@ const B4_HOW = {
   /* on your own */
   gtp: ["Guess the player", "One mystery footballer a day, the same for everyone, and six guesses. Type any player: each guess shows four tiles against the secret one. Nation, position, year of birth and clubs: green is a match, gold is close (a country on the same continent, born within three years, or a club in common), and the arrow points to his year. Miss twice and you get a clue, then another after four misses and a last one after five. Your guesses knit a scarf you can share."],
   gtph: ["Guess the player, head to head", "Who gets him first? Two to four of you on one phone, a new mystery player each round and one board between you. Take turns, one guess each; the tiles work as in the daily. The first to name him wins the round. Ten guesses between you, then he's shown, with clues after 3, 6 and 8 misses. Most rounds wins."],
-  career: ["Career Path", "A player's clubs come out one at a time, in order. Name him: right at the first club is +15, every extra club costs 3, and a wrong name is −2 and sits you out of that career. Ten careers a game. Switch to Managers for the clubs a manager ran. On your own, pick his name from four. Against the computer, race it to the name: the Kitman buzzes in late, the Scout about halfway, the Gaffer early. With friends, whoever knows him taps Someone knows it! and types the name. Most points wins."],
+  career: ["Career Path", "A player's clubs come out one at a time, in order. Name him: right at the first club is +15, every extra club costs 3, and a wrong name is −2 and sits you out of that career. Ten careers a game. Switch to Managers for the clubs a manager ran. On your own, pick his name from four. Against the computer, race it to the name: the Kitman buzzes in late, the Scout about halfway, the Gaffer early. With friends, whoever knows him taps Someone knows it! and types the name, and the app checks it. Or play Quick: shout it out, and the phone holder taps who shouted and checks the answer where only they can see it. Most points wins."],
   tm: ["Time Machine", "Pick a route through football history and survive every decade, all the way to today. Five multiple-choice questions a decade, fifteen seconds each. A wrong answer or a timeout costs a life. Easy: five lives, and one back at each new decade. Normal: three lives, and one back at each new decade. Hard: three lives for the whole trip. Lose them all and you're stranded in that year; get through the last decade and you're home. With friends, two to four of you take turns at each decade's five, each with your own lives. Whoever gets furthest wins; level on that, the most right."],
   tour: ["World Tour", "Your football passport. Every country is a stop, and each stop is ten multiple-choice questions from its top league, its second tier and its national team, easy to hard, twenty seconds each. Seven right wins the stamp. Miss it and nothing's lost: try again, and the questions you've seen come last. Your own country comes first. Stamp a whole region for its gold visa. Passport race: two of you on one phone, the same ten each, higher score wins, and the first player's stamp counts."],
   hilo: ["Higher or Lower", "Two players side by side. Tap the one with more: caps for his country (Caps is the 100 club, Internationals everyone from 25 caps), goals for his country, or league games for a club. A right answer is a point and you keep going; a wrong one ends your run. On your own that's your score, and five in a row pays 10 more: beat your best for each one. With friends a wrong answer passes the phone: play to 10, 25, 50 or no limit, and the round is played out so everyone has had as many runs. Play the computer too: Anorak takes a run after you, Easy, Medium or Hard."],
@@ -48014,7 +48150,7 @@ function resumeGame(waited){
   if(S.phase==="g_play"){ S.phase="g_pick"; S.rush=null; }   // the thirty seconds are gone
   if(S.phase==="w_answer") S.phase="pick"; // typed answers + clock are lost on resume
   if(["judge","steal_judge","deadq","steal_offer"].includes(S.phase) && S.qi==null) S.phase="pick";
-  if(["c_who","c_judge","c_type","c_cpu"].includes(S.phase)) S.phase="c_play";
+  if(["c_who","c_judge","c_type","c_check","c_cpu"].includes(S.phase)) S.phase="c_play";
   if(S.career){ S.career.buzz = null; S.career.said = null; }
   if(S.mode==="career" && !S.career) newCareer();
   if(!S.usedCP) S.usedCP=[];               // saves from before the caps mode existed
@@ -48371,11 +48507,32 @@ function cPick(i){
   S.career.guesser=i;
   if(S.career.say){ S.phase="c_judge"; revealAnim=true; render(); return; }
   CP_PICK = null; CP_MSG = ""; S.career.said = null;
+  /* QUICK (career-quick, 5 Dec 2026): they shouted it, so there is nothing to type. The phone holder checks it on c_check,
+     where the answer shows only while the box is held, then calls it Right or Wrong */
+  if(cpQuick()){ CP_PEEK = false; S.phase="c_check"; render(); return; }
   S.phase="c_type"; render();
   try{ setTimeout(() => { const q = document.getElementById("cpq"); if(q && q.focus) q.focus(); }, 60); }catch(e){}
 }
-function cBack(){ CP_PICK = null; CP_MSG = ""; S.phase="c_play"; render(); }
+function cBack(){ CP_PICK = null; CP_MSG = ""; CP_PEEK = false; S.phase="c_play"; render(); }
+/* Quick is a friends' game only: one person on the phone has nobody to shout at */
+const cpQuick = () => !!(S && S.cp && S.cp.quick && S.party && S.players.length > 1);
+/* THE PHONE HOLDER'S LOOK (Quick): the name goes into the box only while it's held (from the keyboard, a press shows it
+   and the next hides it), and out again on letting go. Right or Wrong redraws the screen, so after a wrong shout the
+   trail is back with no name anywhere on it */
+let CP_PEEK = false;
+function cpPeek(on, ev){
+  if(!S || S.phase !== "c_check" || !S.career) return;
+  if(ev && ev.type === "click" && ev.detail !== 0) return;   // a finger's or a mouse's click follows its own hold: done already
+  if(ev && ev.type === "pointerdown" && ev.button > 0) return;
+  CP_PEEK = on == null ? !CP_PEEK : !!on;
+  const box = document.getElementById("cppeek"), n = document.getElementById("cppeekn");
+  if(box){ box.classList.toggle("on", CP_PEEK); box.setAttribute("aria-pressed", String(CP_PEEK)); }
+  if(n) n.textContent = CP_PEEK ? cdeck()[S.career.ci].n : "";
+  if(CP_PEEK) try{ haptic("tap"); }catch(e){}
+}
 function cJudge(correct){
+  if(!S || !S.career || (S.phase !== "c_check" && S.phase !== "c_judge")) return;   // a second tap after the call
+  if(S.phase === "c_check") cpPeek(0);   // the box empties before anything else draws
   const who=S.players[S.career.guesser];
   /* only the person holding the phone counts for progression */
   if(S.career.say){
@@ -48388,7 +48545,8 @@ function cJudge(correct){
     S.phase = "c_dead"; revealAnim = false; render();
     return;
   }
-  /* a parked match from before the typed answer: the same verdicts, through the same doors */
+  /* Quick's call (and a parked match from before the typed answer): the same verdicts, through the same doors as a typed
+     name, so the points, the sit-out, XP for seat 1 only and the reveal after a right one are the typed game's */
   if(correct){ fb.correct(null); cpRight(S.career.guesser, true); }
   else { fb.wrong(null); cpWrong(S.career.guesser, "", true); }
 }
@@ -48434,7 +48592,8 @@ function cAfter(){
    types the name and the app judges, so the answer is never shown while the career is still open), with the computer
    as one more seat if you like. Then the game is the board's (S, the c_ phases above and below) and full time is its
    own (cpFullHTML): a table for everyone, the winner, shared places, and XP for this phone's player only (seat 1).
-   ball4-career keeps the choices: {deck, who, solo (your own or the computer, for Pick from four), level, cpuJoin}. */
+   ball4-career keeps the choices: {deck, who, solo (your own or the computer, for Pick from four), level, cpuJoin,
+   ans (friends' answers: "typed", or "quick" to shout it out, career-quick 5 Dec 2026)}. */
 const CP_KEY = "ball4-career";
 const CP_LEVELS = [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]];
 /* the computer: a name per level, where it buzzes (a share of the career, never before min) and how often it's wrong */
@@ -48448,7 +48607,8 @@ function cpPrefs(){
   let p = null; try{ p = JSON.parse(localStorage.getItem(CP_KEY) || "null"); }catch(e){}
   p = p && typeof p === "object" ? p : {};
   return { deck: p.deck === "mgr" ? "mgr" : "players", who: ["solo", "cpu", "party"].includes(p.who) ? p.who : "solo",
-    solo: p.solo === "cpu" ? "cpu" : "solo", level: CP_CPU[p.level] ? p.level : "medium", cpuJoin: !!p.cpuJoin };
+    solo: p.solo === "cpu" ? "cpu" : "solo", level: CP_CPU[p.level] ? p.level : "medium", cpuJoin: !!p.cpuJoin,
+    ans: p.ans === "quick" ? "quick" : "typed" };
 }
 function cpSave(p){ try{ localStorage.setItem(CP_KEY, JSON.stringify(p)); }catch(e){} }
 function cpSet(k, v){
@@ -48664,6 +48824,10 @@ function cpPartyHTML(p){
     '<div class="partynames cpnames">' + names.map((n, i) => '<input id="cpn' + i + '" class="partyname" maxlength="16" autocomplete="off" placeholder="Player ' + (i + 1) + '" aria-label="Player ' + (i + 1) + '" value="' +
       esc(String(raw[i] || "")) + '" oninput="setPartyName(' + i + ',this.value)" onkeydown="if(event.key===&quot;Enter&quot;){event.stopPropagation();this.blur();}">').join("") + '</div>' +
     '<div class="b6qs">Player 1 plays on this phone\'s account: only their points give XP.</div>' +
+    /* HOW THE NAME COMES IN (career-quick): typed, the app judges; or Quick, shouted, and the phone holder checks it */
+    '<div class="b6hdr">Answers</div><div class="cpseg" role="group" aria-label="Answers">' +
+      [["typed", "Typed"], ["quick", "Quick"]].map(([v, l]) => '<button aria-pressed="' + (p.ans === v) + '" onclick="cpSet(\'ans\',\'' + v + '\')">' + l + '</button>').join("") + '</div>' +
+    '<div class="b6qs cpans">' + (p.ans === "quick" ? "Shout it out; the phone holder checks." : "Type the name in; the app checks.") + '</div>' +
     '<button class="cpmode cpjoin" aria-pressed="' + p.cpuJoin + '" onclick="cpSet(\'cpuJoin\',' + !p.cpuJoin + ')"><b>' + (p.cpuJoin ? "The computer plays too" : "Add the computer") + '</b>' +
       '<small>' + (p.cpuJoin ? esc(L.name) + " takes a seat and buzzes in like the rest of you. Tap to take it off." : "One more player, who buzzes in at a stop set by its level.") + '</small></button>';
 }
@@ -48678,7 +48842,7 @@ function cpRender(st){
     '<div class="b6hdr">Who\'s playing</div><div class="cpmodes" role="group" aria-label="Who\'s playing">' +
       mode("solo", "On your own", "Pick him from four names. Ten careers.") +
       mode("cpu", "Against the computer", "Pick from four, and race the computer to the name.") +
-      mode("party", "Friends on one phone", "Two to six of you. Whoever knows him types the name in.") + '</div>' +
+      mode("party", "Friends on one phone", p.ans === "quick" ? "Two to six of you. Whoever knows him shouts it out." : "Two to six of you. Whoever knows him types the name in.") + '</div>' +
     (party ? cpPartyHTML(p) : "") +
     (cpu ? seg("Computer level", CP_LEVELS, p.level, "level") + '<div class="b6qs cpcpu"><b>' + esc(L.name) + '</b> ' + esc(L.says) + '</div>' : "") +
     goOn(b4Btn(ready ? (p.who === "solo" ? "Play" : "Kick off") : "Loading the managers…", "cpKick()", "gold"));
@@ -48696,6 +48860,7 @@ function cpKick(){
   S = freshState(names, false, mgr ? "mgr" : "career", 0, "board", !party, "own");
   if(cpu) S.players[names.length - 1].cpu = p.level;
   S.cp = { who: p.who, level: cpu ? p.level : null };
+  if(party && p.ans === "quick") S.cp.quick = true;   // Quick: shouted, the phone holder checks (Play again keeps S.cp)
   S.cpLog = [];
   if(party){ S.party = { names: humans, pts: humans.map(() => 0) }; try{ S.tg = tgTake("party", humans); }catch(e){ S.tg = null; } }   // Together: play for a league
   CP_VIEW = null;
@@ -48818,6 +48983,7 @@ function cpPlayRender(st){
   const C = cdeck()[S.career.ci], K = S.career;
   const mgr = S.mode==="mgr";
   const say = !!K.say, solo = !!K.opts || say, cs = cpCpuSeat(), party = !!S.party && S.players.length > 1, vs = cs >= 0 && !party;
+  const quick = party && !solo && cpQuick();   // Quick: shouted, the phone holder checks (c_check never reveals the route)
   const revealAll = S.phase==="c_judge" || S.phase==="c_dead";
   const route = routeHTML(C, {shown: K.shown, fresh: popIdx>=0 ? popIdx : (hideIdx>=0 ? hideIdx : null), revealAll, anim: revealAnim, shownBefore: K.shown, solo,
     tight: revealAll && (() => { try{ return matchMedia("(max-height: 760px)").matches; }catch(e){ return false; } })()});
@@ -48829,7 +48995,7 @@ function cpPlayRender(st){
   const wrap = () => b6GameWrap(st, "Career Path", vs ? cpVsHTML() : "", "cpAskLeave()");
   /* a party sees everyone's score under the band, not crammed into the bar */
   const scores = party ? `<div class="partyscores">${[...S.players].map((p, i) => ({ p, i })).sort((a, b) => b.p.score - a.p.score)
-    .map(({ p, i }, k) => `<span class="${k === 0 && p.score > 0 ? "top" : ""}${K.locked.includes(i) && S.phase !== "c_dead" ? " out" : ""}${S.phase === "c_type" && K.guesser === i ? " on" : ""}"><b>${esc(p.name)}</b>${p.score}</span>`).join("")}</div>` : "";
+    .map(({ p, i }, k) => `<span class="${k === 0 && p.score > 0 ? "top" : ""}${K.locked.includes(i) && S.phase !== "c_dead" ? " out" : ""}${(S.phase === "c_type" || S.phase === "c_check") && K.guesser === i ? " on" : ""}"><b>${esc(p.name)}</b>${p.score}</span>`).join("")}</div>` : "";
   const head = `${scores}<div class="cphead"><div class="cpq"><b>Who is it?</b><small>${count}</small>${drop}</div>
     <div class="cpticket" aria-label="Guess now for ${cpot()} points"><span class="l"><small>TICKET</small><b>Guess now</b></span><span class="r">+${cpot()}</span></div></div>`;
   const said = K.said && S.phase === "c_play" ? '<div class="cpsaid" role="status">' + esc(cpSaidLine()) + '</div>' : "";
@@ -48852,7 +49018,7 @@ function cpPlayRender(st){
         <button class="cpquiet" onclick="cGiveUp()">${cs >= 0 ? "I don't know · let " + esc(cpCpuName()) + " play on" : "I don't know, show me"}</button>
         <div class="hint" style="text-align:center">${cs >= 0 ? "A wrong name: −2 and you sit this one out." : `${mgr ? "Manager" : "Career"} ${S.round} of ${CAREER_SOLO_ROUNDS} · score ${S.players[0].score}`}</div>`;
     else acts = `
-        <button class="bigbtn" onclick="cGuess()">${ico('hand')}Someone knows it!<kbd>G</kbd></button>
+        <button class="bigbtn" onclick="cGuess()">${ico('hand')}${quick ? "Someone shouted it!" : "Someone knows it!"}<kbd>G</kbd></button>
         ${nextBtn(false)}
         <button class="cpquiet" onclick="cGiveUp()">${cs >= 0 && !cpCpuOut() ? "None of us knows · " + esc(cpCpuName()) + " plays on" : "Nobody knows, show him"}</button>`;
     st.innerHTML = `
@@ -48866,9 +49032,9 @@ function cpPlayRender(st){
   }
   if(S.phase==="c_who"){
     st.innerHTML = `
-        <div class="kick">Who knows it?</div>
+        <div class="kick">${quick ? "Who shouted it?" : "Who knows it?"}</div>
         ${head}
-        <div class="hint" style="text-align:center">Tap your name, then type him in. Right: +${cpot()}. Wrong: −2 and you sit this one out.</div>
+        <div class="hint" style="text-align:center">${quick ? `Tap who shouted it first, then check it. Right: +${cpot()}. Wrong: −2 and they sit this one out.` : `Tap your name, then type him in. Right: +${cpot()}. Wrong: −2 and you sit this one out.`}</div>
         ${goOn(`<div class="whobar cpwho">
           ${cpHumans().map(i=>K.locked.includes(i)?"":`<button class="cpopt" onclick="cPick(${i})">${esc(S.players[i].name)}</button>`).join("")}
         </div>`)}
@@ -48886,6 +49052,24 @@ function cpPlayRender(st){
         <div id="cpsug" class="gtpsug cpsug" role="listbox"></div>
         ${CP_MSG ? '<p class="gtpmsg">' + esc(CP_MSG) + '</p>' : ""}
         <div class="row2 cptypeacts">${b4Btn("Lock it in", "cpSubmit()", "gold")}${b4Btn("Back", "cBack()", "quiet")}</div></div>
+        ${route}`;
+    wrap(); return;
+  }
+  /* QUICK'S CHECK: who shouted, a box the phone holder holds to see the answer (nothing in it until then), and the call.
+     Wrong goes straight back to the trail with the name gone; Right is the typed game's reveal */
+  if(S.phase==="c_check"){
+    const nm = esc(S.players[K.guesser].name);
+    CP_PEEK = false;
+    st.innerHTML = `
+        ${scores}
+        <div class="cpcheck">${b4Q("Was " + nm + " right?", "Only the phone holder looks. Wrong: −2 and " + nm + " sits this one out.")}
+        <button type="button" id="cppeek" class="cppeek" aria-pressed="false" onpointerdown="cpPeek(1,event)" onpointerup="cpPeek(0,event)" onpointercancel="cpPeek(0,event)"
+          onpointerleave="cpPeek(0,event)" onclick="cpPeek(null,event)" oncontextmenu="return false"><span class="cppk-off">${ico('eye')}Hold to see the answer</span><b id="cppeekn" class="cppk-on"></b></button>
+        ${goOn(`<div class="row2 cpcalls">
+          <button class="bigbtn ok" onclick="cJudge(true)">Right +${cpot()}<kbd>C</kbd></button>
+          <button class="bigbtn bad" onclick="cJudge(false)">Wrong −2<kbd>W</kbd></button>
+        </div>`)}
+        <button class="cpquiet" onclick="cBack()">Back</button></div>
         ${route}`;
     wrap(); return;
   }
@@ -49584,6 +49768,10 @@ document.addEventListener("keydown", e=>{
   }else if(S.phase==="c_judge"){
     if(k==="c") cJudge(true);
     if(k==="w"||k==="x") cJudge(false);
+  }else if(S.phase==="c_check"){
+    if(k==="c") cJudge(true);
+    if(k==="w"||k==="x") cJudge(false);
+    if(k==="escape") cBack();
   }else if(S.phase==="g_done"){
     if(k===" "||k==="enter"){ e.preventDefault(); rushNextPlayer(); }
   }else if(S.phase==="d_play"){

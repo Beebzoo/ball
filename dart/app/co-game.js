@@ -20,12 +20,13 @@
     const stop = () => { clearInterval(tick); tick = null; };
 
     function setup(){
-      el.innerHTML = '<div class="g-top"><a class="back" href="#spelen">‹ Menu</a><b>Checkout</b><span></span></div>' +
-        '<div class="g-body"><h1 class="g-h">Checkout</h1><p class="lead">' + T("Check out the exact score, the last dart on a double (the bull counts as a double). In the fewest darts possible is <b>3 points</b>.", "Gooi de score precies uit, de laatste pijl op een dubbel (de bull telt als dubbel). In zo min mogelijk pijlen is <b>3 punten</b>.") + "</p>" +
+      el.innerHTML = '<div class="g-top">' + D.back("#spelen", "Menu") + "<b>Checkout</b><span></span></div>" + D.band("co-head") +
+        '<div class="g-body"><p class="lead">' + T("Check out the exact score, the last dart on a double (the bull counts as a double). In the fewest darts possible is <b>3 points</b>.", "Gooi de score precies uit, de laatste pijl op een dubbel (de bull telt als dubbel). In zo min mogelijk pijlen is <b>3 punten</b>.") + "</p>" +
         '<div class="facts"><div><b>3</b><span>' + T("darts per score", "pijlen per score") + "</span></div><div><b>D</b><span>" + T("last dart on a double", "laatste pijl op een dubbel") + "</span></div><div><b>+3</b><span>" + T("in the fewest darts", "in de minste pijlen") + "</span></div></div>" +
         '<h2 class="sub-h">' + T("Level", "Niveau") + '</h2><div class="chips" id="lv">' + Object.entries(LEVELS).map(([k, [, lo, hi]]) => '<button data-v="' + k + '"' + (k === pref.level ? ' class="on"' : "") + ">" + lvName(k) + "<small>" + lo + "–" + hi + "</small></button>").join("") + "</div>" +
         '<h2 class="sub-h">' + T("Game", "Spel") + '</h2><div class="chips" id="md"><button data-v="co10"' + (pref.mode === "co10" ? ' class="on"' : "") + ">" + T("Ten scores<small>no rush, with tips</small>", "Tien stuks<small>rustig, met uitleg</small>") + '</button><button data-v="coklok"' + (pref.mode === "coklok" ? ' class="on"' : "") + ">" + T("Against the clock<small>60 seconds</small>", "Tegen de klok<small>60 seconden</small>") + "</button></div>" +
-        '<button class="go" id="go">Game on</button></div>';
+        D.rules(T("<p>A score appears. Throw it out with up to three darts on the keypad: pick Single, Double or Treble, then the number. The last dart has to be a double; the bull counts as one.</p><p>Out in the fewest darts possible is <b>3 points</b>, out with a dart more is <b>2</b>. Too much, a 1 left or no double at the end is a bust.</p><p>On Hard some scores can’t be done in three darts: tap <b>No out</b> for 3 points.</p>", "<p>Er verschijnt een score. Gooi die uit met hooguit drie pijlen op het toetsenbord: kies Single, Dubbel of Triple en dan het getal. De laatste pijl moet een dubbel zijn; de bull telt als dubbel.</p><p>Uit in zo min mogelijk pijlen is <b>3 punten</b>, uit met een pijl meer is <b>2</b>. Te veel, 1 over of niet op een dubbel geëindigd is bust.</p><p>Op Moeilijk kunnen sommige scores niet in drie pijlen: tik op <b>Kan niet</b> voor 3 punten.</p>")) +
+        '<div class="d-goon hs-sticky"><button class="go" id="go">Game on</button></div></div>';
       [["#lv", "level"], ["#md", "mode"]].forEach(([id, k]) => el.querySelectorAll(id + " button").forEach(b => b.onclick = () => {
         pref[k] = b.dataset.v; el.querySelectorAll(id + " button").forEach(x => x.classList.toggle("on", x === b));
       }));
@@ -36,7 +37,7 @@
     function play(){
       const klok = pref.mode === "coklok";
       let score = 0, count = 0, n = 0, darts = [], mult = 1, busy = false, left = 60, log = [];
-      el.innerHTML = '<div class="g-top"><a class="back" href="#spelen">‹ Stop</a><b id="prog"></b><span class="chalk sm" id="pts">0</span></div>' +
+      el.innerHTML = '<div class="g-top">' + D.back("#spelen", "Stop") + '<b id="prog"></b><span class="chalk sm" id="pts">0</span></div>' +
         '<div class="g-body co">' + (klok ? '<div class="tbar"><div class="clock" id="clk"><i id="bar"></i></div><span class="secs" id="secs">60</span></div>' : "") +
         '<div class="co-stage"><div class="co-board">' + D.board.svg() + '</div><div class="co-num"><span class="lbl">' + T("Left", "Nog") + '</span><b class="chalk" id="num"></b><div class="slots" id="slots"></div></div></div>' +
         '<p class="co-msg" id="msg"></p>' +
@@ -74,7 +75,7 @@
         setTimeout(() => { v.className = "visit"; }, 900);
         good ? D.sfx.good() : D.sfx.bad();
         D.fx.buzz(good ? 14 : [30, 40, 30]);
-        if(good && pts === 3) D.fx.sparks($("#num"), n >= 100 ? null : ["#6ff0ae", "#fbf5e6", "#ffc94a"]);
+        if(good && pts === 3) D.fx.sparks($("#num"), n >= 100 ? null : [D.fx.tok("--pos", "#4cb86b"), "#ffffff", D.fx.tok("--gold", "#e9b84c")]);
         if(good && n === 170) D.sfx.call("Game shot! The big fish!");
         $("#pad").classList.add("off"); show();
         if(klok){ setTimeout(() => alive && left > 0 && deal(), good ? 700 : 1500); return; }
@@ -116,7 +117,7 @@
         stop();
         const key = pref.mode, nb = D.store.result(key, score);
         const perfect = log.filter(l => l.pts === 3).length;
-        el.innerHTML = '<div class="g-top"><a class="back" href="#spelen">‹ Menu</a><b>' + T("Result", "Uitslag") + '</b><span></span></div>' +
+        el.innerHTML = '<div class="g-top">' + D.back("#spelen", "Menu") + "<b>" + T("Result", "Uitslag") + '</b><span></span></div>' +
           '<div class="g-body end"><p class="lbl">' + D.esc(D.store.name) + " · " + lvName(pref.level) + '</p><div class="score-hero"><p class="chalk huge" id="big">' + score + "</p><small>" + (pref.mode === "coklok" ? T("points in 60 seconds", "punten in 60 seconden") : T("points out of 30", "punten van de 30")) + "</small></div>" +
           (nb ? '<p class="nb">' + T("New record!", "Nieuw record!") + "</p>" : "") +
           '<div class="stats"><div><b data-count="' + log.length + '">' + log.length + "</b><span>" + T("thrown", "gegooid") + '</span></div><div><b data-count="' + perfect + '">' + perfect + '</b><span>perfect</span></div><div><b data-count="' + ((D.store.rec(D.store.me, key) || {}).best || 0) + '">' + ((D.store.rec(D.store.me, key) || {}).best || 0) + "</b><span>record</span></div></div>" +

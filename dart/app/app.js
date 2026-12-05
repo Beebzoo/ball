@@ -28,14 +28,134 @@
   });
   const toBall = e => { if(D.EMBED){ e.preventDefault(); parent.postMessage({ to: "ball" }, location.origin); } };
 
+  /* THE LOW-END MODE, as BALL's and RACKET's (body.lowend): BALL's "Lighter effects" setting when DART runs in its frame
+     (the same storage, ball4-feel .low), else a phone with four cores or fewer. Solid surfaces where there was a blur,
+     fewer pieces of confetti, a quieter arena, no sweeps */
+  D.lite = (() => {
+    try { const f = JSON.parse(localStorage.getItem("ball4-feel") || "{}"); if(typeof f.low === "boolean") return f.low; } catch(e){}
+    try { return !!(navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4); } catch(e){ return false; }
+  })();
+  document.body.classList.toggle("lowend", D.lite);
+  /* a press shows the moment a finger lands: iOS only runs :active with a touch listener on the page */
+  document.addEventListener("touchstart", () => {}, { passive: true });
+  /* scrolled: a scrim under the phone's top bar, so the page goes under it instead of running into the clock */
+  let scrolled = false;
+  window.addEventListener("scroll", () => { const v = window.scrollY > 8; if(v !== scrolled){ scrolled = v; document.body.classList.toggle("scrolled", v); } }, { passive: true });
+
+  /* a skeleton with the shape of what is coming (BALL's rows, not a spinner): tiles, chips and the go-on button, or a
+     setup's rows. The sweep moves by transform only, and stands still under reduced motion and in the low-end mode */
+  D.skel = (kind, say) => {
+    const b = (cls, n) => Array.from({ length: n || 1 }, () => '<i class="sk ' + cls + '"></i>').join("");
+    return '<div class="skel" aria-busy="true">' +
+      (kind === "match" ? b("sk-row", 6) + b("sk-btn") :
+        '<div class="sk-row3">' + b("sk-tile", 3) + "</div>" + b("sk-h") + '<div class="sk-chips">' + b("sk-chip", 9) + "</div>" + b("sk-h") + '<div class="sk-chips">' + b("sk-chip", 4) + "</div>" + b("sk-btn")) +
+      '<p class="sk-say" role="status">' + say + "</p></div>";
+  };
+  /* nothing to show, or it didn't load: a quiet card that says why */
+  D.empty = say => '<p class="empty">' + say + "</p>";
+
   /* a player's round badge: the first letter in their colour */
   D.av = i => '<i class="av p' + (i % 3) + '">' + esc((D.store.players[i] || "?").trim().charAt(0).toUpperCase() || "?") + "</i>";
 
-  /* the wordmark and the way back to BALL */
-  const brand = () => '<a class="mark" href="#spelen"><b>DART</b><i></i></a><a class="toball" href="https://ballquiz.app/" aria-label="' + T("Switch to BALL", "Naar BALL") + '">' + ICON.ball + "<span>BALL</span></a>";
-  /* the top bar of a tab: wordmark and who is playing */
-  D.top = () => '<header class="top">' + brand() +
-    '<a class="who" href="#ik"><span><small>' + (D.store.room === "tafel" ? T("At the table", "Aan tafel") : T("At the oche", "Aan de oche")) + "</small><b>" + esc(D.store.name) + "</b></span>" + D.av(D.store.me) + "</a></header>";
+  /* THE LOGO SLOT: one picture feeds the header's mark and the raised Play (and, in phase 2, the launch screen). Until a
+     logo is picked it is today's small board; a pick is a swap of app/logo/mark.svg, not a restyle */
+  D.LOGO = "app/logo/mark.svg";
+  D.logo = cls => '<img class="d-logo' + (cls ? " " + cls : "") + '" src="' + D.LOGO + '" alt="" draggable="false">';
+  /* the mark, with the page's title (or the DART word on Home) */
+  const brand = title => '<a class="mark hs-mark" href="#spelen" aria-label="DART">' + D.logo() + (title ? '<b class="d-title">' + esc(title) + "</b>" : '<b class="hs-word">DART</b>') + "</a>";
+  /* the header of a tab, BALL's: the mark and the title on the left; who is playing (to Me) and the ≡ menu on the right.
+     The way back to BALL is the menu's first row (and the phone's back, in BALL's frame) */
+  D.top = title => '<header class="top hs-head">' + brand(title) +
+    '<a class="who hs-hbtn" href="#ik" aria-label="' + T("Me", "Ik") + " · " + esc(D.store.name) + '">' + D.av(D.store.me) + "</a>" +
+    '<button class="hs-hbtn d-menu" type="button" aria-label="' + T("More from DART", "Meer van DART") + '" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>';
+
+  /* ---------- the ≡ menu: a sheet like BALL's "More from BALL". BALL first (the way back), RACKET when DART runs on its
+     own (BALL's frame only knows "back to BALL"), then Settings and How to play ---------- */
+  let sheetEl = null;
+  const onKey = e => { if(e.key === "Escape") closeSheet(); };
+  /* it goes the way it came: down, with the scrim fading (at once under reduced motion, in the low-end mode, or when a
+     new screen or sheet takes its place) */
+  function closeSheet(now){
+    if(!sheetEl) return;
+    const w = sheetEl; sheetEl = null; document.removeEventListener("keydown", onKey);
+    if(now === true || fx.calm() || D.lite){ w.remove(); return; }
+    w.classList.add("out"); w.style.pointerEvents = "none"; setTimeout(() => w.remove(), 200);
+  }
+  /* pull a sheet down to close it (BALL's round 4): from the grabber anywhere, or from the sheet while it is scrolled to its
+     top. It follows the finger down only; past 90 px, or a quick flick, it closes, else it springs back */
+  function drag(sh){
+    let y0 = null, t0 = 0, dy = 0;
+    /* a sheet with nothing to scroll can be pulled from anywhere on it (on a phone the browser would take the gesture) */
+    requestAnimationFrame(() => sh.classList.toggle("d-still", sh.scrollHeight <= sh.clientHeight + 1));
+    sh.addEventListener("pointerdown", e => {
+      if(e.pointerType === "mouse" || (sh.scrollTop > 0 && !e.target.closest(".hs-grab"))) return;
+      if(e.target.closest("button, a, input, select")) return;
+      y0 = e.clientY; t0 = performance.now(); dy = 0; sh.style.transition = "none";
+    });
+    sh.addEventListener("pointermove", e => {
+      if(y0 == null) return;
+      dy = Math.max(0, e.clientY - y0);
+      if(dy > 4){ sh.style.transform = "translateY(" + dy + "px)"; if(sh.setPointerCapture) try { sh.setPointerCapture(e.pointerId); } catch(err){} }
+    });
+    const end = () => {
+      if(y0 == null) return; y0 = null;
+      const fast = dy / Math.max(1, performance.now() - t0) > 0.6;
+      sh.style.transition = "transform var(--dur-sheet) var(--ease-out)";
+      if(dy > 90 || (fast && dy > 24)){ sh.style.transform = "translateY(100%)"; closeSheet(); }
+      else sh.style.transform = "";
+    };
+    sh.addEventListener("pointerup", end); sh.addEventListener("pointercancel", end);
+  }
+  function openSheet(title, inner){
+    closeSheet(true);
+    sheetEl = document.createElement("div");
+    sheetEl.className = "hs-scrim d-sheet";
+    sheetEl.innerHTML = '<div class="hs-sheet" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><i class="hs-grab" aria-hidden="true"></i><h2>' + esc(title) + "</h2>" + inner + "</div>";
+    sheetEl.addEventListener("click", e => { if(e.target === sheetEl || (e.target.closest && e.target.closest("a"))) closeSheet(); });
+    document.body.appendChild(sheetEl);
+    document.addEventListener("keydown", onKey);
+    drag(sheetEl.querySelector(".hs-sheet"));
+    return sheetEl;
+  }
+  D.closeSheet = closeSheet;
+  D.sheet = openSheet;
+  /* A GAME'S TITLE ROW (phase 2): BALL's chevron on the left, no box; the title in the middle, a pill on the right */
+  D.CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  D.back = (href, label) => '<a class="back hs-back" href="' + href + '" aria-label="' + esc(label) + '">' + D.CHEV + "</a>";
+  /* a game page's PHOTO SLOT: the band behind its title row (empty: the board's glow shows). Listed in look.css */
+  D.band = slot => '<div class="d-band" data-photo="' + slot + '" aria-hidden="true"></div>';
+  /* How to play at the foot of a game's page (BALL's b4RulesHTML): one row, the rules in a sheet */
+  D.rules = html => '<div class="hs-rows d-rules-w"><button class="hs-row d-rules" type="button"><span><b>' + T("How to play", "Hoe speel je") + "</b></span></button></div>" +
+    '<template class="d-rules-t">' + html + "</template>";
+  const row = (cls, href, ic, b, s) => '<a class="hs-row ' + cls + '" href="' + href + '">' + ic + "<span><b>" + b + "</b>" + (s ? "<small>" + s + "</small>" : "") + "</span></a>";
+  const line = d => '<svg class="d-ric" viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
+  function menu(){
+    const s = openSheet(T("More from DART", "Meer van DART"),
+      '<div class="hs-rows">' +
+        row("toball", "https://ballquiz.app/", '<i class="d-sport ball" aria-hidden="true">' + ICON.ball + "</i>", "BALL", T("The football quiz", "De voetbalquiz")) +
+        (D.EMBED ? "" : row("d-racket", "https://ballquiz.app/racket/", '<i class="d-sport racket" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3.4 3.6 3.4 9.2 0 12.8M18.4 5.6c-3.4 3.6-3.4 9.2 0 12.8"/></svg></i>', "RACKET", T("The tennis quiz", "De tennisquiz"))) +
+      '</div><div class="hs-rows">' +
+        row("", "#ik", line('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'), T("Settings", "Instellingen"), "") +
+        '<button class="hs-row d-how" type="button">' + line('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.5"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>') + "<span><b>" + T("How to play", "Hoe speel je") + "</b></span></button>" +
+      "</div>");
+    s.querySelector(".d-how").onclick = howTo;
+  }
+  /* How to play: the games in a line each (the setups say the rest) */
+  function howTo(){
+    const g = (n, t) => '<div class="hs-row d-howrow"><span><b>' + n + "</b><small>" + t + "</small></span></div>";
+    openSheet(T("How to play", "Hoe speel je"), '<div class="hs-rows">' +
+      g(T("Checkout of the day", "Checkout van de dag"), T("One number for everyone, nine darts to check it out. Today’s first go counts.", "Eén getal voor iedereen, negen pijlen om uit te gooien. Je eerste poging vandaag telt.")) +
+      g(T("Quick match", "Snelle match"), T("One leg against a character from the pub, straight in.", "Eén leg tegen een type uit het café, meteen beginnen.")) +
+      g("Quiz", T("Ten questions, the faster you answer the more you score. Right within 4 seconds is 180.", "Tien vragen, snel antwoorden is meer punten. Binnen 4 seconden goed is 180.")) +
+      g("501 Match", T("A real leg. A right answer gives a steady hand, a wrong one pulls into the 1. Hold the board and let go when the ring turns gold.", "Een echte leg. Goed antwoord is een vaste hand, fout trekt naar de 1. Houd het bord vast en laat los als de ring goud wordt.")) +
+      g("Checkout", T("Check out the score on a double. Ten in a row or against the clock.", "Gooi de score uit, op een dubbel. Tien stuks of tegen de klok.")) + "</div>");
+  }
+  document.addEventListener("click", e => {
+    const t = e.target && e.target.closest ? e.target : null; if(!t) return;
+    if(t.closest(".d-menu")) menu();
+    else if(t.closest(".toball")) toBall(e);
+    else if(t.closest(".d-rules")){ const w = t.closest(".d-rules").parentNode.nextElementSibling; openSheet(T("How to play", "Hoe speel je"), '<div class="d-rules-txt">' + (w ? w.innerHTML : "") + "</div>"); }
+  });
 
   const seed = () => { const d = new Date(); return d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate(); };
   /* "Break of the day": a clearance, the same for everyone today: a few reds left, the colours
@@ -77,7 +197,9 @@
     const r = D.store.rec(D.store.me, key);
     return r && r.plays ? '<small class="mr">' + T("Best ", "Record ") + r.best + (unit || "") + "</small>" : '<small class="mr new">' + T("Not played yet", "Nog niet gespeeld") + "</small>";
   }
-  const mode = (cls, href, icon, name, txt, rec) => '<a class="mode ' + cls + '" href="' + href + '"><span class="mi">' + icon + "</span><b>" + name + '</b><span class="md">' + txt + "</span>" + rec + "<i>" + ICON.play + "</i></a>";
+  /* a game on Home: BALL's photo card. The picture is a dark card with the board's glow until the photos are picked
+     (.mi holds the game's line drawing over it), then the name, a line, the record and a white Play */
+  const mode = (cls, href, icon, name, txt, rec) => '<a class="mode ' + cls + '" href="' + href + '"><span class="mi" data-photo="' + cls.replace("m-", "") + '" aria-hidden="true">' + icon + "</span><b>" + name + '</b><span class="md">' + txt + "</span>" + rec + '<i class="mgo">' + T("Play", "Spelen") + "</i></a>";
 
   /* ---------- first open: your name, asked once (BALL's is filled in when DART runs in its frame) ---------- */
   function hello(el){
@@ -133,10 +255,11 @@
   }
   function oche(el, doors, poule){
     const q = D.match.quick();
+    /* Home, BALL's: the greeting and the title, Checkout of the day as the featured card (Today), then the games in a rail */
     el.innerHTML = D.top() + doors +
+      '<section class="d-hi"><p class="hs-meta">' + greet() + ", " + esc(D.store.name) + '</p><h1 class="hs-title">Game on.</h1></section>' +
       D.daily.card() +
-      '<section class="hero"><div class="hero-board">' + D.board.svg({ cls: "spin" }) + '</div>' +
-      '<p class="hi">' + greet() + ", " + esc(D.store.name) + '</p><h1>Game on.</h1><p class="tag">' + T("The oche. Pick a game.", "De oche. Kies een spel.") + "</p></section>" +
+      '<h2 class="hs-h2 d-games">' + T("Games", "Spellen") + "</h2>" +
       '<div class="modes">' +
         mode("m-quick", "#match-quick", ICON.quick, T("Quick match", "Snelle match"), q.text, '<small class="mr">' + (q.first ? T("Start here", "Begin hier") : T("Your last settings", "Je laatste keuze")) + "</small>") +
         mode("m-quiz", "#quiz", ICON.quiz, "Quiz", T("Ten questions, the faster you answer the more you score. Can you hit 180?", "Tien vragen, snel antwoorden is meer punten. Haal je de 180?"), best("quiz")) +
@@ -146,12 +269,6 @@
       poule;
     fx.stagger(el.querySelector(".modes"), null, 3);
     fx.stagger(el, ".rooms, .cod, .poule-card", 1);
-    const timers = [];
-    const later = (f, ms) => timers.push(setTimeout(f, ms));
-    /* the hero board settles, then one dart goes into the treble 20 */
-    const hb = el.querySelector(".hero-board .board");
-    later(() => D.board.mark(hb, { m: 3, n: 20 }, 1), fx.calm() ? 0 : 1250);
-    return () => timers.forEach(clearTimeout);
   }
   function tafel(el, doors, poule){
     const bd = breakOfDay(), TB = D.table, P = D.phys;
@@ -212,23 +329,28 @@
           (k >= 2 ? "<br><b>" + esc(P[lw]) + T(" has won " + k + " in a row", " won er " + k + " op rij") + "</b>" : "");
       }
       const form = list.slice(-5).map(e => '<i class="p' + ((e.w ? a : b) % 3) + '" title="' + esc(P[e.w ? a : b]) + '"></i>').join("");
-      out.push('<a class="pg-riv" href="#stats-' + a + "-" + sport + '"><div class="pg-rv-top">' + side(a, wins, wins > n - wins) + '<span class="pg-rv-vs">v</span>' + side(b, n - wins, n - wins > wins) + "</div>" +
+      /* MLS's stat bar from the centre: each player's wins out of the two, in their own colour */
+      const bar = '<div class="d-cbar" aria-hidden="true"><i class="p' + (a % 3) + '" style="--w:' + (n ? wins / n : 0).toFixed(3) + '"></i><i class="p' + (b % 3) + '" style="--w:' + (n ? (n - wins) / n : 0).toFixed(3) + '"></i></div>';
+      out.push('<a class="pg-riv d-riv" href="#stats-' + a + "-" + sport + '"><div class="pg-rv-top">' + side(a, wins, wins > n - wins) + '<span class="pg-rv-vs">v</span>' + side(b, n - wins, n - wins > wins) + "</div>" + bar +
         (form ? '<div class="pg-form"><span>' + T("Form", "Vorm") + "</span>" + form + "</div>" : "") + '<p class="pg-rv-f">' + foot + "</p></a>");
     }
     return out.join("");
   }
 
-  /* Scores: one chalkboard per room, the room you're in first */
+  /* Scores: a standings table per room (BALL's stdHTML look), the room you're in first. One row per player on this phone,
+     in the order they were added (no rank: the columns measure different things); your row lit, the best figure in a
+     column white and bold. The name stays put while the figures scroll sideways on a narrow phone */
   function stand(el){
     const P = D.store.players, me = D.store.me, room = D.store.room, many = P.length > 1;
     const board = (title, cols, note) => {
       const top = k => Math.max(0, ...P.map((p, i) => val(i, k)));
+      const head = '<div class="std-row std-hd" aria-hidden="true"><span class="std-pin"></span>' + cols.map(c => '<span class="std-v">' + c[1] + "</span>").join("") + "</div>";
       const rows = P.map((p, i) => {
         const lv = D.progress.info(i);
-        return '<tr' + (i === me ? ' class="me"' : "") + '><th><a class="pl" href="#stats-' + i + '">' + D.av(i) + "<span>" + esc(p) + '<small class="pg-lvs"><em>' + T("LV ", "LV ") + lv.lv + "</em>" + esc(lv.title) + "</small></span></a></th>" +
-          cols.map(([k]) => { const v = val(i, k); return '<td' + (v && v === top(k) ? ' class="top1"' : "") + ">" + (v ? '<span data-count="' + v + '"' + (v % 1 ? ' data-dec="1"' : "") + ">" + v + "</span>" : "–") + "</td>"; }).join("") + "</tr>";
+        return '<a class="std-row' + (i === me ? " me" : "") + '" href="#stats-' + i + '"><span class="std-pin">' + D.av(i) + '<span class="std-nm"><b class="std-t">' + esc(p) + '</b><small class="std-sub">' + T("LV ", "LV ") + lv.lv + " · " + esc(lv.title) + "</small></span></span>" +
+          cols.map(([k, l]) => { const v = val(i, k); return '<span class="std-v' + (v && many && v === top(k) ? " top1" : "") + '" aria-label="' + esc(l) + '">' + (v ? '<span data-count="' + v + '"' + (v % 1 ? ' data-dec="1"' : "") + ">" + v + "</span>" : "–") + "</span>"; }).join("") + "</a>";
       }).join("");
-      return '<h2 class="sub-h">' + title + '</h2><div class="chalkboard"><table class="st"><thead><tr><th></th>' + cols.map(c => "<th>" + c[1] + "</th>").join("") + "</tr></thead><tbody>" + rows + "</tbody></table></div><p class=\"note\">" + note + "</p>";
+      return '<h2 class="sub-h">' + title + '</h2><div class="std" style="--cols:' + cols.length + '"><div class="std-scroll"><div class="std-in">' + head + rows + '</div></div></div><p class="note">' + note + "</p>";
     };
     const val = (i, k) => k === "fhb" ? Math.max((D.store.rec(i, "frame6hb") || {}).best || 0, (D.store.rec(i, "frame15hb") || {}).best || 0) : ((D.store.rec(i, k) || {}).best || 0);
     const darts = board(T("The oche · darts", "De oche · darts"), [["m501", T("501 avg", "501 gem.")], ["quiz", "Quiz"], ["co10", "Checkout"], ["coklok", T("Clock", "Klok")]],
@@ -239,23 +361,22 @@
     const sport = room === "tafel" ? "snooker" : "darts";
     const decks = D.qs.decks(sport);
     const mine = decks.map(d => { const r = D.store.rec(me, (sport === "snooker" ? "squiz:" : "quiz:") + d); return '<div><span>' + D.qs.name(d) + "</span><b" + (r ? ' data-count="' + r.best + '">' + r.best : ">–") + '</b><i style="--p:' + (r ? Math.min(1, r.best / (sport === "snooker" ? 80 : 1800)).toFixed(3) : 0) + '"></i></div>'; }).join("");
-    el.innerHTML = D.top() + '<h1 class="pt">' + T("Scores", "Stand") + '</h1>' +
+    el.innerHTML = D.top(T("Scores", "Stand")) +
       '<p class="lead">' + (many ? T('Best scores on this phone. Pick who is playing on <a href="#ik">Me</a>.', 'Beste scores op deze telefoon. Kies op <a href="#ik">Ik</a> wie er speelt.') : T("Your best scores on this phone.", "Je beste scores op deze telefoon.")) + '</p>' +
       (!D.SNOOKER ? darts : sport === "snooker" ? snooker + darts : darts + snooker) +
       (many ? '<h2 class="sub-h">' + T("Rivals", "Rivalen") + (sport === "snooker" ? " · snooker" : " · darts") + '</h2><div class="pg-rivals">' + rivals(sport) + "</div>" : "") +
       '<a class="pg-statlink" href="#stats-' + me + "-" + sport + '"><span>' + T("Stats, trophies and more", "Statistieken, bekers en meer") + "</span><i>›</i></a>" +
       (decks.length ? '<h2 class="sub-h">' + esc(D.store.name) + T(", quiz by topic", ", quiz per onderwerp") + '</h2><div class="decks-best">' + mine + "</div>" : "");
-    fx.stagger(el, ".chalkboard, .note, .sub-h, .pg-riv, .pg-statlink", 1);
-    el.querySelectorAll(".st tbody").forEach(tb => fx.stagger(tb, null, 2));
+    fx.stagger(el, ".std, .note, .sub-h, .pg-riv, .pg-statlink", 1);
     fx.stagger(el.querySelector(".decks-best"), null, 6);
     fx.counts(el, { delay: 250 });
-    if(!decks.length) D.qs.load().then(() => { if(location.hash.slice(1).split("-")[0] === "stand") stand(el); }).catch(() => {});
+    if(!decks.length) D.qs.load().then(() => { if(location.hash.slice(1).split("-")[0] === "stand"){ el.classList.add("still"); stand(el); } }).catch(() => {});
   }
 
   function ik(el){
     const P = D.store.players, lang = D.store.lang, sp = D.store.sport, many = P.length > 1;
     const lv = D.progress.info(D.store.me);
-    el.innerHTML = D.top() + '<h1 class="pt">' + T("Me", "Ik") + '</h1>' +
+    el.innerHTML = D.top(T("Me", "Ik")) +
       '<a class="pg-mecard" href="#stats-' + D.store.me + '"><span class="pg-lv"><small>LV</small><b>' + lv.lv + '</b></span><span class="pg-who"><b>' + esc(lv.title) + '</b><span class="pg-bar"><i style="width:' + (lv.frac * 100).toFixed(1) + '%"></i></span><small>' + lv.xp + " XP · " + T("stats and trophies", "statistieken en bekers") + '</small></span><i class="pg-go">›</i></a>' +
       (!many ? "" : '<h2 class="sub-h">' + T("Who’s playing?", "Wie speelt er?") + '</h2><div class="players">' +
       P.map((p, i) => '<button data-i="' + i + '"' + (i === D.store.me ? ' class="on"' : "") + ">" + D.av(i) + "<b>" + esc(p) + "</b><span>" + (i === D.store.me ? T("playing", "speelt") : T("pick", "kies")) + "</span></button>").join("") +
@@ -264,11 +385,11 @@
       (D.store.langFromBall ? "" : '<h2 class="sub-h">' + T("Language", "Taal") + '</h2><div class="chips seg' + (lang === "nl" ? " r" : "") + '" id="lang"><button data-v="en"' + (lang === "en" ? ' class="on"' : "") + '>English</button><button data-v="nl"' + (lang === "nl" ? ' class="on"' : "") + '>Nederlands</button></div>') +
       '<h2 class="sub-h">' + (many ? T("Names", "Namen") : T("Your name", "Je naam")) + '</h2><div class="names">' +
       P.map((p, i) => '<label>' + D.av(i) + '<input data-i="' + i + '" value="' + esc(p) + '" maxlength="14" aria-label="' + T("Name player ", "Naam speler ") + (i + 1) + '"></label>').join("") +
-      '</div>' + (P.length < D.store.MAX ? '<div id="addp"></div>' : "") + '<h2 class="sub-h">' + T("Settings", "Instellingen") + '</h2><label class="toggle"><input type="checkbox" id="snd"' + (D.store.sound ? " checked" : "") + '><span>' + T("Sound and caller", "Geluid en caller") + '</span></label>' +
+      '</div>' + (P.length < D.store.MAX ? '<div id="addp"></div>' : "") + '<h2 class="sub-h">' + T("Settings", "Instellingen") + '</h2><div class="hs-rows d-set"><label class="toggle"><input type="checkbox" id="snd"' + (D.store.sound ? " checked" : "") + '><span>' + T("Sound and caller", "Geluid en caller") + '</span></label>' +
       '<label class="toggle"><input type="checkbox" id="vc"' + (D.store.voice ? " checked" : "") + '><span>' + T("The caller speaks out loud", "De caller spreekt hardop") + '</span></label>' +
-      '<button class="pg-test" id="ctest"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5V15"/></svg>' + T("Test the caller", "Test de caller") + '<small>' + T("English, like on TV", "Engels, zoals op tv") + "</small></button>" +
+      '<button class="pg-test" id="ctest"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5V15"/></svg>' + T("Test the caller", "Test de caller") + '<small>' + T("English, like on TV", "Engels, zoals op tv") + "</small></button></div>" +
       '<p class="note dim">DART</p>';
-    fx.stagger(el, ".pg-mecard, .players > button, .sub-h, #sport, #lang, .names, .toggle, .pg-test", 1);
+    fx.stagger(el, ".pg-mecard, .players > button, .sub-h, #sport, #lang, .names, .d-set", 1);
     const again = () => { ik(el); el.querySelectorAll(".rise").forEach(x => x.classList.remove("rise")); };
     const add = el.querySelector("#addp");
     if(add) D.addForm(add, many ? T("Add another player", "Nog een speler toevoegen") : T("Add a friend", "Voeg een vriend toe"), again);
@@ -293,11 +414,30 @@
     };
   }
 
-  /* the tab bar's words and the page language */
+  /* the tab bar's words and the page language. Five, BALL's: Home · Scores · [Play] · Stats · Me */
   function labels(){
-    const L = { spelen: T("Play", "Spelen"), stand: T("Scores", "Stand"), ik: T("Me", "Ik") };
-    tabs.querySelectorAll("a").forEach(a => a.querySelector("span").textContent = L[a.dataset.tab]);
+    const L = { spelen: T("Home", "Home"), stand: T("Scores", "Stand"), stats: "Stats", ik: T("Me", "Ik") };
+    tabs.querySelectorAll("a").forEach(a => { const s = a.querySelector("span"); if(s) s.textContent = L[a.dataset.tab]; });
+    const pn = tabs.querySelector('[data-tab="play"]'); if(pn) pn.setAttribute("aria-label", T("Play", "Spelen"));
     document.documentElement.lang = D.store.lang;
+  }
+  /* the raised Play: Checkout of the day until today's go is in, then a Quick match. Stats opens on whoever is playing */
+  /* the open tab's line slides to the tab you open (one line for the bar, instead of one under each tab); the bar's tabs
+     aren't all one width (the raised Play), so it goes to the middle of the open tab as measured */
+  const tabLineEl = tabs.querySelector(".tab-line");
+  function tabLine(){
+    if(!tabLineEl) return;
+    const on = tabs.querySelector(".hs-tab.on");
+    tabs.classList.toggle("no-line", !on);
+    if(!on || !on.offsetWidth) return;
+    tabs.style.setProperty("--x", (on.offsetLeft + on.offsetWidth / 2) + "px");
+    if(!tabs.classList.contains("line-ready")) requestAnimationFrame(() => tabs.classList.add("line-ready"));
+  }
+  window.addEventListener("resize", () => { tabs.classList.remove("line-ready"); tabLine(); });
+  function tabLinks(){
+    const pn = tabs.querySelector('[data-tab="play"]'), st = tabs.querySelector('[data-tab="stats"]');
+    if(pn) pn.setAttribute("href", D.daily.done() ? "#match-quick" : "#daily");
+    if(st) st.setAttribute("href", "#stats-" + D.store.me);
   }
 
   const arg = () => location.hash.split("-");
@@ -318,11 +458,13 @@
     document.body.classList.toggle("in-match", name === "match");
     if(GAMES[name]) D.store.setRoom(GAMES[name]);
     document.body.classList.toggle("room-tafel", D.store.room === "tafel");
-    /* the stats page lives under the Scores tab, the poule under Play */
-    const tab = name === "stats" ? "stand" : name === "poule" ? "spelen" : name;
-    tabs.querySelectorAll("a").forEach(a => a.classList.toggle("on", a.dataset.tab === tab));
-    const ti = { spelen: 0, stand: 1, ik: 2 }[tab];
-    if(ti != null) tabs.style.setProperty("--t", ti);
+    document.body.classList.toggle("snooker-on", !!D.SNOOKER);
+    /* the stats page has its own tab now, the poule lives under Home */
+    const tab = name === "poule" ? "spelen" : name;
+    tabs.querySelectorAll("a").forEach(a => { a.classList.toggle("on", a.dataset.tab === tab); if(a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    tabLinks();
+    tabLine();
+    closeSheet(true);
     const dir = last == null || last === name ? "n" : DEPTH[name] > DEPTH[last] ? "f" : DEPTH[name] < DEPTH[last] ? "b" : "n";
     app.className = "screen s-" + name;
     app.innerHTML = "";
@@ -333,7 +475,6 @@
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
-  app.addEventListener("click", e => { if(e.target.closest && e.target.closest(".toball")) toBall(e); });
   labels();
   route();
 })(window.DART);

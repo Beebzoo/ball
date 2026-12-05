@@ -62,16 +62,16 @@
       if(!others.includes(pref.friend)) pref.friend = others[0];
       const beaten = new Set(R.store.log.filter(m => m.a === me && typeof m.b === "string" && m.w === 0).map(m => m.b.slice(4)));
       const oppCard = o => '<button class="opp' + (o.id === pref.opp ? " on" : "") + '" data-o="' + o.id + '" style="--oc:' + COL[o.id] + '"><span class="o-top">' + R.flag(o.flag) + '<span class="o-lv">' + "●".repeat(o.lvl + 1) + "<i>" + "●".repeat(4 - o.lvl) + "</i></span></span>" +
-        "<b>" + esc(o.name) + "</b><em>“" + esc(R.L(o.nick)) + "”</em><small>" + esc(R.L(o.style)) + "</small>" + (beaten.has(o.id) ? '<span class="o-won">' + T("Beaten", "Verslagen") + "</span>" : "") + "</button>";
-      el.innerHTML = '<div class="g-top"><a class="back" href="#play">‹ Menu</a><b>Match point</b><span></span></div>' +
-        '<div class="g-body"><h1 class="g-h">Match<br>point</h1>' +
-        '<div class="how" id="how"></div>' +
+        "<b>" + esc(o.name) + "</b><em>“" + esc(R.L(o.nick)) + "”</em><small>" + esc(R.L(o.style)) + "</small>" + (beaten.has(o.id) ? '<span class="o-won hs-pill">' + T("Beaten", "Verslagen") + "</span>" : "") + "</button>";
+      el.innerHTML = R.glow() + '<div class="g-top hs-gbar"><a class="back hs-back" href="#play" aria-label="Menu">' + R.chev + "</a><b></b><span></span></div>" +
+        '<div class="g-body"><div class="m-head hs-photo">' + R.photo("match-head", "a-net") + '<h1 class="g-h">Match point</h1><p>' + T("A real match against the computer or a friend. Every answer is a shot.", "Een echte partij tegen de computer of een vriend. Elk antwoord is een slag.") + "</p></div>" +
         '<h2 class="sub-h">' + T("Opponent", "Tegenstander") + '</h2><div class="seg" id="mode"><button data-v="cpu"' + (pref.mode === "cpu" ? ' class="on"' : "") + ">" + T("Computer", "Computer") + '</button><button data-v="friend"' + (pref.mode === "friend" ? ' class="on"' : "") + ">" + T("A friend", "Een vriend") + "</button></div>" +
         '<div id="pick"></div>' +
-        '<h2 class="sub-h">' + T("Surface", "Ondergrond") + '</h2><div class="seg" id="surf">' + ["hard", "clay", "grass"].map(c => '<button data-v="' + c + '"' + (c === pref.surf ? ' class="on"' : "") + '><i class="sw ' + c + '"></i>' + R.L(RA.SURF[c].name) + "</button>").join("") + '</div><p class="hint" id="surfsay"></p>' +
+        '<h2 class="sub-h">' + T("Surface", "Ondergrond") + '</h2><div class="chips" id="surf">' + ["hard", "clay", "grass"].map(c => '<button data-v="' + c + '"' + (c === pref.surf ? ' class="on"' : "") + '><i class="sw ' + c + '"></i>' + R.L(RA.SURF[c].name) + "</button>").join("") + '</div><p class="hint" id="surfsay"></p>' +
         '<h2 class="sub-h">' + T("Format", "Lengte") + '</h2><div class="seg" id="fmt">' + FORMATS.map(f => '<button data-v="' + f.id + '"' + (f.id === pref.fmt ? ' class="on"' : "") + ">" + R.L(f.n) + "</button>").join("") + '</div><p class="hint" id="fmtsay"></p>' +
         '<div id="viewrow"><h2 class="sub-h">' + T("Court", "Baan") + '</h2><div class="seg" id="view"><button data-v="3d"' + (pref.view !== "flat" ? ' class="on"' : "") + '>3D</button><button data-v="flat"' + (pref.view === "flat" ? ' class="on"' : "") + ">" + T("Flat, for older phones", "Plat, voor oudere telefoons") + "</button></div></div>" +
-        '<p class="count" id="cnt"></p><button class="go shine" id="go">' + T("Walk on court", "De baan op") + '</button><p class="hint m-credit">' + CREDIT() + "</p></div>";
+        '<div class="hs-rows m-how"><button class="hs-row" id="how"><span>' + T("How to play", "Zo speel je") + "<small>" + T("Serve, return and the big points", "Opslag, return en de grote punten") + "</small></span></button></div>" +
+        '<p class="hint m-credit">' + CREDIT() + '</p><div class="hs-sticky"><p class="count" id="cnt"></p><button class="go hs-btn" id="go">' + T("Walk on court", "De baan op") + "</button></div></div>";
       const pick = () => {
         const box = el.querySelector("#pick");
         if(pref.mode === "cpu"){
@@ -91,7 +91,6 @@
         const three = want3d(), F = FORMATS.find(f => f.id === pref.fmt);
         el.querySelector("#surfsay").textContent = R.L(three ? SURF_3D[pref.surf] : SURF_SAY[pref.surf]);
         el.querySelector("#fmtsay").textContent = R.L(three ? F.d3 : F.d);
-        el.querySelector("#how").innerHTML = (three ? HOW3 : HOW2).map(h => "<div><b>" + esc(R.L(h[0])) + "</b><span>" + esc(R.L(h[1])) + "</span></div>").join("");
         el.querySelector("#viewrow").hidden = pref.mode !== "cpu" || !CAN3D;
       };
       [["#mode", "mode"], ["#surf", "surf"], ["#fmt", "fmt"], ["#view", "view"]].forEach(([id, k]) => el.querySelectorAll(id + " button").forEach(b => b.onclick = () => {
@@ -99,6 +98,9 @@
         if(k === "mode"){ pick(); gate(); } if(k === "surf"){ R.paint(pref.surf); R.sfx.bounce(pref.surf); } says();
       }));
       pick(); says();
+      /* the explainer, for this court and this opponent, in a sheet from the row at the foot */
+      el.querySelector("#how").onclick = () => R.sheet("<h2>" + T("How to play", "Zo speel je") + '</h2><div class="how">' +
+        (want3d() ? HOW3 : HOW2).map(h => "<div><b>" + esc(R.L(h[0])) + "</b><span>" + esc(R.L(h[1])) + "</span></div>").join("") + "</div>", "howsheet");
       const go = el.querySelector("#go");
       /* no match against nobody: "A friend" waits for a second player */
       const gate = () => { go.disabled = (pref.mode === "friend" && !others.length) || !R.qs.count("all", "mix"); };
@@ -107,7 +109,7 @@
       R.qs.load().then(() => { if(!alive) return; gate(); el.querySelector("#cnt").textContent = ""; })
         .catch(() => { if(alive) el.querySelector("#cnt").textContent = T("The questions won’t load. Try again in a moment.", "De vragen laden niet. Probeer het zo nog eens."); });
       go.onclick = () => { R.sfx.unlock(); walkOn(); };
-      R.fx.stagger(el.querySelector(".g-body"), ".g-h, .how, .sub-h, .seg, #pick, .hint, .go", 0);
+      R.fx.stagger(el.querySelector(".g-body"), ".m-head, .sub-h, .seg, .chips, #pick, .hint, .m-how", 0);
     }
 
     /* ---------- the players ---------- */
@@ -121,20 +123,27 @@
       st = P.map(() => ({ pts: 0, srv: 0, srvWon: 0, first: 0, firstIn: 0, aces: 0, dfs: 0, win: 0, ue: 0, bpF: 0, bpS: 0, bpC: 0, bpW: 0, q: 0, qr: 0, fast: 0, long: 0 }));
     }
     const badge = i => P[i].human ? R.av(P[i].idx) : '<i class="av cpu">' + R.flag(P[i].flag) + "</i>";
+    /* a match's two glows, MLS's match header: your colour from the left, the opponent's from the right */
+    const glows = () => '<div class="hs-glow tall m-glow" aria-hidden="true" style="--ca:' + P[0].col + ";--cb:" + colB() + '"></div>';
+    /* two colours too close to tell apart (a red-orange player against an orange opponent): the opponent's goes grey,
+       in the glow and the report's bars only */
+    const hue = c => { const n = parseInt(c.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255, mx = Math.max(r, g, b), d = mx - Math.min(r, g, b);
+      return !d ? -1 : (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60; };
+    const colB = () => { const a = hue(P[0].col), b = hue(P[1].col), d = Math.abs(a - b); return a >= 0 && b >= 0 && Math.min(d, 360 - d) < 40 ? "#9ba1b0" : P[1].col; };
     const first = n => esc(String(n).split(" ")[0]);
 
     /* ---------- walk-on and coin toss ---------- */
     function walkOn(){
       makePlayers();
       surf = pref.surf; fmt = pref.fmt; flat = false;
-      if(want3d()) R.load3d().catch(() => {});
+      if(want3d()){ R.load3d().catch(() => {}); if(R.PHOTOS["match-loading"]) new Image().src = "app/photos/" + R.PHOTOS["match-loading"]; }
       const toss = Math.random() < 0.5 ? 0 : 1;
-      el.innerHTML = '<div class="walk"><p class="lbl">' + esc(R.L(RA.SURF[surf].name)) + " · " + esc(R.L(FORMATS.find(f => f.id === fmt).n)) + "</p>" +
+      el.innerHTML = '<div class="walk">' + glows() + '<p class="lbl">' + esc(R.L(RA.SURF[surf].name)) + " · " + esc(R.L(FORMATS.find(f => f.id === fmt).n)) + "</p>" +
         '<div class="w-p w0">' + badge(0) + "<b>" + esc(P[0].name) + "</b>" + (P[0].human ? "" : "<em>" + esc(P[0].nick) + "</em>") + "</div>" +
-        '<p class="w-vs">vs</p>' +
+        '<p class="w-vs hs-pill">vs</p>' +
         '<div class="w-p w1">' + badge(1) + "<b>" + esc(P[1].name) + "</b>" + (P[1].human ? "" : "<em>“" + esc(P[1].nick) + "”</em><small>" + esc(R.L(RA.LEVELS[P[1].o.lvl])) + "</small>") + "</div>" +
         '<div class="w-toss"><span class="coin" id="coin"><i>' + first(P[0].name).charAt(0) + "</i><i>" + first(P[1].name).charAt(0) + '</i></span><p id="tossay">' + T("The coin toss…", "De toss…") + "</p></div>" +
-        '<button class="go" id="play" hidden>' + T("Play", "Spelen") + "</button></div>";
+        '<button class="go hs-btn" id="play" hidden>' + T("Play", "Spelen") + "</button></div>";
       R.sfx.applause(0.7);
       const coin = el.querySelector("#coin");
       coin.style.setProperty("--end", toss ? "1980deg" : "1800deg");
@@ -151,9 +160,9 @@
     /* ---------- the match screen ---------- */
     const $ = sel => el.querySelector(sel);
     function screen(three){
-      const top = '<div class="g-top"><button class="back" id="stop">‹ Stop</button><b>' + esc(R.L(RA.SURF[surf].name)) + " · " + esc(R.L(FORMATS.find(f => f.id === fmt).n)) + "</b><span></span></div>" +
+      const top = (three ? "" : glows()) + '<div class="g-top m-top"><button class="back" id="stop">Stop</button><b>' + esc(R.L(RA.SURF[surf].name)) + " · " + esc(R.L(FORMATS.find(f => f.id === fmt).n)) + "</b><span></span></div>" +
         '<div class="sbug" id="sbug"></div>', low = '<div class="m-status" id="mst"></div><div class="sheet" id="sheet" hidden></div><div class="m-ban" id="ban"></div>';
-      el.innerHTML = three ? '<div class="m3d"><div class="c3d" id="court"><div class="m3d-wait" id="m3w">' + T("Setting up the court…", "De baan wordt klaargezet…") + "</div></div>" + top + low + "</div>" : top + '<div class="c-host" id="court"></div>' + low;
+      el.innerHTML = three ? '<div class="m3d"><div class="c3d" id="court"><div class="m3d-wait" id="m3w">' + R.photo("match-loading", "a-tall") + '<span class="hs-mark">' + R.mark() + "</span><p>" + T("Setting up the court…", "De baan wordt klaargezet…") + '</p><i class="m3w-bar" aria-hidden="true"></i></div></div>' + top + low + "</div>" : top + '<div class="c-host" id="court"></div>' + low;
       /* Stop asks first (a match can't be resumed): a second tap within three seconds leaves.
          Bound here because the screen is built again when a match falls back to the flat court */
       const stopB = $("#stop");
@@ -161,7 +170,7 @@
       stopB.onclick = () => {
         if(sure) return R.go("#play");
         stopB.textContent = T("Sure? Tap again", "Zeker? Tik nog eens"); stopB.classList.add("sure"); R.fx.buzz(10);
-        sure = later(() => { sure = 0; stopB.textContent = "‹ Stop"; stopB.classList.remove("sure"); }, 3000);
+        sure = later(() => { sure = 0; stopB.textContent = "Stop"; stopB.classList.remove("sure"); }, 3000);
       };
     }
     async function start(server){
@@ -235,7 +244,7 @@
         sh.hidden = false; sh.className = "sheet k-" + kind + (stake ? " pressure" : "") + " p" + p;
         sh.innerHTML = '<div class="clock"><i id="qbar"></i></div>' +
           '<p class="lbl"><span class="who">' + badge(p) + esc(P[p].name) + "</span>" + head + (stake ? '<span class="pq">' + R.L(STAKE[stake.kind]) + "</span>" : "") + "</p>" +
-          '<p class="q">' + esc(q.q) + '</p><div class="answers">' + q.opts.map((o, k) => '<button data-k="' + k + '"><i>' + "ABCD"[k] + "</i><span>" + esc(o) + "</span></button>").join("") + '</div><p class="verdict-h" id="vh"></p>';
+          '<p class="q">' + esc(q.q) + '</p><div class="answers hs-answers">' + q.opts.map((o, k) => '<button class="hs-ans" data-k="' + k + '"><i class="k">' + "ABCD"[k] + "</i><span>" + esc(o) + "</span></button>").join("") + '</div><p class="verdict-h" id="vh"></p>';
         R.fx.stagger(sh.querySelector(".answers"), null, 0);
         const bar = sh.querySelector("#qbar"), t0 = performance.now();
         requestAnimationFrame(() => requestAnimationFrame(() => { if(!bar.dataset.done){ bar.style.transition = "transform " + time + "s linear"; bar.style.transform = "scaleX(0)"; } }));
@@ -343,6 +352,8 @@
       /* one log entry per match; a friend is side b of it */
       R.store.addMatch({ a: P[0].idx, b: P[1].human ? P[1].idx : "cpu:" + P[1].o.id, w, line, surf, fmt, aces: st[0].aces, qr: st[0].qr, q: st[0].q });
       $("#sheet").hidden = true;
+      /* one call at the end: the status line held the same words, and on the 3D court it sat under the banner */
+      status("");
       banner(T("Game, set and match", "Game, set en match"), esc(P[w].name), "set", 2600);
       R.sfx.applause(1.4); court.cheer(2);
       later(() => R.sfx.call("Game, set and match, " + P[w].name + ". " + line.replace(/–/g, " ").replace(/\(|\)/g, "")), 400);
@@ -350,17 +361,22 @@
       later(() => {
         const three = !!court.point, fps = three ? court.fps() : null;
         court.stop();
-        const row = (lbl, a, b, hi) => '<tr><td' + (hi === 0 ? ' class="hi"' : "") + ">" + a + "</td><th>" + lbl + "</th><td" + (hi === 1 ? ' class="hi"' : "") + ">" + b + "</td></tr>";
+        /* MLS's comparison: the two figures and the label, and under them a bar from the centre for each player in their
+           own colour, as long as the figure against the larger one ("2/9" and "50%" are read as fractions) */
+        const num = v => { const t = String(v), m = /^(\d+)\/(\d+)$/.exec(t); return m ? (+m[2] ? m[1] / m[2] : 0) : parseFloat(t) || 0; };
+        let rn = 0;
+        const bars = (a, b) => { if(a === "" || b === "" || a === "–" || b === "–") return ""; const x = num(a), y = num(b), top = Math.max(x, y);
+          return '<tr class="mbar" style="--r:' + rn++ + '"><td colspan="3"><div class="mb"><span><i style="width:' + (top ? Math.round(x / top * 100) : 0) + '%"></i></span><span><i style="width:' + (top ? Math.round(y / top * 100) : 0) + '%"></i></span></div></td></tr>'; };
+        const row = (lbl, a, b, hi) => '<tr><td' + (hi === 0 ? ' class="hi"' : "") + ">" + a + "</td><th>" + lbl + "</th><td" + (hi === 1 ? ' class="hi"' : "") + ">" + b + "</td></tr>" + bars(a, b);
         const cmp = (a, b, more) => a === b ? -1 : (more ? a > b : a < b) ? 0 : 1;
         const pc = (a, b) => b ? Math.round(a / b * 100) + "%" : "–";
         const fs = x => x ? x.toFixed(1) + " s" : "–";
         const S0 = st[0], S1 = st[1];
-        el.innerHTML = '<div class="g-top"><a class="back" href="#play">‹ Menu</a><b>' + T("Match report", "Wedstrijdverslag") + "</b><span></span></div>" +
-          '<div class="g-body end m-end"><p class="lbl">' + esc(R.L(RA.SURF[surf].name)) + " · " + esc(R.L(FORMATS.find(f => f.id === fmt).n)) + "</p>" +
-          '<div class="m-win">' + badge(w) + "<b>" + esc(P[w].name) + "</b><span>" + T("wins", "wint") + "</span></div>" +
-          '<p class="m-line">' + esc(line) + "</p>" +
-          '<p class="verdict">' + (pref.mode === "friend" ? T("What a match.", "Wat een partij.") : won ? (P[1].o.lvl >= 3 ? T("You beat a giant.", "Je versloeg een reus.") : T("Match won.", "Partij gewonnen.")) : T("So close. Rematch?", "Zo dichtbij. Revanche?")) + "</p>" +
-          '<table class="mst"><thead><tr><th>' + badge(0) + esc(first(P[0].name)) + "</th><th></th><th>" + esc(first(P[1].name)) + badge(1) + "</th></tr></thead><tbody>" +
+        el.innerHTML = glows() + '<div class="g-top hs-gbar"><a class="back hs-back" href="#play" aria-label="Menu">' + R.chev + '</a><b class="hs-gtitle">' + T("Match report", "Verslag") +
+          '<small class="hs-gctx">' + esc(R.L(RA.SURF[surf].name)) + " · " + esc(R.L(FORMATS.find(f => f.id === fmt).n)) + "</small></b><span></span></div>" +
+          '<div class="g-body end m-end"><div class="m-win">' + [0, 1].map(i => '<div class="m-side' + (i === w ? " won" : "") + '">' + badge(i) + "<b>" + esc(first(P[i].name)) + "</b></div>").join('<p class="m-line">' + esc(line) + "</p>") + "</div>" +
+          '<h1 class="verdict">' + esc(P[w].name) + T(" wins", " wint") + '</h1><p class="hs-meta m-say">' + (pref.mode === "friend" ? T("What a match.", "Wat een partij.") : won ? (P[1].o.lvl >= 3 ? T("You beat a giant.", "Je versloeg een reus.") : T("Match won.", "Partij gewonnen.")) : T("So close. Rematch?", "Zo dichtbij. Revanche?")) + "</p>" +
+          '<table class="mst" style="--ca:' + P[0].col + ";--cb:" + colB() + '"><thead><tr><th>' + badge(0) + esc(first(P[0].name)) + "</th><th></th><th>" + esc(first(P[1].name)) + badge(1) + "</th></tr></thead><tbody>" +
           row(T("Points won", "Punten gewonnen"), S0.pts, S1.pts, cmp(S0.pts, S1.pts, true)) +
           row(T("Aces", "Aces"), S0.aces, S1.aces, cmp(S0.aces, S1.aces, true)) +
           row(T("Double faults", "Dubbele fouten"), S0.dfs, S1.dfs, cmp(S0.dfs, S1.dfs, false)) +
@@ -374,11 +390,11 @@
             : row(T("Questions right", "Vragen goed"), S0.qr + "/" + S0.q, "", -1) + row(T("Fastest answer", "Snelste antwoord"), fs(S0.fast), "", -1)) +
           "</tbody></table>" +
           '<p class="note">' + T("Longest rally: ", "Langste rally: ") + S0.long + T(" shots.", " slagen.") + (fps && R.FEEDBACK ? " " + T("The court ran at ", "De baan draaide op ") + fps + " fps." : "") + "</p>" +
-          '<details class="m-qs"><summary>' + T("Questions in this match", "Vragen in deze partij") + " (" + asked.length + ')</summary><div class="review">' +
+          '<details class="m-qs"><summary class="hs-row"><span>' + T("Questions in this match", "Vragen in deze partij") + " (" + asked.length + ')</span></summary><div class="review">' +
             asked.map(x => '<div class="' + (x.g ? "no" : "ok") + '"><span>' + esc(x.q.q) + "</span><b>" + esc(x.q.a) + "</b>" + R.fb.flag(x.q) + "</div>").join("") + "</div></details>" +
-          '<div class="row"><button class="go" id="again">' + T("Rematch", "Revanche") + '</button><a class="go ghost" href="#play">Menu</a></div></div>';
+          '<div class="end-go"><button class="go hs-btn" id="again">' + T("Rematch", "Revanche") + '</button><a class="go ghost hs-btn dark" href="#play">Menu</a></div></div>';
         el.querySelector("#again").onclick = () => walkOn();
-        R.fx.stagger(el.querySelector(".g-body"), ".m-win, .m-line, .verdict, .mst tr, .note, .m-qs, .row", 0);
+        R.fx.stagger(el.querySelector(".g-body"), ".m-win, .verdict, .m-say, .mst, .note, .m-qs, .end-go", 0);
       }, 3200);
     }
 

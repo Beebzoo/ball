@@ -23,13 +23,108 @@
   });
   const toBall = e => { if(R.EMBED){ e.preventDefault(); parent.postMessage({ to: "ball" }, location.origin); } };
 
+  /* THE LOW-END MODE, as BALL's (body.lowend): BALL's "Lighter effects" setting when RACKET runs in its frame (the same
+     storage), else a phone with four cores or fewer. Solid surfaces where there was a blur, fewer pieces of confetti,
+     no sweeps */
+  R.lite = (() => {
+    try { const f = JSON.parse(localStorage.getItem("ball4-feel") || "{}"); if(typeof f.low === "boolean") return f.low; } catch(e){}
+    try { return !!(navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4); } catch(e){ return false; }
+  })();
+  document.body.classList.toggle("lowend", R.lite);
+  /* a press shows the moment a finger lands: iOS only runs :active with a touch listener on the page */
+  document.addEventListener("touchstart", () => {}, { passive: true });
+  /* scrolled: a scrim under the phone's top bar, so the page goes under it instead of running into the clock */
+  let scrolled = false;
+  window.addEventListener("scroll", () => { const s = window.scrollY > 8; if(s !== scrolled){ scrolled = s; document.body.classList.toggle("scrolled", s); } }, { passive: true });
+
+  /* a skeleton with the shape of what is coming (BALL's rows, not a spinner): the photo header, then tiles or rows.
+     The sweep moves by transform only, and stands still under reduced motion and in the low-end mode */
+  R.skel = (kind, say) => {
+    const b = (cls, n) => Array.from({ length: n || 1 }, () => '<i class="sk ' + cls + '"></i>').join("");
+    return '<div class="skel" aria-busy="true">' + b("sk-head") +
+      (kind === "daily" ? '<div class="sk-row2">' + b("sk-tile", 2) + "</div>" + b("sk-btn") :
+        '<div class="sk-row3">' + b("sk-tile", 3) + "</div>" + b("sk-h") + '<div class="sk-chips">' + b("sk-chip", 7) + "</div>" + b("sk-h") + b("sk-line")) +
+      '<p class="sk-say hs-meta" role="status">' + say + "</p></div>";
+  };
+
   /* a player's round badge: the first letter in their colour */
   R.av = i => '<i class="av p' + (i % 3) + '">' + esc((R.store.players[i] || "?").trim().charAt(0).toUpperCase() || "?") + "</i>";
-  /* the wordmark and the way back to BALL */
-  const brand = () => '<a class="mark" href="#play"><i class="ballico"></i><b>RACKET</b></a><a class="toball" href="https://ballquiz.app/" aria-label="' + T("Switch to BALL", "Naar BALL") + '"><span>BALL</span></a>';
-  /* the top bar of a tab: wordmark and who is playing */
-  R.top = () => '<header class="top">' + brand() +
-    '<a class="who" href="#me"><span><small>' + T("On court", "Op de baan") + "</small><b>" + esc(R.store.name) + "</b></span>" + R.av(R.store.me) + "</a></header>";
+  /* RACKET's mark: every place the logo appears goes through here, so the pick (round 2 of the logo canvas) goes in
+     with one change. Until then: the flat tennis ball beside the word in Archivo wide, upright */
+  R.mark = () => '<i class="ballico" aria-hidden="true"></i><b class="hs-word">RACKET</b>';
+  /* the court glow at the top of a screen (house.css .hs-glow): the court picked on Me, or the surface being played */
+  R.glow = () => '<div class="hs-glow" aria-hidden="true"></div>';
+  /* THE PHOTO SLOTS. Every picture in the house style has one named slot here; until a file is put in, the slot shows
+     a placeholder (the court glow with a drawn court, ball or net). To fill one: put the WebP in app/photos/ and its
+     name against the slot, e.g. "home-daily": "home-daily.webp" (crops: card 720x900, wide 1200x675) */
+  /* Unsplash photos, cropped and graded for RACKET (app/photos/credits.json says whose each is). A slot set to null
+     shows the drawn placeholder again */
+  R.PHOTOS = {
+    "home-daily": "home-daily.webp",       // Home: the featured Match point of the day card (720×600)
+    "home-quiz": "home-quiz.webp",         // Home: the Quiz card (card, 720×900)
+    "home-match": "home-match.webp",       // Home: the Match point card (card, 720×900)
+    "match-head": "match-head.webp",       // Match setup: the header (1000×560)
+    "match-loading": "match-loading.webp", // the 3D court loading: full screen (tall, 1080×1920)
+    "quiz-head": "quiz-head.webp",         // Quiz setup: the header (1000×560)
+    "daily-head": "daily-head.webp"        // Match point of the day: the header (1000×560)
+  };
+  /* the drawn placeholder stays under the photo, so a slow phone sees the court glow until the photo has come; the
+     home's three come first, the rest when their screen opens */
+  R.photo = (slot, art) => '<span class="hs-art art ' + (art || "") + '" data-photo="' + slot + '"></span>' + (R.PHOTOS[slot] ?
+    '<img class="hs-art" data-photo="' + slot + '" src="app/photos/' + R.PHOTOS[slot] + '" alt="" loading="' + (slot.startsWith("home-") ? "eager" : "lazy") + '" decoding="async">' : "");
+  /* the way back to BALL: BALL's own rendered ball, as the account and menu sit in BALL's header */
+  const brand = () => '<a class="mark hs-mark" href="#play" aria-label="RACKET">' + R.mark() + '</a>';
+  const toBallBtn = () => '<a class="toball hs-hbtn" href="https://ballquiz.app/" aria-label="' + T("Switch to BALL", "Naar BALL") + '"><img src="app/brand/ball.webp" alt=""></a>';
+  /* the top bar of a tab: the mark, then who is playing (their initial, to Me) and BALL */
+  R.top = () => R.glow() + '<header class="top hs-head">' + brand() +
+    '<a class="who hs-hbtn" href="#me" aria-label="' + T("On court: ", "Op de baan: ") + esc(R.store.name) + '">' + R.av(R.store.me) + "</a>" + toBallBtn() + "</header>";
+  /* the chevron back (house.css .hs-back) */
+  R.chev = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  /* pull a sheet down to close it (BALL's round 4): from the grabber anywhere, or from the sheet while it is scrolled to its
+     top. It follows the finger down only; past 90 px, or a quick flick, it closes, else it springs back */
+  function drag(sh, close){
+    let y0 = null, t0 = 0, dy = 0;
+    sh.addEventListener("pointerdown", e => {
+      if(e.pointerType === "mouse" || (sh.scrollTop > 0 && !e.target.closest(".hs-grab"))) return;
+      if(e.target.closest("button, a, input")) return;
+      y0 = e.clientY; t0 = performance.now(); dy = 0; sh.style.transition = "none";
+    });
+    sh.addEventListener("pointermove", e => {
+      if(y0 == null) return;
+      dy = Math.max(0, e.clientY - y0);
+      if(dy > 4){ sh.style.transform = "translateY(" + dy + "px)"; if(sh.setPointerCapture) try { sh.setPointerCapture(e.pointerId); } catch(err){} }
+    });
+    const end = () => {
+      if(y0 == null) return; y0 = null;
+      const fast = dy / Math.max(1, performance.now() - t0) > 0.6;
+      sh.style.transition = "transform var(--dur-sheet) var(--ease-out)";
+      if(dy > 90 || (fast && dy > 24)){ sh.style.transform = "translateY(100%)"; close(); }
+      else sh.style.transform = "";
+    };
+    sh.addEventListener("pointerup", end); sh.addEventListener("pointercancel", end);
+  }
+  /* a bottom sheet that can be closed: the grabber, a tap on the scrim, or the button at its foot */
+  let shut = null;
+  R.sheet = (html, cls) => {
+    if(shut) shut();
+    const w = document.createElement("div");
+    w.className = "hs-scrim";
+    w.innerHTML = '<div class="hs-sheet ' + (cls || "") + '" role="dialog" aria-modal="true"><i class="hs-grab" aria-hidden="true"></i>' + html +
+      '<button class="hs-btn dark" data-close>' + T("Close", "Sluiten") + "</button></div>";
+    /* it goes the way it came: down, with the scrim fading (at once under reduced motion or the low-end mode) */
+    const close = () => {
+      if(shut === close) shut = null; document.removeEventListener("keydown", key);
+      if(R.fx.calm() || R.lite){ w.remove(); return; }
+      w.classList.add("out"); w.style.pointerEvents = "none"; setTimeout(() => w.remove(), 200);
+    };
+    const key = e => { if(e.key === "Escape") close(); };
+    w.addEventListener("click", e => { if(e.target === w || e.target.closest("[data-close]")) close(); });
+    document.addEventListener("keydown", key);
+    document.body.appendChild(w);
+    drag(w.querySelector(".hs-sheet"), close);
+    const b = w.querySelector("[data-close]"); if(b) b.focus({ preventScroll: true });
+    return shut = close;
+  };
 
   /* small flags for the fictional opponents (stripes, crosses, a disc) */
   const FLAGS = {
@@ -92,8 +187,8 @@
   /* ---------- first open: your name, asked once (BALL's is filled in when RACKET runs in its frame) ---------- */
   function hello(el){
     const ph = T("Your name", "Je naam");
-    el.innerHTML = '<header class="top">' + brand() + '</header><section class="welcome"><h1>' + T("What’s your <em>name?</em>", "Hoe <em>heet</em> je?") + '</h1><p class="tag">' + T("It goes on the scoreboard. It stays on this phone, and you can change it on Me.", "Hij komt op het scorebord. Hij blijft op deze telefoon, en je past hem aan op Ik.") + "</p></section>" +
-      '<form class="hello"><input id="nm" maxlength="14" value="' + esc(R.store.ballName) + '" placeholder="' + ph + '" aria-label="' + ph + '" autocomplete="off" autocapitalize="words"><button class="go">' + T("Play", "Spelen") + "</button></form>";
+    el.innerHTML = '<div class="hs-glow brand" aria-hidden="true"></div><header class="top hs-head">' + brand() + '</header><section class="welcome"><h1>' + T("What’s your <em>name?</em>", "Hoe <em>heet</em> je?") + '</h1><p class="tag">' + T("It goes on the scoreboard. It stays on this phone, and you can change it on Me.", "Hij komt op het scorebord. Hij blijft op deze telefoon, en je past hem aan op Ik.") + "</p></section>" +
+      '<form class="hello"><input id="nm" maxlength="14" value="' + esc(R.store.ballName) + '" placeholder="' + ph + '" aria-label="' + ph + '" autocomplete="off" autocapitalize="words"><button class="go hs-btn">' + T("Play", "Spelen") + "</button></form>";
     fx.stagger(el, ".welcome, .hello", 0);
     /* left empty it stays "Player": asked once, never again */
     el.querySelector(".hello").onsubmit = e => {
@@ -115,23 +210,32 @@
   };
 
   function play(el){
-    const mode = (cls, href, icon, name, txt, rec) => '<a class="mode ' + cls + '" href="' + href + '"><span class="mi">' + icon + "</span><b>" + name + '</b><span class="md">' + txt + "</span>" + rec + "<i>" + ICON.play + "</i></a>";
-    const qb = R.store.rec(R.store.me, "quiz"), mw = wins(R.store.me);
+    const qb = R.store.rec(R.store.me, "quiz"), mw = wins(R.store.me), dc = dailyCount(R.store.me);
     const day = R.store.daily(R.qs.today()), mine = day[R.store.me];
+    const date = new Date().toLocaleDateString(R.store.lang === "nl" ? "nl-NL" : "en-GB", { weekday: "short", day: "numeric", month: "short" });
+    /* a game as BALL's shelf card: the picture (the court glow until the photos are picked) with its name on it, the record under it */
+    const mode = (cls, slot, art, href, name, txt, rec) => '<a class="mode ' + cls + '" href="' + href + '"><span class="hs-photo">' + R.photo(slot, art) + '<b>' + name + '</b><span class="md">' + txt + "</span></span>" + rec + "</a>";
     el.innerHTML = R.top() +
-      '<section class="hero"><div class="hero-shadow"></div><div class="hero-ball">' + R.ballSvg("h") + "</div>" +
-      '<p class="hi">' + greet() + ", " + esc(R.store.name) + "</p><h1>" + T("New balls, <em>please.</em>", "Nieuwe ballen, <em>graag.</em>") + '</h1><p class="tag">' + T("The tennis quiz. Pick a game.", "De tennisquiz. Kies een spel.") + "</p></section>" +
+      '<p class="h-day hs-meta">' + date + " · " + greet() + ", " + esc(R.store.name) + "</p>" +
+      '<a class="dly hs-photo" href="#daily">' + R.photo("home-daily") +
+        '<span class="dly-days"><b>' + dc.streak + "</b><small>" + (dc.streak === 1 ? T("day", "dag") : T("days", "dagen")) + "</small></span>" +
+        '<span class="dly-txt"><small>' + T("Match point of the day", "Matchpoint van de dag") + "</small><b>" + (mine ? (mine.ok ? T("Match won!", "Partij gewonnen!") : T("Saved by the opponent", "Weggewerkt door de tegenstander")) : T("One hard question. One shot.", "Eén moeilijke vraag. Eén kans.")) + "</b></span>" +
+        (R.store.players.length > 1 ? '<span class="dly-who">' + R.store.players.map((p, i) => { const v = day[i]; return '<span class="hs-pill ' + (v ? (v.ok ? "ok" : "no") : "open") + '">' + R.av(i) + esc(p) + " <em>" + (v ? (v.ok ? "✓" : "✗") : "–") + "</em></span>"; }).join("") + "</span>" : "") +
+        '<span class="dly-foot"><span class="dly-go hs-btn small' + (mine ? " done" : "") + '">' + (mine ? T("See it", "Bekijk") : T("Play", "Speel")) + "</span><small>" + (mine ? T("A new one tomorrow", "Morgen een nieuwe") : T("20 seconds, the same question on every phone", "20 seconden, dezelfde vraag op elke telefoon")) + "</small></span></a>" +
+      '<h2 class="hs-h2">' + T("Games", "Spellen") + "</h2>" +
       '<div class="modes">' +
-        mode("m-quiz", "#quiz", ICON.quiz, "Quiz", T("Ten questions. Answer fast for an ace: 100 points each.", "Tien vragen. Snel antwoorden is een ace: 100 punten per vraag."),
+        mode("m-quiz", "home-quiz", "a-ball", "#quiz", "Quiz", T("Ten questions. Fast is an ace.", "Tien vragen. Snel is een ace."),
           qb && qb.plays ? '<small class="mr best">' + T("Best ", "Record ") + qb.best + "</small>" : '<small class="mr">' + T("Not played yet", "Nog niet gespeeld") + "</small>") +
-        mode("m-match", "#match", ICON.match, "Match point", T("A real match. Every answer is a shot: serve, return, rally, break point.", "Een echte partij. Elk antwoord is een slag: opslag, return, rally, breakpoint."),
+        mode("m-match", "home-match", "a-net", "#match", "Match point", T("A real match. Every answer is a shot.", "Een echte partij. Elk antwoord is een slag."),
           mw.n ? '<small class="mr best">' + mw.w + T(" won", " gewonnen") + " · " + mw.n + T(" played", " gespeeld") + "</small>" : '<small class="mr">' + T("Not played yet", "Nog niet gespeeld") + "</small>") +
       "</div>" +
-      '<a class="dly" href="#daily"><span class="lbl">' + T("Match point of the day", "Matchpoint van de dag") + "</span><b>" + (mine ? (mine.ok ? T("Match won!", "Partij gewonnen!") : T("Saved by the opponent", "Weggewerkt door de tegenstander")) : T("One hard question. One shot.", "Eén moeilijke vraag. Eén kans.")) + "</b>" +
-        (R.store.players.length > 1 ? '<span class="dly-who">' + R.store.players.map((p, i) => { const v = day[i]; return '<span class="' + (v ? (v.ok ? "ok" : "no") : "open") + '">' + R.av(i) + esc(p) + " <em>" + (v ? (v.ok ? "✓" : "✗") : "–") + "</em></span>"; }).join("") + "</span>" : "") +
-        '<span class="dly-go' + (mine ? " done" : "") + '">' + (mine ? "✓" : T("Play", "Speel")) + "</span></a>";
-    fx.stagger(el.querySelector(".modes"), null, 3);
-    fx.stagger(el, ".dly", 6);
+      '<div class="hs-rows h-foot"><button class="hs-row" id="howto"><span>' + T("How to play", "Zo speel je") + "<small>" + T("Points, aces and the match", "Punten, aces en de partij") + "</small></span></button></div>";
+    fx.stagger(el, ".dly, .hs-h2, .mode, .h-foot", 1);
+    el.querySelector("#howto").onclick = () => R.sheet(
+      "<h2>" + T("How to play", "Zo speel je") + "</h2>" +
+      "<h3>Quiz</h3><div class=\"how\">" + [[T("Ace", "Ace"), T("Right within 3 seconds: 100 points.", "Binnen 3 seconden goed: 100 punten.")], [T("Winner", "Winner"), T("Right within 6 seconds: 75. Within 10: 50. Later: 25.", "Binnen 6 seconden goed: 75. Binnen 10: 50. Later: 25.")], [T("Just wide", "Net naast"), T("The nearly-right answer. No points, but close.", "Het bijna-goede antwoord. Geen punten, wel dichtbij.")]].map(h => "<div><b>" + h[0] + "</b><span>" + h[1] + "</span></div>").join("") + "</div>" +
+      "<h3>Match point</h3><div class=\"how\">" + [[T("A real score", "Een echte stand"), T("15, 30, 40, deuce and advantage, games and a tiebreak.", "15, 30, 40, deuce en voordeel, games en een tiebreak.")], [T("Every answer is a shot", "Elk antwoord is een slag"), T("Your serve, your return and the rally ride on your answers.", "Je opslag, je return en de rally hangen af van je antwoorden.")], [T("Big points", "Grote punten"), T("Break, set and match point: less time, more nerves.", "Break-, set- en matchpoint: minder tijd, meer zenuwen.")]].map(h => "<div><b>" + h[0] + "</b><span>" + h[1] + "</span></div>").join("") + "</div>" +
+      "<h3>" + T("Match point of the day", "Matchpoint van de dag") + "</h3><p>" + T("One hard question a day, the same on every phone. Right and you win the match.", "Elke dag één moeilijke vraag, dezelfde op elke telefoon. Goed en je wint de partij.") + "</p>", "howsheet");
   }
 
   function table(el){
@@ -139,33 +243,41 @@
     const rows = P.map((p, i) => { const q = R.store.rec(i, "quiz"), m = wins(i), d = dailyCount(i); return { i, quiz: q ? q.best : null, w: m.n ? m.w : null, n: m.n, top: m.top, d: d.ok }; });
     const best = k => Math.max(0, ...rows.map(r => r[k] || 0));
     const LV = R.rally.LEVELS;
-    const cell = (v, k, extra) => '<td' + (v && v === best(k) ? ' class="top1"' : "") + ">" + (v == null ? "–" : '<span data-count="' + v + '">' + v + "</span>" + (extra || "")) + "</td>";
-    const body = rows.map(r => '<tr' + (r.i === R.store.me ? ' class="me"' : "") + '><th><span class="pl">' + R.av(r.i) + "<b>" + esc(P[r.i]) + "</b></span></th>" +
-      cell(r.quiz, "quiz") + cell(r.w, "w", r.n ? "<small>/" + r.n + "</small>" : "") + cell(r.d || null, "d") +
-      '<td class="lvl">' + (r.top >= 0 ? '<small>' + esc(R.L(LV[r.top])) + "</small>" : "–") + "</td></tr>").join("");
+    /* BALL's standings: rank, the player (their best win under the name), the quiz bold, then matches won and dailies.
+       Ranked by the quiz, then wins; your row lit */
+    const cell = (v, k, extra, b) => '<span class="v' + (b ? " b" : "") + (v && v === best(k) ? " top1" : "") + '">' + (v == null ? "–" : '<span data-count="' + v + '">' + v + "</span>" + (extra || "")) + "</span>";
+    const order = rows.slice().sort((x, y) => (y.quiz || 0) - (x.quiz || 0) || (y.w || 0) - (x.w || 0) || x.i - y.i);
+    const body = order.map((r, k) => '<div class="hs-std-row' + (r.i === R.store.me ? " me" : "") + '"><span class="rk">' + (k + 1) + '</span><span class="nm st-nm">' + R.av(r.i) +
+      "<span><b>" + esc(P[r.i]) + "</b><small>" + (r.top >= 0 ? T("Best win: ", "Beste zege: ") + esc(R.L(LV[r.top])) : T("No win yet", "Nog geen zege")) + "</small></span></span>" +
+      cell(r.quiz, "quiz", "", true) + cell(r.w, "w", r.n ? "<small>/" + r.n + "</small>" : "") + cell(r.d || null, "d") + "</div>").join("");
     /* friends head to head */
     const riv = [];
     for(let a = 0; a < P.length; a++) for(let b = a + 1; b < P.length; b++){
       const ms = R.store.log.filter(m => (m.a === a && m.b === b) || (m.a === b && m.b === a));
       const wa = ms.filter(m => (m.a === a) === (m.w === 0)).length, last = ms[ms.length - 1];
-      riv.push('<div><div class="riv-top"><span class="riv-p">' + R.av(a) + "<b>" + esc(P[a]) + '</b></span><span class="riv-n">' + wa + "<em>–</em>" + (ms.length - wa) + '</span><span class="riv-p">' + R.av(b) + "<b>" + esc(P[b]) + "</b></span></div>" +
+      const ca = "var(--p" + (a % 3) + ")", cb = "var(--p" + (b % 3) + ")";
+      riv.push('<div style="--ca:' + ca + ";--cb:" + cb + '"><div class="riv-top"><span class="riv-p">' + R.av(a) + "<b>" + esc(P[a]) + '</b></span><span class="riv-n">' + wa + "<em>–</em>" + (ms.length - wa) + '</span><span class="riv-p">' + R.av(b) + "<b>" + esc(P[b]) + "</b></span></div>" +
+        /* MLS's comparison: the two colours meet where the wins split; level when nobody has played */
+        '<div class="riv-bar' + (ms.length ? "" : " none") + '"><i style="flex:' + (ms.length ? wa : 1) + '"></i><i style="flex:' + (ms.length ? ms.length - wa : 1) + '"></i></div>' +
         "<p>" + (last ? T("Last: ", "Laatste: ") + esc(P[last.w === 0 ? last.a : last.b]) + " " + esc(last.line) : T("No match yet. Pick “A friend” in Match point.", "Nog geen partij. Kies “Een vriend” bij Matchpoint.")) + "</p></div>");
     }
     const recent = R.store.log.slice(-6).reverse().map(m => {
       const nm = x => typeof x === "string" ? R.rally.opp(x.slice(4)).name : P[x];
+      /* the two players' colours at the edges: a friend's own, the computer's grey */
+      const col = x => typeof x === "string" ? "var(--th-raised)" : "var(--p" + (x % 3) + ")";
       const wn = m.w === 0 ? m.a : m.b, ls = m.w === 0 ? m.b : m.a;
-      return '<div><i class="surf ' + m.surf + '"></i><span><b>' + esc(nm(wn)) + "</b> " + T("beat", "won van") + " " + esc(nm(ls)) + "</span><small>" + esc(m.line) + "</small></div>";
+      return '<div style="--ca:' + col(wn) + ";--cb:" + col(ls) + '"><i class="surf ' + m.surf + '"></i><span><b>' + esc(nm(wn)) + "</b> " + T("beat", "won van") + " " + esc(nm(ls)) + '</span><small class="hs-pill">' + esc(m.line) + "</small></div>";
     }).join("");
     /* the topics that have questions: a deck still empty would show a row nobody can ever fill */
     const me = R.store.me, decks = R.qs.decks;
     const mine = decks.map(d => { const r = R.store.rec(me, "quiz:" + d); return "<div><span>" + R.qs.name(d) + "</span><b" + (r ? ' data-count="' + r.best + '">' + r.best : ">–") + '</b><i style="--p:' + (r ? Math.min(1, r.best / 1000).toFixed(3) : 0) + '"></i></div>'; }).join("");
     el.innerHTML = R.top() + '<h1 class="pt">' + T("Table", "Stand") + "</h1>" +
       '<p class="lead">' + (many ? T('Best scores on this phone. Pass the phone and pick who is playing on <a href="#me">Me</a>.', 'Beste scores op deze telefoon. Geef de telefoon door en kies op <a href="#me">Ik</a> wie er speelt.') : T("Your best scores on this phone.", "Je beste scores op deze telefoon.")) + "</p>" +
-      '<div class="board"><table class="st"><thead><tr><th></th><th>Quiz</th><th>' + T("Matches won", "Partijen gewonnen") + "</th><th>" + T("Daily right", "Dagvraag goed") + "</th><th>" + T("Best win", "Beste zege") + "</th></tr></thead><tbody>" + body + "</tbody></table></div>" +
-      '<p class="note">' + T("Quiz: max 1000 (ten aces). Best win: the strongest computer opponent you have beaten.", "Quiz: max 1000 (tien aces). Beste zege: de sterkste computertegenstander die je hebt verslagen.") + "</p>" +
+      '<div class="board hs-std" style="--cols:3"><div class="hs-std-row hd"><span class="rk">#</span><span class="nm">' + T("Player", "Speler") + '</span><span class="v">Quiz</span><span class="v">' + T("Won", "Gew.") + '</span><span class="v">' + T("Daily", "Dag") + "</span></div>" + body + "</div>" +
+      '<p class="note hs-card quiet">' + T("Quiz: your best, max 1000 (ten aces). Won: matches won of those played. Daily: days the Match point of the day was right. Best win: the strongest computer opponent you have beaten.", "Quiz: je beste, max 1000 (tien aces). Gew.: partijen gewonnen van de gespeelde. Dag: dagen dat het Matchpoint van de dag goed was. Beste zege: de sterkste computertegenstander die je hebt verslagen.") + "</p>" +
       (many ? '<h2 class="sub-h">' + T("Head to head", "Onderling") + '</h2><div class="riv">' + riv.join("") + "</div>" : "") +
       (recent ? '<h2 class="sub-h">' + T("Recent matches", "Laatste partijen") + '</h2><div class="recent">' + recent + "</div>" : "") +
-      (decks.length ? '<h2 class="sub-h">' + esc(R.store.name) + T(", quiz by topic", ", quiz per onderwerp") + '</h2><div class="decks-best">' + mine + "</div>" : "");
+      (decks.length ? '<h2 class="sub-h">' + esc(R.store.name) + T(", quiz by topic", ", quiz per onderwerp") + '</h2><div class="decks-best hs-rows">' + mine + "</div>" : "");
     fx.stagger(el, ".board, .note, .sub-h, .riv > div, .recent > div", 1);
     fx.stagger(el.querySelector(".decks-best"), null, 6);
     fx.counts(el, { delay: 250 });
@@ -180,22 +292,34 @@
       (!many ? "" : '<h2 class="sub-h">' + T("Who’s playing?", "Wie speelt er?") + '</h2><div class="players">' +
       P.map((p, i) => '<button data-i="' + i + '"' + (i === R.store.me ? ' class="on"' : "") + ">" + R.av(i) + "<b>" + esc(p) + "</b><span>" + (i === R.store.me ? T("on court", "op de baan") : T("pick", "kies")) + "</span></button>").join("") +
       "</div>") + '<h2 class="sub-h">' + T("Language", "Taal") +'</h2><div class="seg" id="lang"><button data-v="en"' + (lang === "en" ? ' class="on"' : "") + '>English</button><button data-v="nl"' + (lang === "nl" ? ' class="on"' : "") + ">Nederlands</button></div>" +
-      '<h2 class="sub-h">' + T("Court colour", "Kleur van de baan") + '</h2><div class="seg" id="court">' + ["hard", "clay", "grass"].map(c => '<button data-v="' + c + '"' + (c === court ? ' class="on"' : "") + '><i class="sw ' + c + '"></i>' + R.L(R.rally.SURF[c].name) + "</button>").join("") + "</div>" +
+      '<h2 class="sub-h">' + T("Court colour", "Kleur van de baan") + '</h2><div class="chips hs-chips" id="court">' + ["hard", "clay", "grass"].map(c => '<button data-v="' + c + '"' + (c === court ? ' class="on"' : "") + '><i class="sw ' + c + '"></i>' + R.L(R.rally.SURF[c].name) + "</button>").join("") + "</div>" +
       '<h2 class="sub-h">' + (many ? T("Names", "Namen") : T("Your name", "Je naam")) + '</h2><div class="names">' +
       P.map((p, i) => "<label>" + R.av(i) + '<input data-i="' + i + '" value="' + esc(p) + '" maxlength="14" aria-label="' + T("Name player ", "Naam speler ") + (i + 1) + '"></label>').join("") +
       "</div>" + (P.length < R.store.MAX ? '<div id="addp"></div>' : "") + '<h2 class="sub-h">' + T("Settings", "Instellingen") + '</h2><label class="toggle"><input type="checkbox" id="snd"' + (R.store.sound ? " checked" : "") + "><span>" + T("Sound", "Geluid") + "</span></label>" +
       '<label class="toggle"><input type="checkbox" id="vc"' + (R.store.voice ? " checked" : "") + "><span>" + T("The umpire speaks out loud", "De scheidsrechter spreekt hardop") + "</span></label>" +
-      '<button class="ghostbtn" id="utest">' + T("Test the umpire", "Test de scheidsrechter") + "<small>" + T("English, like on TV", "Engels, zoals op tv") + "</small></button>" +
-      (!R.FEEDBACK ? "" : '<h2 class="sub-h">' + T("Question feedback", "Feedback op vragen") + '</h2><button class="ghostbtn" id="fbcopy">' + T("Copy for Claude", "Kopieer voor Claude") + "<small>" + fbc.reports + T(" reported", " gemeld") + " · " + fbc.answers + T(" answers", " antwoorden") + "</small></button>") +
-      '<p class="note dim">RACKET</p>';
-    fx.stagger(el, ".facts, .players > button, .sub-h, .seg, .names, .toggle, .ghostbtn", 1);
+      '<button class="ghostbtn hs-btn dark" id="utest">' + T("Test the umpire", "Test de scheidsrechter") + "<small>" + T("English, like on TV", "Engels, zoals op tv") + "</small></button>" +
+      (!R.FEEDBACK ? "" : '<h2 class="sub-h">' + T("Question feedback", "Feedback op vragen") + '</h2><button class="ghostbtn hs-btn dark" id="fbcopy">' + T("Copy for Claude", "Kopieer voor Claude") + "<small>" + fbc.reports + T(" reported", " gemeld") + " · " + fbc.answers + T(" answers", " antwoorden") + "</small></button>") +
+      '<p class="note dim photo-credit" id="pcred"></p><p class="note dim">RACKET</p>';
+    /* the photographers, from app/photos/credits.json, each name a link to their photo on Unsplash */
+    fetch("app/photos/credits.json").then(r => r.json()).then(c => {
+      const p = el.querySelector("#pcred"); if(!p) return;
+      const seen = {}, who = c.photos.filter(x => !seen[x.author] && (seen[x.author] = 1));
+      p.innerHTML = T("Photos on Unsplash by ", "Foto’s op Unsplash van ") + who.map(x => '<a href="' + esc(x.photo) + '" target="_blank" rel="noopener">' + esc(x.author) + "</a>").join(", ") + ".";
+    }).catch(() => {});
+    fx.stagger(el, ".facts, .players > button, .sub-h, .seg, .chips, .names, .toggle, .ghostbtn", 1);
     fx.counts(el.querySelector(".facts"), { delay: 200 });
     const again = () => { me(el); el.querySelectorAll(".rise").forEach(x => x.classList.remove("rise")); };
     const add = el.querySelector("#addp");
     if(add) R.addForm(add, many ? T("Add another player", "Nog een speler toevoegen") : T("Add a friend", "Voeg een vriend toe"), again);
     el.querySelectorAll(".players button").forEach(b => b.onclick = () => { R.store.setMe(+b.dataset.i); R.sfx.pock(0.8); fx.buzz(10); again(); });
     el.querySelectorAll("#lang button").forEach(b => b.onclick = () => { if(b.dataset.v === R.store.lang) return; R.store.setLang(b.dataset.v); R.sfx.tick(); labels(); again(); });
-    el.querySelectorAll("#court button").forEach(b => b.onclick = () => { R.store.setCourt(b.dataset.v); R.sfx.bounce(b.dataset.v); paint(); again(); });
+    el.querySelectorAll("#court button").forEach(b => b.onclick = () => {
+      /* the old glow stays a moment over the new one and fades: the court changes colour instead of jumping */
+      const g = el.querySelector(".hs-glow"), was = g && !R.fx.calm() && !R.lite ? getComputedStyle(g).backgroundImage : null;
+      R.store.setCourt(b.dataset.v); R.sfx.bounce(b.dataset.v); paint(); again();
+      if(was){ const o = document.createElement("div"); o.className = "hs-glow glow-was"; o.setAttribute("aria-hidden", "true"); o.style.backgroundImage = was;
+        el.insertBefore(o, el.querySelector(".hs-glow").nextSibling); o.addEventListener("animationend", () => o.remove()); }
+    });
     el.querySelectorAll(".names input").forEach(inp => inp.onchange = () => { R.store.rename(+inp.dataset.i, inp.value); again(); });
     el.querySelector("#snd").onchange = e => { R.store.setSound(e.target.checked); if(e.target.checked){ R.sfx.good(); fx.buzz(10); } else R.sfx.hush(); };
     if(R.FEEDBACK) el.querySelector("#fbcopy").onclick = e => R.fb.copy(e.currentTarget);
@@ -218,7 +342,8 @@
     document.documentElement.lang = R.store.lang;
   }
   /* the court colour; a match paints its own surface while it runs */
-  const THEME = { hard: "#1a4f9e", clay: "#b0532d", grass: "#2f7431" };
+  /* the phone's bar is the page's dark on every court: the glow under it does the colour */
+  const THEME = { hard: "#191b1f", clay: "#191b1f", grass: "#191b1f" };
   function paint(surf){
     const c = surf || R.store.court;
     document.body.dataset.court = c;
@@ -232,6 +357,7 @@
   function route(){
     const raw = location.hash.slice(1).split("-")[0] || "play", name = R.store.needsName ? "hello" : SCREENS[raw] ? raw : "play", fn = name === "hello" ? hello : SCREENS[name];
     if(cleanup){ try { cleanup(); } catch(e){} cleanup = null; }
+    if(shut) shut();   /* a sheet belongs to the screen it was opened on */
     const game = name === "quiz" || name === "daily" || name === "match" || name === "hello";
     document.body.classList.toggle("in-game", game);
     paint();

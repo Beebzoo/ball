@@ -590,9 +590,7 @@
         '<h2 class="sub-h">' + T("Head to head", "Onderling") + "</h2>" + (friends ? '<div class="pg-h2hs">' + friends + "</div>" : "") + '<div class="pg-cpus">' + cpus + "</div>";
     }
 
-    el.innerHTML = D.top() +
-      '<div class="pg-headrow"><a class="back" href="#stand">‹ ' + T("Scores", "Stand") + '</a></div>' +
-      '<h1 class="pt">' + T("Stats", "Statistieken") + "</h1>" +
+    el.innerHTML = D.top("Stats") +
       (players.length < 2 ? "" : '<div class="chips pg-sw" role="tablist">' + players.map((n, j) => '<button data-i="' + j + '" role="tab" aria-selected="' + (j === i) + '"' + (j === i ? ' class="on"' : "") + ">" + D.av(j) + "<span>" + esc(n) + "</span></button>").join("") + "</div>") +
       '<section class="pg-me">' + lvBadge(inf.lv) + '<div class="pg-who"><b>' + esc(players[i]) + '</b><small>' + esc(inf.title) + '</small><div class="pg-bar"><i style="width:' + (inf.frac * 100).toFixed(1) + '%"></i></div>' +
         '<div class="pg-barl"><span>' + inf.xp + " XP</span><span>" + (inf.next ? T("Level ", "Level ") + (inf.lv + 1) + T(" at ", " bij ") + inf.next : T("Top level", "Hoogste level")) + "</span></div></div></section>" +

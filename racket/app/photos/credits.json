@@ -1,0 +1,57 @@
+{
+ "title": "Photographs",
+ "source": "Unsplash",
+ "licence": "Unsplash License (https://unsplash.com/license)",
+ "note": "Cropped and graded for RACKET (BALL's photo grade): one crop per slot in R.PHOTOS (app/app.js). The names are read from the downloaded files' names.",
+ "photos": [
+  {
+   "slot": "home-daily",
+   "file": "home-daily.webp",
+   "author": "Todd Trapani",
+   "photo": "https://unsplash.com/photos/sI-p_NLBNr0",
+   "what": "one ball and its reflection"
+  },
+  {
+   "slot": "home-quiz",
+   "file": "home-quiz.webp",
+   "author": "Tahamie Farooqui",
+   "photo": "https://unsplash.com/photos/LwxVG0VQ3RY",
+   "what": "balls by the net"
+  },
+  {
+   "slot": "home-match",
+   "file": "home-match.webp",
+   "author": "Andrew Heald",
+   "photo": "https://unsplash.com/photos/q-lz1KZw640",
+   "what": "a serve from above"
+  },
+  {
+   "slot": "match-head",
+   "file": "match-head.webp",
+   "author": "Moises Alex",
+   "photo": "https://unsplash.com/photos/WqI-PbYugn4",
+   "what": "a serve on clay from above"
+  },
+  {
+   "slot": "match-loading",
+   "file": "match-loading.webp",
+   "author": "Rodrigo Kugnharski",
+   "photo": "https://unsplash.com/photos/DnaofMNz0HM",
+   "what": "a court from the air"
+  },
+  {
+   "slot": "quiz-head",
+   "file": "quiz-head.webp",
+   "author": "Valentin Balan",
+   "photo": "https://unsplash.com/photos/k0aVMMZwqtU",
+   "what": "shoes, racket and ball on clay"
+  },
+  {
+   "slot": "daily-head",
+   "file": "daily-head.webp",
+   "author": "Xavier Teo",
+   "photo": "https://unsplash.com/photos/Iz34u6goHPE",
+   "what": "an empty court with the net"
+  }
+ ]
+}

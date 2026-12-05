@@ -7,23 +7,26 @@
   const TIERS = [["mix", ["Mix", "Mix"]], ["easy", ["Easy", "Makkelijk"]], ["medium", ["Medium", "Gemiddeld"]], ["hard", ["Hard", "Moeilijk"]]];
   const SHOT = s => s < 3 ? [100, "Ace", "Ace"] : s < 6 ? [75, "Winner", "Winner"] : s < 10 ? [50, "In", "In"] : [25, "Just in", "Net in"];
   let pref = { deck: "all", tier: "mix" };
+  /* the title row (house.css .hs-gbar): the chevron back, the title with its context under it, a pill on the right */
+  const bar = (back, title, ctx, right) => R.glow() + '<div class="g-top hs-gbar">' + back + '<b class="hs-gtitle">' + title + (ctx != null ? '<small class="hs-gctx" id="qn">' + ctx + "</small>" : "") + "</b>" + (right || "<span></span>") + "</div>";
+  const menu = () => '<a class="back hs-back" href="#play" aria-label="Menu">' + R.chev + "</a>";
 
   R.quiz = function(el){
     let timer = null, alive = true;
     const stop = () => { clearInterval(timer); timer = null; };
 
     function setup(){
-      el.innerHTML = '<div class="g-top"><a class="back" href="#play">‹ Menu</a><b>Quiz</b><span></span></div>' +
-        '<div class="g-body"><p class="loading">' + T("Opening a new can of balls…", "Nieuw blik ballen openen…") + "</p></div>";
-      R.qs.load().then(() => alive && draw()).catch(() => { if(alive) el.querySelector(".g-body").innerHTML = '<p class="loading">' + T("The questions won’t load. Try again in a moment.", "De vragen laden niet. Probeer het zo nog eens.") + "</p>"; });
+      el.innerHTML = bar(menu(), "") +
+        '<div class="g-body">' + R.skel("setup", T("Opening a new can of balls…", "Nieuw blik ballen openen…")) + "</div>";
+      R.qs.load().then(() => alive && draw()).catch(() => { if(alive) el.querySelector(".g-body").innerHTML = '<p class="empty hs-card quiet">' + T("The questions won’t load. Try again in a moment.", "De vragen laden niet. Probeer het zo nog eens.") + "</p>"; });
       function draw(){
         const decks = ["all"].concat(R.qs.decks);
         el.querySelector(".g-body").innerHTML =
-          '<h1 class="g-h">Quiz</h1><p class="lead">' + T("Ten questions, " + TIME + " seconds each. Right within 3 seconds is an <b>ace</b>: 100 points.", "Tien vragen, " + TIME + " seconden per vraag. Binnen 3 seconden goed is een <b>ace</b>: 100 punten.") + "</p>" +
+          '<div class="m-head hs-photo">' + R.photo("quiz-head", "a-ball") + '<h1 class="g-h">Quiz</h1><p>' + T("Ten questions, " + TIME + " seconds each. Right within 3 seconds is an <b>ace</b>: 100 points.", "Tien vragen, " + TIME + " seconden per vraag. Binnen 3 seconden goed is een <b>ace</b>: 100 punten.") + "</p></div>" +
           '<div class="facts"><div><b>100</b><span>' + T("ace, within 3 s", "ace, binnen 3 s") + "</span></div><div><b>75</b><span>" + T("winner, within 6 s", "winner, binnen 6 s") + "</span></div><div><b>50</b><span>" + T("in, within 10 s", "in, binnen 10 s") + "</span></div></div>" +
           '<h2 class="sub-h">' + T("Topic", "Onderwerp") + '</h2><div class="chips" id="decks">' + decks.map(d => '<button data-v="' + d + '"' + (d === pref.deck ? ' class="on"' : "") + ">" + (d === "all" ? T("Everything", "Alles") : R.esc(R.qs.name(d))) + "</button>").join("") + "</div>" +
-          '<h2 class="sub-h">' + T("Level", "Niveau") + '</h2><div class="chips" id="tiers">' + TIERS.map(([v, l]) => '<button data-v="' + v + '"' + (v === pref.tier ? ' class="on"' : "") + ">" + R.L(l) + "</button>").join("") + "</div>" +
-          '<p class="count" id="cnt"></p><button class="go shine" id="go">' + T("Play", "Spelen") + "</button>";
+          '<h2 class="sub-h">' + T("Level", "Niveau") + '</h2><div class="seg" id="tiers">' + TIERS.map(([v, l]) => '<button data-v="' + v + '"' + (v === pref.tier ? ' class="on"' : "") + ">" + R.L(l) + "</button>").join("") + "</div>" +
+          '<div class="hs-sticky"><p class="count" id="cnt"></p><button class="go hs-btn" id="go">' + T("Play", "Spelen") + "</button></div>";
         const upd = () => {
           const c = R.qs.count(pref.deck, pref.tier);
           el.querySelector("#cnt").textContent = T(c + " questions in this set", c + " vragen in deze set");
@@ -41,20 +44,20 @@
     function play(list){
       let i = 0, total = 0;
       const log = [];
-      el.innerHTML = '<div class="g-top"><a class="back" href="#play">‹ Stop</a><b id="qn"></b><span class="pts" id="tot">0</span></div>' +
-        '<div class="g-body quiz"><div class="pips" id="pips">' + list.map(() => "<i></i>").join("") + '</div><div class="tbar"><div class="clock" id="clk"><i id="bar"></i></div><span class="secs" id="secs"></span></div>' +
-        '<div class="qcard" id="qc"><p class="lbl" id="qd"></p><p class="q" id="q"></p></div><div class="answers" id="ans"></div>' +
-        '<div class="after" id="after" hidden><p id="sub"></p><button class="go" id="nx"></button></div></div><div class="shot" id="shot"></div>';
+      el.innerHTML = bar('<a class="back hs-back" href="#play" aria-label="Stop">' + R.chev + "</a>", "Quiz", "", '<span class="pts" id="tot">0</span>') +
+        '<div class="g-body quiz"><div class="pips hs-pips" id="pips">' + list.map(() => "<i></i>").join("") + '</div><div class="tbar"><div class="clock" id="clk"><i id="bar"></i></div><span class="secs" id="secs"></span></div>' +
+        '<div class="qcard hs-q" id="qc"><p class="lbl hs-meta" id="qd"></p><p class="q hs-qtext" id="q"></p></div><div class="answers hs-answers" id="ans"></div>' +
+        '<div class="after" id="after" hidden><p id="sub"></p><button class="go hs-btn" id="nx"></button></div></div><div class="shot" id="shot"></div>';
       const $ = s => el.querySelector(s);
       function ask(){
         const q = list[i], t0 = performance.now(); let done = false;
-        $("#qn").textContent = T("Question ", "Vraag ") + (i + 1) + " / " + list.length;
+        $("#qn").textContent = T("Question ", "Vraag ") + (i + 1) + T(" of ", " van ") + list.length;
         $("#q").textContent = q.q;
         $("#qd").textContent = R.qs.name(q.deck);
         R.fx.bump($("#qc"), "qin");
         el.querySelectorAll("#pips i").forEach((p, j) => p.classList.toggle("cur", j === i));
         $("#after").hidden = true;
-        $("#ans").innerHTML = q.opts.map((o, k) => '<button data-k="' + k + '"><i>' + "ABCD"[k] + "</i><span>" + R.esc(o) + "</span></button>").join("");
+        $("#ans").innerHTML = q.opts.map((o, k) => '<button class="hs-ans" data-k="' + k + '"><i class="k">' + "ABCD"[k] + "</i><span>" + R.esc(o) + "</span></button>").join("");
         R.fx.stagger($("#ans"), null, 1);
         const clk = $("#clk"), secs = $("#secs"); clk.classList.remove("low"); secs.className = "secs"; secs.textContent = TIME;
         const bar = $("#bar"); bar.style.transition = "none"; bar.style.transform = "scaleX(1)";
@@ -76,6 +79,7 @@
           if(pts === 100){ setTimeout(() => R.sfx.applause(0.6), 200); R.fx.sparks(v); }
           setTimeout(() => { v.className = "shot"; }, 1200);
           $("#sub").innerHTML = (g === 0 ? "" : (g === 1 && k >= 0 ? T("Close! ", "Bijna! ") : "") + T("Right answer: <b>", "Goed antwoord: <b>") + R.esc(q.a) + "</b>. ") + R.esc(q.sub || "") + R.fb.flag(q);
+          $("#after").className = "after " + (g === 0 ? "ok" : g === 1 && k >= 0 ? "g1" : "no");
           $("#after").hidden = false;
           $("#nx").textContent = i + 1 < list.length ? T("Next", "Volgende") : T("Result", "Uitslag");
           $("#nx").onclick = () => { i++; i < list.length ? ask() : end(); };
@@ -95,16 +99,18 @@
         const aces = log.filter(l => l.pts === 100).length, right = log.filter(l => l.pts).length;
         const verdict = total >= 850 ? T("Champion stuff.", "Kampioenswerk.") : total >= 650 ? T("Top-ten form.", "Top tien-vorm.") : total >= 400 ? T("Solid club player.", "Degelijke clubspeler.") : T("Still warming up.", "Nog aan het inslaan.");
         const rec = (R.store.rec(R.store.me, "quiz") || {}).best || 0;
-        el.innerHTML = '<div class="g-top"><a class="back" href="#play">‹ Menu</a><b>' + T("Result", "Uitslag") + "</b><span></span></div>" +
-          '<div class="g-body end"><p class="lbl">' + R.esc(R.store.name) + " · " + (pref.deck === "all" ? T("Everything", "Alles") : R.esc(R.qs.name(pref.deck))) + '</p><div class="score-hero"><span class="huge" id="big">' + total + "</span><small>" + T("points out of 1000", "punten van de 1000") + "</small></div>" +
-          (nb ? '<p class="nb">' + T("New record!", "Nieuw record!") + "</p>" : "") + '<p class="verdict">' + verdict + "</p>" +
+        el.innerHTML = bar(menu(), "Quiz", R.esc(R.store.name) + " · " + (pref.deck === "all" ? T("Everything", "Alles") : R.esc(R.qs.name(pref.deck)))) +
+          '<div class="g-body end"><div class="score-hero"><span class="huge" id="big">' + total + "</span><small>" + T("of 1000", "van de 1000") + "</small></div>" +
+          (nb ? '<p class="nb">' + T("New record", "Nieuw record") + "</p>" : "") + '<h1 class="verdict">' + verdict + "</h1>" +
+          '<p class="hs-meta">' + T(right + " of " + log.length + " right, " + aces + (aces === 1 ? " ace" : " aces") + ".", right + " van de " + log.length + " goed, " + aces + (aces === 1 ? " ace" : " aces") + ".") + "</p>" +
+          '<div class="hs-pips">' + log.map(l => '<i class="' + (l.pts ? "hit" : "miss") + '"></i>').join("") + "</div>" +
           '<div class="stats"><div><b><em data-count="' + right + '">' + right + "</em>/" + log.length + "</b><span>" + T("right", "goed") + '</span></div><div><b data-count="' + aces + '">' + aces + "</b><span>" + T("aces", "aces") + '</span></div><div><b data-count="' + rec + '">' + rec + "</b><span>record</span></div></div>" +
           '<div class="review">' + log.map(l => '<div class="' + (l.pts === 100 ? "mx" : l.pts ? "ok" : "no") + '"><span>' + R.esc(l.q.q) + "</span><b>" + R.esc(l.q.a) + "</b><i>" + (l.pts || "–") + "</i>" + R.fb.flag(l.q) + "</div>").join("") + "</div>" +
-          '<div class="row"><button class="go" id="again">' + T("Again", "Nog een keer") + '</button><a class="go ghost" href="#play">Menu</a></div></div>';
+          '<div class="end-go"><button class="go hs-btn" id="again">' + T("Play again", "Nog een keer") + '</button><a class="go ghost hs-btn dark" href="#play">Menu</a></div></div>';
         el.querySelector("#again").onclick = () => play(R.qs.pick(pref.deck, pref.tier, N));
         R.fx.count(el.querySelector("#big"), total, { dur: 1300 });
         R.fx.counts(el.querySelector(".stats"), { delay: 500 });
-        R.fx.stagger(el.querySelector(".g-body"), ".verdict, .stats, .review > div, .row", 2);
+        R.fx.stagger(el.querySelector(".g-body"), ".verdict, .hs-meta, .hs-pips, .stats, .review > div, .end-go", 2);
         if(nb){ R.sfx.chime(); setTimeout(() => alive && R.fx.party(), 700); }
         else if(total >= 650) setTimeout(() => { if(alive){ R.fx.sparks(el.querySelector("#big")); R.sfx.applause(0.8); } }, 1200);
       }

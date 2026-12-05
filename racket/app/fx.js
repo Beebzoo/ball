@@ -43,8 +43,10 @@
   }
   const buzz = ms => { try { if(navigator.vibrate && R.store.sound) navigator.vibrate(ms || 12); } catch(e){} };
 
-  /* confetti in ball yellow, chalk white and the court colours */
-  const COLS = ["#e4f53c", "#fbfbf3", "#2f7be0", "#e2733f", "#47a347"];
+  /* confetti in the house's colours: ball yellow, white, the three courts (house.css's --court-*) and the green of a
+     right answer; read once from the page, with the same values written here for a page without them */
+  const css = (k, v) => { try { return getComputedStyle(document.documentElement).getPropertyValue(k).trim() || v; } catch(e){ return v; } };
+  const COLS = [css("--th-mark", "#e4f53c"), "#ffffff", css("--court-hard", "#2467c8"), css("--court-clay", "#cf6a3e"), css("--court-grass", "#3f8f3f"), css("--pos", "#4cb86b")];
   let cv = null, ctx = null, parts = [], raf = 0;
   function canvas(){
     if(cv && cv.isConnected) return;
@@ -74,7 +76,7 @@
     if(calm()) return;
     canvas();
     o = o || {};
-    const n = o.n || 90, x = o.x == null ? innerWidth / 2 : o.x, y = o.y == null ? innerHeight * 0.32 : o.y, cols = o.cols || COLS;
+    const n = Math.round((o.n || 90) * (R.lite ? 0.4 : 1)), x = o.x == null ? innerWidth / 2 : o.x, y = o.y == null ? innerHeight * 0.32 : o.y, cols = o.cols || COLS;
     for(let i = 0; i < n; i++){
       const a = o.spark ? Math.random() * 6.283 : -Math.PI / 2 + (Math.random() - 0.5) * (o.spread || 2.4);
       const v = (o.speed || 9) * (0.45 + Math.random() * 0.75);

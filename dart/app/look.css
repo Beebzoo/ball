@@ -1,0 +1,746 @@
+/* DART in BALL's house style (look/mls, phase 1; ../ball-look-mls/dart/plan.md, _plans/look-mls.md).
+   Loaded last, so it wins by order over DART's own sheets, as BALL's MLS layer does over Classic. The values are the
+   house's tokens (app/house.css): BALL's base, BALL's type, and DART's board red and green for the glow and the accent.
+   Phase 1: the shared parts (the glow, the header, the tab bar, buttons, chips, cards, rows, sheets, the question and
+   its answers, the result), Home, Scores, the quiz and the 501 Match's chrome. The arena, the board and the throw are
+   not touched here (the board's surround and the throw's gold ring keep their own colours). The snooker room keeps its
+   wood (bar.css, body.room-tafel). */
+
+/* ---------- THE GROUND AND THE GLOW ---------- */
+/* the board's red and green glow behind the top of every screen but the match (the arena is the match's stage) */
+#app.screen{ position: relative; isolation: isolate; padding-top: calc(8px + var(--safe-t)); }
+#app.screen:not(.s-match)::before{ content: ""; position: absolute; left: 0; right: 0; top: 0; height: 300px; z-index: -1; pointer-events: none;
+  background: var(--th-band); -webkit-mask-image: linear-gradient(180deg, #000 38%, transparent); mask-image: linear-gradient(180deg, #000 38%, transparent); }
+body.room-tafel #app.screen::before{ display: none; }
+/* the screens come in with a short fade, BALL's, not a slide */
+.screen.enter-f, .screen.enter-b, .screen.enter-n{ animation: d-in var(--dur-screen) var(--ease-out) backwards; }
+@keyframes d-in{ from{ opacity: 0; transform: translateY(calc(8px * var(--motion))); } }
+.rise{ animation: d-rise var(--dur-pop) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * var(--stagger) + 40ms); }
+@keyframes d-rise{ from{ opacity: 0; transform: translateY(calc(10px * var(--motion))); } }
+
+/* ---------- THE HEADER (D.top): the mark and the title, Me and the ≡ menu ---------- */
+.top.hs-head{ margin: 0 0 8px; padding: 4px 0 0; }
+.hs-mark{ gap: 12px; }
+.hs-mark .d-logo{ width: 40px; height: 40px; display: block; flex: none; border-radius: 50%; filter: drop-shadow(0 3px 6px rgba(0,0,0,.45)); -webkit-user-drag: none; user-select: none; }
+.hs-mark .d-title{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 28px/1.1 var(--ui); font-stretch: var(--wide); letter-spacing: var(--track-display); }
+.hs-mark .hs-word{ font-size: 30px; }
+.top .hs-hbtn:last-child{ margin-right: -8px; }
+.who.hs-hbtn .av{ width: 32px; height: 32px; font-size: 15px; box-shadow: 0 0 0 2px var(--th-band-ink); }
+@media (max-width: 359px){ .hs-mark .d-title{ font-size: 24px; } }
+
+/* the ≡ menu and How to play: the house sheet, rows with an icon */
+.d-sheet{ animation: d-fade var(--dur-pop) var(--ease-out); }
+@keyframes d-fade{ from{ opacity: 0; } }
+.d-sheet .hs-sheet{ padding-top: 24px; }
+.d-sheet .hs-sheet h2{ margin: 0 0 16px; font-size: 24px; }
+.d-sheet .hs-rows + .hs-rows{ margin-top: 16px; }
+.d-sheet .hs-rows{ background: var(--th-card); }
+.d-sheet .hs-row{ gap: 16px; min-height: 64px; background: var(--th-card); font-size: 17px; }
+.d-sheet .hs-row b{ display: block; font: 800 18px/1.2 var(--ui); font-stretch: var(--wide); letter-spacing: -.01em; }
+.d-sheet .hs-row small{ font-size: 15px; }
+.d-sheet .d-ric{ flex: none; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.d-sport{ flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; }
+.d-sport svg{ width: 30px; height: 30px; }
+.d-sport.ball{ background: #fff; color: #000; }
+.d-sport.ball svg{ width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
+.d-sport.racket{ background: #d7ea3a; color: #fff; }
+.d-sport.racket svg{ fill: none; stroke: currentColor; stroke-width: 1.8; }
+.d-sheet .d-howrow{ cursor: default; min-height: 0; padding-top: 14px; padding-bottom: 14px; }
+.d-sheet .d-howrow::after{ display: none; }
+.d-sheet .d-howrow small{ margin-top: 4px; line-height: 1.4; }
+button.hs-row{ font-family: var(--ui); }
+
+/* ---------- THE TAB BAR: five, BALL's, with the raised Play (the logo slot on the board red) ---------- */
+.tabs.hs-tabbar{ justify-content: space-between; max-width: 440px; }
+.hs-tab{ text-decoration: none; }
+.hs-tab > i{ display: block; line-height: 0; font-style: normal; }
+.hs-tab svg{ fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hs-tab.on svg{ stroke-width: 2.2; }
+.hs-tab span{ letter-spacing: var(--track-small); }
+.d-play{ flex: 0 0 58px; align-self: flex-start; width: 58px; height: 58px; margin: -15px 2px 0; border-radius: 50%; display: grid; place-items: center;
+  background: var(--th-mark); box-shadow: 0 6px 16px rgba(0,0,0,.4); transition: transform var(--dur-press) var(--ease-out); }
+.d-play img{ width: 46px; height: 46px; display: block; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+.d-play:active{ transform: scale(.94); }
+.d-play.on{ box-shadow: 0 0 0 2px var(--th-tab), 0 0 0 4px var(--th-mark), 0 6px 16px rgba(0,0,0,.4); }
+@media (max-width: 359px){ .hs-tab{ font-size: 10px; } .d-play{ flex-basis: 52px; width: 52px; height: 52px; } .d-play img{ width: 40px; height: 40px; } }
+
+/* ---------- TYPE: titles wide at 800 in sentence case, text Archivo, the quiet grey under it ---------- */
+.pt, .g-h{ margin: 6px 0 8px; font: 800 var(--fs-title)/1.1 var(--ui); font-stretch: var(--wide); letter-spacing: var(--track-display); text-transform: none;
+  background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--th-ink); filter: none; }
+.sub-h{ display: block; margin: 28px 0 12px; font: 700 var(--fs-section)/1.2 var(--ui); font-stretch: var(--wide); letter-spacing: -.01em; text-transform: none; color: var(--th-ink); }
+.sub-h::before{ display: none; }
+.lbl{ font: 500 14px/1.25 var(--ui); letter-spacing: 0; text-transform: none; color: var(--th-dim); }
+.lead{ font: 400 15px/1.45 var(--ui); color: var(--th-dim); }
+.lead a{ color: var(--th-ink); text-decoration: underline; text-underline-offset: 3px; }
+.note{ font: 400 14px/1.45 var(--ui); color: var(--th-dim); }
+.verdict{ font: 800 22px/1.2 var(--ui); font-stretch: var(--wide); letter-spacing: -.01em; text-transform: none; }
+.loading::before{ border-color: var(--th-raised); border-top-color: var(--th-ink); }
+
+/* ---------- BUTTONS: white with black words, 56 tall, 16 round; the second one dark; no lift, no shine ---------- */
+.go{ display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 20px; border: 0; border-radius: var(--r-cta);
+  background: var(--th-pill); color: var(--th-acc-ink); font: 600 18px/1.15 var(--ui); letter-spacing: 0; text-transform: none; text-shadow: none; box-shadow: none;
+  transition: transform var(--dur-press) var(--ease-out); }
+.go::after, #go:not(:disabled)::before{ display: none; }
+.go:active{ transform: scale(.98); box-shadow: none; }
+.go:disabled{ opacity: 1; filter: none; background: var(--th-raised); color: var(--th-dim); }
+@media (hover: hover){ .go:hover{ filter: none; } }
+.go.ghost{ min-height: 50px; background: var(--th-card); color: var(--th-card-ink); font-weight: 500; font-size: 17px; border-radius: 12px; box-shadow: none; }
+.go.ghost:active{ box-shadow: none; }
+.row .go{ font-size: 17px; padding: 0 8px; }
+
+/* ---------- A GAME'S TITLE ROW (.g-top): Stop or Menu in glass on the left, the title in the middle, a score on the right ---------- */
+.g-top{ min-height: 56px; margin: 0 -16px 6px; padding: calc(6px + var(--safe-t)) 16px 6px; background: none; }
+#app.screen .g-top{ margin-top: calc(-8px - var(--safe-t)); }
+.g-top b{ font: 800 18px/1.15 var(--ui); font-stretch: var(--wide); letter-spacing: -.01em; text-transform: none; color: var(--th-band-ink); }
+.back{ display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--glass-line); background: var(--glass);
+  color: var(--th-band-ink); font: 600 15px/1 var(--ui); letter-spacing: 0; text-decoration: none; white-space: nowrap; }
+.back:active{ transform: scale(.95); background: var(--glass); }
+.back.sure{ color: var(--pos-ink); background: var(--neg); border-color: var(--neg); }
+.g-top > span.chalk{ min-width: 52px; padding: 0 12px; height: 38px; display: inline-grid; place-items: center; border-radius: 999px; border: 1px solid var(--glass-line); background: var(--glass);
+  font: 700 17px/1 var(--ui); font-stretch: 100%; color: var(--th-band-ink); }
+
+/* ---------- CARDS, TILES, CHIPS, FIELDS, SWITCHES ---------- */
+.facts div, .stats div{ border: 0; border-radius: var(--r-card); background: var(--th-card); box-shadow: none; }
+.facts b{ font: 800 22px/1.1 var(--ui); font-stretch: var(--wide); color: var(--th-ink); }
+.facts span, .stats span{ font: 400 13px/1.25 var(--ui); color: var(--th-dim); }
+.stats b{ font: 800 28px/1.1 var(--ui); font-stretch: var(--wide); letter-spacing: var(--track-num); color: var(--th-ink); }
+.chips button{ min-height: 40px; padding: 8px 16px; border: 1px solid var(--th-outline); border-radius: 999px; background: none; box-shadow: none; color: var(--th-ink);
+  font: 500 15px/1.15 var(--ui); }
+.chips button small{ font: 400 12px/1.2 var(--ui); color: var(--th-dim); }
+.chips button.on{ background: var(--th-pill); color: var(--th-acc-ink); border-color: transparent; box-shadow: none; animation: none; }
+.chips button.on small{ color: #4a4d55; }
+.chips.seg{ padding: 4px; border: 0; border-radius: 14px; background: var(--th-quiet); }
+.chips.seg button{ min-height: 40px; border: 0; color: var(--th-dim); font-weight: 600; }
+.chips.seg button.on{ color: var(--th-acc-ink); background: none; }
+.chips.seg::before{ background: var(--th-pill); box-shadow: none; }
+.toggle{ min-height: 56px; padding: 0 16px; border: 0; border-radius: var(--r-card); background: var(--th-card); }
+.toggle span{ font-weight: 500; }
+.toggle input{ background: var(--th-raised); box-shadow: none; }
+.toggle input:checked{ background: var(--pos); }
+.names label, .addp input, .hello input{ border: 1px solid var(--th-line); border-radius: 12px; background: var(--th-field); box-shadow: none; }
+.names label:focus-within, .addp input:focus, .hello input:focus{ border-color: var(--th-outline); box-shadow: none; }
+.names input, .addp input, .hello input{ font: 500 17px/1.2 var(--ui); color: var(--th-field-ink); }
+.addp button{ border: 0; border-radius: 12px; background: var(--th-raised); color: var(--th-ink); font-weight: 600; }
+.players button{ border: 0; border-radius: var(--r-card); background: var(--th-card); box-shadow: none; }
+.players b{ font: 700 16px/1.2 var(--ui); font-stretch: 100%; }
+.players span{ font: 500 12px var(--ui); letter-spacing: 0; text-transform: none; }
+.players .on{ border: 0; background: var(--th-card); box-shadow: inset 0 0 0 2px var(--th-ink); }
+.players .on .av{ box-shadow: 0 0 0 3px var(--th-card), 0 0 0 5px var(--th-ink); }
+.players .on span{ color: var(--th-ink); }
+.after p{ border: 0; border-radius: var(--r-card); background: var(--th-card); color: var(--th-dim); font: 400 15px/1.45 var(--ui); }
+.after p b{ color: var(--th-ink); }
+
+/* the players' round badges: flat in their own colour */
+.av{ --pc: var(--p0); background: var(--pc); box-shadow: none; text-shadow: none; font: 700 15px/1 var(--ui); color: #fff; }
+.av.p1{ --pc: var(--p1); } .av.p2{ --pc: var(--p2); }
+
+/* ---------- HOME ---------- */
+.d-hi{ margin: 18px 0 14px; }
+.d-hi .hs-meta{ margin-bottom: 6px; }
+.d-hi .hs-title{ font-size: 30px; }
+/* Today: Checkout of the day is the featured card: its photo (the PHOTO SLOTS block) over the board's glow, the
+   number big and tabular, the board small at its side */
+.dy-card.cod{ position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 86px; grid-template-rows: auto auto auto; column-gap: 14px; align-items: center;
+  margin: 0; padding: 16px 16px 16px 18px; border: 0; border-radius: var(--r-card); overflow: hidden; isolation: isolate; color: var(--th-ink); text-decoration: none; box-shadow: none;
+  background: radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--glow-a) 90%, transparent), transparent 70%),
+    radial-gradient(80% 120% at 100% 100%, color-mix(in srgb, var(--glow-b) 80%, transparent), transparent 70%), var(--th-card); }
+.dy-card.cod::after{ display: none; }
+.dy-card.cod:active{ transform: scale(.985); }
+.dy-card .cod-board{ grid-column: 2; grid-row: 1 / 4; align-self: center; width: 86px; height: 86px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
+.dy-card .cod-txt{ display: contents; }
+.dy-card .lbl{ grid-column: 1; grid-row: 1; color: var(--th-ink); font: 600 15px/1.2 var(--ui); }
+.dy-card .cod-t{ grid-column: 1; grid-row: 3; font: 400 14px/1.35 var(--ui); color: var(--th-dim); display: block; }
+.dy-card .cod-t::before{ display: none; }
+.dy-card b.chalk{ grid-column: 1; grid-row: 2; justify-self: start; margin: 2px 0 4px; font-size: 52px; line-height: 1; color: var(--th-ink); text-align: left; min-width: 0; padding: 0; }
+.dy-card b.chalk.out{ color: var(--gold); }
+.dy-card.done{ background: var(--th-card); }
+
+/* the games: BALL's photo cards in one rail. The picture is the slot's photo (the PHOTO SLOTS block); a slot without
+   one (snooker, parked) shows a dark card with the board's glow and the game's line drawing */
+.d-games{ margin: 26px 0 12px; }
+.modes{ display: flex; gap: 12px; margin: 0 -16px; padding: 0 16px 4px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.modes::-webkit-scrollbar{ display: none; }
+.modes .mode{ --ac: var(--th-mark); flex: 0 0 min(62%, 250px); scroll-snap-align: start; display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 0;
+  border: 0; border-radius: var(--r-card); background: none; box-shadow: none; overflow: visible; isolation: auto; color: var(--th-ink); }
+.modes .mode::before, .modes .mode::after{ display: none; }
+.modes .mode:active{ transform: scale(.98); filter: none; }
+@media (hover: hover){ .modes .mode:hover{ transform: none; box-shadow: none; } }
+.mode .mi{ position: relative; overflow: hidden; width: 100%; height: auto; aspect-ratio: 5 / 4; margin: 0 0 12px; border-radius: var(--r-card); display: grid; place-items: center;
+  color: color-mix(in srgb, var(--th-ink) 70%, transparent); box-shadow: none;
+  background: radial-gradient(85% 70% at 0% 0%, var(--glow-a), transparent 78%), radial-gradient(85% 70% at 100% 100%, var(--glow-b), transparent 78%), var(--th-card); }
+.mode .mi::after{ content: ""; position: absolute; right: -34%; bottom: -44%; width: 100%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  background: repeating-radial-gradient(circle, transparent 0 9%, rgba(255,255,255,.05) 9% 10%); }
+.mode .mi svg{ width: 56px; height: 56px; }
+.modes .mode.m-quick .mi{ background: radial-gradient(85% 70% at 100% 0%, var(--glow-a), transparent 78%), radial-gradient(85% 70% at 0% 100%, var(--glow-b), transparent 78%), var(--th-card); }
+.mode b{ font: 800 20px/1.15 var(--ui); font-stretch: var(--wide); letter-spacing: -.01em; text-transform: none; }
+.mode .md{ margin-top: 4px; color: var(--th-dim); font: 400 15px/1.35 var(--ui); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.mode .mr, .mode .mr.new{ margin-top: 6px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--th-dim); font: 500 13px/1.2 var(--ui); letter-spacing: 0; text-transform: none; }
+.modes .mode > i.mgo{ width: auto; height: 40px; margin-top: 12px; padding: 0 20px; border-radius: 999px; display: inline-flex; align-items: center; font: 600 16px/1 var(--ui); font-style: normal;
+  background: var(--th-pill); color: var(--th-acc-ink); box-shadow: none; }
+.modes .mode:active > i.mgo{ transform: none; }
+.poule-card{ margin-top: 20px; }
+
+/* ---------- SCORES: BALL's standings (stdHTML): 64 px rows on the blue-slate, the name pinned, the figures scroll ---------- */
+.s-stand .lead{ margin: 2px 0 8px; }
+.std{ --lead: 172px; --col: 72px; margin: 0 -16px; font-variant-numeric: tabular-nums; }
+.std-scroll{ overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+.std-scroll::-webkit-scrollbar{ display: none; }
+.std-in{ width: max-content; min-width: 100%; }
+.std-row{ display: grid; grid-template-columns: minmax(var(--lead), 1fr) repeat(var(--cols), var(--col)); align-items: center; min-height: 64px; padding: 0 8px 0 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--th-ink) 7%, transparent); background: var(--std-sheen), var(--std-slate); color: var(--th-ink); text-decoration: none; }
+.std-row.me{ background: var(--std-sheen), color-mix(in srgb, var(--th-ink) 9%, var(--std-slate)); }
+.std-row:active{ filter: brightness(1.15); }
+.std-hd{ min-height: 40px; border-bottom: 0; background: var(--th-page); }
+.std-hd .std-v{ font: 400 13px/1.15 var(--ui); color: var(--th-dim); white-space: normal; }
+.std-pin{ position: sticky; left: 0; z-index: 1; align-self: stretch; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 8px 0 16px; background: inherit; }
+.std-pin .av{ width: 36px; height: 36px; font-size: 16px; }
+.std-nm{ display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.std-t{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 17px/1.2 var(--ui); }
+.std-sub{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 13px/1.2 var(--ui); color: var(--std-dim); }
+.std-v{ text-align: center; font: 400 18px/1 var(--ui); color: var(--std-fig); white-space: nowrap; }
+.std-v.top1{ font-weight: 700; color: var(--th-ink); }
+.s-stand .note{ margin: 10px 0 0; }
+@media (max-width: 374px){ .std{ --lead: 150px; --col: 64px; } }
+
+/* rivals: MLS's head-to-head, the wins big, a bar from the centre in the two players' colours */
+.d-riv.pg-riv{ display: block; padding: 14px 16px; border: 0; border-radius: var(--r-card); background: var(--th-card); box-shadow: none; text-decoration: none; color: var(--th-ink); }
+.d-riv + .d-riv{ margin-top: 10px; }
+.d-riv .pg-rv-p b{ font: 700 16px/1.2 var(--ui); font-stretch: 100%; text-transform: none; letter-spacing: 0; }
+.d-riv .pg-rv-p em{ font: 800 30px/1 var(--ui); font-stretch: var(--wide); font-variant-numeric: tabular-nums; color: var(--th-dim); }
+.d-riv .pg-rv-p.lead em{ color: var(--th-ink); }
+.d-riv .pg-rv-vs{ background: none; color: var(--th-dim); font: 500 14px/1 var(--ui); text-transform: none; }
+.d-cbar{ display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 12px 0 2px; }
+.d-cbar i{ height: 6px; border-radius: 3px; background: var(--th-raised); position: relative; overflow: hidden; }
+.d-cbar i::after{ content: ""; position: absolute; top: 0; bottom: 0; width: calc(var(--w) * 100%); background: var(--pc, var(--th-ink)); border-radius: 3px;
+  animation: d-grow 420ms var(--ease-out) backwards; }
+.d-cbar i:first-child::after{ right: 0; transform-origin: right; }
+.d-cbar i:last-child::after{ left: 0; transform-origin: left; }
+.d-cbar i.p0{ --pc: var(--p0); } .d-cbar i.p1{ --pc: var(--p1); } .d-cbar i.p2{ --pc: var(--p2); }
+@keyframes d-grow{ from{ transform: scaleX(0); } }
+.d-riv .pg-form span, .d-riv .pg-rv-f{ color: var(--th-dim); font: 400 13px/1.4 var(--ui); letter-spacing: 0; text-transform: none; }
+.d-riv .pg-rv-f b{ color: var(--th-ink); }
+.d-riv .pg-form i.p0{ background: var(--p0); } .d-riv .pg-form i.p1{ background: var(--p1); } .d-riv .pg-form i.p2{ background: var(--p2); }
+/* the way to Stats, and the quiz by topic as quiet rows */
+.pg-statlink{ display: flex; align-items: center; min-height: 56px; margin-top: 20px; padding: 0 16px; border: 0; border-radius: var(--r-card); background: var(--th-card); box-shadow: none;
+  color: var(--th-ink); font: 500 16px/1.2 var(--ui); text-decoration: none; }
+.pg-statlink span{ flex: 1; }
+.pg-statlink i{ font: 400 24px/1 var(--ui); font-style: normal; color: var(--th-dim); }
+.decks-best{ display: block; border-radius: var(--r-card); overflow: hidden; background: var(--th-card); }
+.decks-best div{ display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--th-line); border-radius: 0; background: none; box-shadow: none; }
+.decks-best div:last-child{ border-bottom: 0; }
+.decks-best span{ flex: 1; min-width: 0; font: 400 15px/1.25 var(--ui); color: var(--th-ink); }
+.decks-best b{ font: 700 16px/1 var(--ui); font-variant-numeric: tabular-nums; color: var(--th-ink); }
+.decks-best i{ left: 16px; right: auto; height: 2px; width: calc(var(--p, 0) * (100% - 32px)); background: var(--th-dim); box-shadow: none; opacity: .5; }
+
+/* ---------- THE QUESTION: BALL's flat card, the answers as dark rows with a letter chip ---------- */
+.pips{ gap: 4px; margin: 0 0 14px; }
+.pips i{ height: 4px; border-radius: 2px; background: var(--th-raised); box-shadow: none; }
+.pips i.cur{ background: var(--th-ink); animation: none; }
+.pips i.ok{ background: var(--pos); box-shadow: none; }
+.pips i.max{ background: var(--gold); box-shadow: none; }
+.pips i.no{ background: var(--neg); }
+.tbar{ gap: 12px; margin: 0 0 14px; }
+.clock{ height: 4px; border-radius: 2px; margin: 0; background: var(--th-raised); box-shadow: none; }
+.clock i{ border-radius: 2px; background: var(--th-ink); box-shadow: none; }
+.clock.low{ animation: none; }
+.clock.low i{ background: var(--neg); box-shadow: none; }
+.secs{ min-width: 52px; padding: 6px 8px; border: 1px solid var(--th-outline); border-radius: 10px; text-align: center; font: 700 17px/1 var(--ui); color: var(--th-ink); }
+.secs.low{ color: var(--neg); border-color: var(--neg-line); }
+.qcard{ padding: 16px; margin: 0 0 12px; border: 0; border-radius: var(--r-card); background: var(--board); box-shadow: none; }
+.qcard::before{ display: none; }
+.qcard .lbl{ color: var(--board-dim); }
+.quiz .q{ margin: 8px 0 0; min-height: 0; font: 700 22px/1.3 var(--ui); letter-spacing: -.005em; color: var(--board-ink); }
+.answers{ gap: 8px; }
+.answers button{ min-height: 56px; gap: 12px; padding: 8px 14px 8px 10px; border: 1px solid transparent; border-radius: 12px; background: var(--th-raised); color: var(--board-ink);
+  font: 600 16px/1.25 var(--ui); box-shadow: none; transition: transform var(--dur-press) var(--ease-out), opacity .2s; }
+.answers button:active{ transform: scale(.985); box-shadow: none; }
+@media (hover: hover){ .answers button:not(:disabled):hover{ border-color: var(--th-outline); } }
+.answers i{ width: 28px; height: 28px; border-radius: 8px; background: rgba(255,255,255,.1); color: var(--board-ink); font: 700 14px/1 var(--ui); box-shadow: none; }
+.answers .right{ border-color: var(--pos); background: color-mix(in srgb, var(--res-right) 34%, var(--board)); color: var(--board-ink); box-shadow: none; animation: none; }
+.answers .right i{ background: var(--pos); color: var(--pos-ink); }
+.answers .wrong{ border-color: var(--neg); background: var(--res-off-dark); color: var(--th-dim); box-shadow: none; animation: none; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.answers .wrong i{ background: transparent; color: var(--neg); box-shadow: inset 0 0 0 1.5px var(--neg); }
+/* the match grades a wrong answer by how near it was: nearly is the gold, further the coral, the rest plain wrong */
+.answers .wrong.g1{ border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--board)); text-decoration: none; color: var(--board-ink); }
+.answers .wrong.g1 i{ background: var(--gold); color: #1a1405; box-shadow: none; }
+.answers .wrong.g2{ border-color: var(--neg); background: color-mix(in srgb, var(--neg) 10%, var(--board)); text-decoration: none; color: var(--board-ink); }
+.answers .wrong.g2 i{ background: var(--neg); color: #2a0d0a; box-shadow: none; }
+.answers button:disabled:not(.right):not(.wrong){ opacity: .45; }
+/* the visit, a calm line under the card: the score in a chip (green, gold for 180), a bust in coral */
+.q-res{ display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font: 600 16px/1.2 var(--ui); }
+.after p.q-res{ padding: 0; background: none; color: var(--th-ink); }
+.q-res .v-chip{ min-width: 52px; height: 32px; padding: 0 10px; border-radius: 999px; display: inline-grid; place-items: center; font: 800 17px/1 var(--ui); font-stretch: var(--wide);
+  font-variant-numeric: tabular-nums; background: var(--pos); color: var(--pos-ink); }
+.q-res.max .v-chip{ background: var(--gold); color: #1a1405; }
+.q-res.bust .v-chip{ background: none; color: var(--neg); box-shadow: inset 0 0 0 1.5px var(--neg); }
+.q-res.bust span{ color: var(--neg); }
+.q-res .v-chip{ animation: d-pop var(--dur-pop) var(--ease-pop) backwards; }
+@keyframes d-pop{ from{ transform: scale(calc(1 - .4 * var(--motion))); opacity: 0; } }
+
+/* ---------- THE RESULT: the score big and tabular, out of the max, three tiles, the answers as edged rows ---------- */
+.end{ padding-top: 4px; }
+.end > .lbl{ display: block; }
+.score-hero{ margin: 2px auto 4px; padding: 8px 0 2px; }
+.score-hero::before{ display: none; }
+.score-hero .chalk.huge{ font: 800 88px/1 var(--ui); font-stretch: var(--wide); letter-spacing: var(--track-num); text-shadow: none; margin: 0; }
+.score-hero small{ font: 500 15px/1.3 var(--ui); letter-spacing: 0; text-transform: none; color: var(--th-dim); }
+.nb{ padding: 0 12px; height: 30px; border-radius: 999px; background: var(--gold); color: #1a1405; font: 700 14px/1 var(--ui); letter-spacing: 0; text-transform: none; box-shadow: none; }
+.nb::after{ display: none; }
+.review{ gap: 8px; }
+.review div{ padding: 12px 14px; border: 0; border-left: 3px solid var(--pos); border-radius: 12px; background: var(--th-card); }
+.review div.no{ border-left-color: var(--neg); background: var(--th-card); }
+.review div.mx{ border-left-color: var(--gold); background: var(--th-card); }
+.review span{ font: 400 14px/1.35 var(--ui); color: var(--th-dim); }
+.review b{ font: 600 15px/1.3 var(--ui); color: var(--th-ink); }
+.review i{ font: 800 18px/1 var(--ui); font-stretch: var(--wide); font-variant-numeric: tabular-nums; color: var(--pos-text); }
+.review .mx i{ color: var(--gold); }
+.review .no i{ color: var(--th-dim); }
+.end .row{ margin-top: 14px; }
+
+/* ---------- THE 501 MATCH'S CHROME (the arena, the board and the throw are not touched) ---------- */
+.arena-on #app.s-match .g-top{ background: linear-gradient(color-mix(in srgb, var(--th-page) 94%, transparent) 55%, transparent); }
+#app.s-match .g-top:has(+ .g-body.m) > span::after{ content: "Live"; gap: 6px; padding: 0 10px; height: 26px; border-radius: 999px; font: 600 13px/1 var(--ui); letter-spacing: 0;
+  color: var(--live-ink); background: var(--live); box-shadow: none; }
+/* the score bug: BALL's match header. A row a player, their colour glowing in from the left, the name in Archivo, the
+   score wide and tabular; the one throwing lit white with the accent at its edge */
+#app.s-match .sb{ border-radius: var(--r-card); padding-top: 0; box-shadow: 0 10px 30px rgba(0,0,0,.45); background: var(--th-card); }
+#app.s-match .sbp{ position: relative; background: radial-gradient(60% 140% at 0% 50%, color-mix(in srgb, var(--pc, var(--p0)) 32%, transparent), transparent 75%); }
+#app.s-match .sbp + .sbp{ border-top: 1px solid var(--th-line); }
+#app.s-match .sbp.on{ background: radial-gradient(60% 140% at 0% 50%, color-mix(in srgb, var(--pc, var(--p0)) 55%, transparent), transparent 80%); }
+#app.s-match .sbp .dot{ border-left-color: var(--th-ink); }
+#app.s-match .sbp.on .dot{ border-left-color: var(--th-ink); filter: none; }
+#app.s-match .sbp .nm{ font: 700 18px/1.1 var(--ui); font-stretch: 100%; letter-spacing: 0; text-transform: none; color: var(--th-ink); }
+#app.s-match .sbp:not(.on) .nm{ color: var(--th-dim); }
+#app.s-match .sbp .nm small{ font: 600 11px var(--ui); letter-spacing: .02em; color: var(--th-dim); }
+#app.s-match .sbp .lg{ font: 800 20px/1 var(--ui); font-stretch: var(--wide); font-variant-numeric: tabular-nums; color: var(--th-ink); background: var(--th-raised); border-left: 0; }
+#app.s-match .sbp .lg:empty{ background: none; }
+#app.s-match .sbp .lf{ font: 800 34px/1 var(--ui); font-stretch: var(--wide); letter-spacing: var(--track-num); font-variant-numeric: tabular-nums; color: var(--th-dim); background: none; }
+#app.s-match .sbp.on .lf{ background: none; color: var(--th-ink); box-shadow: inset 3px 0 0 var(--th-mark); }
+#app.s-match .sbp .sbx{ font: 400 12px/1.2 var(--ui); color: var(--th-dim); }
+#app.s-match .sbp .sbx em{ border-radius: 999px; padding: 1px 7px; font-weight: 700; letter-spacing: 0; background: var(--th-raised); color: var(--th-ink); }
+#app.s-match .sbp.on .sbx em{ background: var(--gold); color: #1a1405; }
+#app.s-match .sbp .sbx .last{ font-weight: 600; color: var(--th-ink); }
+/* the panel under the board: solid (the arena never shows through), the slots, the aim chips the house's chips */
+#app.s-match .m-info{ border-radius: var(--r-card); background: var(--th-card); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+#app.s-match .m-hint{ color: var(--th-dim); text-shadow: none; font: 400 13px/1.35 var(--ui); }
+#app.s-match .slots span{ border: 1px dashed var(--th-outline); border-radius: 10px; background: none; font: 700 15px/1 var(--ui); }
+#app.s-match .slots span.used{ border: 0; background: var(--th-raised); color: var(--th-ink); box-shadow: none; }
+#app.s-match .slots span.used.bo{ color: var(--neg); }
+#app.s-match .aimchips span{ font: 500 12px var(--ui); letter-spacing: 0; text-transform: none; color: var(--th-dim); text-shadow: none; }
+#app.s-match .aimchips button{ border: 1px solid var(--th-outline); border-radius: 999px; background: none; color: var(--th-ink); font: 600 15px/1 var(--ui); }
+#app.s-match .aimchips button.fin{ border-color: var(--gold); color: var(--gold); }
+#app.s-match .aimchips button.on{ background: var(--th-pill); border-color: transparent; color: var(--th-acc-ink); }
+/* the question sheet and the banners: the house sheet, flat, no grabber (it must be answered) */
+.sheet, .banner{ border-top: 0; border-radius: 16px 16px 0 0; background: var(--th-sheet); box-shadow: 0 -12px 40px rgba(0,0,0,.5); backdrop-filter: none; }
+#app.s-match .sheet, #app.s-match .banner:not(.walk){ background: var(--th-sheet); box-shadow: 0 -12px 40px rgba(0,0,0,.5); }
+#app.s-match .sheet .lbl{ color: var(--th-dim); }
+#app.s-match .sheet .answers button:not(.right):not(.wrong){ background: var(--th-raised); border-color: transparent; }
+.sheet .q{ font: 700 19px/1.3 var(--ui); }
+.sheet.pressure{ border-top: 0; box-shadow: inset 0 3px 0 var(--gold), 0 -12px 40px rgba(0,0,0,.5); }
+.sheet .tier{ border: 0; border-radius: 12px; background: var(--th-raised); color: var(--th-ink); }
+.sheet .tier b{ font-size: 17px; }
+.sheet .tier.t-easy b{ color: var(--gold); } .sheet .tier.t-medium b{ color: var(--pos-text); } .sheet .tier.t-hard b{ color: #9fc3f5; }
+.sheet .tier small{ font: 400 12px/1.3 var(--ui); color: var(--th-raised-dim); }
+.sheet .tier.last{ box-shadow: inset 0 0 0 2px var(--gold); }
+.verdict-h b{ font-size: 19px; }
+.verdict-h span{ font: 400 14px/1.35 var(--ui); color: var(--th-dim); }
+#app.s-match .banner:not(.walk) .pass-n{ color: var(--th-ink); text-shadow: none; }
+.pq span{ border-radius: 999px; font: 600 12px/1 var(--ui); letter-spacing: 0; text-transform: none; background: var(--live); color: var(--live-ink); }
+/* the walk-on: its cards stay (phase 2 redraws them flat); here only the names fit in the wide face */
+#app.s-match .banner.walk .pass-n{ font-size: clamp(26px, 9vw, 40px); line-height: 1.05; font-weight: 900; font-stretch: 100%; letter-spacing: -.01em; }
+#app.s-match .banner.walk .w-nick{ font-size: 15px; }
+#app.s-match .banner.walk .lbl{ border-radius: 999px; background: var(--live); color: var(--live-ink); font: 600 13px/1 var(--ui); letter-spacing: 0; }
+#app.s-match .banner.walk .vs{ font: 700 16px/1 var(--ui); }
+.w-voice{ border-color: var(--glass-line); background: color-mix(in srgb, var(--th-sheet) 92%, transparent); color: var(--th-ink); font: 600 14px var(--ui); }
+.w-voice.on{ border-color: var(--gold); color: var(--gold); }
+/* the visit pop-up and the TV stings: upright Archivo that fits the screen (the arena itself is phase 3) */
+.visit b{ font-size: 80px; text-shadow: 0 0 30px #000, 0 3px 0 #000; }
+.visit.max b{ font-size: 104px; }
+.visit span{ font: 700 17px var(--ui); letter-spacing: 0; text-transform: none; }
+#app.s-match .visit b{ font: 800 60px/1 var(--ui); font-stretch: var(--wide); letter-spacing: var(--track-num); }
+#app.s-match .visit span{ font: 700 15px var(--ui); }
+.ar-big{ font: 900 clamp(40px, 12.5vw, 84px)/.95 var(--ui); letter-spacing: -.02em; }
+.s180 .ar-big{ font-size: clamp(80px, 30vw, 170px); }
+.smatch .ar-big{ font-size: clamp(36px, 11vw, 76px); }
+.ar-sub{ font: 700 14px var(--ui); letter-spacing: 0; text-transform: none; }
+
+/* ---------- FIRST OPEN: the title, one field, a white button ---------- */
+.welcome{ padding: 18px 0 8px; }
+.welcome h1{ margin: 0 0 8px; font: 800 var(--fs-title)/1.1 var(--ui); font-stretch: var(--wide); letter-spacing: var(--track-display); text-transform: none;
+  background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--th-ink); }
+.welcome .tag{ margin: 0; color: var(--th-dim); font: 400 15px/1.45 var(--ui); }
+.hello{ margin-top: 20px; }
+.hello input{ display: block; width: 100%; padding: 15px 16px; }
+.hello .go{ width: 100%; margin-top: 14px; }
+
+/* ---------- CHECKOUT AND THE REST (phase 2 finishes these): the slate, the keypad, the end table flat ---------- */
+.co-num, .chalkboard{ border: 0; border-radius: var(--r-card); background: var(--th-card); box-shadow: none; }
+.co-num .lbl{ color: var(--th-dim); }
+.st th, .st td{ border-bottom-color: var(--th-line); }
+.st thead th{ font: 400 13px/1.15 var(--ui); letter-spacing: 0; text-transform: none; color: var(--th-dim); }
+.st tbody th{ font: 600 15px/1.2 var(--ui); color: var(--th-ink); }
+.st td{ font: 700 18px/1 var(--ui); font-variant-numeric: tabular-nums; color: var(--th-ink); }
+.st td.top1{ color: var(--th-ink); text-shadow: none; }
+.st td.top1::after{ display: none; }
+.st tr.me th{ color: var(--th-ink); }
+.st tbody tr.me{ background: color-mix(in srgb, var(--th-ink) 7%, transparent); }
+.pad button{ border: 0; border-radius: 12px; background: var(--th-card); box-shadow: none; font: 700 17px/1 var(--ui); }
+.pad button:active, .pad button.hit{ transform: scale(.97); box-shadow: none; }
+.mult button.on[data-m]{ background: var(--th-pill); color: var(--th-acc-ink); border: 0; box-shadow: none; }
+.extra [data-b="50"]{ color: #ff9aa0; } .extra [data-b="25"]{ color: var(--pos-text); }
+.extra .cant{ background: var(--th-card); color: var(--neg); box-shadow: inset 0 0 0 1px var(--neg-line); }
+.co-msg.good{ color: var(--th-ink); background: var(--pos-tint); border: 0; }
+.co-msg.bad{ color: var(--th-ink); background: var(--res-off-dark); border: 0; box-shadow: inset 3px 0 0 var(--neg); }
+
+@media (prefers-reduced-motion: reduce){ .d-cbar i::after, .q-res .v-chip, .d-sheet{ animation: none; } }
+
+/* the throw keeps its own gold: ring, aim cross, target beds and the loupe stay #ffc94a (rules: board drawing and throw
+   exactly as they were) */
+.board, .loupe{ --gold: var(--ring-gold); }
+
+/* the match setup's go-on bar sits on the page colour, not the old navy */
+.ms-go{ background: linear-gradient(180deg, color-mix(in srgb, var(--th-page) 0%, transparent), var(--th-page) 16px, var(--th-page) calc(100% - 12px), color-mix(in srgb, var(--th-page) 0%, transparent)); }
+
+/* PHOTO SLOTS. One line per picture. The darts slots hold free Unsplash photos (app/photos/, credits in
+   app/photos/credits.json), cropped to the slot at 2x, BALL's grade, WebP; the snooker ones stay empty (parked) and
+   show the dark card with the board's glow. To change one: put the file in app/photos/ and point that slot's url at it
+   (the path is relative to this file). The photo covers the slot (the line icon and rings under it disappear); on the
+   featured card it lies behind the text at .55 so the number stays readable. */
+[data-photo="daily"]{ --photo: url("photos/daily-wide.webp"); }   /* Home: Checkout of the day, the featured card */
+[data-photo="quick"]{ --photo: url("photos/quick-card.webp"); }   /* Home rail: Quick match */
+[data-photo="quiz"]{ --photo: url("photos/quiz-card.webp"); }     /* Home rail: Quiz */
+[data-photo="match"]{ --photo: url("photos/match-card.webp"); }   /* Home rail: 501 Match */
+[data-photo="co"]{ --photo: url("photos/co-card.webp"); }         /* Home rail: Checkout */
+[data-photo="frame"]{ --photo: none; }   /* Home rail, snooker (parked, ?snooker=1): Frame */
+[data-photo="squiz"]{ --photo: none; }   /* Home rail, snooker (parked, ?snooker=1): Snooker quiz */
+.mode .mi[data-photo]::before{ content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--photo) center / cover no-repeat; }
+.dy-card[data-photo]::before{ content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--th-card) 72%, transparent), color-mix(in srgb, var(--th-card) 10%, transparent) 72%), var(--photo) center / cover no-repeat; }
+
+/* short phones: the one-line score bug keeps its 64px score column, so the score steps down to fit */
+@media (max-height: 780px){
+  #app.s-match .sbp .lf{ font-size: 25px; letter-spacing: 0; }
+  #app.s-match .sbp .lg{ font-size: 18px; }
+  /* the match keeps the old chrome height so the board stays as big as before */
+  #app.s-match .g-top:has(+ .g-body.m){ min-height: 0; margin-bottom: 0; }
+  #app.s-match .m-hint{ font-size: 12.5px; line-height: 1.3; }
+}
+
+/* snooker (parked, ?snooker=1): its room doors and sport picker keep the bar's colours, in the house's type */
+body.snooker-on .welcome h1, body.snooker-on .sport b, body.snooker-on .room b{ font-weight: 800; font-stretch: var(--wide); letter-spacing: -.01em; text-transform: none; }
+body.snooker-on .welcome h1{ font-size: 40px; line-height: 1; }
+body.snooker-on .sport b{ font-size: 22px; }
+body.snooker-on .room b{ font-size: 15px; }
+
+/* =====================================================================================================================
+   PHASE 2: every other screen. The game pages (setups, play, results) get BALL's title row: a chevron, no box; the
+   match keeps a glass Leave that asks first. Setups end in How to play and a go-on bar pinned to the foot.
+   ===================================================================================================================== */
+
+/* ---------- the chevron (D.back) in a game's title row: BALL's, no pill ---------- */
+.g-top{ grid-template-columns: 44px minmax(0, 1fr) 44px; }
+/* a long title ("Checkout van de dag" at 320) takes two balanced lines rather than an ellipsis */
+.g-top > b{ min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-wrap: balance; text-align: center; font-size: clamp(16px, 5vw, 20px); line-height: 1.1; }
+.g-top .back.hs-back{ justify-self: start; width: 44px; height: 44px; margin-left: -10px; padding: 0; border: 0; border-radius: 12px; background: none; display: grid; place-items: center; }
+.g-top .back.hs-back:active{ transform: scale(.92); background: color-mix(in srgb, var(--th-ink) 8%, transparent); }
+.g-top .back.hs-back svg{ width: 26px; height: 26px; }
+.g-top > span.chalk{ justify-self: end; }
+/* the match: Live on the left, the leg in the middle, Leave on the right (glass; coral "Sure?" on the first tap) */
+.g-top.d-mtop{ grid-template-columns: minmax(64px, 1fr) auto minmax(64px, 1fr); }
+.g-top.d-mtop > span{ justify-self: start; }
+.g-top.d-mtop > .back{ justify-self: end; }
+
+/* ---------- a game page's photo band (D.band; slot names in the PHOTO SLOTS block) ---------- */
+.d-band{ position: absolute; left: 0; right: 0; top: 0; height: 260px; z-index: -1; pointer-events: none; opacity: .5;
+  background: var(--photo, none) center / cover no-repeat; -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent); mask-image: linear-gradient(180deg, #000 30%, transparent); }
+[data-photo="quiz-head"]{ --photo: url("photos/quiz-head-band.webp"); } [data-photo="co-head"]{ --photo: url("photos/co-head-band.webp"); }
+[data-photo="match-head"]{ --photo: url("photos/match-head-band.webp"); } [data-photo="daily-head"]{ --photo: url("photos/daily-head-band.webp"); }
+[data-photo="squiz-head"]{ --photo: none; }
+/* the daily's intro and result have the glow too (they borrow the match's class for its look) */
+#app.screen.s-match:has(> .g-body.dy, > .g-body.dy-end)::before{ content: ""; position: absolute; left: 0; right: 0; top: 0; height: 300px; z-index: -1; pointer-events: none;
+  background: var(--th-band); -webkit-mask-image: linear-gradient(180deg, #000 38%, transparent); mask-image: linear-gradient(180deg, #000 38%, transparent); }
+
+/* ---------- How to play (D.rules) and the go-on bar at the foot of a setup ---------- */
+.d-rules-w{ margin: 24px 0 0; }
+.d-rules b{ font: 600 17px/1.2 var(--ui); }
+.d-rules-txt p{ margin: 0 0 12px; color: var(--th-sheet-ink, var(--th-ink)); }
+.d-rules-txt p:last-child{ margin-bottom: 0; }
+.d-goon.hs-sticky{ margin: 8px -16px 0; padding: 16px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, transparent, var(--th-page) 14px); }
+.d-goon .count{ margin: 0 0 10px; text-align: center; }
+.d-goon .go{ width: 100%; margin: 0; }
+.ms-go{ padding-top: 16px; }
+.g-body > .lead:first-child{ margin-top: 2px; }
+
+/* ---------- the 501 Match setup: sentence-case labels, the characters as flat cards, the picked one white ---------- */
+.ms-row > span{ font: 500 15px/1.2 var(--ui); letter-spacing: 0; text-transform: none; color: var(--th-dim); }
+.ms-opp{ border: 1px solid var(--th-outline); border-radius: 12px; background: var(--th-card); box-shadow: none; }
+.ms-opp b{ font: 700 17px/1.2 var(--ui); font-stretch: 100%; letter-spacing: 0; }
+.ms-opp small{ font: 400 14px var(--ui); color: var(--th-dim); }
+.ms-opp i{ color: var(--th-dim); }
+.ms-note{ color: var(--th-dim); font: 400 14px/1.35 var(--ui); }
+.ms-note b{ color: var(--th-ink); }
+.opps .opp-lv{ margin: 16px 0 8px; font: 700 15px/1.2 var(--ui); letter-spacing: 0; text-transform: none; color: var(--th-ink); }
+.opps .opp-lv:first-child{ margin-top: 4px; }
+.opp{ border: 0; border-radius: var(--r-card); background: var(--th-card); box-shadow: none; color: var(--th-ink); }
+.opp .o-n b{ font: 700 16px/1.2 var(--ui); font-stretch: 100%; letter-spacing: 0; }
+.opp .o-n i{ font: 600 11px var(--ui); letter-spacing: .04em; color: var(--th-dim); }
+.opp small{ font: 400 13px/1.3 var(--ui); color: var(--th-dim); }
+.opp em{ font: 400 13px/1.35 var(--ui); font-style: normal; color: var(--th-card-ink, var(--th-ink)); }
+.opp.on{ background: var(--th-pill); border: 0; box-shadow: none; color: var(--th-acc-ink); }
+.opp.on small, .opp.on .o-n i{ color: color-mix(in srgb, var(--th-acc-ink) 60%, transparent); } .opp.on em{ color: var(--th-acc-ink); }
+
+/* ---------- Checkout play: the keypad as BALL's keys, Single/Double/Treble as a white pick ---------- */
+.pad .mult button{ font: 600 16px/1 var(--ui); letter-spacing: 0; text-transform: none; }
+.pad .extra .cant{ font: 600 15px/1 var(--ui); letter-spacing: 0; text-transform: none; }
+.co-num .slots span.used, .slots span.used{ border: 0; border-radius: 10px; background: var(--th-raised); color: var(--th-ink); box-shadow: none; font: 700 14px/1 var(--ui); text-shadow: none; }
+.co-num .slots span.used.old{ opacity: .7; }
+.co-num{ border: 0; box-shadow: none; }
+.co-msg{ font: 500 16px/1.35 var(--ui); }
+
+/* ---------- Me: the settings as one group of rows (switches on the right, Test the caller a row) ---------- */
+.d-set{ margin-top: 2px; }
+.d-set .toggle{ min-height: 56px; margin: 0; padding: 0 16px; border: 0; border-bottom: 1px solid var(--th-line); border-radius: 0; background: none; }
+.d-set .pg-test{ width: 100%; margin: 0; padding: 12px 16px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--th-ink); text-align: left; font: 500 17px/1.2 var(--ui); }
+.d-set .pg-test svg{ stroke: var(--th-ink); }
+.d-set .pg-test small{ font: 400 13px/1.3 var(--ui); color: var(--th-dim); }
+.d-set .pg-test:active{ transform: none; background: color-mix(in srgb, var(--th-ink) 6%, var(--th-card)); }
+/* the level card on Me and Stats: flat, the badge stays a medal */
+.pg-mecard, .pg-me{ border: 0; border-radius: var(--r-card); background: var(--th-card); box-shadow: none; }
+.pg-mecard .pg-who > b{ color: var(--th-ink); font: 800 19px/1.15 var(--ui); font-stretch: var(--wide); }
+.pg-mecard .pg-go{ color: var(--th-dim); }
+.pg-who > small{ font: 600 14px/1.2 var(--ui); letter-spacing: 0; text-transform: none; color: var(--gold); }
+.pg-bar{ background: var(--th-raised); border: 0; box-shadow: none; }
+.pg-bar i{ background: var(--th-mark); box-shadow: none; }
+.pg-barl{ font: 500 13px/1.2 var(--ui); color: var(--th-dim); }
+.pg-barl span{ font: inherit; letter-spacing: 0; color: inherit; }
+
+/* ---------- Stats: number tiles flat on cards, labels in sentence case, head to head and trophies flat ---------- */
+.pg-sw.chips button{ display: inline-flex; align-items: center; gap: 8px; padding-left: 6px; }
+.pg-sw .av{ width: 28px; height: 28px; font-size: 13px; }
+.pg-tile{ border: 0; border-radius: var(--r-card); background: var(--th-card); box-shadow: none; padding: 12px 14px; }
+.pg-tile span{ font: 400 13px/1.25 var(--ui); letter-spacing: 0; text-transform: none; color: var(--th-dim); }
+.pg-tile b{ font: 700 28px/1.1 var(--ui); font-variant-numeric: tabular-nums; color: var(--th-ink); }
+.pg-tile.gold b{ color: var(--gold); text-shadow: none; }
+.pg-tile small{ font: 400 12px/1.25 var(--ui); color: var(--th-dim); }
+.pg-box{ border: 0; border-radius: var(--r-card); background: var(--th-card); box-shadow: none; }
+.pg-h2h{ border: 0; border-radius: var(--r-card); background: var(--th-card); }
+.pg-h2h .pl > span{ font: 700 16px/1.2 var(--ui); }
+.pg-h2h small{ font: 400 13px var(--ui); color: var(--th-dim); }
+.pg-cpu{ border: 0; border-radius: 12px; background: var(--th-card); padding: 10px 6px; }
+.pg-cpu span{ font: 500 12px/1.2 var(--ui); letter-spacing: 0; text-transform: none; color: var(--th-dim); }
+.pg-cpu b{ font: 700 18px/1 var(--ui); font-variant-numeric: tabular-nums; }
+.pg-cpu.beat{ border: 0; background: color-mix(in srgb, var(--pos) 16%, var(--th-card)); }
+.pg-cpu.beat span{ color: var(--pos-text, var(--pos)); }
+.pg-tr{ border: 0; border-radius: var(--r-card); background: var(--th-card); box-shadow: none; }
+.pg-tr b{ font: 700 13px/1.2 var(--ui); font-stretch: 100%; letter-spacing: 0; }
+.pg-tr small, .pg-tr span{ font: 400 12px/1.25 var(--ui); color: var(--th-dim); }
+.pg-badge.lock{ --tc: #5d6170; --tc2: #2f3138; }
+
+/* ---------- the end of a game: the XP card, trophies won, the match's table ---------- */
+.pg-card{ border: 0; border-radius: var(--r-card); background: var(--th-card); box-shadow: none; }
+.pg-card.lvup::after{ display: none; }
+.pg-up{ border-radius: 999px; background: var(--gold); color: #1a1405; box-shadow: none; }
+.pg-up span{ font: 600 12px/1 var(--ui); letter-spacing: 0; text-transform: none; }
+.pg-up b{ font: 800 15px/1.05 var(--ui); }
+.pg-gain{ font: 600 14px/1.2 var(--ui); color: var(--th-dim); }
+.pg-ach{ border: 0; border-radius: var(--r-card); background: var(--th-card); box-shadow: none; }
+.pg-ach.t-g, .pg-ach.t-l{ border: 0; background: color-mix(in srgb, var(--gold) 14%, var(--th-card)); }
+.pg-ach b{ font: 700 15px/1.2 var(--ui); font-stretch: 100%; }
+.pg-ach span{ font: 400 13px/1.3 var(--ui); color: var(--th-dim); }
+.m-end .verdict{ font: 800 24px/1.2 var(--ui); font-stretch: var(--wide); }
+.m-end .chalk.huge{ font-size: 72px; line-height: 1; }
+.m-pb{ border: 0; border-radius: var(--r-card); background: color-mix(in srgb, var(--gold) 14%, var(--th-card)); box-shadow: none; }
+.m-pb span{ font: 600 13px/1.2 var(--ui); letter-spacing: 0; text-transform: none; color: var(--gold); }
+.chalkboard{ border: 0; border-radius: var(--r-card); background: var(--th-card); box-shadow: none; padding: 6px 0; }
+.chalkboard::before, .chalkboard::after{ display: none; }
+.chalkboard .st, .st{ font-variant-numeric: tabular-nums; }
+.chalkboard .st th, .chalkboard .st td{ font-family: var(--ui); color: var(--th-ink); border-color: var(--th-line); text-shadow: none; }
+.chalkboard .st thead th{ font: 700 15px/1.2 var(--ui); color: var(--th-ink); letter-spacing: 0; text-transform: none; }
+.chalkboard .st tbody th{ font: 400 14px/1.2 var(--ui); color: var(--th-dim); letter-spacing: 0; text-transform: none; text-align: left; }
+.chalkboard .st td{ font: 600 16px/1.2 var(--ui); }
+
+/* ---------- the match's sheets: the question's level as a quiet pill, the levels in sentence case ---------- */
+.sheet .lbl .tb{ padding: 2px 8px; border-radius: 999px; font: 600 12px/1.3 var(--ui); letter-spacing: 0; text-transform: none; background: var(--th-raised); }
+.sheet .tier.last{ box-shadow: inset 0 0 0 2px var(--th-ink); }
+.sheet .pq{ padding: 8px 12px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--gold) 12%, var(--th-raised)); }
+.sheet .pq span{ font: 600 13px/1.2 var(--ui); letter-spacing: 0; text-transform: none; color: var(--gold); }
+.sheet.pressure{ border-top: 0; box-shadow: 0 -12px 40px rgba(0,0,0,.5), inset 0 2px 0 var(--gold); }
+.m-coach{ border-radius: 12px; border: 1px solid var(--gold); background: var(--th-sheet); }
+.m-coach small{ font: 600 12px/1.3 var(--ui); letter-spacing: 0; text-transform: none; }
+.m-chy, .handtag{ font-family: var(--ui); }
+
+/* ---------- the walk-on, redrawn flat: two name cards in the players' colours, no slants, a solid stage ---------- */
+/* centred without a transform, so its fade-in (which animates transform) no longer puts it half off the screen for the first moment */
+#app.s-match .banner.walk{ left: 0; right: 0; margin-inline: auto; transform: none; background: color-mix(in srgb, var(--th-page) 90%, transparent); }
+#app.s-match .banner.walk::before{ display: none; }
+#app.s-match .banner.walk .pass-n{ width: min(92%, 420px); margin: 14px auto 0; padding: 18px 20px; clip-path: none; border-radius: var(--r-card); text-align: center; color: var(--th-ink); text-shadow: none;
+  font: 900 clamp(26px, 9vw, 40px)/1.05 var(--ui); font-stretch: var(--wide); letter-spacing: -.01em;
+  background: radial-gradient(90% 160% at 0% 50%, color-mix(in srgb, var(--pc, var(--p0)) 60%, transparent), transparent 70%), var(--th-card); }
+#app.s-match .banner.walk .pass-n + .vs + .pass-n{ margin-top: 0; color: var(--th-ink);
+  background: radial-gradient(90% 160% at 100% 50%, color-mix(in srgb, var(--pc, var(--p2)) 60%, transparent), transparent 70%), var(--th-card); }
+#app.s-match .banner.walk .vs{ width: 40px; height: 40px; margin: -6px auto; border: 0; background: var(--th-raised); box-shadow: 0 0 0 4px var(--th-page); color: var(--th-dim); font: 700 15px/1 var(--ui); }
+#app.s-match .banner.walk .w-nick, #app.s-match .banner.walk .w-tell{ background: none; box-shadow: none; }
+#app.s-match .banner.walk .w-nick{ font: 700 16px/1.25 var(--ui); font-stretch: 100%; color: var(--th-ink); }
+#app.s-match .banner.walk .w-tell{ font: 400 14px/1.4 var(--ui); color: var(--th-dim); }
+#app.s-match .banner.walk .go{ margin-top: 20px; }
+@media (orientation: landscape) and (max-height: 500px){
+  #app.s-match .banner.walk .pass-n, #app.s-match .banner.walk .pass-n + .vs + .pass-n{ padding: 10px 14px; font-size: 26px; }
+  #app.s-match .banner.walk .vs{ margin: 8px -10px 0; }
+}
+
+/* ---------- pop-ups: the visit total, the 180, the throw's tags; the arena's stings keep their show ---------- */
+.m-pop .tag{ border-radius: 999px; font: 700 12px/1.3 var(--ui); letter-spacing: 0; text-transform: none; }
+.m-pop .tag.t2{ background: var(--gold); color: #1a1405; box-shadow: none; }
+.m-pop .tag.t1{ background: var(--th-pill); color: var(--th-acc-ink); }
+.m-pop .tag.t0{ background: var(--th-sheet); color: var(--neg); }
+.m-pop span{ font: 700 14px/1.1 var(--ui); }
+
+/* ---------- Checkout of the day: the number big beside a small board, nothing over the board ---------- */
+.dy-stage{ display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; width: auto; margin: 6px 0 16px; padding: 18px 18px 18px 20px; border-radius: var(--r-card);
+  background: radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--glow-a) 90%, transparent), transparent 70%), radial-gradient(80% 120% at 100% 100%, color-mix(in srgb, var(--glow-b) 80%, transparent), transparent 70%), var(--th-card); }
+.dy-stage .chalk{ position: static; transform: none; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-shadow: none;
+  font: 800 88px/1 var(--ui); font-stretch: var(--wide); letter-spacing: var(--track-num); color: var(--th-ink); }
+.dy-board{ width: 120px; }
+.dy .lbl{ text-align: left; margin-bottom: 8px; }
+.dy-st{ font: 600 14px/1.3 var(--ui); color: var(--gold); text-align: left; }
+.dy-line{ border: 0; border-radius: 12px; background: var(--th-card); font: 600 14px/1.35 var(--ui); color: var(--th-ink); }
+
+/* ---------- the launch screen: the logo while the app's scripts come down (an empty #app) ---------- */
+#app:empty{ min-height: 100dvh; background: url("logo/mark.svg") center 42% / 72px no-repeat; }
+.sheet .pq span{ padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.pg-tr b{ color: var(--th-ink); }
+/* Checkout's result rows: "No out" stays on one line beside a three-dart route at 320 */
+.co-rev div{ grid-template-columns: 56px minmax(max-content, 1fr) auto; }
+.co-rev b{ white-space: nowrap; }
+.co-rev i{ font-size: 16px; }
+/* the match title row: while Leave asks "Sure?" the wider pill covers the title, so the title steps aside */
+.d-mtop:has(#stop.sure) #legx{ visibility: hidden; }
+/* the match end's Rematch / Menu: the house go-on bar (a solid foot, so the cards scrolling under it don't show through) */
+.m-end .m-act{ bottom: 0; margin: 12px -16px 0; padding: 16px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, transparent, var(--th-page) 16px); }
+.m-end .m-act .go.ghost{ background: var(--th-raised); }
+
+/* =====================================================================================================================
+   PHASE 3: the arena on the house base, the stings on a plate, and BALL's feel layer (research/hightech-gaps.md)
+   ===================================================================================================================== */
+
+/* ---------- the arena: the same hall, its navy and purple turned to the house's neutral dark with the board's red and
+   green in the lights (arena.js draws the hall; these are its CSS layers) ---------- */
+body.arena-on{ background: #0d0e10; }
+.ar-beams i{ background: linear-gradient(rgba(236,236,242,.24), rgba(236,236,242,.06) 55%, transparent 85%); }
+.ar-beams i:nth-child(2){ background: linear-gradient(rgba(232,77,88,.26), rgba(232,77,88,.06) 55%, transparent 85%); }
+.ar-beams i:nth-child(5){ background: linear-gradient(rgba(47,165,95,.26), rgba(47,165,95,.06) 55%, transparent 85%); }
+.ar-haze i:nth-child(1){ background: radial-gradient(closest-side, rgba(121,30,40,.26), transparent); }
+.ar-haze i:nth-child(2){ background: radial-gradient(closest-side, rgba(23,68,48,.30), transparent); }
+.arena.bust .ar-wash{ background: radial-gradient(ellipse at 50% 60%, transparent 30%, color-mix(in srgb, var(--neg) 30%, transparent)); }
+/* the board's surround: the same ring and LED, on the house's greys instead of navy */
+#app.s-match .m-board::before{ background: radial-gradient(circle, #141518 0 90%, #2c2e33 91%, #0f1012 93%, #1e2024 97%, #0b0c0e 100%); }
+/* the low-end mode: the lights stand still */
+body.lowend .ar-beams i, body.lowend .ar-haze i{ animation: none !important; }
+
+/* ---------- the TV stings on a plate: a solid dark band with a hairline, the words white at full strength (no gold
+   gradient, no slant, no shine); it scales in and fades out ---------- */
+.ar-band{ left: 0; right: 0; background: var(--th-tab); border: 0; box-shadow: inset 0 1px 0 var(--th-line), inset 0 -1px 0 var(--th-line), 0 20px 60px rgba(0,0,0,.5);
+  transform: scaleX(0); animation: d-plate .34s .02s var(--ease-out) forwards; }
+.ar-band::after{ display: none; }
+@keyframes d-plate{ to{ transform: none; } }
+.ar-big{ background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--th-ink); filter: none; text-shadow: none; font-stretch: var(--wide);
+  text-transform: none; animation: d-slam .42s .06s var(--ease-out) both; }
+@keyframes d-slam{ from{ transform: scale(1.5); opacity: 0; } }
+.s180 .ar-big{ color: var(--gold); }
+.ar-sub{ margin-top: 10px; padding: 6px 14px; border-radius: 999px; background: var(--th-mark); color: #120406; font: 700 15px/1.1 var(--ui); }
+.sgs .ar-band{ border: 0; }
+.smatch .ar-sub{ background: var(--gold); color: #1a1405; }
+/* the match won: the result is drawn under it, so for its three seconds the page dims behind the plate (it no longer
+   sits on the result's cards), then the result is there */
+.ar-sting.smatch::before{ content: ""; position: fixed; inset: 0; background: color-mix(in srgb, var(--th-page) 86%, transparent); }
+@media (prefers-reduced-motion: reduce){ .ar-band{ transform: none; } }
+
+/* ---------- the walk-on at full strength: solid cards in the players' colours (they were a glow that the arena behind
+   washed out), the names white ---------- */
+#app.s-match .banner.walk{ background: color-mix(in srgb, var(--th-page) 94%, transparent); }
+#app.s-match .banner.walk .pass-n{ background: linear-gradient(90deg, color-mix(in srgb, var(--pc, var(--p0)) 78%, #000), color-mix(in srgb, var(--pc, var(--p0)) 34%, var(--th-card))); }
+#app.s-match .banner.walk .pass-n + .vs + .pass-n{ background: linear-gradient(270deg, color-mix(in srgb, var(--pc, var(--p2)) 78%, #000), color-mix(in srgb, var(--pc, var(--p2)) 34%, var(--th-card))); }
+/* Game on keeps the cards' margins on a narrow phone (it was edge to edge at 320) */
+#app.s-match .banner.walk .go{ max-width: min(92%, 320px); }
+
+/* ---------- the tab bar: the open tab's line slides (app.js sets --x to the open tab's middle), the bar see-through
+   with a blur and a hairline instead of the shadow (BALL's round 4), solid in the low-end mode. A game hides it ---------- */
+.tabs .hs-tab.on::after{ display: none; }
+.tab-line{ position: absolute; left: 0; bottom: 8px; width: 18px; height: 3px; margin-left: -9px; border-radius: 2px; background: var(--th-mark); pointer-events: none;
+  transform: translateX(var(--x, 0px)); }
+.tabs.line-ready .tab-line{ transition: transform var(--dur-screen) var(--ease-out); }
+.tabs.no-line .tab-line, .tabs:not([style*="--x"]) .tab-line{ display: none; }
+.tabs.hs-tabbar{ background: color-mix(in srgb, var(--th-tab) 84%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: inset 0 0 0 1px var(--th-line); }
+body.lowend .tabs.hs-tabbar{ background: var(--th-tab); }
+body.lowend *{ -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* ---------- the platform layer: an app, not a page ---------- */
+html{ -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
+body{ overscroll-behavior-y: none; }
+a, button, label, summary, [role="button"]{ touch-action: manipulation; }
+:is(button, a, img, .d-logo, .mi, .d-band){ -webkit-touch-callout: none; }
+:is(img, .d-logo, .mi, .d-band, [data-photo]){ -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+input, select, textarea{ font-size: max(16px, 1em); }
+/* scrolled: the page goes under a scrim at the top instead of into the phone's clock (not in a game: its title row is
+   the chrome there) */
+body::before{ content: ""; position: fixed; left: 0; right: 0; top: 0; z-index: 15; height: calc(env(safe-area-inset-top, 0px) + 20px); pointer-events: none;
+  background: linear-gradient(var(--th-page) calc(env(safe-area-inset-top, 0px) + 2px), transparent); opacity: 0; transition: opacity var(--dur-press); }
+body.scrolled::before{ opacity: 1; }
+body.in-game::before{ display: none; }
+
+/* ---------- sheets: the scrim fades in as the sheet rises (house.css), and both go the way they came; a sheet follows a
+   finger pulled down from its grabber (app.js) ---------- */
+.hs-scrim{ animation: d-scrim var(--dur-sheet) var(--ease-out); }
+@keyframes d-scrim{ from{ opacity: 0; } }
+.hs-scrim.out{ opacity: 0; transition: opacity .2s var(--ease-out); }
+.hs-scrim.out .hs-sheet{ transform: translateY(100%); transition: transform .2s var(--ease-out); }
+/* the grabber is the browser's to leave alone, so a finger pulling it down is the sheet's (not a page scroll) */
+.hs-grab{ cursor: grab; touch-action: none; }
+.hs-sheet.d-still{ touch-action: none; }
+@media (prefers-reduced-motion: reduce){ .hs-scrim{ animation: none; } }
+
+/* ---------- press on touch-down: rows, cards and controls answer the moment a finger lands; hover only for a mouse ---------- */
+:is(.ms-opp, .opp, .pg-statlink, .d-riv, .pg-sw button, .tier, .players button, .d-rules, .hs-tab){ -webkit-tap-highlight-color: transparent; }
+:is(.ms-opp, .opp, .pg-statlink, .d-riv.pg-riv){ transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-press); }
+:is(.ms-opp, .pg-statlink, .d-riv.pg-riv):active{ transform: scale(.985); background-color: color-mix(in srgb, var(--th-ink) 6%, var(--th-card)); }
+.opp:active, .tier:active{ transform: scale(.97); }
+.pg-sw button:active, .players button:active{ transform: scale(.96); }
+.hs-tab > i{ transition: transform var(--dur-press) var(--ease-out); }
+.hs-tab:active > i{ transform: scale(.88); }
+@media (hover: hover) and (pointer: fine){
+  :is(.hs-row, .std-row, .pg-statlink, .ms-opp):hover{ background-color: color-mix(in srgb, var(--th-ink) 4%, var(--th-card)); }
+}
+
+/* ---------- bars grow once, by transform only: head to head from the centre (above), a topic's bar and the XP bar from
+   the left. Drawn again on the same screen (Scores redraws when the questions arrive) they just stand ---------- */
+.decks-best i{ transform-origin: left; animation: d-grow .9s .4s var(--ease-out) backwards; }
+.pg-me .pg-bar i, .pg-mecard .pg-bar i{ transform-origin: left; animation: d-grow .8s .25s var(--ease-out) backwards; }
+.still :is(.decks-best i, .d-cbar i::after, .rise){ animation: none; }
+@media (prefers-reduced-motion: reduce){ :is(.decks-best i, .pg-bar i, .d-cbar i::after){ animation: none !important; } }
+
+/* ---------- loading with a shape: the skeleton of the screen that's coming, a slow sweep over it (app.js D.skel) ---------- */
+.skel{ display: grid; gap: 10px; padding-top: 4px; }
+.sk{ position: relative; display: block; overflow: hidden; border-radius: var(--r-card); background: var(--th-card); }
+.sk::after{ content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--th-ink) 6%, transparent), transparent);
+  transform: translateX(-100%); animation: d-sweep 1.6s ease-in-out infinite; }
+@keyframes d-sweep{ to{ transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce){ .sk::after{ animation: none; opacity: 0; } }
+body.lowend .sk::after{ animation: none; opacity: 0; }
+.sk-row3{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sk-tile{ height: 64px; }
+.sk-h{ width: 34%; height: 20px; margin-top: 14px; border-radius: 6px; }
+.sk-chips{ display: flex; flex-wrap: wrap; gap: 8px; }
+.sk-chip{ width: 84px; height: 36px; border-radius: 999px; }
+.sk-chip:nth-child(3n){ width: 112px; } .sk-chip:nth-child(4n){ width: 70px; }
+.sk-row{ height: 44px; border-radius: 12px; }
+.sk-btn{ height: 56px; margin-top: 14px; border-radius: 999px; }
+.sk-say{ margin: 6px 0 0; text-align: center; font: 400 14px/1.4 var(--ui); color: var(--th-dim); }
+/* a state with nothing to show, or a load that failed: a quiet card that says why */
+.empty{ margin: 24px 0; padding: 16px; border-radius: var(--r-card); background: var(--th-card); text-align: center; color: var(--th-dim); font: 400 15px/1.45 var(--ui); }
+/* Stats' player switch: chips in a row that scrolls sideways, each as wide as its name (three equal columns cut "Martijn"
+   to "M…" at 320) */
+.pg-sw.chips{ display: flex; flex-wrap: nowrap; gap: 8px; margin: 6px -16px 14px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.pg-sw.chips::-webkit-scrollbar{ display: none; }
+.pg-sw.chips button{ flex: none; }
+.pg-sw button span{ overflow: visible; }

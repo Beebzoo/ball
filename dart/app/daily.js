@@ -57,7 +57,7 @@
     const k = today(), p = D.store.me, r = days(p)[k], st = streak(p, k);
     shown = k;
     const t = r ? outText(r) + "<br>" + inRow(st) : st ? inRow(st) + "<br>" + T("Throw today to keep it", "Gooi vandaag om het te houden") : T("Nine darts. Today’s first go counts", "Negen pijlen. Je eerste poging vandaag telt");
-    return '<a class="cod dy-card' + (r ? " done" : "") + '" href="#daily"><span class="cod-board">' + D.board.svg() + '</span><span class="cod-txt"><span class="lbl">' + name() + '</span><span class="cod-t"><span>' + t + '</span></span></span><b class="chalk' + (r && r.out ? " out" : "") + '">' + number(k) + "</b></a>";
+    return '<a class="cod dy-card' + (r ? " done" : "") + '" href="#daily" data-photo="daily"><span class="cod-board">' + D.board.svg() + '</span><span class="cod-txt"><span class="lbl">' + name() + '</span><span class="cod-t"><span>' + t + '</span></span></span><b class="chalk' + (r && r.out ? " out" : "") + '">' + number(k) + "</b></a>";
   }
   /* a phone that stays open overnight: Home catches up with the date when you come back to it */
   if(typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
@@ -92,7 +92,7 @@
     let alive = true, stop = null;
     const me = D.store.me, fx = D.fx;
     const leave = () => { if(stop){ stop(); stop = null; } };
-    const top = back => '<div class="g-top"><a class="back" href="#spelen">‹ ' + back + "</a><b>" + name() + "</b><span></span></div>";
+    const top = back => '<div class="g-top">' + D.back("#spelen", back) + "<b>" + name() + "</b><span></span></div>" + D.band("daily-head");
     function run(k, rec){
       leave();
       const go = rec || { darts: 0, left: 0, right: 0, asked: 0 };
@@ -108,12 +108,12 @@
     function intro(){
       const k = today(), n = number(k), st = streak(me, k);
       el.innerHTML = top("Menu") + '<div class="g-body dy"><p class="lbl">' + stamp(k) + T(" · the same for everyone", " · voor iedereen hetzelfde") + '</p>' +
-        '<div class="dy-stage"><div class="dy-board">' + D.board.svg() + '</div><b class="chalk">' + n + "</b></div>" +
+        '<div class="dy-stage"><b class="chalk">' + n + '</b><div class="dy-board">' + D.board.svg() + "</div></div>" +
         '<div class="facts"><div><b>9</b><span>' + T("darts, in three visits", "pijlen, in drie beurten") + "</span></div><div><b>3</b><span>" + T("questions, one per visit", "vragen, één per beurt") + "</span></div><div><b>1</b><span>" + T("go that counts", "poging die telt") + "</span></div></div>" +
         '<p class="lead">' + T("The answer sets your hand, as in the 501 Match: Easy first, Hard last. Your first go counts from the first question, also if you stop. After that you can practise.",
           "Het antwoord bepaalt je hand, net als in de 501 Match: eerst makkelijk, als laatste moeilijk. Je eerste poging telt vanaf de eerste vraag, ook als je stopt. Daarna kun je oefenen.") + "</p>" +
         (st ? '<p class="dy-st">' + inRow(st) + "</p>" : "") +
-        '<button class="go" id="go">Game on</button><p class="count" id="ld"></p></div>';
+        '<div class="d-goon hs-sticky"><button class="go" id="go">Game on</button><p class="count" id="ld"></p></div></div>';
       const go = el.querySelector("#go");
       go.onclick = () => {
         /* left open past midnight: show the new number first */
@@ -157,5 +157,7 @@
     return () => { alive = false; leave(); };
   }
 
-  D.daily = { card, screen, today, dayNo, shift, number, streak, bestStreak, begin, shareLine, mode, _reload: () => { S = read(); } };
+  /* today's go is in (the tab bar's raised Play turns into a Quick match) */
+  const done = () => { S = read(); return !!days(D.store.me)[today()]; };
+  D.daily = { card, screen, today, done, dayNo, shift, number, streak, bestStreak, begin, shareLine, mode, _reload: () => { S = read(); } };
 })(window.DART);

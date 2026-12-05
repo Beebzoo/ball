@@ -86,7 +86,7 @@
       let picking = false;
       const chip = (v, txt) => '<button data-v="' + v + '">' + txt + "</button>";
       const line = (label, id, chips, cls) => '<div class="ms-row' + (cls ? " " + cls : "") + '"><span>' + label + '</span><div class="chips" id="' + id + '">' + chips + "</div></div>";
-      el.innerHTML = '<div class="g-top"><a class="back" href="#spelen">‹ Menu</a><b>501 Match</b><span></span></div>' +
+      el.innerHTML = '<div class="g-top">' + D.back("#spelen", "Menu") + "<b>501 Match</b><span></span></div>" + D.band("match-head") +
         '<div class="g-body ms"><p class="lead">' + T("Right answer, steady hand. Let go on the gold ring.", "Goed antwoord, vaste hand. Laat los op de gouden ring.") + "</p>" +
         line(T("Against", "Tegen"), "vs", chip("cpu", T("A pro", "Een prof")) + chip("friend", T("A friend", "Een vriend"))) +
         '<div id="vsx"></div>' +
@@ -94,6 +94,7 @@
         line("Start", "start", chip(501, "501") + chip(301, "301")) +
         line(T("Questions", "Vragen"), "tier", chip("pick", T("Pick", "Kies")) + H.TIERS.map(t => chip(t, L(TIER[t].n))).join(""), "wide") +
         line(T("Clock", "Klok"), "clock", chip(15, "15 s") + chip(8, "8 s")) +
+        D.rules(T("<p>A real leg of darts, from 501 or 301 down to zero, the last dart on a double. Every visit starts with a question.</p><p><b>A right answer</b> steadies your hand: the aim barely sways. <b>A wrong one</b> shakes it and pulls your darts towards the 1.</p><p>Touch the board where you want to throw and keep your finger down: the ring breathes. <b>Let go when it turns gold.</b> Slide your finger to fine-tune the aim in the loupe.</p><p>Against a pro you play one of twelve characters, from the pub to the world stage; against a friend you pass the phone.</p>", "<p>Een echte leg darts, van 501 of 301 naar nul, de laatste pijl op een dubbel. Elke beurt begint met een vraag.</p><p><b>Een goed antwoord</b> geeft een vaste hand: het mikpunt beweegt amper. <b>Een fout</b> laat je hand trillen en trekt je pijlen naar de 1.</p><p>Raak het bord waar je wilt gooien en houd je vinger erop: de ring ademt. <b>Laat los als hij goud wordt.</b> Schuif je vinger om in de loep bij te mikken.</p><p>Tegen een prof speel je tegen een van twaalf types, van de kroeg tot het wereldpodium; tegen een vriend geef je de telefoon door.</p>")) +
         '<div class="ms-go"><button class="go" id="go">Game on</button><p class="count" id="ld"></p></div></div>';
       const go = el.querySelector("#go"), ld = el.querySelector("#ld");
       const mark = () => {
@@ -143,7 +144,7 @@
     function quick(){
       if(!hasFriend()) pref.vs = "cpu";
       savePref();
-      el.innerHTML = '<div class="g-top"><a class="back" href="#spelen">‹ Menu</a><b>501 Match</b><span></span></div><p class="loading">' + T("Loading questions…", "Vragen laden…") + "</p>";
+      el.innerHTML = '<div class="g-top">' + D.back("#spelen", "Menu") + '<b>501 Match</b><span></span></div><div class="g-body">' + D.skel("match", T("Loading questions…", "Vragen laden…")) + "</div>";
       D.qs.load().then(() => alive && start()).catch(() => { if(alive){ setup(); el.querySelector("#ld").textContent = T("The questions won’t load. Try again in a moment.", "De vragen laden niet. Probeer het zo nog eens."); } });
     }
 
@@ -162,9 +163,9 @@
         aim = D.board.target({ m: 3, n: 20 }), hold = null, locked = null, t0 = performance.now(), chase = null;
 
       arena("unmount");
-      el.innerHTML = '<div class="g-top"><button class="back" id="stop">‹ Stop</button><b id="legx"></b><span></span></div>' +
+      el.innerHTML = '<div class="g-top d-mtop"><span></span><b id="legx"></b><button class="back" id="stop">' + T("Leave", "Stoppen") + "</button></div>" +
         '<div class="g-body m">' +
-        '<div class="sb" id="sb">' + pl.map((p, i) => '<div class="sbp" data-i="' + i + '"><i class="dot"></i><b class="nm">' + esc(p.name) + (p.cpu ? "<small>" + OP.flag + "</small>" : "") + '</b><span class="lg"></span><span class="chalk lf"></span><span class="sbx"></span></div>').join("") + "</div>" +
+        '<div class="sb" id="sb">' + pl.map((p, i) => '<div class="sbp" data-i="' + i + '" style="--pc:var(--p' + (p.cpu ? 2 : p.idx % 3) + ')"><i class="dot"></i><b class="nm">' + esc(p.name) + (p.cpu ? "<small>" + OP.flag + "</small>" : "") + '</b><span class="lg"></span><span class="chalk lf"></span><span class="sbx"></span></div>').join("") + "</div>" +
         '<div class="m-board" id="mb">' + D.board.svg({ cls: "big" }) + '<div class="handtag" id="ht"></div><div class="m-chy" id="chy"></div><div class="m-coach" id="coach" hidden></div>' +
         '<div class="loupe" id="lp" hidden>' + D.board.svg({ cls: "lp" }) + '<span class="lp-l" id="lpl"></span></div></div>' +
         '<div class="m-info"><div class="m-fin" id="fin"></div><div class="slots" id="slots"></div><div class="aimchips" id="ac"></div><p class="m-hint" id="hint"></p></div>' +
@@ -178,7 +179,7 @@
       stopB.onclick = () => {
         if(sure) return D.go("#spelen");
         stopB.textContent = mode && mode.sure ? mode.sure() : T("Sure? Tap again", "Zeker? Tik nog eens"); stopB.classList.add("sure"); buzz(10);
-        sure = later(() => { sure = 0; stopB.textContent = "‹ Stop"; stopB.classList.remove("sure"); }, 3000);
+        sure = later(() => { sure = 0; stopB.textContent = T("Leave", "Stoppen"); stopB.classList.remove("sure"); }, 3000);
       };
       arena("mount", el.querySelector(".g-body.m"));
       /* the crosshair: anchor (where you aim), cross (aim + wobble) and the breathing ring */
@@ -716,7 +717,7 @@
             legDarts: p.legWon, checkouts: p.checkouts, robin: p.robin, busts: p.busts, bounce: p.bo, offDart: p.offDart })) }]);
         const won = !w.cpu && w.idx === D.store.me;
         const row = (l, f) => "<tr><th>" + l + "</th>" + pl.map(p => "<td>" + f(p) + "</td>").join("") + "</tr>";
-        el.innerHTML = '<div class="g-top"><a class="back" href="#spelen">‹ Menu</a><b>' + T("Result", "Uitslag") + '</b><span></span></div>' +
+        el.innerHTML = '<div class="g-top">' + D.back("#spelen", "Menu") + "<b>" + T("Result", "Uitslag") + "</b><span></span></div>" +
           '<div class="g-body end m-end"><p class="lbl">' + lenOf(BEST) + " · " + pref.start + (OP ? " · " + esc(L(OP.nick)) : "") + '</p>' +
           '<p class="verdict">' + esc(w.name) + (w.cpu ? T(" wins. Rematch?", " wint. Revanche?") : T(" wins!", " wint!")) + '</p><p class="chalk huge">' + pl[0].legs + "–" + pl[1].legs + "</p>" +
           pbs.map(b => '<div class="m-pb"><span>' + T("New personal best", "Nieuw persoonlijk record") + "</span><b>" + esc(b.name) + "</b><em>" + (b.old ? b.old.toFixed(1) + " → " : "") + b.v.toFixed(1) + "</em></div>").join("") +
@@ -751,7 +752,7 @@
       /* walk-on, then the first visit */
       const ban = $("#ban"); ban.hidden = false; ban.className = "banner walk";
       const low = pl[0].start < pl[1].start ? pl[0] : pl[1].start < pl[0].start ? pl[1] : null;
-      ban.innerHTML = '<p class="lbl">' + (BEST > 1 ? "Best of " + BEST + " legs" : T("One leg", "Eén leg")) + " · " + pref.start + '</p><p class="pass-n">' + esc(pl[0].name) + '</p><p class="vs">vs</p><p class="pass-n">' + esc(pl[1].name) + "</p>" +
+      ban.innerHTML = '<p class="lbl">' + (BEST > 1 ? "Best of " + BEST + " legs" : T("One leg", "Eén leg")) + " · " + pref.start + '</p><p class="pass-n" style="--pc:var(--p' + (pl[0].cpu ? 2 : pl[0].idx % 3) + ')">' + esc(pl[0].name) + '</p><p class="vs">vs</p><p class="pass-n" style="--pc:var(--p' + (pl[1].cpu ? 2 : pl[1].idx % 3) + ')">' + esc(pl[1].name) + "</p>" +
         (OP ? '<p class="w-nick">“' + esc(L(OP.nick)) + "” · " + OP.flag + " · " + T("avg ~", "gem ~") + OP.avg + '</p><p class="w-tell">' + esc(L(OP.tell)) + "</p>" : "") +
         (low ? '<p class="w-tell">' + esc(low.name) + T(" starts on ", " begint op ") + low.start + "</p>" : "") +
         '<button class="go" id="gl">Game on</button>';

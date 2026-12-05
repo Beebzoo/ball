@@ -1,0 +1,311 @@
+/* app/house.css: BALL's house kit (the shared block) and this sport's own tokens (the block under it). */
+/* house:shared start */
+/* Written by _tools/house-sync.js from BALL's index.html. Do not edit by hand: change BALL, then run the script.
+   The same block is in every sport that lives in BALL; _tests/house-test.js fails when it drifts from BALL. */
+@font-face{ font-family:'Archivo';font-style:normal;font-weight:400 900;font-stretch:100% 125%;font-display:swap;src:url(fonts/archivo-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF }
+@font-face{ font-family:'Archivo';font-style:normal;font-weight:400 900;font-stretch:100% 125%;font-display:swap;src:url(fonts/archivo-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD }
+:root{
+  /* the page, the cards and the words on them */
+  --th-page: #191b1f;
+  --th-ink: #ffffff;
+  --th-dim: #9ba1b0;
+  --th-text3: #9ba1b0;
+  --th-card: #2b2c30;
+  --th-card-ink: #ffffff;
+  --th-card-dim: #9ba1b0;
+  --th-quiet: #232428;
+  --th-raised: #3c3e40;
+  --th-raised-dim: #afb4c0;
+  --th-sheet: #2e2f38;
+  --th-line: #393a3e;
+  --th-outline: rgba(255,255,255,.2);
+  --th-row: #232428;
+  --th-row-ink: #ffffff;
+  --th-field: #232428;
+  --th-field-ink: #ffffff;
+  /* the question card (BALL's board is MLS's card) */
+  --board: #2b2c30;
+  --board-ink: #ffffff;
+  --board-dim: #9ba1b0;
+  /* the primary button is white with black words; the band's words are white */
+  --th-pill: #ffffff;
+  --th-acc-ink: #000000;
+  --th-band-ink: #ffffff;
+  --th-band: radial-gradient(85% 70% at 0% 0%, var(--glow-a), transparent 78%), radial-gradient(85% 70% at 100% 0%, var(--glow-b), transparent 78%);
+  --th-pill-r: 16px;
+  --th-round: 1;
+  --r-cta: 16px;
+  /* the tab bar */
+  --th-tab: #09090c;
+  --th-tab-ink: #9598a6;
+  --th-tab-on: #ffffff;
+  /* the one accent and the focus ring (BALL's gold: a sport sets its own in its block) */
+  --th-mark: #e9b84c;
+  --focus: #e9b84c;
+  /* right, wrong and live */
+  --pos: #4cb86b;
+  --pos-ink: #0c1f12;
+  --pos-text: #4cb86b;
+  --pos-tint: color-mix(in srgb,var(--pos) 16%,var(--th-card));
+  --neg: #e8776c;
+  --neg-line: color-mix(in srgb,var(--neg) 55%,transparent);
+  --live: #c8322b;
+  --live-ink: #ffffff;
+  --res-right: #2c7a48;
+  --res-off-dark: rgba(255,255,255,.12);
+  /* glass on a glow, and the scrim under a sheet */
+  --glass: rgba(255,255,255,.16);
+  --glass-line: rgba(255,255,255,.24);
+  --scrim: rgba(0,0,0,.55);
+  --press: color-mix(in srgb,var(--th-ink) 8%,transparent);
+  /* the standings (MLS's blue-slate rows) */
+  --std-slate: #1c2430;
+  --std-fig: #c8d2de;
+  --std-dim: #b3bac6;
+  --std-sheen: linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 70%);
+  /* type: the faces, the wide cut and the scale */
+  --ui: "Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --wide: 115%;
+  --track-display: -.022em;
+  --track-num: -.02em;
+  --track-small: .01em;
+  --fs-grade: 76px;
+  --fs-title: 30px;
+  --fs-section: 20px;
+  --fs-hero: 40px;
+  --fs-hero-xl: 110px;
+  --fs-body: 15px;
+  --fs-meta: 12.5px;
+  --fs-kicker: 11px;
+  --ls-kicker: 2.2px;
+  /* space and corners */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --gutter: 16px;
+  --r-chip: 6px;
+  --r-row: 10px;
+  --r-card: 12px;
+  /* depth and motion */
+  --depth-stage: 0 10px 24px rgba(0,0,0,.45);
+  --dur-press: 120ms;
+  --dur-pop: 180ms;
+  --dur-sheet: 320ms;
+  --dur-screen: 360ms;
+  --dur-exit-k: .7;
+  --ease-out: cubic-bezier(.23,1,.32,1);
+  --ease-pop: cubic-bezier(.34,1.32,.64,1);
+  --ease-celebrate: linear(0, .5 15%, 1.08 35%, .98 55%, 1.01 75%, 1);
+  --stagger: 40ms;
+  --motion: 1;
+}
+@media (prefers-reduced-motion: reduce){
+  :root{ --dur-pop: 120ms; --dur-sheet: 160ms; --dur-screen: 160ms; --stagger: 0ms; --motion: 0; --ease-pop: cubic-bezier(.23,1,.32,1); --ease-celebrate: cubic-bezier(.23,1,.32,1); }
+}
+/* the ground: the page's dark under everything and up to the phone's bars; Archivo everywhere, nothing italic */
+html{ background: var(--th-page); color-scheme: dark; }
+body{ margin: 0; background: var(--th-page); color: var(--th-ink); font: 400 var(--fs-body)/1.4 var(--ui); -webkit-font-smoothing: antialiased; }
+button, input, select, textarea{ font: inherit; color: inherit; }
+:focus-visible{ outline: 2px solid var(--focus); outline-offset: 2px; }
+:focus:not(:focus-visible){ outline: none; }
+
+/* THE GLOW at the top of a screen: two colours (--glow-a from the left, --glow-b from the right) fading into the page.
+   An element with .hs-glow sits out of the flow, so nothing moves with it. BALL's --th-band, written out here so the two
+   colours are read on the element (a custom property resolves where it is declared: --th-band was worked out on :root) */
+.hs-glow{ position: absolute; left: 0; right: 0; top: 0; height: 300px; z-index: 0; pointer-events: none;
+  background: radial-gradient(85% 70% at 0% 0%, var(--glow-a), transparent 78%), radial-gradient(85% 70% at 100% 0%, var(--glow-b), transparent 78%);
+  -webkit-mask-image: linear-gradient(180deg, #000 38%, transparent); mask-image: linear-gradient(180deg, #000 38%, transparent); }
+.hs-glow.tall{ height: 380px; }
+
+/* THE HEADER: the mark (a 40 px picture and the word) on the left, round 44 px buttons on the right */
+.hs-head{ position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; min-height: 52px; }
+.hs-mark{ display: flex; align-items: center; gap: 10px; min-width: 0; margin-right: auto; color: var(--th-band-ink); text-decoration: none; }
+.hs-mark > :first-child{ flex: none; width: 40px; height: 40px; }
+.hs-word{ font: 900 28px/1 var(--ui); font-stretch: var(--wide); letter-spacing: var(--track-display); text-transform: uppercase; white-space: nowrap; }
+.hs-hbtn{ flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none;
+  color: var(--th-band-ink); text-decoration: none; transition: transform var(--dur-press) var(--ease-out); }
+.hs-hbtn:active{ transform: scale(.92); }
+.hs-hbtn svg{ width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hs-hbtn img{ width: 32px; height: 32px; display: block; -webkit-user-drag: none; user-select: none; }
+
+/* A GAME'S TITLE ROW: the chevron on the left, the title in the middle, a pill on the right, the context under it */
+.hs-gbar{ position: relative; z-index: 2; display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; min-height: 56px; }
+.hs-gbar > :last-child{ justify-self: end; }
+.hs-back{ justify-self: start; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -10px; padding: 0; border: 0; border-radius: 12px;
+  background: none; color: var(--th-band-ink); text-decoration: none; }
+.hs-back svg{ width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.hs-gtitle{ min-width: 0; text-align: center; font: 800 21px/1.15 var(--ui); font-stretch: var(--wide); letter-spacing: -.01em; color: var(--th-band-ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hs-gctx{ display: block; margin-top: 3px; font: 500 15px/1.25 var(--ui); font-stretch: 100%; letter-spacing: 0; opacity: .78; }
+
+/* TYPE: the titles wide at 800 in sentence case, section heads 20 / 700, the meta line quiet; a big number condensed */
+.hs-title{ margin: 0; font: 800 var(--fs-title)/1.1 var(--ui); font-stretch: var(--wide); letter-spacing: var(--track-display); color: var(--th-ink); }
+.hs-h2{ margin: 26px 0 10px; font: 700 var(--fs-section)/1.2 var(--ui); font-stretch: var(--wide); letter-spacing: -.01em; color: var(--th-ink); }
+.hs-meta{ margin: 0; font: 400 15px/1.35 var(--ui); color: var(--th-dim); }
+.hs-num{ font-family: var(--num, var(--ui)); font-weight: 700; font-style: normal; font-variant-numeric: tabular-nums; letter-spacing: var(--track-num); }
+
+/* BUTTONS. Primary: white, black words, 56 tall, 16 round. Dark: a card, 12 round (a step lighter on a card or a sheet).
+   Glass: on a glow. Quiet: a grey link. No lift under any of them */
+.hs-btn{ display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; padding: 0 20px; border: 0; border-radius: var(--r-cta);
+  background: var(--th-pill); color: var(--th-acc-ink); font: 600 18px/1.15 var(--ui); text-align: center; text-decoration: none; cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out), background var(--dur-press); -webkit-user-select: none; user-select: none; }
+.hs-btn:not(:disabled):active{ transform: scale(.98); }
+.hs-btn:disabled{ background: var(--th-raised); color: var(--th-dim); cursor: default; }
+.hs-btn.dark{ min-height: 50px; border-radius: calc(12px * var(--th-round)); background: var(--th-card); color: var(--th-card-ink); font-weight: 500; font-size: 17px; }
+:is(.hs-card, .hs-sheet) .hs-btn.dark{ background: var(--th-raised); }
+.hs-btn.glass{ min-height: 40px; width: auto; border: 1px solid var(--glass-line); border-radius: 999px; background: var(--glass); color: var(--th-band-ink); font-size: 15px; }
+.hs-btn.small{ width: auto; min-height: 40px; padding: 0 18px; border-radius: 999px; font-size: 16px; }
+.hs-btn.quiet{ min-height: 44px; background: none; color: var(--th-dim); font: 500 15px/1.2 var(--ui); }
+/* the button that stays in reach at the foot of a setup (BALL's go-on bar) */
+.hs-sticky{ position: sticky; bottom: 0; z-index: 4; margin: 0 calc(-1 * var(--gutter)); padding: 24px var(--gutter) calc(12px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, transparent, var(--th-page) 40%); }
+
+/* CARDS AND ROWS: flat, 12 round, no edge, no lift */
+.hs-card{ border-radius: var(--r-card); padding: var(--sp-4); background: var(--th-card); color: var(--th-card-ink); }
+.hs-card.quiet{ background: var(--th-quiet); }
+.hs-rows{ border-radius: var(--r-card); background: var(--th-card); overflow: hidden; }
+.hs-row{ display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--th-line);
+  background: var(--th-card); color: var(--th-card-ink); font: 500 16px/1.2 var(--ui); text-align: left; text-decoration: none; cursor: pointer; }
+.hs-row:last-child{ border-bottom: 0; }
+.hs-row > span{ flex: 1; min-width: 0; }
+.hs-row small{ display: block; margin-top: 2px; font: 400 13px/1.3 var(--ui); color: var(--th-card-dim); }
+.hs-row::after{ content: ""; flex: none; width: 8px; height: 8px; margin-right: 4px; border: solid var(--th-dim); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.hs-row:active{ background: color-mix(in srgb, var(--th-ink) 6%, var(--th-card)); }
+/* stat tiles: a number and what it counts */
+.hs-tiles{ display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 8px; }
+.hs-tiles > *{ display: grid; gap: 2px; padding: 12px; border-radius: var(--r-card); background: var(--th-card); color: var(--th-card-ink); min-width: 0; }
+.hs-tiles b{ font: 700 28px/1.05 var(--num, var(--ui)); font-variant-numeric: tabular-nums; }
+.hs-tiles span{ font: 400 13px/1.25 var(--ui); color: var(--th-card-dim); }
+/* a small pill: quiet on a card, glass on a glow, white when it matters, green for a result */
+.hs-pill{ display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 4px 10px; border-radius: 999px; background: var(--th-raised); color: var(--th-ink);
+  font: 600 13px/1 var(--ui); white-space: nowrap; }
+.hs-pill.glass{ background: var(--glass); border: 1px solid var(--glass-line); color: var(--th-band-ink); }
+.hs-pill.white{ background: var(--th-pill); color: var(--th-acc-ink); }
+.hs-pill.pos{ background: var(--pos); color: var(--pos-ink); }
+.hs-pill.live{ background: var(--live); color: var(--live-ink); }
+/* a photo card: the picture (or the glow, until there is one), darkened at the foot, the words on it */
+.hs-photo{ position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; border-radius: var(--r-card);
+  background: var(--th-card); color: #fff; text-decoration: none; }
+.hs-photo > img, .hs-photo > .hs-art{ position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.hs-photo::after{ content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 30%, rgba(0,0,0,.72)); pointer-events: none; }
+
+/* CHIPS: the chosen one white with black words, the rest outlined */
+.hs-chips{ display: flex; flex-wrap: wrap; gap: 8px; }
+.hs-chips button{ min-height: 36px; padding: 0 16px; border: 1px solid var(--th-outline); border-radius: 999px; background: none; color: var(--th-ink);
+  font: 500 15px/1 var(--ui); cursor: pointer; transition: transform var(--dur-press) var(--ease-out); }
+.hs-chips button:active{ transform: scale(.96); }
+.hs-chips button:is(.on, [aria-pressed="true"]){ background: var(--th-pill); color: var(--th-acc-ink); border-color: transparent; }
+/* UNDERLINED TABS, BALL's segmented control: the open one white with the accent line under it, the rest grey */
+.hs-seg{ display: flex; gap: 24px; margin: 0 0 8px; padding: 0 2px; overflow-x: auto; scrollbar-width: none; }
+.hs-seg::-webkit-scrollbar{ display: none; }
+.hs-seg button{ flex: 0 0 auto; min-height: 44px; padding: 0; border: 0; background: none; color: var(--th-text3); font: 700 17px/1.2 var(--ui); font-stretch: var(--wide);
+  letter-spacing: -.01em; white-space: nowrap; cursor: pointer; }
+.hs-seg button:is(.on, [aria-pressed="true"]){ color: var(--th-ink); text-decoration: underline 2px var(--th-mark); text-decoration-skip-ink: none; text-underline-offset: 10px; }
+
+/* FIELDS: a quiet dark well with a hairline */
+.hs-field{ width: 100%; min-height: 52px; padding: 0 14px; border: 1px solid var(--th-line); border-radius: 12px; background: var(--th-field); color: var(--th-field-ink);
+  font: 500 17px/1.2 var(--ui); outline: none; }
+.hs-field::placeholder{ color: var(--th-dim); }
+.hs-field:focus{ border-color: var(--th-outline); }
+
+/* THE QUESTION: a flat dark card, the meta quiet, the question in 700; the answers dark rows 56 tall with a letter chip */
+.hs-q{ border-radius: var(--r-card); padding: 16px; background: var(--board); color: var(--board-ink); }
+.hs-q .hs-meta{ font-size: 14px; color: var(--board-dim); }
+.hs-qtext{ margin: 10px 0 0; font: 700 21px/1.3 var(--ui); letter-spacing: -.005em; }
+.hs-answers{ display: grid; gap: 8px; }
+.hs-ans{ display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 14px 8px 10px; border: 1px solid transparent; border-radius: calc(12px * var(--th-round));
+  background: var(--th-raised); color: var(--board-ink); font: 600 16px/1.25 var(--ui); text-align: left; cursor: pointer; transition: transform var(--dur-press) var(--ease-out); }
+.hs-ans:not(:disabled):active{ transform: scale(.985); }
+.hs-ans .k{ flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: rgba(255,255,255,.1); color: var(--board-ink); font: 700 14px/1 var(--ui); font-style: normal; }
+.hs-ans.right{ border-color: var(--pos); background: color-mix(in srgb, var(--res-right) 34%, var(--board)); }
+.hs-ans.right .k{ background: var(--pos); color: var(--pos-ink); }
+.hs-ans.wrong{ border-color: var(--th-line); background: var(--res-off-dark); color: var(--th-dim); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.hs-ans.wrong .k{ background: transparent; color: var(--th-dim); box-shadow: inset 0 0 0 1.5px var(--th-line); }
+.hs-ans:disabled{ cursor: default; }
+.hs-ans.dim{ opacity: .45; }
+/* progress: a short bar a question, white the one you're on, green right, coral wrong */
+.hs-pips{ display: flex; gap: 4px; }
+.hs-pips i{ flex: 1; height: 6px; border-radius: 3px; background: var(--th-raised); }
+.hs-pips i.cur{ background: var(--th-ink); }
+.hs-pips i.hit{ background: var(--pos); }
+.hs-pips i.miss{ background: var(--neg); }
+/* the clock: a thin bar on a quiet track, the seconds in an outlined pill that turns coral at the end */
+.hs-clock{ display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; }
+.hs-clock .bar{ height: 4px; border-radius: 2px; background: var(--th-raised); overflow: hidden; }
+.hs-clock .bar i{ display: block; height: 100%; background: var(--th-ink); transform-origin: left; }
+.hs-clock .secs{ min-width: 58px; padding: 6px 10px; border: 1px solid var(--th-outline); border-radius: 10px; text-align: center; font: 700 17px/1 var(--ui);
+  font-variant-numeric: tabular-nums; color: var(--th-ink); }
+.hs-clock.hot .bar i{ background: var(--neg); }
+.hs-clock.hot .secs{ color: var(--neg); border-color: var(--neg-line); }
+
+/* SHEETS: up from the bottom, rounded on top, over a scrim; the grabber only on a sheet that can be closed */
+.hs-scrim{ position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; background: var(--scrim); }
+.hs-sheet{ width: 100%; max-width: 480px; max-height: calc(100dvh - 32px); overflow: auto; padding: 22px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+  border-radius: calc(16px * var(--th-round)) calc(16px * var(--th-round)) 0 0; background: var(--th-sheet); color: var(--th-card-ink);
+  animation: hs-up var(--dur-sheet) var(--ease-out); }
+.hs-sheet h2{ margin: 0 0 8px; font: 800 20px/1.2 var(--ui); font-stretch: var(--wide); letter-spacing: -.01em; }
+.hs-sheet p{ font: 400 15px/1.45 var(--ui); }
+.hs-grab{ display: block; width: 36px; height: 5px; margin: -10px auto 14px; border-radius: 3px; background: var(--th-outline); }
+@keyframes hs-up{ from{ transform: translateY(calc(48px * var(--motion))); opacity: 0; } }
+
+/* THE TAB BAR: a floating dark pill; grey labels, the open one white with a short line in the accent under it */
+.hs-tabbar{ position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 20; transform: translateX(-50%);
+  width: min(calc(100% - 28px), 440px); height: 64px; padding: 0 6px; display: flex; align-items: center; border-radius: calc(24px * var(--th-round));
+  background: var(--th-tab); box-shadow: 0 10px 28px rgba(0,0,0,.45); }
+.hs-tab{ position: relative; flex: 1 1 0; min-width: 0; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 0 4px; color: var(--th-tab-ink); font: 500 11px/1.1 var(--ui); text-decoration: none; white-space: nowrap; }
+.hs-tab svg{ width: 24px; height: 24px; }
+.hs-tab.on{ color: var(--th-tab-on); }
+.hs-tab.on::after{ content: ""; position: absolute; bottom: 2px; left: 50%; width: 18px; height: 3px; margin-left: -9px; border-radius: 2px; background: var(--th-mark); }
+
+/* STANDINGS: MLS's rows, 64 tall on the slate with a sheen, the rank, the name, the first figure bold; your row lit */
+.hs-std{ margin: 0 calc(-1 * var(--gutter)); font-variant-numeric: tabular-nums; }
+.hs-std-row{ display: grid; grid-template-columns: 40px minmax(0, 1fr) repeat(var(--cols, 3), minmax(52px, auto)); align-items: center; min-height: 64px; padding: 0 12px 0 var(--gutter);
+  border-bottom: 1px solid var(--th-line); background: var(--std-sheen), var(--std-slate); color: var(--th-ink); }
+.hs-std-row.hd{ min-height: 44px; background: var(--th-page); border-bottom: 0; color: var(--th-dim); font: 400 15px/1.1 var(--ui); }
+.hs-std-row.me{ background: var(--std-sheen), color-mix(in srgb, var(--th-ink) 9%, var(--std-slate)); }
+.hs-std-row .rk{ font: 400 18px/1 var(--ui); color: var(--std-fig); }
+.hs-std-row .nm{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 17px/1.2 var(--ui); }
+.hs-std-row .v{ text-align: center; font: 400 18px/1 var(--ui); color: var(--std-fig); }
+.hs-std-row .v.b{ font-weight: 700; color: var(--th-ink); }
+
+@media (prefers-reduced-motion: reduce){ .hs-sheet{ animation: none; } }
+/* house:shared end */
+
+/* ---------- THE SPORT'S OWN: its tokens on top of the house's ---------- */
+/* DART: the board is DART's club. Its red and green glow at the top of every screen, on BALL's neutral dark base, and its
+   red is the one accent (the raised Play, the line under the open tab, the focus ring), where BALL has its gold. Red is
+   never "wrong": wrong is the house's coral (--neg). Nothing see-through between your eye and the board.
+   _plans/look-mls.md has the choices; the values are checked there (contrast). */
+:root{
+  /* the board's own colours, as board.js draws them: data and small marks only */
+  --dart-red: #c8202f; --dart-green: #14824a;
+  /* the header glow, the recipe of BALL's --brand-a/b: the red at 55% and the green at 40% into the page (#191b1f) */
+  --glow-a: #791e28; --glow-b: #174430;
+  /* the accent: the board red lifted to 4.6:1 on the page, black words on it (5.6:1) */
+  --th-mark: #e84d58; --focus: #e84d58;
+  /* BALL's gold, where DART has a gold of its own (a record, a medal, a checkout route): the house's, not DART's old #ffc94a */
+  --gold: #e9b84c;
+  /* the throw's "let go now" ring: a game signal, not decoration, so it keeps today's gold (match.css and the loupe read it) */
+  --ring-gold: #ffc94a;
+  /* the players' colours (an avatar, a score bug's glow, a rival's bar): a red, a green and a blue on the dark base */
+  --p0: #e5484d; --p1: #2fa55f; --p2: #4b8ef0;
+
+  /* DART's older names, kept as aliases so every screen reads the house (phase 2 rewrites the screens that still use them).
+     The wood of the snooker room is scoped to the room in bar.css; the arena keeps its own stage colours (phase 3) */
+  --bg: var(--th-page); --bg2: var(--th-quiet); --wall: var(--th-quiet); --card: var(--th-card); --card2: var(--th-raised); --line: var(--th-line);
+  --cream: var(--th-ink); --dim: var(--th-dim); --chalk: var(--th-ink);
+  --red: var(--th-mark); --green: var(--pos); --blue: var(--p2); --orange: var(--neg);
+  --ac: var(--th-mark); --ac-d: var(--dart-red);
+  --glass-b: var(--glass-line);
+  --sh-1: none; --sh-2: none;
+  --ease-spring: var(--ease-pop);
+  /* one family: Archivo (the arena's crowd cards too, since phase 3). The board's numbers keep Barlow (the board doesn't
+     change) */
+  --f-head: var(--ui); --f-body: var(--ui); --f-cond: var(--ui); --f-chalk: var(--ui);
+  --f-board: "Barlow", var(--ui);
+}

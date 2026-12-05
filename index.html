@@ -3,6 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<!-- THE LAUNCH SCREEN (look/launch, _plans/launch.md). The first frame is BALL's dark with the logo on it: #launch is
+     the first thing in <body>, its pictures are in its own markup (data URIs, _tools/build-launch.js), and this small
+     sheet comes before everything else, so nothing has to download or run for it to paint. It used to be BALL 1's
+     pitch (#pitchbg and four corner arcs, hidden only once the 3.5 MB script got there). The app takes it away once its
+     first screen is drawn (launchOff, after the boot's render()); if the script never gets there, the failsafe below
+     takes it away at 4 s on its own. It has an id, so the tests that look for the first bare style tag still find the main sheet. -->
+<style id="launch-css">
+  html{background:#191b1f}
+  #launch{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:#191b1f;
+    view-transition-name:launch;   /* a screen change under it (a ?go= shortcut) never moves it */
+    animation:launch-safe .3s ease-out 4s forwards}
+  #launch .lk{--lb:clamp(92px,30vw,128px);display:flex;flex-direction:column;align-items:center;gap:calc(var(--lb) * .2);margin-bottom:4vh}
+  #launch .lb{position:relative;width:var(--lb);height:var(--lb)}
+  /* a soft light behind the ball, in the logo's own gold */
+  #launch .lb::before{content:"";position:absolute;left:50%;top:50%;width:300%;height:300%;transform:translate(-50%,-50%);border-radius:50%;
+    background:radial-gradient(closest-side,rgba(233,184,76,.15),rgba(233,184,76,.055) 48%,rgba(233,184,76,0))}
+  #launch img{position:relative;display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+  #launch .lw{width:calc(var(--lb) * 1.56)}
+  /* the entrance: the ball settles (a slight scale and fade), the word rises in just after it. Both start already
+     there, softer and a touch out of place, so even the first frame shows the logo */
+  #launch .lb{animation:launch-ball .62s cubic-bezier(.22,1,.36,1) both}
+  #launch .lb::before{animation:launch-glow .9s ease-out both}
+  #launch .lw{animation:launch-word .56s cubic-bezier(.22,1,.36,1) .12s both}
+  @keyframes launch-ball{from{opacity:.5;transform:scale(.94)}to{opacity:1;transform:none}}
+  @keyframes launch-word{from{opacity:.25;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes launch-glow{from{opacity:0}to{opacity:1}}
+  /* no entrance on a warm start (this tab has opened BALL before), with reduced motion, or in the iPhone home-screen
+     app, whose startup picture (icons/launch) is this frame at rest and was the entrance */
+  html.launch-warm #launch .lb,html.launch-warm #launch .lb::before,html.launch-warm #launch .lw{animation:none}
+  @media (prefers-reduced-motion:reduce){ #launch .lb,#launch .lb::before,#launch .lw{animation:none} }
+  @media (display-mode:standalone){ @supports (-webkit-touch-callout:none){ #launch .lb,#launch .lb::before,#launch .lw{animation:none} } }
+  /* the hand-off: the logo lifts and softens away as the dark opens onto the first screen. launchOff sets
+     --launch-wait (what is left of a cold start's minimum) as the animations' own delay, so a busy main thread just
+     after the first draw cannot stretch it: the compositor starts the fade on time */
+  #launch.out{animation:launch-gone .46s cubic-bezier(.4,0,.2,1) calc(var(--launch-wait,0ms) + 60ms) forwards}
+  #launch.out .lk{animation:launch-lift .4s cubic-bezier(.4,0,.6,1) var(--launch-wait,0ms) forwards}
+  #launch.out.warm{animation-duration:.26s;animation-delay:var(--launch-wait,0ms)}
+  #launch.out.warm .lk{animation-duration:.24s}
+  body.lowend #launch.out .lk{animation-name:launch-lift-flat}   /* no blur on a low-end phone */
+  #launch.out.calm{animation:launch-gone .2s linear var(--launch-wait,0ms) forwards}   /* reduced motion: a plain short fade */
+  html #launch.out.calm .lk{animation:none}
+  @keyframes launch-lift{to{opacity:0;transform:translateY(-22px) scale(.97);filter:blur(6px)}}
+  @keyframes launch-lift-flat{to{opacity:0;transform:translateY(-22px) scale(.97)}}
+  @keyframes launch-gone{to{opacity:0;visibility:hidden}}
+  /* THE FAILSAFE: with no script to take it away it goes by itself at 4 s (launchOff replaces this animation) */
+  @keyframes launch-safe{to{opacity:0;visibility:hidden}}
+</style>
+<!-- a reload or a return in the same tab is a warm start: the logo at rest, no entrance, no wait (launchOff) -->
+<script>try{ if(sessionStorage.getItem("ball-launched")) document.documentElement.classList.add("launch-warm"); }catch(e){}</script>
+<!-- the full logo, for the home's own header the moment it is drawn -->
+<link rel="preload" as="image" href="assets/brand/ball.webp" type="image/webp">
+<link rel="preload" as="image" href="assets/brand/word-white.webp" type="image/webp">
 <!-- THE BAR ABOVE THE APP IS THE PITCH. BALL 2 had two palettes and corrected
      this from the live --bg once the script got there; there is one palette
      here, so the value is simply the night's --bg and nothing rewrites it.
@@ -46,6 +98,24 @@
      at. -->
 <meta name="apple-mobile-web-app-title" content="BALL">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- THE IPHONE STARTUP IMAGES: what iOS shows while the home-screen app opens, one per iPhone portrait screen (it
+     only takes one whose query matches exactly). Each is #launch at rest, drawn by _tools/build-launch.js, which
+     writes these tags; the page's first frame is the same picture, so the hand-over from iOS cannot be seen. -->
+<!-- LAUNCH-IMAGES:BEGIN -->
+<link rel="apple-touch-startup-image" media="screen and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/launch/launch-640x1136.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/launch/launch-750x1334.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch/launch-1242x2208.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch/launch-1125x2436.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/launch/launch-828x1792.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch/launch-1242x2688.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch/launch-1170x2532.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch/launch-1284x2778.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch/launch-1179x2556.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch/launch-1290x2796.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch/launch-1206x2622.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch/launch-1260x2736.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/launch/launch-1320x2868.png">
+<!-- LAUNCH-IMAGES:END -->
 <style>
   /* THE FONTS, at the top level: for years these sat inside :root{ … } (its brace
      was missing), where an @font-face is invalid, so none of them loaded and every
@@ -98,7 +168,7 @@
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html{height:100%} /* body gets min-height only, so the gold frame grows with the content */
-  html{background:var(--bg)}
+  html{background:#191b1f}   /* the MLS dark from the first frame (THE GROUND, further down, says the same) */
   body{
     background:transparent;
     color:var(--ink);
@@ -112,37 +182,10 @@
     border:0;
   }
 
-  /* ---------- the pitch under everything ---------- */
-  #pitchbg{
-    position:fixed;inset:0;z-index:-1;pointer-events:none;
-    background:repeating-linear-gradient(180deg,#e7f2e8 0 72px,#deecdf 72px 144px);
-  }
-  /* THE PAGE IS A PITCH, AND A PITCH HAS MARKINGS ON IT. BALL 2 switched all
-     three of these off and said why: a 240px ring across the middle of the menu
-     is a picture of a pitch laid over the thing you came to read, and the mown
-     bands say pitch well enough on their own. That was the right call for an
-     app whose front page had been rebuilt around hairlines and blocks of green.
-     It is the wrong one here, because the BALL 1 look IS the ring, the halfway
-     line and the four arcs, and taking them out leaves the bands doing the work
-     of a whole ground. They come back at BALL 1's own weights, and
-     body.h2hmode still hides them inside a match, where one pitch is plenty. */
-  #pitchbg::before{ /* centre circle */
-    content:"";position:absolute;left:50%;top:150px;width:240px;height:240px;
-    transform:translateX(-50%);
-    border:3px solid rgba(255,255,255,.85);border-radius:50%;
-  }
-  #pitchbg::after{ /* halfway line */
-    content:"";position:absolute;left:0;right:0;top:268px;height:3px;
-    background:rgba(255,255,255,.85);
-  }
-  .cornerarc{
-    position:fixed;width:70px;height:70px;z-index:-1;pointer-events:none;
-    border:3px solid rgba(255,255,255,.7);border-radius:50%;
-  }
-  .cornerarc.tl{left:-35px;top:-35px}
-  .cornerarc.tr{right:-35px;top:-35px}
-  .cornerarc.bl{left:-35px;bottom:-35px}
-  .cornerarc.br{right:-35px;bottom:-35px}
+  /* THE PITCH UNDER EVERYTHING IS GONE (look/launch, 5 Dec 2026). #pitchbg (BALL 1's mown stripes, centre circle and
+     halfway line) and the four .cornerarc were the page's backdrop until the MLS look; since then every screen covers
+     them (body.b6paper) and the only frame they still showed in was the first one, before the script ran: the old
+     pitch flashing on every cold start. Both elements and their rules are out; #launch is the first frame now. */
 
   /* touchline cutouts: only when there is room beside the app column */
   .sideplayer{
@@ -339,9 +382,9 @@
     --px16:Silkscreen,"Courier New",monospace;   /* numbers only: latin-1 face */
     --sage:#8FB79E;                /* the One on One rule */
     --terracotta:#C4714F;          /* the Dugout rule */
-    /* NOT the grass. #pitchbg is the page backdrop behind the whole app, and
-       .h2pitch is the surface a match is played on. The first follows the look
-       and the second is green in both, which is why they are separate. */
+    /* NOT the grass. .h2pitch is the surface a match is played on, and it is
+       green in every look (the page's old pitch backdrop, #pitchbg, is gone:
+       look/launch). */
 
     /* THE BOARD THE MATCH IS PLAYED ON, and it is one object. The scoreboard
        above the pitch and the question card below it used to be their own
@@ -1149,14 +1192,6 @@
   body.careermode .sub{color:var(--text-dim)}
   /* white cards keep dark ink even on the night pitch */
   body.careermode .sheet, body.careermode .frow{color:var(--ink)}
-  body.careermode #pitchbg{
-    background:
-      radial-gradient(95% 55% at 50% -5%, var(--flood), transparent 60%),
-      repeating-linear-gradient(180deg,var(--mow-a) 0 72px,var(--mow-b) 72px 144px);
-  }
-  body.careermode #pitchbg::before{border-color:var(--chalkline)}
-  body.careermode #pitchbg::after{background:var(--chalkline)}
-  body.careermode .cornerarc{border-color:var(--chalkline-soft)}
   body.careermode .kick{color:var(--text-dim)}
   body.careermode .hint{color:var(--text-faint)}
   body.careermode h1.title{color:var(--text)}
@@ -3109,9 +3144,6 @@
      which is most of what sells the depth.
 
      Everything is drawn: no sprites, no images, nothing to load. */
-  body.h2hmode #pitchbg::before,
-  body.h2hmode #pitchbg::after{display:none}   /* one pitch on screen is plenty */
-  body.h2hmode .cornerarc{display:none}
   body.h2hmode #scorebug{display:none}         /* the mode carries its own scoreline */
 
   /* width, not just max-width: the stage sits in a centred column, so without
@@ -7435,6 +7467,8 @@
   .lbsq{display:inline-flex;gap:3px;vertical-align:middle}
   .lbsq i{width:14px;height:14px;border-radius:3px;display:inline-block;box-sizing:border-box}
   .lbsq i.c1{background:var(--th-dim)}.lbsq i.c2{background:var(--th-ink)}.lbsq i.c3{background:var(--oct-pos)}.lbsq i.c0{background:none;box-shadow:inset 0 0 0 1.5px var(--th-outline)}
+  /* today’s letter draws its boxes the way its share and today’s three grid do: right green, a deep cut gold */
+  .lbsq.lbday i.c1,.lbsq.lbday i.c2{background:var(--res-right)}.lbsq.lbday i.c3{background:var(--res-exact)}
   .lbpage .b4table td{vertical-align:middle}
   .lbpage .b4table b.lbL{font:800 22px/1 var(--ui);font-stretch:var(--wide);color:var(--th-ink)}
   .lbpage .b4table tr.tot td{font:800 18px/1 var(--ui);font-variant-numeric:tabular-nums;text-transform:none;background:none;border-top:1px solid var(--th-outline)}
@@ -7451,6 +7485,8 @@
   .lbshare div{font:600 15px/1.35 var(--ui);margin-top:4px;color:var(--th-ink)}
   .lbacts{display:flex;gap:10px}
   .lbacts .b4btn{flex:1;margin-top:0}
+  /* today's letter (lbdFullScreen): tomorrow's, quietly, under the buttons */
+  .lbnext{margin:2px 0;text-align:center;font:500 var(--fs-meta)/1.2 var(--ui);color:var(--th-dim)}
   @media (prefers-reduced-motion: reduce){ .lbb,.lbtile,.lbstamp,.lbvar::after,.lbclock.late{animation:none} }
   /* ---------- THE BOARD GAMES' SHARED BITS (fix round, _plans/fix-board.md) ----------
      bdseg: full-width buttons for a short choice (1/3/5, 2 to 6, the level), 48 px tall, the picked one white;
@@ -8440,7 +8476,6 @@
   body.b6paper{background:var(--th-page)}
   body.b6paper::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
     background:var(--th-page-art)}
-  body.b6paper #pitchbg{display:none}
   body.b6paper .b6{background:none}
   /* the whole column is the app: no lighter strips down its sides */
   body.b6paper{max-width:none;border:0!important}
@@ -10872,10 +10907,8 @@
 </style>
 </head>
 <body>
+<div id="launch" aria-hidden="true"><div class="lk"><div class="lb"><img class="lbi" alt="" width="352" height="352" decoding="sync" draggable="false" src="data:image/webp;base64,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"></div><img class="lw" alt="" width="560" height="124" decoding="sync" draggable="false" src="data:image/webp;base64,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"></div></div><!-- /launch -->
 
-<div id="pitchbg"></div>
-<div class="cornerarc tl"></div><div class="cornerarc tr"></div>
-<div class="cornerarc bl"></div><div class="cornerarc br"></div>
 <div id="scorebug" hidden></div>
 <div id="stage"></div>
 <div id="overlay"></div>
@@ -14085,7 +14118,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 5 Dec 2026 · every game with friends";
+const BUILD = "BALL 4 · 5 Dec 2026 · a launch screen, new photos, Letter Box in today’s three";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five
@@ -21267,7 +21300,7 @@ function dsRender(st){
   /* THE RESULT LEADS WITH WHAT YOU DID (plan §4.3): how many you got right, then the score. A right answer can
      still be saved, so "3 of 5 right" and a 1–4 defeat can both be true; one Share, tomorrow's countdown, and the
      next of today's three */
-  const right = sh.kicks.filter(k => k && k.right).length, nextUp = (() => { try{ return threeToday().rows.find(r => !r.done); }catch(e){ return null; } })();
+  const right = sh.kicks.filter(k => k && k.right).length, nextUp = (() => { try{ return threeNext(threeToday()); }catch(e){ return null; } })();
   /* MIDNIGHT WITH THE DONE SCREEN OPEN (fix/today): the screen keeps its own day, and says the new one is ready */
   const rolled = dayKey() !== sh.date;
   const walkedEnd = sh.walked && sh.walked.kick === sh.kicks.length ? walked : "";
@@ -40522,7 +40555,8 @@ function gtpGuess(idx){
       s.last = s.day; s.played += 1; if(won) s.wins += 1;
       s.xp = progGtp({ won, streak: s.streak, day: s.day });
       /* Your games: the day's player, once (the day's id); the guesses are the score when he was found */
-      try{ playLog({ id: "gtp-" + s.day, game: "gtp", day: s.day, xp: s.xp, score: won ? s.guesses.length : null, of: GTP_MAX, three: true,
+      /* not one of today's three since 5 Dec 2026 (Letter Box took its place), so not in the Quiz table's Daily column */
+      try{ playLog({ id: "gtp-" + s.day, game: "gtp", day: s.day, xp: s.xp, score: won ? s.guesses.length : null, of: GTP_MAX, three: false,
         label: won ? "Found in " + s.guesses.length : "Not this time" }); }catch(e){}
     }
   }
@@ -40938,7 +40972,7 @@ Object.assign(TG_SEATS, {
     put: (n, names) => { const p = gtphPrefs(); p.n = Math.max(2, Math.min(GTPH_MAX, n)); p.names = tgMerge(p.names, names).slice(0, GTPH_MAX); gtphSave(p); }, draw: () => render() },
   lists1: { len: 16, max: () => LEACH_MAX, keep: () => leachKeepNames(), get: () => { const p = leachPrefs(); return { n: p.n, names: tgPad(p.names, p.n) }; },
     put: (n, names) => { const p = leachPrefs(); p.n = Math.max(2, Math.min(LEACH_MAX, n)); p.names = tgMerge(p.names, names).slice(0, LEACH_MAX); leachSave(p); }, draw: () => render() } });
-Object.assign(PLAY_LOOK, { shootout: ["Shootout with a mate", "ball-grass"], "gtp-h2h": ["Guess the player, head to head", "night-floodlight"], "lists-each": ["One name each", "pitch-lines"] });
+Object.assign(PLAY_LOOK, { shootout: ["Shootout with a mate", "ball-grass"], "gtp-h2h": ["Guess the player, head to head", "street-mural"], "lists-each": ["One name each", "pitch-lines"] });
 
 /* ---------- THE LISTS ----------
    _plans/the-lists.md; the look is _brand/frontpage/the-lists.html. One mode,
@@ -44230,7 +44264,9 @@ function lbPrefs(){
   let p = null; try{ p = JSON.parse(localStorage.getItem(LB_KEY) || "null"); }catch(e){}
   p = p && typeof p === "object" ? p : {};
   return { level: LB_LVK.includes(p.level) ? p.level : "normal", vs: p.vs === "party" ? "party" : "cpu", n: Math.max(2, Math.min(6, p.n | 0 || 2)),
-    per: [1, 3, 5].includes(p.per) ? p.per : 3, how: p.how === "once" || p.how === "turns" ? p.how : null, names: Array.isArray(p.names) ? p.names.slice(0, 6) : [], played: p.played | 0, won: p.won | 0, best: p.best | 0 };
+    per: [1, 3, 5].includes(p.per) ? p.per : 3, how: p.how === "once" || p.how === "turns" ? p.how : null, names: Array.isArray(p.names) ? p.names.slice(0, 6) : [], played: p.played | 0, won: p.won | 0, best: p.best | 0,
+    /* today's Letter Box (lbdState, below): the day's go, its streak and how many days played, kept with the game */
+    daily: p.daily && typeof p.daily === "object" ? p.daily : null, dst: p.dst | 0, dlast: p.dlast | 0, dn: p.dn | 0 };
 }
 function lbSave(p){ try{ localStorage.setItem(LB_KEY, JSON.stringify(p)); }catch(e){} }
 /* THE FIX LIST: appeals, the group's overrules and unknown names, kept on the phone for a later data fix */
@@ -44243,6 +44279,12 @@ function openLB(){ audio(); LB_VIEW = "setup"; LB = null; render(); lbLoad().the
 function lbStop(){ if(LB_TIMER){ clearInterval(LB_TIMER); LB_TIMER = null; } }
 function lbLeave(){ audio(); lbStop(); bdWatch(null); LB_VIEW = null; LB = null; closeSheet(); render(); }
 function lbAskLeave(){ bdAskLeave("Leave the game?", "This game is thrown away.", "lbLeave()", lbPause, lbResume); }
+/* today's letter: nothing is thrown away. Before kick-off and after the whistle it just goes; on the clock the answers are
+   kept and the clock runs on (lbdBegin picks it up again) */
+function lbdAskLeave(){
+  if(LB && LB.phase === "play") return bdAskLeave("Leave today’s letter?", "Your answers are kept, and the clock keeps running. Come back before it ends to finish.", "lbLeave()");
+  lbLeave();
+}
 /* the leave sheet holds the clock: what was left is kept, and given back when the sheet goes */
 function lbPause(){ if(LB && (LB.phase === "play" || LB.phase === "table") && LB.held == null){ LB.held = Math.max(0, LB.ends - Date.now()); lbStop(); } }
 function lbResume(){
@@ -44283,6 +44325,7 @@ function lbKick(){
   if(!LB) return;
   audio();
   if(lbTwo()){ if(LB.how === "once") return lbGo("table"); LB.phase = "cover"; render(); return; }
+  if(LB.daily) return lbdKick();
   const rd = lbCur();
   rd.ans[1] = lbCpu(rd.ids, rd.L, LB.level);
   lbGo();
@@ -44306,6 +44349,7 @@ function lbType(j, el){
   if(!LB || (LB.phase !== "play" && LB.phase !== "type")) return false;
   if(LB.phase === "play" && lbLeft() <= 0){ if(el) el.value = lbCur().ans[LB.turn][j]; lbWhistle(); return false; }
   lbCur().ans[LB.turn][j] = String(el ? el.value : "").slice(0, 40);
+  if(LB.daily) lbdKeep();   // today's letter: every box as it's typed, so a reload loses nothing
   const c = typeof document !== "undefined" && document.getElementById("lbcount");
   if(c) c.textContent = lbCur().ans[LB.turn].filter(v => v.trim()).length + " of 5";
   if(LB.live[j]){ LB.live[j] = null; lbLiveMark(j); }
@@ -44348,6 +44392,7 @@ function lbToVar(){
   const rd = lbCur();
   rd.res = rd.ans.map(a => a.map((v, j) => lbCheck(lbBox(rd.ids[j]), rd.L, v)));
   rd.sc = lbScore(rd.res, rd.app);
+  if(LB.daily) lbdFinish();   // today's letter is settled at the whistle; VAR then shows it box by box
   LB.phase = "var"; LB.varAt = 0;
   render(); try{ window.scrollTo({ top: 0 }); }catch(e){}
 }
@@ -44432,6 +44477,7 @@ function lbFileHTML(ref){
 }
 /* full time: the prefs, the progression once a game against the computer */
 function lbEnd(){
+  if(LB.daily) return lbdEnd();
   LB.phase = "full";
   const t = lbTotals(), p = lbPrefs();
   p.played++;
@@ -44532,6 +44578,8 @@ function lbIcon(box){
 /* the TV scoreboard: you and the computer, or everyone on one phone */
 function lbScoreHTML(label){
   const t = lbTotals(), n = LB.names.length;
+  /* today's letter is yours alone: the letter, your points so far, the day */
+  if(LB.daily) return lbBarHTML(lbCur().L, '<div class="lbclock off">' + t[0] + (t[0] === 1 ? " point" : " points") + '</div>', "Today’s letter");
   const side = (i, away) => '<div class="sb-t' + (away ? " away" : "") + '" style="--tc:' + SIDE_COLS[i % SIDE_COLS.length] + '"><b>' + esc(LB.names[i]) + '</b>' + (n > 2 ? '<i>' + t[i] + '</i>' : "") + '</div>';
   if(n > 2) return '<div class="b4sb sbmany' + (n > 3 ? " rows2" : "") + (n === 4 ? " n4" : "") + '"><div class="sb">' + LB.names.map((_, i) => side(i, false)).join("") + '</div><div class="b4sblabel">' + esc(label) + '</div></div>';
   /* look/mls: you in your club's mark against BALL's, or two names on one phone (b4Who) */
@@ -44577,11 +44625,11 @@ function lbDrawScreen(){
   const body = '<div class="lbstage">' + lbBowlSVG(rd.L) + '<div class="lbtile" aria-label="The letter ' + rd.L + '"><b>' + rd.L + '</b></div></div>' +
     '<div class="lbsay"><b>It\'s ' + (/^[AEFHILMNORSX]$/.test(rd.L) ? "an " : "a ") + rd.L + '</b><small>' +
       (LB.how === "once" ? "Five boxes, one clock for everyone: " + LB_SECS[lbClockOf()].toLowerCase() + ". Pens and paper ready." : "Five boxes. " + LB_SECS[lbClockOf()] + (lbTwo() ? " each" : "") + ".") +
-      ' The less obvious, the more it scores.</small></div>' +
+      ' The less obvious, the more it scores.' + (LB.daily ? " One go a day, the same letter for everyone." : "") + '</small></div>' +
     '<div class="lbslipshd"><span>The boxes · face down until kick-off</span><span>' + lv.label + '</span></div>' +
     '<div class="lbslips">' + rd.ids.map((_, i) => '<div class="lbslip"><i>' + (i + 1) + '</i><span style="flex:' + [1, .8, .9, .6, .75][i] + '"></span></div>').join("") + '</div>' +
     b4Btn("Kick off", "lbKick()", "gold");
-  return { ctx: "Letter " + LB.rounds.length + " of " + LB.per + " · the draw", body };
+  return { ctx: LB.daily ? "Today’s letter · the draw" : "Letter " + LB.rounds.length + " of " + LB.per + " · the draw", body };
 }
 /* THE COVER, Derby Duel's: who gets the phone, nothing of anyone's answers, the clock not yet running */
 function lbCoverScreen(){
@@ -44603,7 +44651,7 @@ function lbTableScreen(){
 }
 function lbPlayScreen(){
   const rd = lbCur(), s = lbLeft(), me = LB.turn, typing = LB.phase === "type", easy = LB.level === "easy" && !typing;
-  const score = lbBarHTML(rd.L, typing ? '<div class="lbclock off">No clock</div>' : lbClockHTML(s), lbTwo() ? esc(LB.names[me]) : "vs Computer");
+  const score = lbBarHTML(rd.L, typing ? '<div class="lbclock off">No clock</div>' : lbClockHTML(s), lbTwo() ? esc(LB.names[me]) : LB.daily ? "Today’s letter" : "vs Computer");
   const filled = rd.ans[me].filter(v => v.trim()).length;
   const body = '<div class="lbboxes">' + rd.ids.map((id, j) => {
       const box = lbBox(id), live = LB.live[j];
@@ -44614,7 +44662,7 @@ function lbPlayScreen(){
     }).join("") + '</div>' +
     '<div class="lbfoot"><span>' + (typing ? "Type in what’s on your paper. VAR checks it when everyone’s done." : easy ? "Easy: each box is checked when you leave it." : "Checked at the whistle. No suggestions while you type.") + '</span><span id="lbcount">' + filled + ' of 5</span></div>' +
     (typing ? b4Btn(LB.turn < LB.names.length - 1 ? "Done · pass to " + esc(LB.names[LB.turn + 1]) : "Done · VAR checks it", "lbDone()", "gold") : b4Btn("Blow the whistle", "lbWhistle()", "gold"));
-  return { ctx: "Letter " + LB.rounds.length + " of " + LB.per + " · " + LB_LEVELS[LB.level].label, body, score };
+  return { ctx: (LB.daily ? "Today’s letter" : "Letter " + LB.rounds.length + " of " + LB.per) + " · " + LB_LEVELS[LB.level].label, body, score };
 }
 /* the tags in sentence case (the MLS look has no caps but a club's code) */
 const lbTagHTML = c => c.st === "goal" ? '<span class="lbtag t' + c.pts + '">' + LB_RARE[c.pts][0] + ' +' + c.pts + '</span>'
@@ -44639,8 +44687,8 @@ function lbVarScreen(){
   const body = done + '<div class="lbvar"><div class="lbvarhd"><span>Checking · box ' + (j + 1) + '</span><span>letter ' + rd.L + '</span></div><div class="lbvarq">' + esc(box.t) + '</div>' +
     '<div class="lbsides" style="--n:' + Math.min(n, 3) + '">' + sides + '</div>' +
     (also.length ? '<div class="lbalso"><span>They\'d also have counted</span><b>' + also.map(r => esc(lbName(r))).join(" · ") + '</b></div>' : "") + '</div>' +
-    '<div class="lbfoot"><span>' + (lbTwo() ? "Tap Next when everyone has seen it." : "Appeals left this game: " + LB.appeals) + '</span><span>' + (j < 4 ? "next: " + esc(lbBox(rd.ids[j + 1]).t) : rd.sc.some(o => o.fh) ? "full house +3" : "") + '</span></div>' +
-    goOn(b4Btn(j < 4 ? "Next box" : LB.rounds.length < LB.per ? "Next letter" : "Full time", "lbVarNext()", "gold"));
+    '<div class="lbfoot"><span>' + (lbTwo() ? "Tap Next when everyone has seen it." : LB.daily ? "One go a day: VAR’s word is final." : "Appeals left this game: " + LB.appeals) + '</span><span>' + (j < 4 ? "next: " + esc(lbBox(rd.ids[j + 1]).t) : rd.sc.some(o => o.fh) ? "full house +3" : "") + '</span></div>' +
+    goOn(b4Btn(j < 4 ? "Next box" : LB.rounds.length < LB.per ? "Next letter" : LB.daily ? "The result" : "Full time", "lbVarNext()", "gold"));
   return { ctx: "VAR check · box " + (j + 1) + " of 5", body };
 }
 /* FULL TIME WITH FRIENDS: the winner line, then everyone on one table, sorted, level is a shared place; a letter a column */
@@ -44674,12 +44722,152 @@ function lbFullScreen(){
   return { ctx: "Full time · " + LB.rounds.length + " letter" + (LB.rounds.length === 1 ? "" : "s"), body, label: LB_LEVELS[LB.level].label + " · " + LB.rounds.map(r => r.L).join(", ") };
 }
 function lbRender(st){
-  if(LB_VIEW === "setup" || !LB){ lbSetupScreen(st); return tgPlace(st, ".partynames", "lb"); }   // Together: right above the players (one phone only)
+  if(LB_VIEW === "setup" || (!LB && LB_VIEW !== "daily")){ lbSetupScreen(st); return tgPlace(st, ".partynames", "lb"); }
+  if(!LB) return lbdWaitScreen(st);   // today's letter, the pack on its way   // Together: right above the players (one phone only)
   const ph = LB.phase;
-  const o = ph === "draw" ? lbDrawScreen() : ph === "cover" ? lbCoverScreen() : ph === "table" ? lbTableScreen() : ph === "play" || ph === "type" ? lbPlayScreen() : ph === "var" ? lbVarScreen() : lbFullScreen();
-  const label = o.label || LB_LEVELS[LB.level].label + " · " + (lbTwo() ? LB.names.length + " players" : "vs the computer");
-  st.innerHTML = b4Page({ title: "Letter Box", ctx: o.ctx, back: ph === "full" ? "lbLeave()" : "lbAskLeave()", leave: ph === "full" ? null : "lbAskLeave()",
-    score: o.score || (ph === "cover" ? "" : lbScoreHTML(label)), cls: "lbpage lb-" + ph + (ph === "cover" ? " qfit" : ""), body: o.body });
+  const o = ph === "draw" ? lbDrawScreen() : ph === "cover" ? lbCoverScreen() : ph === "table" ? lbTableScreen() : ph === "play" || ph === "type" ? lbPlayScreen() : ph === "var" ? lbVarScreen() : LB.daily ? lbdFullScreen() : lbFullScreen();
+  const label = o.label || LB_LEVELS[LB.level].label + " · " + (lbTwo() ? LB.names.length + " players" : LB.daily ? "today’s letter" : "vs the computer");
+  st.innerHTML = b4Page({ title: "Letter Box", ctx: o.ctx, back: ph === "full" ? "lbLeave()" : LB.daily ? "lbdAskLeave()" : "lbAskLeave()", leave: ph === "full" ? null : LB.daily ? "lbdAskLeave()" : "lbAskLeave()",
+    score: o.score || (ph === "cover" ? "" : lbScoreHTML(label)), cls: "lbpage lb-" + ph + (ph === "cover" ? " qfit" : "") + (LB.daily ? " lbdaily" : ""), body: o.body,
+    rules: LB.daily && ph === "draw" ? "lbd" : null });
+}
+/* ---------- TODAY'S LETTER BOX (5 Dec 2026, _plans/today-lb.md) ----------
+   One of today's three, in Guess the player's place (Martijn: "can we switch out guess the player as a top 3 per day
+   game with letter box"). One letter and five boxes a day, the same for everyone: lbRound on the day's seed, on Medium
+   (ninety seconds). On your own, no computer, so nothing clashes and everyone's "4 of 5" means the same thing.
+   One counted go a day, kept in ball4-lb's daily, so the cloud save and a sign-out carry it with the game:
+   { day, L, ids, at: when the clock started (0 before kick-off), ans, done, right, pts, fh, sq, xp }.
+   The clock is the wall's: leave or reload while it runs and you're back in with what's left and what you typed; come
+   back after it ran out and VAR checks what was typed. It is settled at the whistle, with no appeals (on a letter
+   everyone shares, VAR's word is final), then VAR shows it box by box. Free play (lbStart) never reads or writes it. */
+const LBD_LEVEL = "normal";
+const lbdClock = () => LB_LEVELS[LBD_LEVEL].clock;
+/* the day's letter and boxes: the same seed, so the same draw, on every phone */
+const lbdDraw = day => lbRound(LBD_LEVEL, [], seeded(day * 59 + 0x1b0c));
+/* today's go as kept, or a fresh one on a new day (its letter is drawn once the pack is here, in lbdBegin) */
+function lbdState(){
+  const d = lbPrefs().daily, today = dayKey(), fresh = { day: today, at: 0, ans: ["", "", "", "", ""], done: false };
+  return d && d.day === today ? Object.assign(fresh, d) : fresh;
+}
+function lbdSave(d){ const p = lbPrefs(); p.daily = d; lbSave(p); }
+/* the go being played: the kept one for the day this game is on, even once midnight has passed */
+const lbdMine = () => { const d = lbPrefs().daily; return LB && LB.daily && d && d.day === LB.daily ? d : null; };
+/* the door, from today's card: straight in, no explainer (as the Daily Ball) */
+function lbDaily(){
+  audio();
+  lbStop(); bdWatch(null); LB = null; LB_VIEW = "daily";
+  render(); try{ window.scrollTo({ top: 0 }); }catch(e){}
+  lbLoad().then(() => { if(LB_VIEW === "daily" && !LB) lbdBegin(); })
+    .catch(() => { if(LB_VIEW === "daily" && !LB){ LB_VIEW = null; render(); } toast("Today’s letter didn’t load. Check the connection and try again.", true); });
+}
+/* where today's go stands: the draw, back on the clock, VAR (the clock ran out while you were away) or the result */
+function lbdBegin(){
+  const d = lbdState();
+  if(!d.L || !Array.isArray(d.ids) || d.ids.length !== 5){
+    const rd = lbdDraw(d.day) || lbRound(LBD_LEVEL, []);
+    d.L = rd.L; d.ids = rd.ids; lbdSave(d);
+  }
+  const ans = d.ids.map((_, j) => String((d.ans || [])[j] || "").slice(0, 40));
+  LB = { daily: d.day, level: LBD_LEVEL, vs: "daily", how: "turns", per: 1, names: ["You"], phase: "draw", turn: 0, ends: 0, varAt: 0, appeals: 0, live: [],
+    rounds: [{ L: d.L, ids: d.ids.slice(), ans: [ans], res: null, app: [d.ids.map(() => false)], sc: null }] };
+  LB_VIEW = "game";
+  if(d.done){ lbdCheck(); LB.phase = "full"; LB.xp = d.xp | 0; }
+  else if(d.at){
+    LB.phase = "play"; LB.ends = d.at + lbdClock() * 1000;
+    if(LB.ends <= Date.now()){ toast("The clock ran out while you were away. VAR has what you typed."); return lbToVar(); }
+    render(); try{ window.scrollTo({ top: 0 }); }catch(e){}
+    lbStop(); LB_TIMER = setInterval(lbTick, 250);
+    return;
+  }
+  render(); try{ window.scrollTo({ top: 0 }); }catch(e){}
+}
+const lbdCheck = () => { const rd = LB.rounds[0]; rd.res = rd.ans.map(a => a.map((v, j) => lbCheck(lbBox(rd.ids[j]), rd.L, v))); rd.sc = lbScore(rd.res, rd.app); };
+/* kick-off: the clock starts once, kept, and runs on the wall from here */
+function lbdKick(){
+  const d = lbdMine();
+  if(!d || d.done) return lbdBegin();
+  if(!d.at){ d.at = Date.now(); lbdSave(d); }
+  lbGo();
+  LB.ends = d.at + lbdClock() * 1000;
+}
+function lbdKeep(){ const d = lbdMine(); if(d && !d.done){ d.ans = LB.rounds[0].ans[0].slice(); lbdSave(d); } }
+/* XP like Guess the player's: playing, how it went, and the streak bonus capped the same way (30 + 6 a right box + 5 a
+   day of its own streak, at most 110). Local, like the others; the Quiz table reads it from the log ("lbd") */
+function progLbd(o){
+  try{
+    const p = progLoad();
+    const x = XP.daily + Math.round(XP.dailyWin * (o.right | 0) / 5) + XP.streak * Math.min(o.streak || 0, XP.streakCap);
+    p.xp += x;
+    const t = p.topics.letterbox || (p.topics.letterbox = { n: 0, hard: 0, recent: "" });
+    t.n += 1; t.recent = (t.recent + ((o.right | 0) >= 3 ? "1" : "0")).slice(-200);
+    progSave(p);
+    return x;
+  }catch(e){ return 0; }
+}
+/* THE WHISTLE settles it (from lbToVar): the result kept, once; the XP, the log, today's three */
+function lbdFinish(){
+  try{ closeSheet(); bdWatch(null); }catch(e){}   // the leave sheet, if the clock ran out under it
+  const p = lbPrefs(), d = p.daily, rd = LB.rounds[0], o = rd.sc[0];
+  if(!d || d.day !== LB.daily || d.done){ if(d && d.done) LB.xp = d.xp | 0; return; }   // settled already: nothing counts twice
+  const right = o.cells.filter(c => c.st === "goal").length;
+  Object.assign(d, { ans: rd.ans[0].slice(), done: true, right, pts: o.total, fh: o.fh, sq: o.cells.map(c => c.st === "goal" ? c.pts : 0).join("") });
+  const y = dayFromKey(d.day); y.setDate(y.getDate() - 1);
+  p.dst = p.dlast === dayKey(y) ? p.dst + 1 : 1; p.dlast = d.day; p.dn += 1;
+  d.xp = LB.xp = progLbd({ right, streak: p.dst });
+  lbSave(p);
+  /* Your games: the day's letter, once (the day's id), its own game id so the Quiz table caps it as a daily, not as lb */
+  try{ playLog({ id: "lbd-" + d.day, game: "lbd", day: d.day, xp: d.xp, score: right, of: 5, three: true,
+    label: "Letter " + d.L + " · " + right + " of 5 · " + o.total + (o.total === 1 ? " point" : " points") }); }catch(e){}
+  try{ threeStreak(); }catch(e){}   // today's three: the scarf's row, even if the app is closed before home
+}
+/* after VAR's last box: the result */
+function lbdEnd(){
+  LB.phase = "full";
+  const d = lbdMine() || {};
+  try{ if((d.right | 0) >= 4){ celebrate(3, { type: "matchWon" }); ching(); } else if((d.right | 0) >= 2) ching(); else buzzer(); }catch(e){}
+  render(); try{ window.scrollTo({ top: 0 }); }catch(e){}
+}
+/* THE SHARE: the day, a square a box by how rare it was (no letter and no answers, so a friend can still play it) */
+function lbdShareText(d){
+  d = d || lbdState();
+  const pts = d.pts | 0, sq = { 1: "\u{1F7E9}", 2: "\u{1F7E9}", 3: "\u{1F7E8}" };   // a classic or a good one green, a deep cut gold, out black
+  return "BALL Letter Box · " + t3Date(dayFromKey(d.day)) + "\n" + String(d.sq || "").split("").map(c => sq[c] || "⬛").join("") + "\n" + (d.right | 0) + " of 5 · " + pts + (pts === 1 ? " point" : " points") +
+    (d.fh ? " · full house" : "") + "\nballquiz.app";
+}
+function lbdShare(){
+  tlmEvent("share", { what: "lbd" });
+  audio();
+  const d = lbdMine();
+  if(!d || !d.done) return;
+  const text = lbdShareText(d);
+  try{ if(navigator.share) return navigator.share({ text }).catch(() => {}); }catch(e){}
+  try{ navigator.clipboard.writeText(text).then(() => toast("Copied. Send it on."), () => toast("Could not copy", true)); }catch(e){ toast("Could not copy", true); }
+}
+/* the page while the pack comes down */
+function lbdWaitScreen(st){
+  st.innerHTML = b4Page({ title: "Letter Box", ctx: "Today’s letter", back: "lbLeave()", cls: "lbpage lb-wait", body:
+    b4Q("Today’s letter", "Drawing it now. One letter and five boxes, the same for everyone.") + '<div class="lbstage">' + lbBowlSVG("A") + '</div>' });
+}
+/* THE RESULT, Letter Box's full time for one: what you got, the boxes, your best answer, the share, then on */
+function lbdFullScreen(){
+  const rd = LB.rounds[0], o = rd.sc[0], d = lbdMine() || {}, rolled = LB.daily !== dayKey();
+  const right = o.cells.filter(c => c.st === "goal").length, deep = o.cells.filter(c => c.st === "goal" && c.pts === 3).length;
+  const sq = cells => '<span class="lbsq lbday">' + cells.map(c => '<i class="c' + (c.st === "goal" ? c.pts : 0) + '"></i>').join("") + '</span>';
+  const head = right === 5 ? "All five, a full house" : right + " of 5 right";
+  const sub = o.total + (o.total === 1 ? " point" : " points") + " with " + rd.L + ". " +
+    (o.fh ? "The full house is +3." : deep ? deep + " deep cut" + (deep === 1 ? "" : "s") + " in your boxes." : right ? "No deep cuts this time." : "Not your letter. Same time tomorrow.");
+  const best = lbBest(0);
+  const bestHTML = best ? '<div class="lbbest"><div><span class="lbcap">Your best answer</span><b>' + esc(lbName(best.ref)) + '</b><small>' +
+    esc((t => t.charAt(0).toUpperCase() + t.slice(1))(lbBox(best.rd.ids[best.j]).t)) + '. ' + esc(lbWho(best.ref)) + '</small></div>' + lbTagHTML({ st: "goal", pts: best.pts }) + '</div>' : "";
+  const nextUp = (() => { try{ return rolled ? null : threeToday().rows.find(r => !r.done); }catch(e){ return null; } })();
+  const body = b4Q(head, sub) + xpLineHTML(LB.xp, "") +
+    b4Table(["Letter", "Your boxes", "Pts"], [{ cells: ['<b class="lbL">' + rd.L + '</b>', sq(o.cells) + (o.fh ? '<span class="lbfh">Full house +3</span>' : ""), o.total] }], { plain: true }) +
+    '<div class="lblegend"><span>' + sq([{ st: "goal", pts: 1 }]) + ' Right, 1 or 2</span><span>' + sq([{ st: "goal", pts: 3 }]) + ' Deep cut 3</span><span>' + sq([{ st: "no" }]) + ' Out or empty</span></div>' +
+    bestHTML + (d.done ? '<div class="lbshare"><span class="lbcap">Share card · no spoilers</span><div>' + esc(lbdShareText(d)).replace(/\n/g, "<br>") + '</div></div>' : "") +
+    '<div class="lbacts">' + b4Btn("Share", "lbdShare()", "gold") + b4Btn("Play for fun", "lbLeave();openLB()", "dark") + '</div>' +
+    (rolled ? "" : '<div class="lbnext">New letter in ' + b6Countdown() + '</div>') +
+    (nextUp ? b4Btn("Next: " + esc(nextUp.name) + " ›", "lbLeave();setTimeout(function(){" + nextUp.go + "},0)", "dark") : b4Btn(rolled ? "Home" : "Today’s three: done ›", "bdHome(lbLeave)", "quiet"));
+  return { ctx: "Today’s letter · the result", body, label: "Today’s letter · " + rd.L };
 }
 /* ---------- TIMELINE ----------
    _plans/timeline.md (Martijn, 24 Oct 2026), the Hitster game with football
@@ -45968,7 +46156,8 @@ function b6IsNew(k, now){
    "daily"  the normal day (G): the scarf streak, today's three, Call It, Matchday, more games;
    "done"   today's three finished (H): the grade word, the share grid, the scarf, tomorrow's countdown.
    The fourth, a Call It match being played (J), waits for Call It's live round (call-it.md, stage 5).
-   Today's three: Daily Ball, Guess the player and today's Top 10. ?home=0 on a phone is the home as it was. */
+   Today's three: Daily Ball, Letter Box (today's letter; Guess the player until 5 Dec 2026, _plans/today-lb.md) and
+   today's Top 10. ?home=0 on a phone is the home as it was. */
 let HOME_V2 = true;
 try{ if(new URLSearchParams(location.search).get("home") === "0") HOME_V2 = false; }catch(e){}
 /* THE SHORTCUTS (manifest.webmanifest, the TWA's long-press menu; _store/): ?go=three is the home itself,
@@ -45993,7 +46182,8 @@ const t3Date = d => T3_DAYS[d.getDay()] + " " + d.getDate() + " " + T3_MONTHS[d.
 /* what each of today's three says about today: done, a word on it, a score from 0 to 1 for the grade */
 function threeToday(){
   const day = dayKey(), m = mine(), sh = m.shoot && m.shoot.date === day ? m.shoot : null;
-  const g = gtpState(), L = listsState(), top = (L.daily && L.daily.top10) || null;
+  const lb = lbdState(), L = listsState(), top = (L.daily && L.daily.top10) || null;
+  const lbOn = !lb.done && lb.at > 0 && lb.at + lbdClock() * 1000 > Date.now();
   const R = sh && sh.done ? (() => { try{ return dsRows(sh); }catch(e){ return null; } })() : null;
   const kicks = sh ? Math.min(5, (sh.kicks || []).length) : 0, goals = sh ? (sh.kicks || []).slice(0, 5).filter(k => k && k.goal).length : 0;
   const found = top && top.done ? (top.found || []).length : 0;
@@ -46001,14 +46191,17 @@ function threeToday(){
     { k: "daily", name: "Daily Ball", done: !!(sh && sh.done), go: "dailyStart()", R,   /* straight in, no explainer (plan §4.3) */
       note: sh && sh.done ? (sh.result === "won" ? "Won " : "Lost ") + (R ? R.my + "–" + R.their : "") : sh ? (kicks < 5 ? "Kick " + (kicks + 1) + " of 5" : "Sudden death") : shelfLine("daily"),
       score: sh && sh.done ? goals / 5 : 0 },
-    { k: "gtp", name: "Guess the player", done: !!g.done, go: "openGtp()", g,
-      note: g.done ? (g.won ? "Found in " + g.guesses.length : "Not this time") : g.guesses.length ? g.guesses.length + " of 6 guesses" : shelfLine("gtp"),
-      score: g.done && g.won ? (7 - g.guesses.length) / 6 : 0 },
+    /* today's letter (5 Dec 2026, in Guess the player's place): straight in too; the grade reads the boxes right, of five */
+    { k: "lbd", name: "Letter Box", done: !!lb.done, go: "lbDaily()", lb, live: lbOn,
+      note: lb.done ? "Letter " + lb.L + " · " + (lb.right | 0) + " of 5" : lb.at ? (lbOn ? "On the clock" : "Time’s up · see VAR") : shelfLine("lbd"),
+      score: lb.done ? Math.min(1, (lb.right | 0) / 5) : 0 },
     { k: "list", name: "Today’s list · Top 10", done: !!(top && top.done), go: "listsToday()", found,
       note: top && top.done ? found + "/10" : "About two minutes", score: Math.min(1, found / 10) } ];
   const done = rows.filter(r => r.done).length;
   return { day, rows, done, all: done === 3 };
 }
+/* the next of today's three: today's letter while its clock runs (it doesn't wait), else the first not done */
+const threeNext = T => T.rows.find(r => r.live) || T.rows.find(r => !r.done);
 function threeLoad(){ try{ return JSON.parse(localStorage.getItem(THREE_KEY) || "null"); }catch(e){ return null; } }
 /* THE STREAK: a day counts once all three are finished, won or lost. It starts from the Daily Ball streak a
    player already had, so nobody's run falls to nothing the day this ships. Run on the way home and as each daily
@@ -46082,7 +46275,7 @@ const threeRing = n => '<svg class="t3ring" width="52" height="52" viewBox="0 0 
 const threeStreakWords = S3 => !S3.n ? "Finish today’s three to start your scarf" : S3.next ? (S3.toGo === 1 ? (S3.today ? "Gold stripe tomorrow" : "Gold stripe today") : S3.toGo + " more to the gold stripe") : "Tassels on";
 function b6StatusHTML(T, S3){
   const head = ["Three to play today.", "Two to go today.", "One to go today."][T.done] || "All three done.";
-  const line = ["Three short ones, about a minute each.", "One done. Keep the scarf growing.", "Two down. One more for today’s row."][T.done] || "";
+  const line = ["Three short ones, about five minutes in all.", "One done. Keep the scarf growing.", "Two down. One more for today’s row."][T.done] || "";
   return '<div class="t3status"><div class="t3stxt"><span class="kick">' + t3Date(new Date()) + ' · Today’s three · ' + T.done + ' of 3</span><h2 class="t3sh2">' + head + '</h2>' +
     '<div class="t3lora">' + line + '</div></div>' +
     '<div class="t3badge" role="img" aria-label="Day streak ' + S3.n + '"><b>' + S3.n + '</b><small>' + (S3.n === 1 ? "Day" : "Days") + '</small></div></div>';
@@ -46090,11 +46283,12 @@ function b6StatusHTML(T, S3){
 const T3_ICON = {
   daily: '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 7.5l3.3 2.4-1.3 3.9h-4l-1.3-3.9z"/>',
   gtp: '<path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  lbd: '<path d="M3 8h5v8H3zM9.5 8h5v8h-5zM16 8h5v8h-5z"/>',
   list: '<path d="M9 7h11M9 12h11M9 17h11M4 7h1M4 12h1M4 17h1"/>',
   done: '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M8 12.5l3 3 5-6"/>' };
 const t3Svg = (d, cls) => '<svg class="' + (cls || "t3cic") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 function b6ThreeCards(T, S3){
-  const next = T.rows.find(r => !r.done);
+  const next = threeNext(T);
   /* look/mls round 3: today's three are the first row of photo cards (MLS's fixture strip), the next one with the white
      Play and in sight, a finished one with its result, each growing into its game like the rest of the shelf */
   return '<div class="t3cards shrail shtoday" data-rail="today" onscroll="shelfRailX(this)">' + T.rows.map(r => {
@@ -46166,7 +46360,7 @@ const T3_GAME_IC = {
   "Timeline": '<path d="M3 12h1M8 12h2M14 12h2M20 12h1M4 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M16 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/>' };
 function threeCard(T){
   const next = T.rows.find(r => !r.done);
-  const line = ["Three short ones, about a minute each.", "One done. Keep the scarf growing.", "Two down. One more for today’s row."][T.done] || "";
+  const line = ["Three short ones, about five minutes in all.", "One done. Keep the scarf growing.", "Two down. One more for today’s row."][T.done] || "";
   return '<div class="b4card dark t3three"><div class="t3th"><div><div class="t3h">Today’s three</div><div class="t3lora">' + line + '</div></div>' + threeRing(T.done) + '</div>' +
     T.rows.map(r => '<button class="t3row' + (r.done ? " done" : r === next ? " next" : "") + '" onclick="' + r.go + '">' +
       '<span class="t3ic" aria-hidden="true">' + (r.done ? ico("check") : r === next ? ico("play") : "") + '</span><span class="t3nm">' + esc(r.name) + '</span>' +
@@ -46351,8 +46545,9 @@ const b6MatchdayCard = () => '<div class="t3card t3md shfeat" data-shelf="matchd
    (ball-look-mls/photos/mapping.md): the card crop (4:5) on its card, the wide crop (16:9) behind the club glow at the
    top of its pages, the tall crop (9:16) on its kick-off screen while its module loads. Photos load lazily, the
    blurred placeholder first; sw.js precaches only the three Today cards, the first ones a phone sees. */
-/* the photos: who took it, a hold (one Martijn kept "for now" on 2 Dec, to be cleared or swapped before a publish;
-   assets/photos/photos.json says why) and the blurred placeholder of each crop, shown while the photo comes */
+/* the photos: who took it and the blurred placeholder of each crop, shown while the photo comes (assets/photos/photos.json
+   says where each came from and what was edited out of it). None is on hold: photos round 2 (5 Dec 2026,
+   _plans/photos-2.md) took out the trophy and the star-like ball, and Martijn kept the mural (now Guess the player's) */
 const PHOTOS = {
   "ball-grass": { by: "Connor Coyne", card: "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAAAQBQCdASoUABkAPt1aqEyopSQiMBgMARAbiWUAxNgLyq678ZxBBIGgHs/ahYdgSj0AAP4niYxiQeJvWfVRByvQZsQmVMrP0e3Rhn8AvdSHq+2vPktSLckoDAPicBmQnTCy89MLHMI9QyAA", wide: "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAABQAwCdASoYAA4ALqVut1ujKKioiICkSgC/ODYLqHp3/6C4AAD+zcxyI2GoDZF5sf15ZV41CLZoivLSc4WXiKYXGY413tX4zmtJenjqlsF/lGYvTAAAAA==", tall: "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAQBACdASoQABwAPt1ep00opSOiMAgBEBuJQBhQAvdEpktSgITblSzJgAD+hAP1Jn4yfofl6JeK+4rTkctWREECfDyjqjQOZcXvHk5MXp0Kc++pVY/sL66k/sAAAA==" },
   "night-floodlight": { by: "Abigail Keenan", card: "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAADQBACdASoUABkAPt1gp06opSMiMBgIARAbiWcAtOgQ8Aa0sTkMMCailqZpooOuwAD+69Ba6CQ6qr8L8sM4UhXhuEdH22p0suWwCCgSM6573a/kJvCi+y3AcKeA8awetOTbsFgCgAA=", wide: "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAwBACdASoYAA4APt1cpkyopSOiMAgBEBuJZQC7ACFsBjPq8xesLSyaAAAA/uvilQyGJ7JCTYuJE3kpLjppB/TWvprp9246vQY4d0KOAAA=", tall: "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQBACdASoQABwAPt1gqU2opaQiMAgBEBuJZQCdACHgC4aZFFWe3lQAAAD+69QxKEASrkKKS7VK43eEc2WA3SI00Wv7uFlZqAKdkUz44LCaDdQA" },
@@ -46365,20 +46560,16 @@ const PHOTOS = {
   "hills-pitch": { by: "Remi Jacquaint", card: "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAQBQCdASoUABkAPt1go0yopiMiMBgMARAbiWUAyNQ0b8Cswf3/McNuDLTrEz6AZfOAAP7IAfTLc+KU2fOC5q1Dfhi/QvSonoSJ1PlBPBS4Lb9g1vlnwHCYGOmgl30PahV0cGGqxKwAAA==", wide: "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAQBACdASoYAA4APt1eqE0opSQiMAgBEBuJYwC06BVMKm0CadQUUnaQAAD+zM3XGtZDogs+oaiGV2Ev2jxtQedYseOEBvoJGB3C2SdTJKH/tquUcrgAAA==", tall: "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAwCdASoQABwAPt1cp00opSOiMAgBEBuJYwAUYAbvt1FBxVdDMCMAAP7z7HHeBhrwUOS+eTLN+up1ipAjgGHNpnt/vos8dW+oNOdqtwOXWIiIiXAAAA==" },
   "aerial-bowl": { by: "Izuddin Helmi Adnan", card: "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAAAQBQCdASoUABkAPt1kqFAopSOiqAqpEBuJZQC7AA046BRx5KXxGzHP/0FkQLRnBtoAAP7AQHwF7gXbXJcJ6Tnpb1Wt60Cz/JK7yVN5B51KGg+TR4b4wO2IblIm9hJNVCbuYiHX07v6LecoF0tdxrx2E1iBtimtvhslbZ2kvsF8N437/0vpzY2kgAA=", wide: "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAQBACdASoYAA4APt1apkyopSOiMAgBEBuJZQC/OBohuKrarj09EqRy4AD+OuNrXHn5GRnIyyjMDeGqaCJS3RF8vLz31O9SZO+qtc+M7yrEmSBAOsHCCF/F43l1z61rfq1RKc3qYP8tShOJWKckP0FILgAAAA==", tall: "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAABQBACdASoQABwAPt1apkyopSOiMAgBEBuJZQC/OBogYUfxwBpMp8+LU78AAP7Y/Xpw8XqDXxEUGtQs8BLEm4TJlqB1SUXRO26tjM8+S1o+ucdgLIz4eu3DLuaFTT7MH1t7izNlP++XlbRCuvRE/Ga1ujuYJaZ1ejswGNwCAAA=" },
   "golden-stands": { by: "Liam McKay", card: "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACwBACdASoUABkAPtlWpEyoJKOiN/VYAQAbCWcAAC34ds6ppI5wtARbiW3VP7IAAP6QgFgkCcLNE05GXN9Nz6yLWUDRWikfsgzsaeoj9gff3vmzx7V8/4HwjIbsoGyCXRHMYVQA", wide: "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAACwAwCdASoYAA4APt1epkyopSOiMAgBEBuJYwCsACHYFxO/sTzzgAD+WeZNtfC/nSYRbzqfrQqVTFeUn+7pnTI8YI6buEI2cNEI3QsOrtJkkAAA", tall: "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAACQAwCdASoQABwAPt1apkyopSOiMAgBEBuJQBYdjUKT7j5Y1pIAAP7I6XGHPERG+0QdkDLWuyq9vc7JB0ZJN+tTSi3Fwl1EUUvcfzZ+umL110zURfGdVcW4MUAAAA==" },
-  "sprinkler-warmup": { by: "Alex Harwood", card: "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAABQBACdASoUABkAPt1gp04opaMiKA1REBuJYwDE2A22PPZdL+2m7PVVa2qAANrBEo2hdBp/dKSVPK9dXqMaD5CV2Qxczhrd5S5dffQUjjwb1By3HZepiJMh4rvI+7gA", wide: "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAACwAwCdASoYAA4APt1gqU2opaQiMAgBEBuJQBdgAoXhkdrgD+NTAADciGu/3ULjJIndNbVWCHHKKK+sIoXyCOXJSgeatjHSHoG34AAA", tall: "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAQBACdASoQABwAPt1apkyopSOiMAgBEBuJYwC7MoADQ6mjAyYDLh7sAADhbVx9hiMD5yvOxKcnjnJe28zcXogDuns46L9ccAA=" },
   "stadium-panorama": { by: "Krzysztof Dubiel", card: "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADQBACdASoUABkAPt1ep0yopSOiMAgBEBuJZgDG9CP/eKIsEapI28YMdAvygoAJAAD+2ceAsrCXyAZDeaw+1QtVzG8xjg/G1BluE5uHikW02V+QR8vDo7Ek5ZssuqOU3bJTBgE6YaL4eyGaQAA=", wide: "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADwAwCdASoYAA4APt1gqU2opaQiMAgBEBuJYgAAUo8enGNBMXxHjWIQAP7jvejnzKSe5FbRSsmkg30Nx6fIzkyYwjDpwsflYAEJxmd+MqQsXK+5QIKrru6duBAAAA==", tall: "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQBACdASoQABwAPt1cp0yopSOiMAgBEBuJbAC7AGlXhRxNYsmI1toKAAD++mOhhbfvYyiZxorCNyxxSjVevlXoJe/1t77GsyUey9OPSnGjihY2d0985L8R7rOiBakRAAA=" },
-  "sunburst-ball": { by: "Jason Charters", hold: 1, card: "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAACQBACdASoUABkAPt1mrFCopSQiqAgBEBuJZACdMyGAl4ZO5n7bwkhymxYOKTAA+25XbGGyPbL8ef7VfaRpa1RGyGh0zvtUSZRERJ52mfSQuUmr8JX3w2mYMX1zbI0CcuMweU5RcRgab3Qme8LeW8nrt5OAh4TUCB5sU2AA", wide: "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAAAQBACdASoYAA4APt1ap0yopSOiMAgBEBuJZACdABnj8PzG+i4imaRdAAD2P8+NQLj0jvRWEsn6eOsmpKd++VNSpr8NaypuZARRyF7zGXgz73G+aUR89DnackBomQ/NeHVAVJ1x0N/NIaCAAAA=", tall: "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACwAwCdASoQABwAPt1apkyopSOiMAgBEBuJZgCsABrBlUGwd+OoMAD76KQlObu8FXOkU18jzqpBRwmQUpFK9E+BWpprYJvrfHyuOaqz5u7IistGyLJObElbOf5fXHRjR6ogAAAA" },
-  "gold-trophy": { by: "My Profit Tutor", hold: 1, card: "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAABwBQCdASoUABkAPt1eo00opSMiMBgMARAbiWYAnTLdbpQQXwC87SU1u+tHe6JfzRZOLrNIAOG3aEaBTat6YPzn8rsOIH3PWBYp9Z3h+93VKGXI0IYcxlxIX/3URhiAL9LnNz47iNbFXbL3NHwfamDrrxUQ7MaplQcu3Sy/ByJt/CdQ13W7hkf8p/BR+kLaLCcQZYPR9XrgAAAA", wide: "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAAAQBQCdASoYAA4APt1cp0yopSOiMAgBEBuJZACdOUDZA+AAqhGL54EQ97EpfhNT8xoAAPjOs4CDPOmQ9l8vh7FYg7d+STjPsKge7iMXGjgJ8TJmPbu4Sj0XltwLXQNqEvRbgDE8tjIV3IxshMAAAA==", tall: "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAABQBACdASoQABwAPt1gp00opaOiMAgBEBuJZgCdB3gBuIM/TkZSt5RcXfwAAPzXXMuOv21zUsHQZy11RquvduDlnQ2VePXGYQi57CLbBOtAqfZppiKI94NIi6JBWo9f8PhGu6RMMT445OHw3tkjx5zNLLgE1mdKkbKNjmJC/2ErEtr1xuHoxAtvSV4RlhbYl0W1sJvRioj8cIIWK7AAAA==" },
   "fog-goal": { by: "Alberto Frias", card: "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAwCdASoUABkAPsVSoEynpSMiN+gA8BiJZwDG9C0yxRZHZbIfsaAA/lRy25qXv4pWTmOPp805d+vr+9EGVwltkZcjzPaMcPYukLyylH6/mQCzN+uAAA==", wide: "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAwCdASoYAA4APt1cp0yopSOiMAgBEBuJZQDG9CP7fl/MuI7MsgAA/lmKms5ep/FDd2DiMTL/xSlMOZUSpZdD5VWIBAAA", tall: "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAACQAwCdASoQABwALqVut1ujKKioiICkSzgABSgGSxndvfBfp8gAAP6WqUljF5Vr8CA7CUCtFXTthME7EtLijRmTTTDe0wAA" },
   "aerial-pitch": { by: "Izuddin Helmi Adnan", card: "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAABQBQCdASoUABkAPt1kq0+opaOiKAqpEBuJagCdM47BWq5NDkd7LgdWpwXfPzESL8u8LAAA/u9LzQeysf18mJYyT25D1S19pKfDEG4k/JkGanxMnvRUace19tShXoEC//rxhPuPODkRaniDCxwbr4inKbKOvAhAGfxvMhX75mAd6mAA", wide: "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAABQAwCdASoYAA4ALqVut1ujKKioiICkS0AE6AGCHtVNFQE0AAD+rdd9m2O/Mxh5fX3/Gd86xHTLI318jPx2C1JIQbX18zy07Tua6jBTb8nEjikFd+8rdG2gAAA=", tall: "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAACwAwCdASoQABwALqVut1ujKKioiICkS0AE6ZQANTpDZvK0g6KBkAD+9oYQSQXaq6A2NkknTjwo8MarnzOQQa0Bww/JgpmAIf/pxcK4WGA43J6uwcswQpD1sGNAYxDQ51ECgLwAAAA=" },
-  "street-mural": { by: "Jack Hunter", hold: 1, card: "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADQBACdASoUABkAPt1kqk+opaOiKAqpEBuJaQAALae9nTqC5A6CmYwgTJa8t6B2QAD8wB+O74V2ZKtJ68xG2/2+P26f+uWBzixmcywNElPnA0l++iVp40VmYNUGhzmbpphyiQLmBfxMDsx1X/0AAA==", wide: "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACQAwCdASoYAA4APt1cpkyopSOiMAgBEBuJaQAAJTPxNWbqrhkMAPzGB3HCMnkz7ODh7BnOF1YZFv+0VGaNAMAVOnW+fi3q/Ug7EEVgZo6U2YEAAAA=", tall: "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQBACdASoQABwAPt1qqU4opqQiMAgBEBuJaQABHvBzT2hIglyU7WygAAD+l9gSHZf0vRzxGX6oMkwK9AUtv0dLphPJ7u89dfBbVwRuVAXUnwS7TXSR+aCAeJ82nVgoAAA=" }
+  "street-mural": { by: "Jack Hunter", card: "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADQBACdASoUABkAPt1kqk+opaOiKAqpEBuJaQAALae9nTqC5A6CmYwgTJa8t6B2QAD8wB+O74V2ZKtJ68xG2/2+P26f+uWBzixmcywNElPnA0l++iVp40VmYNUGhzmbpphyiQLmBfxMDsx1X/0AAA==", wide: "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACQAwCdASoYAA4APt1cpkyopSOiMAgBEBuJaQAAJTPxNWbqrhkMAPzGB3HCMnkz7ODh7BnOF1YZFv+0VGaNAMAVOnW+fi3q/Ug7EEVgZo6U2YEAAAA=", tall: "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQBACdASoQABwAPt1qqU4opqQiMAgBEBuJaQABHvBzT2hIglyU7WygAAD+l9gSHZf0vRzxGX6oMkwK9AUtv0dLphPJ7u89dfBbVwRuVAXUnwS7TXSR+aCAeJ82nVgoAAA=" },
+  "night-penalty": { by: "Jannes Glas", card: "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAACQBACdASoUABkAPu1kqU2ppaOiMAgBMB2JQBOgBDuKRDxWmteWAcuMJZrbFQAA/ryWpu5NI5exfBWL++yg7mihz+8aVkgwm4w86DG5Th9N+TQ0sNVX3vEE17Zi/acHc80J9JHsdalnj4hoV/Fx1LmLvRB6hG8/fj+N495iGADWVxVfyYAAAA==", wide: "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAQBACdASoYAA4APu1iqU2ppaOiMAgBMB2JYwCdAB6W+a1OQOb23Ks4EAD+6PD0TGq4OPIiMxel38VL4Njk/Sx5QoEnL08Id5B8f7kcCgAAAA==", tall: "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAACwAwCdASoQABwAPu1iqU2ppaOiMAgBMB2JYwCdAGlftXgESLNkgAD++uak4XQT50LLMhCqlXq9GVe9LXIAha1UVhCENSPmeY9DnvhNRKm22NEJXcvDYAAA" },
+  "night-goal": { by: "Thomas Serer", card: "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAABQBACdASoUABkAPuFeqU2opSQiMAwBEBwJZQAAUfCL0wE2Ma+CksjeimVAAP7o8QJH4spydAMDisyHlO7z638o7cYTc8uu+iosCQOh/2r4SyLsUANQBYTm3u3e2U4QMmpYQCynCky2O5b4j8wAAA==", wide: "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAADwAwCdASoYAA4APu1iqU2ppaQiMAgBMB2JZQC/OBVIHWdXXHFpOodAAP7c24ycm6ByI6W2HpDvULeQ9HO774/A1BlCLrWTmCRj6VxY+xIBwEU3q5aYZyQTwIQBjFwEcAAAAA==", tall: "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAADwAwCdASoQABwAPu1mq04ppaQiMAgBMB2JYwCw7GlNAkDrTDQihywAAP77Z+aTzdxNo5RdZujuGpXc2yDPxtJ5xtKWVL2WWTvS4jDRpEii8fZYYOW0OZHXpeWAxGWEJQAAAA==" },
+  "fog-figure": { by: "Alberto Frias", card: "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAACQBACdASoUABkAPu1mq06ppaOiKA1RMB2JZwDNhBI2HVFgMyA40rT1N9y2wAAA/rW8bWClyVaBHyIWJd0haXb2l8J/jyG4ujZeuUXKgkJzLCc/rHTAAAAA", wide: "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACwAwCdASoYAA4APu1krU6ppaSiMAgBMB2JZQC/OCHUZPSn88MS3AD+tJEJ8QhzpqnMVL9JYQYcT7nst+FWZG/DTl1BNnZjegAAAA==", tall: "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACwAwCdASoQABwAPu1yrU+pp6QiMAgBMB2JZQAAW+/9Ec4tcmAUIAD+tMQr4ZjRz5sRgLlJLQ3v34rvxAr/F7Uuw9vznuT9EYAAAA==" },
+  "pub-night": { by: "Jonathan Borba", card: "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAABQBACdASoUABkAPu1urlKppiQiqAgBMB2JZQDMHAR9SQXl888UG5EOvA4AAP7AP5qj4Qqzt787hv5DeYqEYhUAYnFchHPyqoqBImAWeWAbWoHfkiqEjCOD14fHSBlgu90esTzi3g33SjIHx1aQ/UuHeqIKSGJmv0Hb74inbnYnrGrxpY9ZkTUu5bpfoAAAAAA=", wide: "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAACQAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JQBadAmMENfUrkDooAP7L9vV+AcB2LnRvLZDGCUshWHvnk5htOakjyHyZ1mEoy7WC/ib8xtovu+InPVjmLsNiV1E5jjksgGl63R7iF6jabbBeX0Vevhdt/5hqPsngAAA=", tall: "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAACQAwCdASoQABwAPu1iqU2ppaOiMAgBMB2JZQAAMp5wZSdhqOkYAP7QS8/indcPkVYFsXXoutAT1lBc8h59/xX7pNr2n/SxsKp67yPv5g98FVYauItcS8Ly93h2AkXnaR7zgbbP2BQfbdT2V4QAAA==" }
 };
-/* false swaps every held photo for its alternative from mapping.md in one go. Martijn, 3 Dec 2026, at the v87 publish:
-   keep all three in use as they are (the mural in Who is he?, the star-like ball in Higher or Lower, the trophy in The Cup) */
-const PHOTOS_HOLD = true;
-const PHOTO_ALT = { "sunburst-ball": "top-tier", "gold-trophy": "full-house", "street-mural": "blue-crowd" };
-const phId = id => (!PHOTOS_HOLD && PHOTO_ALT[id]) || id;
-const phSrc = (id, crop) => "assets/photos/" + phId(id) + "-" + crop + ".webp";
+const phSrc = (id, crop) => "assets/photos/" + id + "-" + crop + ".webp";
 /* an eager photo comes at once (a page's header, the kick-off, today's three), its placeholder behind it; any other
    shows its placeholder until it is near the screen or one swipe from it (phLazy), so a home of twenty cards fetches
    the five or six in sight. A photo fetched once is drawn as itself from then on (PH_GOT), so the home drawn again
@@ -46386,7 +46577,7 @@ const phSrc = (id, crop) => "assets/photos/" + phId(id) + "-" + crop + ".webp";
 const PH_GOT = new Set();
 function phImg(id, crop, o){
   o = o || {};
-  const P = PHOTOS[phId(id)];
+  const P = PHOTOS[id];
   if(!P) return "";
   const u = phSrc(id, crop), now = o.eager || PH_GOT.has(u);
   if(now) PH_GOT.add(u);
@@ -46413,19 +46604,23 @@ function phLazy(root){
 /* every game on the shelf: [its name, its photo, one line on what you do in it]. The id is what its screen is called
    (shelfKeyId); the state on a card (New, a best, a count) is the shelf's own line from b6ShelfRows.
    THE WORDS (fix round wave 3, 5 Dec 2026; the games audit: "one-liners say who or where, not what you do"): each line
-   says what you do, short enough for a card at 320 px (two lines at most). THE PHOTOS: 23 cards on the home and 18
-   photos, so five are seen twice, each pair in two different rows (Today's list and The Lists are the same game;
-   Guess the player and Timeline; Daily Ball and Simple Ball; Time Machine and Club Lists; Club Expert and
-   Tiki-Taka-Toe). Fanbase Battle's card went (it is Club Expert's Table tab), and its crowd is Season's now */
+   says what you do, short enough for a card at 320 px (two lines at most). THE PHOTOS: 23 cards on the home and 19
+   photos, so four are seen twice, each pair in two different rows (Today's list and The Lists are the same game;
+   Daily Ball and Simple Ball; Time Machine and Club Lists; Club Expert and Tiki-Taka-Toe). Fanbase Battle's card went
+   (it is Club Expert's Table tab), and its crowd is Season's now. Photos round 2 (5 Dec 2026, _plans/photos-2.md):
+   the mural is Guess the player's, kept by Martijn's choice, so it no longer shares Timeline's floodlight; Who is he?,
+   The Cup, Higher or Lower and Pub Night have new photos of their own (a penalty at night, a goal in an empty stadium,
+   a coach in the fog, a pub with live music) */
 const SHELF_GAME = {
-  daily: ["Daily Ball", "ball-grass", "Five penalties, a question each"], gtp: ["Guess the player", "night-floodlight", "Six guesses at today’s player"],
+  daily: ["Daily Ball", "ball-grass", "Five penalties, a question each"], lbd: ["Letter Box", "aerial-pitch", "Today’s letter, five boxes to fill"],
+  gtp: ["Guess the player", "street-mural", "Six guesses at today’s player"],
   list: ["Today’s list", "pitch-lines", "Name the players behind the numbers"], matchday: ["Matchday", "full-house", "Every pass is a question."],
   career: ["Career Path", "sunlit-attack", "Name him from his clubs"], tm: ["Time Machine", "golden-stands", "Survive every decade to today"],
-  tour: ["World Tour", "stadium-panorama", "Win a stamp for every country"], hilo: ["Higher or Lower", "sunburst-ball", "Pick who has more caps or goals"],
+  tour: ["World Tour", "stadium-panorama", "Win a stamp for every country"], hilo: ["Higher or Lower", "fog-figure", "Pick who has more caps or goals"],
   trail: ["Transfer Trail", "aerial-bowl", "Follow a career, club by club"], lists: ["The Lists", "pitch-lines", "Fill in a list, name by name"],
-  cup: ["The Cup", "gold-trophy", "Win a World Cup with one nation"], gw: ["Who is he?", "street-mural", "Ask yes or no until one is left"],
+  cup: ["The Cup", "night-goal", "Win a World Cup with one nation"], gw: ["Who is he?", "night-penalty", "Ask yes or no until one is left"],
   dd: ["Deadline Day", "fog-goal", "Find who signed, where and when"], euregio: ["Euregio Zone", "hills-pitch", "Win twelve away days and a final"],
-  pub: ["Pub Night", "sprinkler-warmup", "You read, they shout"], derby: ["Derby Duel", "roof-glow", "Answer on your rival’s club"],
+  pub: ["Pub Night", "pub-night", "You read, they shout"], derby: ["Derby Duel", "roof-glow", "Answer on your rival’s club"],
   simple: ["Simple Ball", "ball-grass", "Pick a level, answer, score"], tt: ["Tiki-Taka-Toe", "top-tier", "Name players, get three in a row"],
   lb: ["Letter Box", "aerial-pitch", "Fill five boxes from one letter"], yr: ["Timeline", "night-floodlight", "Put football in order"],
   expert: ["Club Expert", "top-tier", "Ten hard questions on one club"], season: ["Season", "blue-crowd", "Play a club’s whole season"],
@@ -46440,7 +46635,7 @@ function shelfLine(id){ try{ return SHELF_GAME[id][2]; }catch(e){ return ""; } }
    ("1 · vs computer · 2–6 on one phone"), and the All › sheet filters on it. Today's list is The Lists' daily: One name
    each is played from the shelf, never on today's two */
 const SHELF_WAYS = {
-  daily: { s: 1, f: "2–4" }, gtp: { s: 1, f: "2–4" }, list: { s: 1 }, matchday: { c: 1, f: "2" },
+  daily: { s: 1, f: "2–4" }, gtp: { s: 1, f: "2–4" }, list: { s: 1 }, lbd: { s: 1 }, matchday: { c: 1, f: "2" },
   career: { s: 1, c: 1, f: "2–6" }, tm: { s: 1, f: "2–4" }, tour: { s: 1, f: "2" }, hilo: { s: 1, c: 1, f: "2–6" }, trail: { s: 1, f: "2–6" }, lists: { s: 1, f: "2–6" },
   cup: { c: 1, f: "2–4" }, gw: { c: 1, f: "2" }, dd: { c: 1, f: "2–4" }, euregio: { s: 1, c: 1, f: "2–4", club: 1 },
   pub: { f: "2–8", say: "Quizmaster · 2–8 teams" }, derby: { c: 1, f: "2", club: 1 }, simple: { s: 1, c: 1, f: "2–6" }, tt: { c: 1, f: "2" }, lb: { c: 1, f: "2–6" }, yr: { s: 1, c: 1, f: "2–6" },
@@ -46454,14 +46649,21 @@ const shelfWaysHTML = say => String(say || "").split(" · ").map(x => '<span cla
    in one group, where a newcomer would look for it first (_plans/fix-shelf.md has a line on each), and the first in a
    group is the one to meet first. Matchday leads the shelf on its own card. */
 const SHELF_GROUPS = [
-  ["solo", "On your own", ["career", "tm", "tour", "hilo", "trail", "lists"]],
+  /* Guess the player leads On your own since it left today's three for Letter Box (5 Dec 2026, _plans/today-lb.md):
+     still one player a day, and Head to head under With friends in All › */
+  ["solo", "On your own", ["gtp", "career", "tm", "tour", "hilo", "trail", "lists"]],
   ["cpu", "Against the computer", ["cup", "gw", "dd", "euregio"]],
   ["friends", "With friends", ["pub", "derby", "simple", "tt", "lb", "yr"]],
   ["club", "Your club", ["expert", "season", "clublists"]] ];
-/* the All › sheet: every game once, in this order (today's two first, as on the home; Today's list is The Lists'),
-   with a chip for each way of playing. A game shows under each chip it fits */
-const SHELF_ALL = ["daily", "gtp", "matchday"].concat(...SHELF_GROUPS.map(g => g[2]));
+/* the All › sheet: every game once, in this order (the Daily Ball first, as on the home; Today's list is The Lists',
+   today's letter Letter Box's), with a chip for each way of playing. A game shows under each chip it fits */
+const SHELF_ALL = ["daily", "matchday"].concat(...SHELF_GROUPS.map(g => g[2]));
 const SHELF_FITS = { solo: w => !!w.s, cpu: w => !!w.c, friends: w => !!w.f, club: w => !!w.club };
+/* Guess the player on the shelf (out of today's three, 5 Dec 2026): today's player as its card in the three said it */
+function gtpShelfSub(){
+  try{ const g = gtpState(); return g.done ? (g.won ? "Found in " + g.guesses.length : "Not this time") : g.guesses.length ? g.guesses.length + " of 6 guesses" : shelfLine("gtp"); }
+  catch(e){ return shelfLine("gtp"); }
+}
 /* [name, what it says now, how it opens]: what each game says on the home (New for its first month, your best, a
    count) and its door. Higher or Lower chooses its numbers first, in a sheet; Career Path opens its own first screen
    (Players or Managers, on your own, the computer or friends), where Manager Path is the Managers switch */
@@ -46471,11 +46673,11 @@ function b6ShelfRows(){
   const cups = (() => { try{ return Object.values(progLoad().trophies || {}).filter(t => t.kind === "cup").reduce((a, t) => a + (t.count || 1), 0); }catch(e){ return 0; } })();
   /* not played yet: what you do in it, the card's own line */
   const sub = (k, v, word) => b6IsNew(k) ? "New" : v != null && v !== "" && v > 0 ? word + " " + v : shelfLine(k);
-  /* today's two in the All › sheet: where today's stands, as today's card says it */
+  /* the Daily Ball in the All › sheet: where today's stands, as today's card says it; Guess the player its own */
   const T = (() => { try{ return threeToday().rows; }catch(e){ return []; } })(), day = k => { const r = T.find(x => x.k === k); return r && r.note ? r.note : shelfLine(k); };
   return [
     ["Daily Ball", day("daily"), "dailyStart()"],
-    ["Guess the player", day("gtp"), "openGtp()"],
+    ["Guess the player", gtpShelfSub(), "openGtp()"],
     ["Matchday", shelfLine("matchday"), "b6Play()"],
     ["Club Expert", expertShelfSub(), "openExpert()"],
     ["Season", seasonShelfSub(), "b6MarkSeen('season');openSeason()"],
@@ -46546,7 +46748,7 @@ function b6Shelf(){
    computer and under With friends. A group's All › opens on its own chip, its own games first */
 const SHELF_CHIPS = [["all", "All"]].concat(SHELF_GROUPS.map(g => [g[0], g[1]]));
 /* the row a game's card sits in on the home, so a game opened from the list comes back into its card */
-const shelfHomeG = id => id === "daily" || id === "gtp" ? "today" : id === "matchday" ? "feat" : ((SHELF_GROUPS.find(g => g[2].includes(id)) || [])[0] || "all");
+const shelfHomeG = id => id === "daily" || id === "lbd" ? "today" : id === "matchday" ? "feat" : ((SHELF_GROUPS.find(g => g[2].includes(id)) || [])[0] || "all");
 /* a group's chip leads with its own games, in the home's order and counted; then, under a quiet head, the other games
    that have that way of playing (the coordinator's call, 4 Dec 2026: With friends fits all 22, so 22 alone chose
    nothing). Your club has no Also part: a club's games are its own */
@@ -46666,7 +46868,8 @@ function shelfKeyId(k){
   if(g) return g[1] === "daily" ? "daily" : /^(caps|goals|apps|wcaps)$/.test(g[2]) ? "hilo" : g[2] === "career" ? "career" : isPitch(g[1]) ? "matchday" : null;
   return null;
 }
-const shelfSame = (a, b) => !!a && (a === b || (b === "lists" && (a === "list" || a === "clublists")));
+/* a card and the game it grows into: Today's list is The Lists', today's letter (lbd) Letter Box's */
+const shelfSame = (a, b) => !!a && (a === b || (b === "lists" && (a === "list" || a === "clublists")) || (b === "lb" && a === "lbd"));
 /* the photo at the top of a game's pages: the wide crop behind the club glow, fading into the page */
 function shelfPhHTML(){
   let id = null;
@@ -46992,19 +47195,21 @@ function b6MoreSheet(k){
     '<button class="b4btn gold" onclick="closeSheet();setAnswerPref(\'mc\');b4Explain(\'career\', ()=>b4Go(\'career\',\'board\'))">Pick from four</button>' +
     '<button class="b4btn dark" onclick="closeSheet();careerPartySheet()">Say it, with friends</button>');
 }
-/* the grade word: the three results' average, each scored 0 to 1 (goals of five, guesses left, names of ten) */
+/* the grade word: the three results' average, each scored 0 to 1 (goals of five, boxes right of five, names of ten) */
 function threeGrade(T){
   const avg = T.rows.reduce((a, r) => a + r.score, 0) / 3;
   const g = THREE_GRADES.find(x => avg >= x[0]) || THREE_GRADES[THREE_GRADES.length - 1];
   return { word: g[1], line: g[2], avg };
 }
-/* THE SHARE GRID: no spoilers, just how it went (a goal, a Panenka, a miss; the guesses; the names found) */
+/* THE SHARE GRID: no spoilers, just how it went (a goal, a Panenka, a miss; a box right, a deep cut, one out; the names
+   found). Today's letter is never in it, so a friend can still play it */
+const threeLbSq = lb => lb && lb.done ? String(lb.sq || "").split("") : [];
 function threeGridHTML(T){
-  const [ds, gp, li] = T.rows, sq = c => '<span class="t3sq ' + c + '"></span>';
+  const [ds, lb, li] = T.rows, sq = c => '<span class="t3sq ' + c + '"></span>';
   const kicks = ds.R ? ds.R.me5.map(m => sq(m === "\u{1F3AF}" ? "ex" : m === "–" ? "no" : m === "❌" ? "off" : "ok")).join("") : "";
-  const gs = gp.g ? [0, 1, 2, 3, 4, 5].map(i => i < gp.g.guesses.length ? sq(gp.g.won && i === gp.g.guesses.length - 1 ? "ok" : "off") : sq("no")).join("") : "";
+  const bs = threeLbSq(lb.lb).map(c => sq(c === "3" ? "ex" : +c ? "ok" : "off")).join("");
   return '<div class="t3grid"><span>Daily Ball</span><span class="t3sqs" role="img" aria-label="' + esc(ds.note) + '">' + kicks + '</span>' +
-    '<span>Guess the player</span><span class="t3sqs" role="img" aria-label="' + esc(gp.note) + '">' + gs + '</span>' +
+    '<span>Letter Box</span><span class="t3sqs" role="img" aria-label="' + (lb.done ? (lb.lb.right | 0) + " of 5 right" : "Not played") + '">' + bs + '</span>' +
     '<span>Top 10</span><span class="t3bar"><span class="t3track"><i style="width:' + Math.round(li.score * 100) + '%"></i></span><b>' + li.found + '/10</b></span></div>';
 }
 /* the way into your Call It league, from what pl.js keeps on the phone (ball4-pl-strip, clStripSave), so the home's
@@ -47018,10 +47223,10 @@ function threeJoinLine(){
   }catch(e){ return ""; }
 }
 function threeShareText(T, S3){
-  const [ds, gp, li] = T.rows;
+  const [ds, lb, li] = T.rows;
   const kicks = ds.R ? ds.R.me5.map(m => m === "\u{1F3AF}" ? "🟨" : m === "❌" ? "⬛" : m === "–" ? "⬜" : "🟩").join("") : "";
-  const gs = gp.g ? gp.g.guesses.map((x, i) => gp.g.won && i === gp.g.guesses.length - 1 ? "🟩" : "⬛").join("") : "";
-  return "BALL · " + t3Date(new Date()) + (S3 && S3.n ? " · streak " + S3.n : "") + "\nDaily Ball " + kicks + "\nGuess the player " + gs + "\nTop 10 " + li.found + "/10\nballquiz.app" + threeJoinLine();
+  const bs = lb.done ? lbdShareText(lb.lb).split("\n")[1] : "";   // today's letter's squares, as its own share draws them
+  return "BALL · " + t3Date(new Date()) + (S3 && S3.n ? " · streak " + S3.n : "") + "\nDaily Ball " + kicks + "\nLetter Box " + bs + "\nTop 10 " + li.found + "/10\nballquiz.app" + threeJoinLine();
 }
 function threeShare(){
   audio();
@@ -47436,13 +47641,13 @@ function b6TabBar(active){
    done. From another tab it first lets go of that tab's view, the way goHome() does, so the game draws over the
    home and the back button comes home from it; then it calls the same opener the card calls. No game logic here */
 function b6PlayNext(){
-  try{ const n = threeToday().rows.find(r => !r.done); if(n) return { k: n.k, name: n.k === "list" ? "Today’s list" : n.name }; }catch(e){}
+  try{ const n = threeNext(threeToday()); if(n) return { k: n.k, name: n.k === "list" ? "Today’s list" : n.name }; }catch(e){}
   return { k: "daily", name: "Daily Ball" };
 }
 function b6PlayNow(){
   try{ ME_VIEW = null; LEAGUE_VIEW = null; LOCKER_VIEW = null; b4Step = null; if(typeof ALBUM_VIEW !== "undefined") ALBUM_VIEW = null; }catch(e){}
   const k = b6PlayNext().k;
-  return k === "gtp" ? openGtp() : k === "list" ? listsToday() : dailyStart();
+  return k === "lbd" ? lbDaily() : k === "list" ? listsToday() : dailyStart();
 }
 /* THE TITLE AT THE TOP GOES HOME (Martijn, 3 Nov 2026: "if you click on whatever title is at the top it just brings you
    back to the main page"): a page's big title (Match Centre, Locker, Me, a competition, a club, Settings) or a match
@@ -47561,12 +47766,13 @@ const B4_HOW = {
   /* today's three and the ways to play them with friends */
   daily: ["Daily Ball", "A penalty shootout against today's opponent, the same for everyone. They kick first. For each of your kicks, pick how you take it: Placed is an easy question but the keeper saves one in three, Driven a hard one he saves one in eight, Top bins harder still and he never saves it, and the Panenka the hardest and worth the most Style, once a shootout and never in sudden death. Then answer inside twelve seconds. Level after five is sudden death. Win and your goals' stars are your Style: Placed 1, Driven 2, Top bins 3, the Panenka 5. One go a day."],
   dsmate: ["Shootout with a mate", "A penalty shootout against each other, two to four of you on one phone, as often as you like. Take turns: pass the phone, tap when you're ready, pick your kick and answer inside twelve seconds. The kicks are the Daily's: Placed, Driven, Top bins, and the Panenka once each and never in sudden death. Five kicks each, and it ends as soon as nobody can catch the leader. Level at the top after five is sudden death."],
-  gtp: ["Guess the player", "One mystery footballer a day, the same for everyone, and six guesses. Type any player: each guess shows four tiles against the secret one. Nation, position, year of birth and clubs: green is a match, gold is close (a country on the same continent, born within three years, or a club in common), and the arrow points to his year. Miss twice and you get a clue, then another after four misses and a last one after five. Your guesses knit a scarf you can share."],
-  gtph: ["Guess the player, head to head", "Who gets him first? Two to four of you on one phone, a new mystery player each round and one board between you. Take turns, one guess each; the tiles work as in the daily. The first to name him wins the round. Ten guesses between you, then he's shown, with clues after 3, 6 and 8 misses. Most rounds wins."],
+  lbd: ["Today's Letter Box", "One letter and five boxes a day, the same for everyone, on Medium. Ninety seconds to fill every box with something that starts with the letter: players go under their surname, or the one name they go by (Pelé). The less obvious your answer, the more it scores: a classic +1, a good one +2, a deep cut +3, and all five right is a full house, +3 more. A name counts once. You get one go a day: the clock starts at kick-off and keeps running if you leave, and when it ends VAR checks what you typed. For more letters, play Letter Box from the shelf, against the computer or with friends."],
   top10: ["Today's Top 10", "One Top 10 a day, the same for everyone. The numbers are on the board, in order: name who's behind each one. Type a name and a right one drops into its place. A name that isn't in the ten costs one of your three balls, and losing the third ends it. One just outside the ten costs nothing: you're told how close it was. There's no clock, and you can give up any time to see the rest."],
   /* Matchday, the featured card */
   pitch: ["Matchday", "You and the other side take turns with the ball. Tap a teammate to pass to him and answer a question to get it there: a short pass is an easy question, a long ball into the front line a hard one. Get it wrong and they win the ball. From the front three you can shoot: answer it, put the ball in a corner, and their keeper guesses one (two if he has the Keeper trait). First to three goals or ninety minutes; a Quick match and your first match are first to two or forty-five. Level at the end goes to penalties, but your first match can end in a draw. With tackles on, you mark two of their men: a pass to one of them gives you a question to win the ball, and missing it is a foul. Miss a pass and you can bring a man off the bench for a fresh question. With the clock on, fifteen seconds a question. Play the computer or a friend on one phone."],
   /* on your own */
+  gtp: ["Guess the player", "One mystery footballer a day, the same for everyone, and six guesses. Type any player: each guess shows four tiles against the secret one. Nation, position, year of birth and clubs: green is a match, gold is close (a country on the same continent, born within three years, or a club in common), and the arrow points to his year. Miss twice and you get a clue, then another after four misses and a last one after five. Your guesses knit a scarf you can share."],
+  gtph: ["Guess the player, head to head", "Who gets him first? Two to four of you on one phone, a new mystery player each round and one board between you. Take turns, one guess each; the tiles work as in the daily. The first to name him wins the round. Ten guesses between you, then he's shown, with clues after 3, 6 and 8 misses. Most rounds wins."],
   career: ["Career Path", "A player's clubs come out one at a time, in order. Name him: right at the first club is +15, every extra club costs 3, and a wrong name is −2 and sits you out of that career. Ten careers a game. Switch to Managers for the clubs a manager ran. On your own, pick his name from four. Against the computer, race it to the name: the Kitman buzzes in late, the Scout about halfway, the Gaffer early. With friends, whoever knows him taps Someone knows it! and types the name. Most points wins."],
   tm: ["Time Machine", "Pick a route through football history and survive every decade, all the way to today. Five multiple-choice questions a decade, fifteen seconds each. A wrong answer or a timeout costs a life. Easy: five lives, and one back at each new decade. Normal: three lives, and one back at each new decade. Hard: three lives for the whole trip. Lose them all and you're stranded in that year; get through the last decade and you're home. With friends, two to four of you take turns at each decade's five, each with your own lives. Whoever gets furthest wins; level on that, the most right."],
   tour: ["World Tour", "Your football passport. Every country is a stop, and each stop is ten multiple-choice questions from its top league, its second tier and its national team, easy to hard, twenty seconds each. Seven right wins the stamp. Miss it and nothing's lost: try again, and the questions you've seen come last. Your own country comes first. Stamp a whole region for its gold visa. Passport race: two of you on one phone, the same ten each, higher score wins, and the first player's stamp counts."],
@@ -49433,8 +49639,59 @@ document.addEventListener("keydown", e=>{
   }
 });
 
+/* ============================== THE LAUNCH SCREEN ==============================
+   (look/launch, _plans/launch.md) #launch is the first thing in <body> and its CSS is the small sheet at the top of
+   <head>, so the first frame is BALL's dark with the logo on it. launchOff takes it away once the first screen is
+   drawn, whatever that screen is (the home, a ?join=, a shortcut, a parked game): right after the boot's render().
+   A COLD START keeps it up LAUNCH_MIN from its first frame, so it never blinks, then not a moment longer than the
+   script took. A WARM START (this tab has opened BALL before: a reload, a return to the page) has no entrance in the
+   CSS and no wait here, and a shorter hand-off; nor has the iPhone home-screen app any wait, because its startup
+   picture was the entrance. The wait is the hand-off animation's own CSS delay, not a timer, so the long tasks that
+   follow the first draw (the decks coming in) cannot stretch it. A sheet or a moment that opens meanwhile is never
+   covered: it ends the wait at once. If this never runs, its own CSS takes it away at 4 s. */
+const LAUNCH_MIN = 750;
+/* the first screen is drawn in place: there is nothing to cross-fade from, the launch screen is the way in */
+try{ FEEL_SCREEN = feelScreenKey(); }catch(e){}
+function launchOff(){
+  let el = null;
+  try{ el = document.getElementById("launch"); }catch(e){}
+  if(!el || !el.classList || el.classList.contains("out")) return;
+  /* this tab has opened BALL: a session key, not a saved one, so it is outside ball4-* (what the phone keeps and syncs) */
+  try{ sessionStorage.setItem("ball-launched", "1"); }catch(e){}
+  const warm = document.documentElement.classList.contains("launch-warm");
+  let ios = false; try{ ios = navigator.standalone === true; }catch(e){}
+  /* how long it has been on screen: the failsafe's clock started with its first frame (0 if it has not painted yet) */
+  let up = 0; try{ const a = el.getAnimations ? el.getAnimations()[0] : null; up = a && a.currentTime != null ? +a.currentTime : 0; }catch(e){}
+  const gone = () => { try{ el.remove(); }catch(e){} };
+  /* past the failsafe it has already gone by itself: it does not come back to leave again */
+  if(up >= 4000) return gone();
+  if(warm) el.classList.add("warm");
+  try{ if(reducedMotion()) el.classList.add("calm"); }catch(e){}
+  el.addEventListener("animationend", e => { if(e.target === el && e.animationName === "launch-gone") gone(); });
+  const leave = wait => {
+    el.classList.remove("out"); void el.offsetWidth;
+    el.style.setProperty("--launch-wait", Math.round(wait) + "ms");
+    el.classList.add("out");
+    /* taps reach the first screen from the moment the fade starts */
+    clearTimeout(leave.t); leave.t = setTimeout(() => { try{ el.setAttribute("inert", ""); }catch(e){} }, wait);
+    clearTimeout(leave.g); leave.g = setTimeout(gone, wait + 1500);
+  };
+  const sheet = () => { try{ return !!document.querySelector("#overlay.show, .pgmoment"); }catch(e){ return false; } };
+  const wait = warm || ios || document.hidden ? 0 : Math.max(0, LAUNCH_MIN - up);
+  if(!wait || sheet()) return leave(0);
+  leave(wait);
+  /* a sheet or a moment opening meanwhile ends the wait at once */
+  try{
+    const t0 = performance.now();
+    const mo = new MutationObserver(() => { if(performance.now() - t0 < wait - 60 && sheet()){ mo.disconnect(); leave(0); } });
+    mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+    setTimeout(() => mo.disconnect(), wait);
+  }catch(e){}
+}
+
 /* ============================== BOOT ============================== */
 render();
+launchOff();
 if("serviceWorker" in navigator && location.protocol==="https:"){
   navigator.serviceWorker.register("sw.js").then(reg => {
     /* a home-screen app can stay open in the background for days; ask for a

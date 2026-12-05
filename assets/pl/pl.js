@@ -1281,7 +1281,7 @@ function clQuizTableHTML(L){
   const used = Object.keys(CL_TZONES).filter(k => R.some(r => r.zone === k));
   const keys = [form ? ['<span class="lgform std-form"><i class="w"></i><i class="d"></i><i class="l"></i></span>', "Won, drawn, lost: the last five games against someone, the newest on the right"] : null,
     rows.some(r => sup[r.user_id]) ? [supMark(), "A BALL Supporter"] : null];
-  const notes = '<p><b>Pts</b> the XP from every game you finish while signed in. <b>Played</b> the games finished. <b>Daily</b> the points from each day\'s three: the Daily Ball, Guess the player and the day\'s list.' +
+  const notes = '<p><b>Pts</b> the XP from every game you finish while signed in. <b>Played</b> the games finished. <b>Daily</b> the points from each day\'s three: the Daily Ball, Letter Box and the day\'s list.' +
       (form ? ' <b>Form</b> the last five games against someone.' : "") + '</p>' +
     '<p>' + when + ' Games count from the day you joined the league.</p>' +
     '<p>Level on points: more from the Daily three, then a shared place. ' + who + '.</p>';

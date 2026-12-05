@@ -2,7 +2,8 @@
  "set": "BALL photos for the MLS-style restyle",
  "created": "2026-12-02",
  "copied": "2026-12-02",
- "note": "The photos BALL uses, copied from ball-look-mls/photos with their hold notes (look/mls round 3, the games shelf). A photo with a hold must be cleared or swapped for its alternative (alt) before anything goes live: PHOTOS_HOLD in index.html swaps them all at once.",
+ "updated": "2026-12-05",
+ "note": "The photos BALL uses, copied from ball-look-mls/photos (look/mls round 3, the games shelf; photos round 2, 5 Dec 2026, _plans/photos-2.md). None is on hold: the trophy and the star-like ball were taken out for new photos, and the mural was kept by the owner's choice.",
  "crops": {
   "card": {
    "suffix": "-card.webp",
@@ -49,6 +50,29 @@
    }
   },
   {
+   "id": "fog-figure",
+   "source": "alberto-frias-1jsLzh2lKcM-unsplash.jpg",
+   "photographer": "Alberto Frias",
+   "credit": "Unsplash",
+   "shows": "A coach seen from behind, carrying a net of balls across a training pitch in thick fog; a goal, trees and a floodlight mast fading behind",
+   "edits": "The print and small logo on the back of the jacket filled in with the jacket; the black stars on two balls (like the Champions League ball) filled in with their white. Every crop keeps plenty of the green pitch",
+   "files": {
+    "card": "fog-figure-card.webp",
+    "wide": "fog-figure-wide.webp",
+    "tall": "fog-figure-tall.webp"
+   },
+   "bytes": {
+    "card": 68782,
+    "wide": 79478,
+    "tall": 193468
+   },
+   "placeholder": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAACQBACdASoUABkAPu1mq06ppaOiKA1RMB2JZwDNhBI2HVFgMyA40rT1N9y2wAAA/rW8bWClyVaBHyIWJd0haXb2l8J/jyG4ujZeuUXKgkJzLCc/rHTAAAAA",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACwAwCdASoYAA4APu1krU6ppaSiMAgBMB2JZQC/OCHUZPSn88MS3AD+tJEJ8QhzpqnMVL9JYQYcT7nst+FWZG/DTl1BNnZjegAAAA==",
+    "tall": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACwAwCdASoQABwAPu1yrU+pp6QiMAgBMB2JZQAAW+/9Ec4tcmAUIAD+tMQr4ZjRz5sRgLlJLQ3v34rvxAr/F7Uuw9vznuT9EYAAAA=="
+   }
+  },
+  {
    "id": "fog-goal",
    "source": "alberto-frias-5jU39pgAAiw-unsplash.jpg",
    "photographer": "Alberto Frias",
@@ -69,29 +93,6 @@
    "placeholders": {
     "wide": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAwCdASoYAA4APt1cp0yopSOiMAgBEBuJZQDG9CP7fl/MuI7MsgAA/lmKms5ep/FDd2DiMTL/xSlMOZUSpZdD5VWIBAAA",
     "tall": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAACQAwCdASoQABwALqVut1ujKKioiICkSzgABSgGSxndvfBfp8gAAP6WqUljF5Vr8CA7CUCtFXTthME7EtLijRmTTTDe0wAA"
-   }
-  },
-  {
-   "id": "sprinkler-warmup",
-   "source": "alex-harwood-StwampMFSzk-unsplash.jpg",
-   "photographer": "Alex Harwood",
-   "credit": "Unsplash",
-   "shows": "Sunny stadium pitch with sprinklers on before kick-off, keeper warming up, fans in silhouette",
-   "edits": "Cropped below the pitch-side boards (sponsor names on the roof, stands and touchline removed); soft blur on the LED board text behind the front-row silhouettes; fans seen from behind",
-   "files": {
-    "card": "sprinkler-warmup-card.webp",
-    "wide": "sprinkler-warmup-wide.webp",
-    "tall": "sprinkler-warmup-tall.webp"
-   },
-   "bytes": {
-    "card": 65722,
-    "wide": 82276,
-    "tall": 206420
-   },
-   "placeholder": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAABQBACdASoUABkAPt1gp04opaMiKA1REBuJYwDE2A22PPZdL+2m7PVVa2qAANrBEo2hdBp/dKSVPK9dXqMaD5CV2Qxczhrd5S5dffQUjjwb1By3HZepiJMh4rvI+7gA",
-   "placeholders": {
-    "wide": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAACwAwCdASoYAA4APt1gqU2opaQiMAgBEBuJQBdgAoXhkdrgD+NTAADciGu/3ULjJIndNbVWCHHKKK+sIoXyCOXJSgeatjHSHoG34AAA",
-    "tall": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAQBACdASoQABwAPt1apkyopSOiMAgBEBuJYwC7MoADQ6mjAyYDLh7sAADhbVx9hiMD5yvOxKcnjnJe28zcXogDuns46L9ccAA="
    }
   },
   {
@@ -239,7 +240,7 @@
    "credit": "Unsplash",
    "shows": "Weathered street mural of a player heading a ball",
    "edits": "Crop only (hold photo: subject left as is; the mural also shows a ball brand, a shirt sponsor and a club crest)",
-   "hold": "mural of a real player's face (handbook: no real faces)",
+   "kept": "Kept by the owner's choice, 5 Dec 2026 (photos round 2). It was on hold for the handbook's rule on real players' faces; it is Guess the player's photo now",
    "files": {
     "card": "street-mural-card.webp",
     "wide": "street-mural-wide.webp",
@@ -254,33 +255,53 @@
    "placeholders": {
     "wide": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACQAwCdASoYAA4APt1cpkyopSOiMAgBEBuJaQAAJTPxNWbqrhkMAPzGB3HCMnkz7ODh7BnOF1YZFv+0VGaNAMAVOnW+fi3q/Ug7EEVgZo6U2YEAAAA=",
     "tall": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQBACdASoQABwAPt1qqU4opqQiMAgBEBuJaQABHvBzT2hIglyU7WygAAD+l9gSHZf0vRzxGX6oMkwK9AUtv0dLphPJ7u89dfBbVwRuVAXUnwS7TXSR+aCAeJ82nVgoAAA="
-   },
-   "alt": "blue-crowd"
+   }
   },
   {
-   "id": "sunburst-ball",
-   "source": "jason-charters-IorqsMssQH0-unsplash.jpg",
-   "photographer": "Jason Charters",
+   "id": "night-penalty",
+   "source": "jannes-glas-cuhQcfp3By4-unsplash.jpg",
+   "photographer": "Jannes Glas",
    "credit": "Unsplash",
-   "shows": "Ball on the line of a 3G pitch, low sun and big clouds, a boot at the edge",
-   "edits": "Crop only (hold photo: subject left as is; the ball also shows the competition name and a maker's logo, the boot a maker's swoosh)",
-   "hold": "ball resembles the Champions League star ball (UEFA design)",
+   "shows": "A penalty at night on an artificial pitch: the kicker's boot meets the ball, the keeper dives, both motion-blurred under the lights",
+   "edits": "Card cropped close on the kicker's foot, the ball and the keeper; wide close to the full frame; tall on the ball and the keeper. Soft blur on the ball's printed brand (Derbystar), its small print and red mark. Nobody can be recognised: both players are motion-blurred",
    "files": {
-    "card": "sunburst-ball-card.webp",
-    "wide": "sunburst-ball-wide.webp",
-    "tall": "sunburst-ball-tall.webp"
+    "card": "night-penalty-card.webp",
+    "wide": "night-penalty-wide.webp",
+    "tall": "night-penalty-tall.webp"
    },
    "bytes": {
-    "card": 119760,
-    "wide": 153584,
-    "tall": 242756
+    "card": 55752,
+    "wide": 49328,
+    "tall": 81110
    },
-   "placeholder": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAACQBACdASoUABkAPt1mrFCopSQiqAgBEBuJZACdMyGAl4ZO5n7bwkhymxYOKTAA+25XbGGyPbL8ef7VfaRpa1RGyGh0zvtUSZRERJ52mfSQuUmr8JX3w2mYMX1zbI0CcuMweU5RcRgab3Qme8LeW8nrt5OAh4TUCB5sU2AA",
+   "placeholder": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAACQBACdASoUABkAPu1kqU2ppaOiMAgBMB2JQBOgBDuKRDxWmteWAcuMJZrbFQAA/ryWpu5NI5exfBWL++yg7mihz+8aVkgwm4w86DG5Th9N+TQ0sNVX3vEE17Zi/acHc80J9JHsdalnj4hoV/Fx1LmLvRB6hG8/fj+N495iGADWVxVfyYAAAA==",
    "placeholders": {
-    "wide": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAAAQBACdASoYAA4APt1ap0yopSOiMAgBEBuJZACdABnj8PzG+i4imaRdAAD2P8+NQLj0jvRWEsn6eOsmpKd++VNSpr8NaypuZARRyF7zGXgz73G+aUR89DnackBomQ/NeHVAVJ1x0N/NIaCAAAA=",
-    "tall": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACwAwCdASoQABwAPt1apkyopSOiMAgBEBuJZgCsABrBlUGwd+OoMAD76KQlObu8FXOkU18jzqpBRwmQUpFK9E+BWpprYJvrfHyuOaqz5u7IistGyLJObElbOf5fXHRjR6ogAAAA"
+    "wide": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAQBACdASoYAA4APu1iqU2ppaOiMAgBMB2JYwCdAB6W+a1OQOb23Ks4EAD+6PD0TGq4OPIiMxel38VL4Njk/Sx5QoEnL08Id5B8f7kcCgAAAA==",
+    "tall": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAACwAwCdASoQABwAPu1iqU2ppaOiMAgBMB2JYwCdAGlftXgESLNkgAD++uak4XQT50LLMhCqlXq9GVe9LXIAha1UVhCENSPmeY9DnvhNRKm22NEJXcvDYAAA"
+   }
+  },
+  {
+   "id": "pub-night",
+   "source": "jonathan-borba-TA5bVI9qiLY-unsplash.jpg",
+   "photographer": "Jonathan Borba",
+   "credit": "Unsplash",
+   "shows": "A busy pub with live music: a banjo and a guitar in the back room, the crowd at the tables seen mostly from behind, warm light",
+   "edits": "Every crop starts below the lowest Guinness sign (the beams, frames and posters above are out). A depth of field: the back room soft (the musicians, framed pictures, posters, the rack), easing to sharp in the middle of the crowd. A stronger soft blur on the neon sign and the small sign with the venue's name, LIVE MUSIC and the venue's name in the window, a whiskey sign, a lettered mirror, a sticker, the guitar case's sticker, the WORLD WHISKIES AWARDS t-shirt, a stout glass's label, the cap's text and logo, the menu stand and the phone's screen; the BRINGING t-shirt blurred down the hair, so the strands stay. Every clear face softened: both musicians, a man in glasses, a young man drinking, a bald man, a man at the back and the man in the cap",
+   "files": {
+    "card": "pub-night-card.webp",
+    "wide": "pub-night-wide.webp",
+    "tall": "pub-night-tall.webp"
    },
-   "alt": "top-tier"
+   "bytes": {
+    "card": 23290,
+    "wide": 29342,
+    "tall": 54314
+   },
+   "placeholder": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAABQBACdASoUABkAPu1urlKppiQiqAgBMB2JZQDMHAR9SQXl888UG5EOvA4AAP7AP5qj4Qqzt787hv5DeYqEYhUAYnFchHPyqoqBImAWeWAbWoHfkiqEjCOD14fHSBlgu90esTzi3g33SjIHx1aQ/UuHeqIKSGJmv0Hb74inbnYnrGrxpY9ZkTUu5bpfoAAAAAA=",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAACQAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JQBadAmMENfUrkDooAP7L9vV+AcB2LnRvLZDGCUshWHvnk5htOakjyHyZ1mEoy7WC/ib8xtovu+InPVjmLsNiV1E5jjksgGl63R7iF6jabbBeX0Vevhdt/5hqPsngAAA=",
+    "tall": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAACQAwCdASoQABwAPu1iqU2ppaOiMAgBMB2JZQAAMp5wZSdhqOkYAP7QS8/indcPkVYFsXXoutAT1lBc8h59/xX7pNr2n/SxsKp67yPv5g98FVYauItcS8Ly93h2AkXnaR7zgbbP2BQfbdT2V4QAAA=="
+   }
   },
   {
    "id": "stadium-panorama",
@@ -352,31 +373,6 @@
    }
   },
   {
-   "id": "gold-trophy",
-   "source": "my-profit-tutor-bXCNZAB-Eh4-unsplash.jpg",
-   "photographer": "My Profit Tutor",
-   "credit": "Unsplash",
-   "shows": "Gold world trophy replica on a pitch line, autumn trees blurred behind",
-   "edits": "Crop only (hold photo: subject left as is)",
-   "hold": "World Cup trophy (FIFA design)",
-   "files": {
-    "card": "gold-trophy-card.webp",
-    "wide": "gold-trophy-wide.webp",
-    "tall": "gold-trophy-tall.webp"
-   },
-   "bytes": {
-    "card": 49638,
-    "wide": 46090,
-    "tall": 134210
-   },
-   "placeholder": "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAABwBQCdASoUABkAPt1eo00opSMiMBgMARAbiWYAnTLdbpQQXwC87SU1u+tHe6JfzRZOLrNIAOG3aEaBTat6YPzn8rsOIH3PWBYp9Z3h+93VKGXI0IYcxlxIX/3URhiAL9LnNz47iNbFXbL3NHwfamDrrxUQ7MaplQcu3Sy/ByJt/CdQ13W7hkf8p/BR+kLaLCcQZYPR9XrgAAAA",
-   "placeholders": {
-    "wide": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAAAQBQCdASoYAA4APt1cp0yopSOiMAgBEBuJZACdOUDZA+AAqhGL54EQ97EpfhNT8xoAAPjOs4CDPOmQ9l8vh7FYg7d+STjPsKge7iMXGjgJ8TJmPbu4Sj0XltwLXQNqEvRbgDE8tjIV3IxshMAAAA==",
-    "tall": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAABQBACdASoQABwAPt1gp00opaOiMAgBEBuJZgCdB3gBuIM/TkZSt5RcXfwAAPzXXMuOv21zUsHQZy11RquvduDlnQ2VePXGYQi57CLbBOtAqfZppiKI94NIi6JBWo9f8PhGu6RMMT445OHw3tkjx5zNLLgE1mdKkbKNjmJC/2ErEtr1xuHoxAtvSV4RlhbYl0W1sJvRioj8cIIWK7AAAA=="
-   },
-   "alt": "full-house"
-  },
-  {
    "id": "hills-pitch",
    "source": "remi-jacquaint-WQEP0mrTD8Y-unsplash.jpg",
    "photographer": "Remi Jacquaint",
@@ -397,6 +393,29 @@
    "placeholders": {
     "wide": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAQBACdASoYAA4APt1eqE0opSQiMAgBEBuJYwC06BVMKm0CadQUUnaQAAD+zM3XGtZDogs+oaiGV2Ev2jxtQedYseOEBvoJGB3C2SdTJKH/tquUcrgAAA==",
     "tall": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAwCdASoQABwAPt1cp00opSOiMAgBEBuJYwAUYAbvt1FBxVdDMCMAAP7z7HHeBhrwUOS+eTLN+up1ipAjgGHNpnt/vos8dW+oNOdqtwOXWIiIiXAAAA=="
+   }
+  },
+  {
+   "id": "night-goal",
+   "source": "thomas-serer-Kxjkme-WQMQ-unsplash.jpg",
+   "photographer": "Thomas Serer",
+   "credit": "Unsplash",
+   "shows": "Corner of a goal and its net in an empty stadium under the lights at dusk, blocks of red, white and blue seats behind",
+   "edits": "A soft focus on the stands behind the net, the net, both posts and the near post's pad kept sharp; a stronger blur on every sponsor board along the touchline and on the names and banners on the tiers (stadium name, sponsors, a slogan, the kit maker by the tunnel). No crest in the seats, only blocks of colour",
+   "files": {
+    "card": "night-goal-card.webp",
+    "wide": "night-goal-wide.webp",
+    "tall": "night-goal-tall.webp"
+   },
+   "bytes": {
+    "card": 58320,
+    "wide": 70166,
+    "tall": 134386
+   },
+   "placeholder": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAABQBACdASoUABkAPuFeqU2opSQiMAwBEBwJZQAAUfCL0wE2Ma+CksjeimVAAP7o8QJH4spydAMDisyHlO7z638o7cYTc8uu+iosCQOh/2r4SyLsUANQBYTm3u3e2U4QMmpYQCynCky2O5b4j8wAAA==",
+   "placeholders": {
+    "wide": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAADwAwCdASoYAA4APu1iqU2ppaQiMAgBMB2JZQC/OBVIHWdXXHFpOodAAP7c24ycm6ByI6W2HpDvULeQ9HO774/A1BlCLrWTmCRj6VxY+xIBwEU3q5aYZyQTwIQBjFwEcAAAAA==",
+    "tall": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAADwAwCdASoQABwAPu1mq04ppaQiMAgBMB2JYwCw7GlNAkDrTDQihywAAP77Z+aTzdxNo5RdZujuGpXc2yDPxtJ5xtKWVL2WWTvS4jDRpEii8fZYYOW0OZHXpeWAxGWEJQAAAA=="
    }
   },
   {

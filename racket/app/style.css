@@ -478,3 +478,387 @@ body.lowend .sk::after{ animation: none; opacity: 0; }
 @media (prefers-reduced-motion: reduce){ *, *::before, *::after{ animation: none !important; transition: none !important; } }
 /* the glow where no court leads yet (the first open): RACKET's own two, hard court and ball yellow */
 .hs-glow.brand{ --glow-a: var(--brand-a); --glow-b: var(--brand-b); }
+
+/* ---------- round 3: the Today block, Tiebreak of the day, Guess the player ---------- */
+.h-today{ margin-top: 4px; }
+.dly-sub{ font: 500 13px/1.25 var(--ui); color: rgba(255,255,255,.78); }
+/* Guess the player on the home: a card with six small tiles, the state and the streak */
+.gp-home{ display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 14px 16px; text-decoration: none; color: var(--th-card-ink); -webkit-tap-highlight-color: transparent; transition: transform var(--dur-press) var(--ease-out); }
+.gp-home:active{ transform: scale(.985); }
+.gp-home > span:nth-child(2){ display: grid; gap: 3px; min-width: 0; flex: 1; }
+.gp-home small{ font: 500 13px/1.2 var(--ui); color: var(--th-card-dim); }
+.gp-home b{ font: 800 19px/1.15 var(--ui); font-stretch: var(--wide); letter-spacing: -.01em; }
+.gp-home em{ font: 400 13px/1.25 var(--ui); font-style: normal; color: var(--th-card-dim); }
+.gp-go{ flex: none; font: 400 28px/1 var(--ui); font-style: normal; color: var(--th-card-dim); }
+.gp-mini{ flex: none; display: grid; grid-template-columns: repeat(3, 14px); gap: 4px; }
+.gp-mini i{ width: 14px; height: 14px; border-radius: 4px; background: var(--th-raised); }
+.gp-mini i:nth-child(1), .gp-mini i:nth-child(5){ background: var(--pos); }
+.gp-mini i:nth-child(3){ background: #e9b84c; }
+.h-mp{ margin-top: 10px; }
+.h-mp .hs-row{ text-decoration: none; color: inherit; }
+
+/* Tiebreak of the day: the opponent card, the grid of points, the way on */
+.tb-opp{ display: flex; align-items: center; gap: 12px; margin: 14px 0 4px; }
+.tb-opp .av.cpu{ width: 44px; height: 44px; flex: none; }
+.tb-opp > span:nth-child(2){ display: grid; gap: 2px; min-width: 0; flex: 1; }
+.tb-opp small{ font: 500 12px/1.2 var(--ui); color: var(--th-card-dim); }
+.tb-opp b{ font: 800 20px/1.1 var(--ui); font-stretch: var(--wide); }
+.tb-opp em{ font: 400 13px/1.3 var(--ui); font-style: normal; color: var(--th-card-dim); }
+.tb-surf{ flex: none; }
+.tb-grid{ display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 18px 0 6px; }
+.tb-grid i{ width: 30px; height: 30px; border-radius: 8px; background: var(--th-raised); }
+.tb-grid i.w{ background: var(--pos); }
+.tb-grid i.a{ background: radial-gradient(circle at 36% 30%, #fbffd6, #e4f53c 45%, #95a410); border-radius: 50%; }
+.tb-key{ display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 6px; }
+.tb-key i{ width: 12px; height: 12px; border-radius: 3px; background: var(--th-raised); margin-left: 8px; }
+.tb-key i.w{ background: var(--pos); } .tb-key i.a{ background: #e4f53c; border-radius: 50%; }
+.tb-next{ display: flex; align-items: center; gap: 12px; margin: 10px 0 0; text-decoration: none; color: var(--th-card-ink); }
+.tb-next > span{ display: grid; gap: 2px; flex: 1; }
+.tb-next small{ font: 500 12px/1.2 var(--ui); color: var(--th-card-dim); }
+.tb-next b{ font: 800 18px/1.15 var(--ui); font-stretch: var(--wide); }
+.tb-next i{ font: 400 26px/1 var(--ui); font-style: normal; color: var(--th-card-dim); }
+
+/* Guess the player: the board (a card a guess: the name, then six tiles), the grid, the field and its list */
+.gp-say{ margin: 12px 0 10px; font-size: 14px; line-height: 1.4; color: var(--th-dim); }
+.gp-say b{ color: var(--th-ink); }
+.gp-board{ display: grid; gap: 6px; }
+.gp-head, .gp-tiles{ display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.gp-head span{ font: 600 10px/1.15 var(--ui); letter-spacing: .02em; text-transform: uppercase; color: var(--th-dim); text-align: center; hyphens: manual; overflow-wrap: normal; }
+.gp-row{ padding: 8px; border-radius: var(--r-card); background: var(--th-card); }
+.gp-row.hit{ box-shadow: inset 0 0 0 2px var(--pos); }
+.gp-name{ display: flex; align-items: center; gap: 8px; margin: 0 2px 6px; min-width: 0; }
+.gp-name b{ font: 700 15px/1.2 var(--ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.gp-tour{ flex: none; padding: 1px 6px; border-radius: 6px; font: 700 10px/1.5 var(--ui); background: var(--th-raised); color: var(--th-dim); }
+.gp-tour.ok{ background: var(--pos); color: #0d1a10; }
+.gp-t{ position: relative; display: grid; place-content: center; justify-items: center; min-height: 44px; padding: 4px 2px; border-radius: 8px; background: var(--th-raised); color: var(--th-ink);
+  font: 700 14px/1.1 var(--num); font-variant-numeric: tabular-nums; text-align: center; overflow-wrap: anywhere; }
+.gp-t.ok{ background: var(--pos); color: #0d1a10; }
+.gp-t.near{ background: #e9b84c; color: #1d1606; }
+.gp-t small{ font: 600 9px/1.1 var(--ui); text-transform: uppercase; opacity: .75; }
+.gp-nat{ font: 700 14px/1 var(--num); letter-spacing: .03em; }
+.gp-dir{ display: block; width: 0; height: 0; margin-top: 3px; border-left: 5px solid transparent; border-right: 5px solid transparent; }
+.gp-dir.up{ border-bottom: 6px solid currentColor; } .gp-dir.down{ border-top: 6px solid currentColor; }
+.gp-none{ margin: 4px 0; padding: 14px; border-radius: var(--r-card); border: 1px dashed var(--th-line); color: var(--th-dim); font-size: 14px; text-align: center; }
+.gp-clue{ display: flex; gap: 10px; margin: 10px 0 0; padding: 12px 14px; }
+.gp-clue b{ color: #e9b84c; } .gp-clue em{ font-style: normal; font-weight: 800; }
+.gp-grid{ display: grid; justify-content: center; gap: 3px; margin: 14px 0 4px; }
+.gp-grid div{ display: grid; grid-template-columns: repeat(6, 14px); gap: 3px; }
+.gp-grid i{ height: 14px; border-radius: 3px; background: var(--th-raised); }
+.gp-grid .no i{ background: transparent; box-shadow: inset 0 0 0 1px var(--th-line); }
+.gp-grid i.ok{ background: var(--pos); } .gp-grid i.near{ background: #e9b84c; }
+.gp-sug{ display: grid; gap: 6px; margin-top: 10px; }
+.gp-sug:empty{ display: none; }
+.gp-opt{ display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 12px; border: 0; border-radius: var(--r-row); background: var(--th-card); color: var(--th-card-ink); text-align: left; cursor: pointer; }
+.gp-opt .gp-nat{ flex: none; width: 38px; text-align: center; color: var(--th-card-dim); }
+.gp-opt span{ display: grid; min-width: 0; }
+.gp-opt b{ font: 700 15px/1.2 var(--ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gp-opt small{ font-size: 12px; color: var(--th-card-dim); }
+.gp-opt:disabled{ opacity: .5; }
+.gp-msg{ margin: 8px 2px 0; font-size: 14px; color: var(--th-dim); }
+.gp-acts{ display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
+.gp-acts input{ min-width: 0; min-height: 52px; padding: 0 14px; border: 0; border-radius: var(--r-row); background: var(--th-field, #fff); color: var(--th-field-ink, #111); font: 500 16px/1 var(--ui); }
+.gp-acts .go{ margin: 0; min-width: 96px; }
+.gp-card{ margin: 14px 0 10px; }
+.gp-who{ display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
+.gp-who b{ font: 800 24px/1.1 var(--ui); font-stretch: var(--wide); letter-spacing: -.015em; }
+.gp.end .gp-board{ margin-top: 4px; }
+/* a short phone (iPhone SE): the tiebreak card gives room to Guess the player under it */
+@media (max-height: 600px){ .dly{ min-height: 236px; } }
+
+/* ---------- round 4: The Draw, the level on Me, the records ---------- */
+/* the home: The Draw wide over the Quiz and Match point */
+.modes .m-draw{ grid-column: 1 / -1; }
+.m-draw .hs-photo{ aspect-ratio: 16 / 9; }
+.m-draw .hs-art{ object-position: 50% 45%; }
+/* the trophy shelf: a cup a surface, in its colour once won */
+.dr-shelf{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dr-cup{ display: grid; justify-items: center; gap: 2px; padding: 14px 6px 12px; border-radius: var(--r-card); background: var(--th-card); color: var(--th-card-ink); text-align: center; min-width: 0; }
+.dr-cup i{ position: relative; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--th-raised); margin-bottom: 4px; }
+.dr-cup svg{ width: 28px; height: 28px; fill: none; stroke: var(--th-card-dim); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dr-cup.won.hard i{ background: var(--court-hard); } .dr-cup.won.clay i{ background: var(--court-clay); } .dr-cup.won.grass i{ background: var(--court-grass); }
+.dr-cup.won svg{ stroke: #fff; fill: rgba(255,255,255,.22); }
+.dr-cup em{ position: absolute; right: -6px; bottom: -4px; padding: 1px 6px; border-radius: 999px; background: var(--th-mark); color: #10140a; font: 700 12px/1.4 var(--num); font-style: normal; }
+.dr-cup b{ font: 700 14px/1.2 var(--ui); overflow-wrap: anywhere; }
+.dr-cup small{ font-size: 12px; color: var(--th-card-dim); line-height: 1.2; }
+.dr-cup.won small{ color: var(--th-card-ink); }
+.dr-last{ margin: 10px 2px 0; }
+.dr-last b{ color: var(--th-ink); }
+.seg button:disabled{ opacity: .45; cursor: default; }
+.dr-lock{ display: inline-block; width: 11px; height: 9px; margin-top: 4px; border-radius: 2px; background: currentColor; position: relative; }
+.dr-lock::before{ content: ""; position: absolute; left: 2px; bottom: 7px; width: 7px; height: 6px; border: 2px solid currentColor; border-bottom: 0; border-radius: 5px 5px 0 0; box-sizing: border-box; }
+/* a draw on: the banner after a win, the next opponent, the path of seven */
+.dr-ban{ display: grid; gap: 2px; margin: 14px 0 0; padding: 14px 16px; box-shadow: inset 4px 0 0 var(--pos); }
+.dr-ban b{ font: 800 20px/1.15 var(--ui); font-stretch: var(--wide); }
+.dr-ban span{ font-size: 14px; color: var(--th-card-dim); }
+.dr-step{ margin: 16px 2px 0; }
+.dr-opp{ align-items: flex-start; }
+.dr-opp .dr-line{ margin-top: 4px; color: var(--th-card-ink); opacity: .8; }
+.dr-path{ display: grid; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.dr-path li{ display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 12px; border-radius: var(--r-row); background: var(--th-card); color: var(--th-card-ink); min-width: 0; }
+.dr-path li.later{ background: transparent; box-shadow: inset 0 0 0 1px var(--th-line); color: var(--th-dim); }
+.dr-path li.now{ box-shadow: inset 0 0 0 2px var(--th-mark); }
+.dr-path li.lost{ box-shadow: inset 3px 0 0 var(--neg); }
+.dr-k{ flex: none; width: 26px; font: 700 15px/1 var(--num); color: var(--th-card-dim); }
+.dr-path .av.cpu{ width: 28px; height: 28px; flex: none; }
+.dr-path li.later .av.cpu{ opacity: .55; }
+.dr-who{ display: grid; flex: 1; min-width: 0; }
+.dr-who b{ font: 700 15px/1.2 var(--ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dr-who em{ font: 400 12px/1.25 var(--ui); font-style: normal; color: var(--th-card-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dr-seed{ font: 600 12px/1 var(--num); color: var(--th-card-dim); }
+.dr-res{ flex: none; font: 700 15px/1 var(--num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dr-res.w{ color: var(--pos); } .dr-res.l{ color: var(--neg); }
+.dr-res.now{ font: 700 12px/1 var(--ui); padding: 5px 9px; }
+.dr-quit{ display: block; margin: 18px auto 0; min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--th-dim); font: 500 14px/1 var(--ui); text-decoration: underline; text-underline-offset: 4px; }
+.dr-quit.sure{ color: var(--neg); }
+/* the end of a draw */
+.dr-end .dr-big{ display: grid; place-items: center; width: 92px; height: 92px; margin: 0 auto 12px; border-radius: 50%; background: var(--th-raised); }
+.dr-end .dr-big.hard{ background: var(--court-hard); } .dr-end .dr-big.clay{ background: var(--court-clay); } .dr-end .dr-big.grass{ background: var(--court-grass); }
+.dr-end .dr-big svg{ width: 52px; height: 52px; fill: rgba(255,255,255,.25); stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.dr-end.ok b{ color: var(--th-mark); }
+.dr-end span{ display: block; margin-top: 6px; line-height: 1.4; }
+.dr-unlock{ display: grid; gap: 2px; margin: 12px 0 0; padding: 14px 16px; box-shadow: inset 4px 0 0 var(--th-mark); }
+.dr-unlock b{ font: 800 17px/1.2 var(--ui); font-stretch: var(--wide); }
+.dr-unlock span{ font-size: 14px; color: var(--th-card-dim); }
+/* Me: the level, its bar, the XP to the next */
+.lv-card{ display: flex; align-items: center; gap: 14px; margin: 4px 0 10px; padding: 14px 16px; }
+.lv-ring{ flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--th-mark); color: #10140a; font: 700 26px/1 var(--num); font-style: normal; }
+.lv-card > span{ display: grid; gap: 3px; flex: 1; min-width: 0; }
+.lv-card small{ font: 500 12px/1.2 var(--ui); color: var(--th-card-dim); }
+.lv-card b{ font: 800 20px/1.1 var(--ui); font-stretch: var(--wide); }
+.lv-card em{ font: 400 13px/1.25 var(--ui); font-style: normal; color: var(--th-card-dim); }
+.lv-bar{ display: block; height: 6px; margin: 4px 0 2px; border-radius: 3px; background: var(--th-raised); overflow: hidden; }
+.lv-bar i{ display: block; height: 100%; width: 100%; border-radius: 3px; background: var(--th-mark); transform-origin: left; transform: scaleX(var(--p)); }
+/* the records: a label and the figure */
+.recs{ display: grid; gap: 6px; }
+.recs div{ display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: var(--r-row); background: var(--th-card); color: var(--th-card-ink); }
+.recs span{ font-size: 14px; line-height: 1.3; color: var(--th-card-dim); }
+.recs b{ flex: none; max-width: 55%; font: 700 18px/1.2 var(--num); text-align: right; font-variant-numeric: tabular-nums; }
+.recs b small{ display: block; font: 400 12px/1.25 var(--ui); color: var(--th-card-dim); }
+.recs-decks{ margin-top: 6px; }
+.recs-decks .recs{ margin-top: 6px; }
+/* a new level: a card at the top, over whatever is on screen, for three seconds (the buttons at the foot stay free) */
+.lv-toast{ position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 12px); z-index: 60; display: flex; align-items: center; gap: 12px; width: min(340px, calc(100vw - 32px)); padding: 12px 16px; transform: translateX(-50%); box-shadow: 0 10px 30px rgba(0,0,0,.45); animation: lv-in var(--dur-sheet, .3s) var(--ease-out) both; }
+.lv-toast .lv-ring{ width: 42px; height: 42px; font-size: 22px; }
+.lv-toast span{ display: grid; gap: 2px; }
+.lv-toast small{ font: 500 12px/1.2 var(--ui); color: var(--th-card-dim); }
+.lv-toast b{ font: 800 18px/1.15 var(--ui); font-stretch: var(--wide); }
+.lv-toast.out{ opacity: 0; transition: opacity .4s; }
+@keyframes lv-in{ from{ opacity: 0; transform: translate(-50%, -16px); } to{ opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce){ .lv-toast{ animation: none; } }
+
+/* ---------- round 5: with friends (the 3D court for two, Tiebreak Duel, Doubles), the Club draw ---------- */
+/* the pass screen on the 3D court: the court's own sheets stay hidden, this one shows, over a dimmed court */
+.m3d .sheet.pass-sheet:not([hidden]){ display: block; z-index: 30; }
+.m3d:has(.pass-sheet:not([hidden]))::after{ content: ""; position: absolute; inset: 0; z-index: 29; background: color-mix(in srgb, var(--th-page) 70%, transparent); }
+.pass-team{ margin: -2px 0 4px; text-align: center; }
+/* a team's badge: both initials */
+.av.av2{ font-size: 12px; letter-spacing: -.02em; }
+.sb-row .av.av2{ font-size: 9px; }
+.w-p .av.av2{ font-size: 22px; }
+/* Doubles' teams */
+.d-teams{ display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 4px 0 10px; }
+.d-team{ display: grid; gap: 2px; min-width: 0; padding: 10px 12px; border-radius: var(--r-card); background: var(--th-card); box-shadow: inset 3px 0 0 var(--p0); }
+.d-team.t1{ box-shadow: inset 3px 0 0 var(--p1); }
+.d-team small{ font: 500 12px/1.2 var(--ui); color: var(--th-card-dim); }
+.d-team b{ font: 700 16px/1.2 var(--ui); overflow-wrap: anywhere; }
+.d-vs{ min-height: 24px; padding: 2px 8px; font-size: 12px; }
+.d-pick button.t1 span{ background: color-mix(in srgb, var(--p1) 30%, var(--th-card)); color: var(--th-ink); }
+.d-pick button.t0 span{ background: color-mix(in srgb, var(--p0) 30%, var(--th-card)); color: var(--th-ink); }
+#add4{ margin-top: 8px; }
+/* the home's With friends rows */
+.h-fr-say{ margin: -4px 2px 10px; }
+.h-friends .hs-row{ text-decoration: none; color: inherit; }
+/* Tiebreak Duel */
+.dd-top{ margin: 4px 0 6px; }
+.dd-board{ border-radius: var(--r-card); overflow: hidden; background: var(--th-card); }
+.dd-row{ display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 0 0 10px; }
+.dd-row + .dd-row{ border-top: 1px solid var(--th-line); }
+.dd-row.srv .sb-ball{ background: var(--th-mark); }
+.dd-row .av{ width: 26px; height: 26px; font-size: 13px; }
+.dd-row b{ flex: 1; min-width: 0; font: 700 17px/1.2 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dd-row.won b{ color: var(--th-mark); }
+.dd-pts{ flex: none; width: 56px; height: 100%; display: grid; place-items: center; background: var(--th-raised); font: 700 24px/1 var(--num); font-variant-numeric: tabular-nums; }
+.dd-grid{ display: flex; flex-wrap: wrap; gap: 4px; min-height: 12px; margin: 8px 2px 0; }
+.dd-grid i{ width: 12px; height: 12px; border-radius: 3px; background: var(--p0); }
+.dd-grid i.p1{ background: var(--p1); }
+.dd-grid i.ace{ box-shadow: inset 0 0 0 2px var(--th-mark); }
+.dd-grid.big{ justify-content: center; gap: 6px; margin: 16px 0 6px; }
+.dd-grid.big i{ width: 22px; height: 22px; border-radius: 6px; }
+.dd-pass{ margin-top: 18px; padding: 20px 16px; text-align: center; }
+.dd-pass .pass{ font-size: 26px; }
+.dd-pass .hint{ margin: 0 auto; max-width: 32ch; }
+.dd-pass .go{ display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 16px; }
+.dd-pass .go .av{ width: 26px; height: 26px; font-size: 13px; }
+.dd-pass.hot, .dd.hot .qcard{ box-shadow: inset 0 3px 0 var(--live, var(--neg)); }
+.dd .qcard .lbl{ display: flex; align-items: center; gap: 6px; }
+.dd .qcard .lbl .av{ width: 20px; height: 20px; font-size: 10px; }
+.dd-leave{ margin: 6px 2px 0; color: var(--th-mark); }
+.dd-h2h{ margin: 8px 2px 0; }
+.dd-end .review .av{ width: 18px; height: 18px; font-size: 9px; margin-right: 6px; vertical-align: -3px; display: inline-grid; }
+.hs-back.sure{ color: var(--th-mark); }
+/* Doubles' report: a team's two names wrap in the stats' head instead of being cut (320 wide) */
+.mst thead th.tm{ white-space: normal; font-size: 13px; line-height: 1.25; }
+
+/* ---------- round 6: the tennis grid, the Top 10s, Higher or Lower, the home's Quick games ---------- */
+/* the home: the grid of the day's row card, the quick games' rows */
+.h-quick .hs-row, .h-friends .hs-row{ text-decoration: none; color: inherit; }
+.gr-mini{ flex: none; display: grid; grid-template-columns: repeat(3, 14px); gap: 4px; }
+.gr-mini i{ width: 14px; height: 14px; border-radius: 4px; background: var(--th-raised); }
+.gr-mini i.on{ background: var(--pos); }
+.gr-home:not(.done) .gr-mini i:nth-child(5){ background: var(--th-mark); }
+/* the setup */
+.gr-day{ display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 14px 16px; text-decoration: none; color: var(--th-card-ink); -webkit-tap-highlight-color: transparent; transition: transform var(--dur-press) var(--ease-out); }
+.gr-day:active{ transform: scale(.985); }
+.gr-day > span:nth-child(2){ display: grid; gap: 3px; min-width: 0; flex: 1; }
+.gr-day small{ font: 500 13px/1.2 var(--ui); color: var(--th-card-dim); }
+.gr-day b{ font: 800 19px/1.15 var(--ui); font-stretch: var(--wide); letter-spacing: -.01em; }
+.gr-day em{ font: 400 13px/1.25 var(--ui); font-style: normal; color: var(--th-card-dim); }
+.gr-day .gr-mini i:nth-child(odd){ background: var(--pos); }
+.gr-cpu{ display: grid; gap: 8px; margin-bottom: 10px; }
+.gr-cpu button{ display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--th-outline); border-radius: var(--r-card); background: none; color: var(--th-ink); text-align: left; cursor: pointer; }
+.gr-cpu button.on{ background: var(--th-card); border-color: var(--th-ink); box-shadow: inset 3px 0 0 var(--th-mark); }
+.gr-cpu b{ font: 700 17px/1.2 var(--ui); }
+.gr-cpu span{ font-size: 13px; color: var(--th-dim); }
+.gr-set #gofr{ margin-top: 10px; }
+.gr-set .gr-cpu + .go{ margin-top: 0; }
+/* the title row of the grid, the Top 10s and Higher or Lower stays at the top while their long screens scroll (the
+   board and its name box, a list of 30, a run's cards), and fills with the page once scrolled, so nothing runs under the
+   chevron and the title (DART's fix, on body.scrolled from app.js). The row reaches the phone's top edge */
+:is(.s-grid, .s-lists, .s-hilo) > .g-top.hs-gbar{ position: sticky; top: 0; z-index: 6; margin: calc(-1 * var(--safe-t)) calc(-1 * var(--gutter)) 0;
+  padding: calc(6px + var(--safe-t)) var(--gutter) 0; transition: background-color var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out); }
+body.scrolled :is(.s-grid, .s-lists, .s-hilo) > .g-top.hs-gbar{ background-color: var(--th-page); box-shadow: 0 1px 0 var(--th-line); }
+/* the board: the corner, three column heads, then each row's head and its three squares */
+.gr-board{ display: grid; grid-template-columns: minmax(64px, .8fr) repeat(3, 1fr); gap: 6px; margin: 10px 0 8px; }
+.gr-corner{ display: grid; place-items: center; }
+.gr-corner .ballico{ width: 26px; height: 26px; }
+.gr-h{ display: grid; place-items: center; align-content: center; gap: 4px; min-height: 54px; padding: 4px 2px; text-align: center; }
+.gr-h b{ font: 700 12px/1.15 var(--ui); color: var(--th-ink); overflow-wrap: anywhere; hyphens: auto; }
+.gr-h .flag{ width: 24px; height: 16px; border-radius: 2px; }
+/* a head's longest word fits its column (Netherlands, Zwitserland, Eenhandige at 320): the head is a container, the word
+   (--n, set by app/grid.js) picks the size, 12px down to 9.5px, so a word is never broken in the middle */
+@supports (container-type: inline-size){
+  .gr-h{ container-type: inline-size; }
+  .gr-h b{ font-size: clamp(9.5px, calc(182cqi / var(--n, 8)), 12px); overflow-wrap: normal; hyphens: manual; }
+}
+.gr-sq{ position: relative; aspect-ratio: 1; display: grid; place-items: center; align-content: center; gap: 2px; padding: 4px; border: 0; border-radius: 12px; background: var(--th-card); color: var(--th-card-ink); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out); }
+.gr-sq:active{ transform: scale(.96); }
+.gr-sq i{ font: 400 26px/1 var(--ui); font-style: normal; color: var(--th-card-dim); opacity: .6; }
+.gr-sq b{ font: 700 13px/1.15 var(--ui); overflow-wrap: anywhere; hyphens: auto; text-align: center; }
+/* a surname fits its square: the square is a container, the name's longest word (--n, set by app/grid.js) picks the size, 14px down to 9px */
+@supports (container-type: inline-size){
+  .gr-sq{ container-type: inline-size; }
+  .gr-sq b{ font-size: clamp(9px, calc(150cqi / var(--n, 8)), 14px); }
+}
+.gr-sq.got{ background: color-mix(in srgb, var(--pos) 26%, var(--th-card)); }
+.gr-sq.got.p0{ background: color-mix(in srgb, var(--p0) 34%, var(--th-card)); }
+.gr-sq.got.p1{ background: color-mix(in srgb, var(--p1) 34%, var(--th-card)); }
+.gr-sq.rare{ box-shadow: inset 0 0 0 2px var(--th-mark); }
+.gr-rare{ font: 600 10px/1 var(--ui); letter-spacing: .04em; text-transform: uppercase; color: var(--th-mark); }
+.gr-sq.sel{ box-shadow: inset 0 0 0 3px var(--th-ink); }
+.gr-sq.sel.cpu{ box-shadow: inset 0 0 0 3px var(--p1); }
+.gr-sq.can-steal{ outline: 2px dashed color-mix(in srgb, var(--th-ink) 35%, transparent); outline-offset: -5px; }
+.gr-sq.line{ box-shadow: inset 0 0 0 3px var(--th-mark); }
+.gr-board.wait .gr-sq{ pointer-events: none; }
+.gr-left{ display: flex; align-items: center; gap: 10px; margin: 0 2px 8px; font-size: 14px; }
+.gr-dots{ display: inline-flex; gap: 3px; }
+.gr-dots i{ width: 8px; height: 8px; border-radius: 50%; background: var(--th-mark); }
+.gr-dots i.used{ background: var(--th-raised); }
+.gr-say{ margin: 6px 0 0; font-size: 15px; line-height: 1.4; color: var(--th-card-dim); }
+.gr-say b{ color: var(--th-card-ink); }
+.gr-want{ display: grid; gap: 2px; margin: 8px 2px 0; }
+.gr-want b{ font: 700 17px/1.25 var(--ui); }
+.gr-want small{ font-size: 13px; color: var(--th-dim); }
+.gr-want .hs-pill{ justify-self: start; }
+.gr-tap{ margin: 0 2px; font-size: 13px; }
+.gr-score{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 2px; }
+.gr-pl{ display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; align-items: center; column-gap: 8px; padding: 8px 10px; border-radius: var(--r-card); background: var(--th-card); box-shadow: inset 3px 0 0 var(--p0); min-width: 0; }
+.gr-pl.p1{ box-shadow: inset 3px 0 0 var(--p1); }
+.gr-pl.on{ background: color-mix(in srgb, var(--th-ink) 10%, var(--th-card)); }
+.gr-pl.won b{ color: var(--th-mark); }
+.gr-pl .av{ grid-row: 1 / 3; width: 28px; height: 28px; font-size: 13px; }
+.gr-pl b{ min-width: 0; font: 700 15px/1.2 var(--ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gr-pl > span{ grid-row: 1 / 3; grid-column: 3; font: 700 24px/1 var(--num); font-variant-numeric: tabular-nums; }
+.gr-pl small{ font-size: 11px; color: var(--th-card-dim); min-height: 13px; }
+/* at 320 the computer's level (Club player, Clubspeler) fits its card: the round face goes (the card's side line still
+   says whose), the name gets its room, and a longer name may take a second line instead of being cut */
+@media (max-width: 359px){
+  .gr-pl{ grid-template-columns: minmax(0, 1fr) auto; padding-left: 12px; }
+  .gr-pl .av{ display: none; }
+  .gr-pl b{ grid-column: 1; white-space: normal; overflow-wrap: anywhere; line-height: 1.15; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .gr-pl small{ grid-column: 1; }
+  .gr-pl > span{ grid-column: 2; }
+}
+.gr-last{ margin: 6px 2px 0; padding-left: 10px; font-size: 14px; line-height: 1.35; color: var(--th-dim); box-shadow: inset 3px 0 0 var(--p0); }
+.gr-last.p1{ box-shadow: inset 3px 0 0 var(--p1); } .gr-last.p2{ box-shadow: inset 3px 0 0 var(--p2); }
+.gr-last b{ color: var(--th-ink); }
+.gr .hs-btn.quiet{ margin-top: 6px; }
+.gr-ans{ margin: 10px 0 0; padding-left: 26px; display: grid; gap: 4px; }
+.gr-ans li{ font-size: 15px; }
+.gr-ans li small{ color: var(--th-dim); }
+.gr-ans li.mine{ color: var(--th-mark); font-weight: 700; }
+/* the Top 10s */
+.ls-tally{ margin: 10px 2px 0; }
+.ls-ico{ flex: none; width: 46px; font: 800 13px/1 var(--num); letter-spacing: .05em; color: var(--th-mark); text-align: center; }
+.ls-rows .hs-row{ text-align: left; color: var(--th-card-ink); background: none; cursor: pointer; font: 500 16px/1.25 var(--ui); padding-top: 10px; padding-bottom: 10px; }
+.ls-best{ flex: none; display: inline-flex; align-items: center; gap: 6px; font: 700 15px/1 var(--num); font-style: normal; font-variant-numeric: tabular-nums; color: var(--th-card-dim); }
+.ls-medal{ display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #c98a52; box-shadow: inset 0 -2px 0 rgba(0,0,0,.25); vertical-align: -1px; }
+.ls-medal.gold{ background: #e7b93c; } .ls-medal.silver{ background: #c9ced8; }
+.dq-res .ls-medal{ width: 22px; height: 22px; margin-right: 8px; vertical-align: -2px; }
+.ls-card{ margin-top: 8px; }
+.ls-card small{ font: 500 13px/1.2 var(--ui); color: var(--th-card-dim); }
+.ls-card h1{ margin: 6px 0 6px; font: 800 26px/1.12 var(--ui); font-stretch: var(--wide); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.ls-card p{ margin: 0 0 6px; color: var(--th-card-dim); line-height: 1.4; }
+.ls-card .ls-rule{ color: var(--th-card-ink); font-size: 15px; }
+.ls #solo{ margin-top: 14px; } .ls #each{ margin-top: 10px; }
+.ls-top{ display: flex; align-items: center; gap: 12px; margin: 4px 0 0; }
+.ls-t{ flex: 1; min-width: 0; margin: 4px 2px 0; font: 700 17px/1.25 var(--ui); color: var(--th-ink); }
+.ls-clock{ flex: none; font: 700 26px/1 var(--num); font-variant-numeric: tabular-nums; color: var(--th-ink); }
+.ls-clock.low{ color: var(--neg); }
+.ls-balls{ flex: none; display: inline-flex; gap: 6px; }
+.ls-balls .ballico{ width: 20px; height: 20px; }
+.ls-balls .ballico.gone{ opacity: .18; filter: grayscale(1); }
+.ls-say{ min-height: 20px; }
+.ls-slots{ list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; }
+.ls-slots li{ display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px; min-height: 40px; padding: 4px 12px 4px 8px; border-radius: 10px; background: var(--th-quiet); }
+.ls-slots li.got{ background: color-mix(in srgb, var(--pos) 24%, var(--th-card)); }
+.ls-slots li.got.p0{ background: color-mix(in srgb, var(--p0) 30%, var(--th-card)); } .ls-slots li.got.p1{ background: color-mix(in srgb, var(--p1) 30%, var(--th-card)); } .ls-slots li.got.p2{ background: color-mix(in srgb, var(--p2) 30%, var(--th-card)); }
+.ls-slots li.miss{ opacity: .55; }
+/* long lists (every No. 1, 30 names): two to a row, no place numbers, so the box stays near the top */
+.ls-slots.dense{ grid-template-columns: 1fr 1fr; }
+.ls-slots.dense li{ grid-template-columns: 1fr auto; min-height: 34px; gap: 4px; padding: 3px 8px; }
+.ls-slots.dense .ls-r{ display: none; }
+.ls-slots.dense b{ font-size: 13px; }
+.ls-slots.dense em{ font-size: 11px; }
+.ls-r{ font: 700 14px/1 var(--num); color: var(--th-dim); text-align: center; }
+.ls-slots b{ min-width: 0; font: 700 15px/1.2 var(--ui); overflow-wrap: anywhere; }
+.ls-slots b small{ display: block; font: 400 12px/1.25 var(--ui); color: var(--th-dim); }
+.ls-slots em{ font: 600 13px/1.1 var(--ui); font-style: normal; color: var(--th-dim); text-align: right; white-space: nowrap; }
+.ls-more{ margin: 10px 2px 0; font-size: 14px; }
+.ls-ppl{ display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.ls-ppl .hs-pill{ gap: 6px; font-size: 14px; }
+.ls-ppl .hs-pill .av{ width: 20px; height: 20px; font-size: 10px; }
+.ls-ppl .hs-pill em{ font-style: normal; font-weight: 700; }
+.ls-ppl .hs-pill.out{ opacity: .4; text-decoration: line-through; }
+.ls-turn{ display: flex; align-items: center; gap: 8px; margin: 12px 2px 0; color: var(--th-ink); font-weight: 600; }
+.ls-turn .av{ width: 24px; height: 24px; font-size: 12px; }
+.ls-who{ margin-bottom: 10px; }
+/* Higher or Lower */
+.hl-set{ display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 2px 10px; }
+.hl-run{ font: 700 30px/1 var(--num); font-variant-numeric: tabular-nums; color: var(--th-mark); }
+.hl-card{ display: grid; gap: 8px; padding: 18px 16px; text-align: center; }
+.hl-card p{ margin: 0; font: 600 17px/1.3 var(--ui); text-wrap: balance; }
+.hl-v{ font: 700 54px/1 var(--num); font-variant-numeric: tabular-nums; color: var(--th-card-ink); }
+.hl-card.next .hl-v{ color: var(--th-card-dim); }
+.hl-card.ok{ box-shadow: inset 0 0 0 2px var(--pos); } .hl-card.ok .hl-v{ color: var(--pos); }
+.hl-card.no{ box-shadow: inset 0 0 0 2px var(--neg); } .hl-card.no .hl-v{ color: var(--neg); }
+.hl-q{ margin: 10px 0; text-align: center; font: 700 15px/1.2 var(--ui); color: var(--th-dim); }
+.hl-btns{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.hl-btns .go{ margin: 0; }
+.hl-btns i{ font-style: normal; font-size: 13px; }
+.hl-why{ margin: 16px 2px 8px; }
+.hl.end .hl-card + .hl-card{ margin-top: 8px; }
+@media (prefers-reduced-motion: reduce){ .gr-sq, .gr-day{ transition: none; } }
+/* a longer game name in the bar (Higher or Lower) steps down a size on the narrowest phones instead of being cut */
+@media (max-width: 359px){ .g-top.hs-gbar .hs-gtitle.long{ font-size: 18px; } }
+.ls .nw{ white-space: nowrap; }

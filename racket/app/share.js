@@ -3,6 +3,8 @@
      R.share.daily(v, date)   Match point of the day: won or saved, the seconds, the streak, the last 14 days.
                               Never the question or its answer, so it spoils nothing.
      R.share.match(m)         a match: both players, the score line, three stats, the level beaten.
+     R.share.draw(run, n)     The Draw: CHAMPION (a cup in the surface's colour) or the round it ended, the seven rounds
+                              with each opponent and line, the titles on the shelf.
    Inside BALL the picture goes through BALL's share (app/ball.js); on its own, the phone's share sheet with the file,
    else the picture is saved as a download. */
 (function(R){
@@ -93,6 +95,91 @@
     return c;
   }
 
+  /* ---------- Tiebreak of the day: the line, the opponent, a square a point, the streak. Never a question ---------- */
+  async function tiebreakCard(v, date){
+    await fonts();
+    const c = canvas(), g = c.getContext("2d"), O = R.rally.opp(v.opp), S = R.tb.stats(R.store.me), [a, b] = R.tb.score(v);
+    const day = new Date(date + "T12:00:00").toLocaleDateString(R.store.lang === "nl" ? "nl-NL" : "en-GB", { day: "numeric", month: "long" });
+    base(g, v.surf, T("Tiebreak of the day", "Tiebreak van de dag") + " · " + day, 1150);
+    g.textAlign = "left"; g.textBaseline = "alphabetic";
+    const won = v.w === 0, big = v.w == null ? T("LEFT", "WEGGELOPEN") + " " + a + "–" + b : (won ? T("WON ", "GEWONNEN ") : T("LOST ", "VERLOREN ")) + v.line;
+    g.fillStyle = won ? C.mark : C.neg; fit(g, big, 700, 200, W - 128, NUM); g.fillText(big, 60, 450);
+    g.fillStyle = C.ink; fit(g, T("against ", "tegen ") + O.name, 800, 46, W - 128, UI, true); g.fillText(T("against ", "tegen ") + O.name, 64, 535);
+    g.fillStyle = C.dim; font(g, 700, 34, UI); g.fillText(R.L(R.rally.LEVELS[O.lvl]) + " · " + R.L(R.rally.SURF[v.surf].name) + " · " + T("first to 5", "eerste tot 5"), 64, 590);
+    /* the points, in order: a square each, green won, the ball for your ace, dark lost */
+    const n = Math.max(1, v.pts.length), size = Math.min(92, Math.floor((W - 128 - (n - 1) * 12) / n)), y = 650;
+    v.pts.split("").forEach((p, i) => {
+      const x = 64 + i * (size + 12);
+      if(p === "A") ball(g, x + size / 2, y + size / 2, size / 2);
+      else { g.fillStyle = p === "L" ? "rgba(255,255,255,.16)" : C.pos; round(g, x, y, size, size, 14); g.fill(); }
+    });
+    const tw = (W - 128 - 24) / 2;
+    tile(g, 64, 800, tw, 220, S.streak, S.streak === 1 ? T("day in a row", "dag op rij") : T("days in a row", "dagen op rij"), S.streak ? C.mark : C.ink);
+    tile(g, 64 + tw + 24, 800, tw, 220, S.won + "/" + S.played, T("tiebreaks won", "tiebreaks gewonnen"));
+    g.fillStyle = C.ink; font(g, 800, 40, UI, true); g.textAlign = "center"; g.fillText(T("The same points for everyone. Your go?", "Voor iedereen dezelfde punten. Jij?"), W / 2, 1098);
+    return c;
+  }
+  /* ---------- Guess the player: found in n, the grid of tiles, the streak. Never the name ---------- */
+  async function guessCard(v, date, rows){
+    await fonts();
+    const c = canvas(), g = c.getContext("2d"), S = R.gp.stats(R.store.me);
+    const day = new Date(date + "T12:00:00").toLocaleDateString(R.store.lang === "nl" ? "nl-NL" : "en-GB", { day: "numeric", month: "long" });
+    base(g, R.store.court, T("Guess the player", "Raad de speler") + " · " + day, 1180);
+    g.textAlign = "left"; g.textBaseline = "alphabetic";
+    const big = v.won ? T("FOUND IN ", "GEVONDEN IN ") + v.g.length : T("NOT TODAY", "NIET VANDAAG");
+    g.fillStyle = v.won ? C.mark : C.neg; fit(g, big, 700, 190, W - 128, NUM); g.fillText(big, 60, 420);
+    g.fillStyle = C.dim; fit(g, T("Nation, hand, backhand, born, best rank, majors", "Land, hand, backhand, geboren, hoogst, majors"), 700, 34, W - 128); g.fillText(T("Nation, hand, backhand, born, best rank, majors", "Land, hand, backhand, geboren, hoogst, majors"), 64, 480);
+    /* a row a guess, six squares: green the same, gold close, dark not; an outline for a guess not used */
+    const cell = 64, gap = 12, x0 = (W - (6 * cell + 5 * gap)) / 2, col = { ok: C.pos, near: "#e7b93c", miss: "rgba(255,255,255,.16)" };
+    for(let r = 0; r < 6; r++) for(let k = 0; k < 6; k++){
+      const x = x0 + k * (cell + gap), y = 530 + r * (cell + gap), b = rows[r] && rows[r][k];
+      round(g, x, y, cell, cell, 12);
+      if(b){ g.fillStyle = col[b]; g.fill(); } else { g.strokeStyle = "rgba(255,255,255,.18)"; g.lineWidth = 3; g.stroke(); }
+    }
+    const tw = (W - 128 - 24) / 2;
+    tile(g, 64, 990, tw, 150, S.streak, S.streak === 1 ? T("day in a row", "dag op rij") : T("days in a row", "dagen op rij"), S.streak ? C.mark : C.ink);
+    tile(g, 64 + tw + 24, 990, tw, 150, S.won + "/" + S.played, T("found", "gevonden"));
+    return c;
+  }
+
+  /* ---------- The Draw: a title, or the round it ended; the seven rounds; the shelf ---------- */
+  const CUPCOL = { hard: "#4f8fe8", clay: "#e0773f", grass: "#4cb86b" };
+  function cup(g, x, y, s, col){
+    g.save(); g.translate(x, y); g.scale(s / 24, s / 24);
+    g.strokeStyle = col; g.lineWidth = 2; g.lineCap = "round"; g.lineJoin = "round";
+    g.fillStyle = col;
+    g.beginPath(); g.moveTo(7, 4); g.lineTo(17, 4); g.lineTo(17, 9); g.arc(12, 9, 5, 0, Math.PI); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(8, 21); g.lineTo(16, 21); g.moveTo(12, 17); g.lineTo(12, 21);
+    g.moveTo(7, 6); g.lineTo(4.5, 6); g.lineTo(4.5, 7.5); g.quadraticCurveTo(4.5, 11, 8, 11);
+    g.moveTo(17, 6); g.lineTo(19.5, 6); g.lineTo(19.5, 7.5); g.quadraticCurveTo(19.5, 11, 16, 11); g.stroke();
+    g.restore();
+  }
+  async function drawCard(run, titles){
+    await fonts();
+    const c = canvas(), g = c.getContext("2d"), RD = R.drawR, title = run.done === "title", k = Math.max(0, run.res.length - 1);
+    const surf = R.L(R.rally.SURF[run.surf].name);
+    base(g, run.surf, T("The Draw", "Het toernooi") + " · " + surf + " · " + R.L(RD.TIERS[run.tier].n), 1200);
+    g.textAlign = "left"; g.textBaseline = "alphabetic";
+    if(title) cup(g, W - 64 - 170, 268, 170, CUPCOL[run.surf] || C.mark);
+    const big = title ? T("CHAMPION", "KAMPIOEN") : R.L(RD.ROUNDS[k]).toUpperCase();
+    g.fillStyle = title ? C.mark : C.neg; fit(g, big, 700, 190, title ? W - 128 - 190 : W - 128, NUM); g.fillText(big, 60, 420);
+    const sub = title ? T("on ", "op ") + surf.toLowerCase() + T(": seven rounds, seven wins", ": zeven rondes, zeven zeges") : T("Out in the ", "Uitgeschakeld in de ") + R.L(RD.ROUNDS[k]).toLowerCase();
+    g.fillStyle = C.ink; fit(g, sub, 800, 46, W - 128, UI, true); g.fillText(sub, 64, 494);
+    /* the seven rounds: the round, the opponent, the line from your side */
+    const flags = await Promise.all(run.opps.map(id => flagImg(R.rally.opp(id).flag)));
+    run.opps.forEach((id, i) => {
+      const o = R.rally.opp(id), r = run.res[i], y = 560 + i * 78;
+      g.fillStyle = r ? "rgba(43,44,48,.92)" : "rgba(43,44,48,.45)"; round(g, 64, y, W - 128, 66, 16); g.fill();
+      g.fillStyle = C.dim; font(g, 700, 30, NUM); g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(R.L(RD.SHORT[i]), 88, y + 34);
+      if(flags[i]){ g.save(); g.globalAlpha = r ? 1 : 0.45; g.drawImage(flags[i], 150, y + 18, 45, 30); g.restore(); }
+      g.fillStyle = r ? C.ink : C.dim; fit(g, o.name, 700, 32, 520, UI); g.fillText(o.name, 214, y + 34);
+      if(r){ g.textAlign = "right"; g.fillStyle = r.w === 0 ? C.pos : C.neg; font(g, 700, 36, NUM); g.fillText((r.w === 0 ? "✓ " : "✗ ") + r.line, W - 88, y + 34); }
+    });
+    g.textBaseline = "alphabetic"; g.textAlign = "center"; g.fillStyle = C.ink; font(g, 800, 40, UI, true);
+    g.fillText(title ? (titles > 1 ? titles + T(" titles on the shelf", " titels in de kast") : T("The first title on the shelf", "De eerste titel in de kast")) : T("Can you go further?", "Kom jij verder?"), W / 2, 1160);
+    return c;
+  }
+
   /* ---------- a match ---------- */
   function flagImg(code){
     return new Promise(res => {
@@ -174,8 +261,50 @@
     return job;
   }
 
+  /* ---------- round 6: the grid of the day (the 3x3, never the names), a Top 10, a Higher or Lower run ---------- */
+  async function plainCard(head, big, line, good, draw){
+    await fonts();
+    const c = canvas(), g = c.getContext("2d");
+    base(g, R.store.court, head, 1180);
+    g.textAlign = "left"; g.textBaseline = "alphabetic";
+    g.fillStyle = good ? C.mark : C.ink; fit(g, big, 700, 190, W - 128, NUM); g.fillText(big, 60, 420);
+    g.fillStyle = C.dim; fit(g, line, 700, 38, W - 128); g.fillText(line, 64, 485);
+    if(draw) draw(g);
+    return c;
+  }
+  function gridCard(v, date){
+    const G = R.gridR, gr = G.data.byId.get(v.gid), s = G.score(gr, v);
+    const day = new Date(date + "T12:00:00").toLocaleDateString(R.store.lang === "nl" ? "nl-NL" : "en-GB", { day: "numeric", month: "long" });
+    return plainCard(T("Tennis grid", "Tennisraster") + " · " + day, s.f + T(" OF 9", " VAN 9"), s.rare ? s.rare + T(" rare names", " zeldzame namen") : T("The same grid for everyone", "Hetzelfde raster voor iedereen"), s.f >= 6, g => {
+      const size = 150, gap = 18, x0 = (W - (3 * size + 2 * gap)) / 2;
+      for(let k = 0; k < 9; k++){
+        const x = x0 + (k % 3) * (size + gap), y = 560 + Math.floor(k / 3) * (size + gap), id = v.sq[k];
+        round(g, x, y, size, size, 22);
+        if(id){ g.fillStyle = G.rarity(gr, k, id).rare ? "#e7b93c" : C.pos; g.fill(); } else { g.strokeStyle = "rgba(255,255,255,.2)"; g.lineWidth = 4; g.stroke(); }
+      }
+      g.fillStyle = C.ink; font(g, 800, 40, UI, true); g.textAlign = "center"; g.fillText(T("Name a player for every square. Your go?", "Een speler voor elk vakje. Jij?"), W / 2, 1140);
+    });
+  }
+  function listsCard(list, res){
+    const md = { gold: T("GOLD", "GOUD"), silver: T("SILVER", "ZILVER"), bronze: T("BRONZE", "BRONS") }[res.medal];
+    return plainCard(T("Top 10s", "Top 10’s"), res.f + T(" OF ", " VAN ") + res.n, R.L(list.t), !!res.medal, g => {
+      if(md){ g.fillStyle = { gold: "#e7b93c", silver: "#c9ced8", bronze: "#c98a52" }[res.medal]; g.beginPath(); g.arc(W / 2, 760, 150, 0, Math.PI * 2); g.fill();
+        g.fillStyle = C.page; font(g, 800, 54, UI, true); g.textAlign = "center"; g.fillText(md, W / 2, 780); }
+      g.fillStyle = C.ink; font(g, 800, 40, UI, true); g.textAlign = "center"; g.fillText(T("How many can you name?", "Hoeveel weet jij er?"), W / 2, 1100);
+    });
+  }
+  function hiloCard(res){
+    return plainCard(T("Higher or Lower", "Hoger of lager"), T("A RUN OF ", "REEKS VAN ") + res.streak, T("Best ", "Record ") + res.best, res.streak >= res.prev && res.streak > 0, g => {
+      g.fillStyle = C.ink; font(g, 800, 40, UI, true); g.textAlign = "center"; g.fillText(T("More or fewer? Beat my run.", "Meer of minder? Versla mijn reeks."), W / 2, 1100);
+    });
+  }
+
   R.share = {
-    W, H, dailyCard, matchCard, send, button, wire,
+    W, H, dailyCard, matchCard, tiebreakCard, guessCard, drawCard, gridCard, listsCard, hiloCard, send, button, wire,
+    grid: (v, date) => gridCard(v, date).then(c => ({ c, name: "racket-grid-" + date, title: T("Tennis grid", "Tennisraster"), text: R.gridR.text(v, date) })),
+    lists: (list, res) => listsCard(list, res).then(c => ({ c, name: "racket-list-" + list.id, title: T("Top 10s", "Top 10’s"),
+      text: "RACKET " + T("Top 10s", "Top 10’s") + ": " + R.L(list.t) + " · " + res.f + "/" + res.n + (res.medal ? " " + { gold: "\u{1F947}", silver: "\u{1F948}", bronze: "\u{1F949}" }[res.medal] : "") })),
+    hilo: res => hiloCard(res).then(c => ({ c, name: "racket-hilo", title: T("Higher or Lower", "Hoger of lager"), text: "RACKET " + T("Higher or Lower: a run of ", "Hoger of lager: een reeks van ") + res.streak + "." })),
     /* what wire() draws: the canvas, and the words that go with it */
     daily: (v, date) => dailyCard(v, date).then(c => {
       const d = R.dailyCount(R.store.me);
@@ -183,6 +312,14 @@
         text: T("RACKET, Match point of the day: ", "RACKET, Matchpoint van de dag: ") + (v.ok ? T("won in ", "gewonnen in ") + (v.ms / 1000).toFixed(1) + " s" : T("saved by the opponent", "weggewerkt")) +
           (d.streak > 1 ? T(", " + d.streak + " days in a row.", ", " + d.streak + " dagen op rij.") : ".") };
     }),
+    tiebreak: (v, date) => tiebreakCard(v, date).then(c => ({ c, name: "racket-tiebreak-" + date, title: T("Tiebreak of the day", "Tiebreak van de dag"), text: R.tiebreakText(v, date) })),
+    guess: (v, date, rows) => guessCard(v, date, rows).then(c => {
+      const sq = { ok: "\u{1F7E9}", near: "\u{1F7E8}", miss: "\u2B1B" };
+      const day = new Date(date + "T12:00:00").toLocaleDateString(R.store.lang === "nl" ? "nl-NL" : "en-GB", { day: "numeric", month: "short" });
+      return { c, name: "racket-guess-" + date, title: T("Guess the player", "Raad de speler"),
+        text: "RACKET " + T("Guess the player", "Raad de speler") + " · " + day + "\n" + rows.map(r => r.map(b => sq[b]).join("")).join("\n") + "\n" + (v.won ? v.g.length + "/6" : "X/6") };
+    }),
+    draw: (run, titles) => drawCard(run, titles).then(c => ({ c, name: "racket-draw-" + run.surf, title: T("The Draw", "Het toernooi"), text: R.drawText(run) })),
     match: m => matchCard(m).then(c => ({ c, name: "racket-match", title: T("Match report", "Verslag"),
       text: "RACKET: " + m.players[m.w].name + T(" beat ", " won van ") + m.players[1 - m.w].name + " " + m.line + " (" + m.surfName + ")." }))
   };

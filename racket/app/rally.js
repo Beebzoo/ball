@@ -69,6 +69,9 @@ window.RACKET = window.RACKET || {};
       srv: 0.82, first: 0.66, ace: 0.1, df: 0.03, ret: 0.5, rally: 0.54, clutch: 0.12, surf: { grass: 0.05 }, retW: 0.08 }
   ];
   const opp = id => OPP.find(o => o.id === id) || OPP[0];
+  /* an opponent on their club form (The Draw's Club draw): a copy with the rally, return and serve d lower, fewer aces,
+     and o.soft, which app/3d/hang.js reads for the Live Balls. The flat court and the 3D court both play the copy */
+  const soften = (o, d) => !d ? o : Object.assign({}, o, { rally: o.rally - d, ret: o.ret - d * 0.6, srv: o.srv - d * 0.6, ace: o.ace * 0.6, clutch: Math.min(0, o.clutch), soft: d });
 
   /* a computer serve: { end: "ace"|"df" } or { q, first } */
   function cpuServe(o, surf, rnd){
@@ -186,5 +189,5 @@ window.RACKET = window.RACKET || {};
     return done(f.w, f.end, f.shots, f.end === "ue" || f.end === "forced" ? 1 - f.w : null);
   }
 
-  R.rally = { SURF, SERVE, FAST, LEVELS, OPP, opp, cpuServe, humanServe, cpuReturn, humanReturn, edge, rallyShot, finish, surfBonus, playPoint, sig, clamp };
+  R.rally = { SURF, SERVE, FAST, LEVELS, OPP, opp, soften, cpuServe, humanServe, cpuReturn, humanReturn, edge, rallyShot, finish, surfBonus, playPoint, sig, clamp };
 })(window.RACKET);

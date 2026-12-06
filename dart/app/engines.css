@@ -1,0 +1,147 @@
+/* More engines (round 6): Top 10s (lists.js), the Timeline (timeline.js), Netherlands v England (nleng.js), in the house
+   look (look.css's cards, rows and buttons). Loaded after friends.css, before look.css */
+
+/* ---------- Top 10s ---------- */
+.ls .lead{ margin: 4px 0 12px; }
+.ls-tally{ margin: 0 0 6px; }
+.ls .ls-each-card{ margin: 0 0 6px; }
+.ls-h{ margin: 18px 0 8px; }
+.ls-rows .hs-row{ padding-top: 10px; padding-bottom: 10px; text-align: left; color: var(--th-card-ink, var(--th-ink)); font: inherit; cursor: pointer; }
+.ls-rows .hs-row b{ display: block; font: 600 16px/1.25 var(--ui); }
+.ls-best{ display: inline-flex; align-items: center; gap: 5px; flex: none; font: 700 14px/1 var(--ui); font-style: normal; color: var(--th-ink); font-variant-numeric: tabular-nums; }
+.ls-medal{ display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; box-shadow: inset 0 -2px 0 #0003; }
+.ls-medal.gold{ background: var(--gold); } .ls-medal.silver{ background: #c9ccd3; } .ls-medal.bronze{ background: #c98a4b; }
+.verdict .ls-medal{ width: 20px; height: 20px; margin-right: 8px; vertical-align: -1px; }
+.ls-card{ margin: 4px 0 14px; padding: 18px; border-radius: var(--r-card); background: var(--th-card); }
+.ls-card h1{ margin: 6px 0; font: 800 24px/1.15 var(--ui); font-stretch: var(--wide); color: var(--th-ink); text-wrap: balance; }
+.ls-card p{ margin: 0; color: var(--th-dim); font: 400 15px/1.4 var(--ui); }
+.ls-card .ls-rule{ margin-top: 10px; color: var(--th-ink); font-size: 14px; }
+.ls .row{ display: grid; gap: 10px; }
+.ls-top{ display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 8px; }
+.ls-t{ margin: 0; font: 700 17px/1.25 var(--ui); color: var(--th-ink); text-wrap: balance; }
+.end .ls-t{ margin: 14px 0 8px; text-align: left; }
+.ls-clock{ flex: none; min-width: 64px; padding: 6px 12px; border-radius: 999px; background: var(--th-card); text-align: center; font: 800 20px/1 var(--ui); font-variant-numeric: tabular-nums; color: var(--th-ink); }
+.ls-clock.low{ background: #c8202f; color: #fff; }
+.ls-darts{ display: inline-flex; gap: 4px; flex: none; color: var(--gold); }
+.ls-dart{ width: 24px; height: 24px; }
+.ls-dart.gone{ color: var(--th-dim); opacity: .35; }
+.ls-say{ min-height: 20px; margin: 0 0 6px; }
+.ls-form{ display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 0 0 12px; }
+.ls-form .go{ min-height: 52px; padding: 0 18px; }
+.ls-slots{ display: grid; gap: 4px; margin: 0 0 14px; padding: 0; list-style: none; }
+.ls-slots li{ display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 40px; padding: 4px 12px 4px 8px; border-radius: 10px;
+  background: var(--th-card); color: var(--th-dim); }
+.ls-slots.dense li{ min-height: 34px; }
+.ls-r{ font: 700 13px/1 var(--ui); color: var(--th-dim); text-align: center; font-variant-numeric: tabular-nums; }
+.ls-slots b{ min-width: 0; font: 700 15px/1.2 var(--ui); color: var(--th-ink); overflow-wrap: anywhere; }
+.ls-slots em{ font: 600 13px/1.1 var(--ui); font-style: normal; color: var(--th-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ls-slots li.got{ background: color-mix(in srgb, var(--gold) 22%, var(--th-card)); }
+.ls-slots li.got em{ color: var(--th-ink); }
+.ls-slots li.got.p0{ box-shadow: inset 3px 0 0 var(--p0); } .ls-slots li.got.p1{ box-shadow: inset 3px 0 0 var(--p1); } .ls-slots li.got.p2{ box-shadow: inset 3px 0 0 var(--p2); }
+.ls-slots.all li.miss b{ color: var(--th-dim); font-weight: 500; }
+.ls-more{ text-align: left; }
+.ls-ppl{ display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.ls-pp{ display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 12px 4px 4px; border-radius: 999px; background: var(--th-card); color: var(--th-ink); font: 600 14px/1.1 var(--ui); }
+.ls-pp .av{ width: 24px; height: 24px; font-size: 12px; flex: none; }
+.ls-pp em{ font-style: normal; color: var(--gold); font-weight: 800; }
+.ls-pp.up{ box-shadow: inset 0 0 0 2px var(--gold); }
+.ls-pp.out{ opacity: .45; text-decoration: line-through; }
+.ls-turn{ display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.ls .pass-n{ margin: 4px 0 6px; font: 900 clamp(28px, 9vw, 40px)/1.05 var(--ui); color: var(--th-ink); text-align: center; overflow-wrap: anywhere; }
+
+/* ---------- Timeline ---------- */
+.tl .lead{ margin: 4px 0 12px; }
+.tl .row{ display: grid; gap: 10px; }
+.tl-head{ position: sticky; top: calc(var(--safe-t, 0px) + 52px); z-index: 3; margin: 0 -4px 6px; padding: 6px 4px 8px; }
+body.scrolled .tl-head{ background: var(--th-page); }
+.tl-head .lbl{ display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 6px; text-align: center; }
+.tl-lives{ display: inline-flex; gap: 4px; }
+.tl-lives i{ width: 10px; height: 10px; border-radius: 50%; background: var(--th-outline); }
+.tl-lives i.on{ background: #e0444f; }
+.tl-card{ display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--th-card); }
+.tl-card .tl-y{ font: 800 20px/1 var(--ui); font-variant-numeric: tabular-nums; color: var(--gold); text-align: center; }
+.tl-card span{ min-width: 0; font: 600 15px/1.3 var(--ui); color: var(--th-ink); overflow-wrap: anywhere; }
+.tl-card small{ display: block; margin-top: 2px; font: 400 12px/1.2 var(--ui); color: var(--th-dim); }
+.tl-card.cur{ padding: 14px; box-shadow: inset 0 0 0 2px var(--gold); }
+.tl-card.cur .tl-y{ font-size: 26px; color: var(--th-dim); }
+.tl-card.cur span{ font-size: 17px; }
+.tl-card.ok{ box-shadow: inset 3px 0 0 #2f9e5b; }
+.tl-card.bad{ box-shadow: inset 3px 0 0 #e0444f; }
+.tl-card.bad .tl-y{ color: #ff7a83; }
+.tl-card.fresh{ animation: tlin .45s var(--ease-out, ease-out) both; }
+@keyframes tlin{ from{ transform: scale(.94); opacity: .3; } to{ transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce){ .tl-card.fresh{ animation: none; } }
+body.lowend .tl-card.fresh{ animation: none; }
+.tl-say{ min-height: 20px; margin: 0 0 8px; }
+.tl-say.ok{ color: #4cc47d; } .tl-say.bad{ color: #ff7a83; }
+.tl-line{ display: grid; gap: 2px; margin: 0 0 14px; }
+.tl-line.done{ gap: 6px; }
+.tl-gap{ display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 6px; border: 0; background: none; color: var(--gold); cursor: pointer; font: 700 13px/1 var(--ui); text-transform: uppercase; letter-spacing: .06em; }
+.tl-gap i{ flex: 1; height: 2px; border-radius: 1px; background: color-mix(in srgb, var(--gold) 45%, transparent); }
+.tl-gap:active, .tl-gap:focus-visible{ background: color-mix(in srgb, var(--gold) 14%, transparent); border-radius: 10px; outline: none; }
+.tl-marks{ display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin: 6px 0 14px; }
+.tl-marks i{ width: 16px; height: 16px; border-radius: 4px; }
+.tl-marks i.ok{ background: #2f9e5b; } .tl-marks i.bad{ background: #c8202f; }
+.tl.end .tl-line{ text-align: left; }
+
+/* ---------- Netherlands v England ---------- */
+.nl .lead{ margin: 4px 0 12px; }
+.nl .row{ display: grid; gap: 10px; }
+.nl-flag{ display: inline-block; flex: none; width: 22px; height: 22px; border-radius: 50%; vertical-align: -5px; box-shadow: inset 0 0 0 1px #0002; }
+.nl-flag.NED{ background: #f36c21; }
+.nl-flag.ENG{ background: linear-gradient(90deg, transparent 40%, #c8202f 40% 60%, transparent 60%), linear-gradient(0deg, #fff 40%, #c8202f 40% 60%, #fff 60%); }
+.nl-pick{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 14px; }
+.nl-pick button{ display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 8px; border: 2px solid transparent; border-radius: var(--r-card); background: var(--th-card); color: var(--th-ink); cursor: pointer; }
+.nl-pick button .nl-flag{ width: 44px; height: 44px; }
+.nl-pick button b{ font: 800 18px/1.1 var(--ui); }
+.nl-pick button small{ font: 400 13px/1.2 var(--ui); color: var(--th-dim); visibility: hidden; }
+.nl-pick button.on{ border-color: var(--gold); }
+.nl-pick button.on small{ visibility: visible; color: var(--gold); }
+.nl-board{ display: grid; gap: 6px; margin: 0 0 10px; }
+.nl-side{ display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; column-gap: 10px; row-gap: 6px; padding: 10px 12px; border-radius: 12px; background: var(--th-card); opacity: .8; }
+.nl-side.up{ opacity: 1; box-shadow: inset 0 0 0 2px var(--gold); }
+.nl-side .nl-flag{ width: 30px; height: 30px; }
+.nl-nm{ min-width: 0; }
+.nl-nm b{ display: block; font: 800 16px/1.15 var(--ui); color: var(--th-ink); }
+.nl-nm small{ display: block; font: 400 12px/1.2 var(--ui); color: var(--th-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nl-sc{ font: 900 30px/1 var(--ui); font-variant-numeric: tabular-nums; color: var(--th-ink); }
+.nl-pens{ grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 5px; }
+.nl-pens i{ width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--th-outline); }
+.nl-pens i.ok{ background: #2f9e5b; box-shadow: none; } .nl-pens i.bad{ background: #c8202f; box-shadow: none; }
+.nl-who{ display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 0 8px; text-align: center; }
+.nl-res{ min-height: 22px; margin: 10px 0 0; text-align: center; font: 600 15px/1.35 var(--ui); }
+.nl-res.ok{ color: #4cc47d; } .nl-res.bad{ color: #ff7a83; }
+.end .nl-side{ text-align: left; }
+/* while playing, the two sides next to each other: the question and all four answers fit a small phone */
+.nl-play .nl-board{ grid-template-columns: 1fr 1fr; gap: 8px; }
+.nl-play .nl-side{ column-gap: 8px; row-gap: 5px; padding: 8px 10px; }
+.nl-play .nl-side .nl-flag{ width: 22px; height: 22px; }
+.nl-play .nl-nm b{ font-size: clamp(12px, 3.8vw, 14px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nl-play .nl-nm small{ display: none; }   /* the line under the board says who answers */
+.nl-play .nl-sc{ font-size: 24px; }
+.nl-play .nl-pens{ gap: 4px; }
+.nl-play .nl-pens i{ width: 10px; height: 10px; }
+.nl-play .nl-who{ margin: 0 0 6px; }
+/* a short phone (320 x 568, 360 x 640): the question and all four answers on one screen in the duel and the pub quiz, no
+   scrolling against the clock. look.css loads later, hence .g-body in front */
+@media (max-height: 700px){
+  .nl-play .nl-board{ margin-bottom: 6px; }
+  .nl-play .nl-who{ margin: 0 0 4px; font-size: 13px; }
+  .nl-play .tbar, .pub-q .tbar{ margin-bottom: 8px; }
+  .g-body.nl-play .qcard, .g-body.pub-q .qcard{ padding: 12px 14px; margin-bottom: 8px; }
+  .g-body.nl-play .qcard .q, .g-body.pub-q .qcard .q{ margin-top: 4px; font-size: 18px; line-height: 1.25; }
+  .g-body.nl-play .qcard .q{ margin-top: 0; }
+  .nl-play .answers, .pub-q .answers{ gap: 6px; }
+  .nl-play .answers button, .pub-q .answers button{ min-height: 46px; padding-top: 5px; padding-bottom: 5px; }
+}
+
+/* the pub quiz's own line on its end screen (round 6) */
+.pub-me{ margin: 4px 0 10px; text-align: center; color: var(--th-ink); }
+
+/* a game's buttons one under the other (look.css's .row is two side by side) */
+.ls .row, .tl .row, .nl .row{ grid-template-columns: 1fr; }
+.ls-form input{ height: 52px; min-height: 52px; }
+.ls .ls-form .go{ height: 52px; min-height: 52px; margin: 0; align-self: center; }
+.end .ls-slots{ text-align: left; }
+.ls .row{ margin-bottom: 12px; }
+.ls-turn .av{ width: 28px; height: 28px; font-size: 13px; flex: none; }

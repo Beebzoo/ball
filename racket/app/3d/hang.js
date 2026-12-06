@@ -3,7 +3,8 @@
 
    A QUIET POINT: the answer sets your feet. Never getting there ends the point; otherwise edge() is your chance of
    winning it, off the answer, the timing tap, and who you're playing.
-   A LIVE BALL (break, set and match points): no dice but these. acc() is how often the computer answers right. */
+   A LIVE BALL (break, set and match points): no dice but these. acc() is how often the computer answers right.
+   An opponent on club form (The Draw's Club draw, app/rally.js soften) carries o.soft: lower numbers, fewer right answers. */
 window.RACKET = window.RACKET || {};
 (function(R){
   const sig = x => 1 / (1 + Math.exp(-x));
@@ -33,6 +34,9 @@ window.RACKET = window.RACKET || {};
       return serving ? sig(rq(a.g, a.fast) + 0.65 + (TIP[th] - 0.55) + tap - f - K * (o.ret - PRO.ret))
         : sig(rq(a.g, a.fast) - 0.2 + tap - f - K * (o.srv - PRO.srv));
     },
+    /* two friends on one phone (round 5): the returner answered (r), then the server the third ball (s); th: the serve's
+       target found, taps: did each timing tap land. The server's chance of the point, a small edge for serving */
+    duel: (s, r, th, tapS, tapR) => sig(rq(s.g, s.fast) - rq(r.g, r.fast) + 0.3 + (TIP[th] - 0.55) + (tapS ? 0.15 : -0.15) - (tapR ? 0.15 : -0.15)),
     /* the computer on a serve: "ace", "df" or null */
     cpuServe(o, surf, rnd){
       const r = rnd(), S = surf === "grass" ? 1.5 : surf === "clay" ? 0.6 : 1;
@@ -40,7 +44,7 @@ window.RACKET = window.RACKET || {};
       return r > 1 - (1 - o.first) * o.df ? "df" : null;
     },
     /* how right the computer's answer is. big: a break, set or match point, where clutch counts */
-    acc: (o, t, big) => Math.min(0.97, ACC[o.lvl][t] + (big ? o.clutch * 0.4 : 0)),
+    acc: (o, t, big) => Math.min(0.97, Math.max(0.05, ACC[o.lvl][t] - (o.soft || 0) * 0.5) + (big ? o.clutch * 0.4 : 0)),
     cpuGrade(o, t, big, rnd){ return rnd() < hang.acc(o, t, big) ? 0 : rnd() < 0.35 ? 1 : 3; },
     /* a right answer: one step heavier, up to Hard */
     heavier: (W, surf, rnd) => Math.min(2, W + (rnd() < SURF[surf].climb ? 1 : 0))

@@ -71,5 +71,7 @@
     return out.map(local);
   }
 
-  D.qs = { load, pick, count, name, shuffle, decks, sportOf, daily, local, hash, asked };
+  /* every row in play, as loaded (round 6: Netherlands v England picks its own by nation) */
+  const rows = () => all || [];
+  D.qs = { load, pick, count, name, shuffle, decks, sportOf, daily, local, hash, asked, rows };
 })(window.DART);

@@ -5,7 +5,7 @@
 (function(R){
   const BASE = "_bank/questions/";
   const NAMES = { regels: ["Rules", "Regels"], legendes: ["Legends", "Legendes"], nu: ["The tour now", "De tour nu"], slams: ["The majors", "De majors"], bijnamen: ["Nicknames", "Bijnamen"], nederland: ["Low Countries", "Lage Landen"],
-    toernooien: ["Tournaments", "Toernooien"], materiaal: ["Gear & science", "Materiaal"], cultuur: ["Off court", "Naast de baan"], dubbel: ["Doubles & more", "Dubbel & meer"] };
+    toernooien: ["Tournaments", "Toernooien"], materiaal: ["Gear & science", "Materiaal"], cultuur: ["Off court", "Naast de baan"], dubbel: ["Doubles", "Dubbelspel"] };
   const name = d => NAMES[d] ? R.T(NAMES[d][0], NAMES[d][1]) : d;
   let all = null, loading = null;
 
@@ -19,12 +19,14 @@
           .map(q => Object.assign(q, { deck: d })))));
     }).then(lists => (all = [].concat(...lists))).catch(e => { loading = null; throw e; });
   }
-  const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  /* rnd: any 0..1 dice (a seeded one for the dailies), Math.random by default */
+  const shuffle = (a, rnd) => { a = a.slice(); rnd = typeof rnd === "function" ? rnd : Math.random; for(let i = a.length - 1; i > 0; i--){ const j = rnd() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-  /* a row in the chosen language, with its four buttons shuffled */
-  function local(q){
+  /* a row in the chosen language, with its four buttons shuffled (on the given dice: the dailies put them in the same
+     order on every phone) */
+  function local(q, rnd){
     const L = R.store.lang === "en" && q.en && q.en.q ? Object.assign({}, q, { q: q.en.q, a: q.en.a, o: q.en.o, sub: q.en.sub || "" }) : Object.assign({}, q);
-    L.opts = shuffle([L.a].concat(L.o.slice(0, 3)));
+    L.opts = shuffle([L.a].concat(L.o.slice(0, 3)), rnd);
     return L;
   }
   /* recently asked ids are kept so the next rounds don't repeat them */
@@ -38,7 +40,7 @@
     const out = shuffle(fresh).slice(0, n);
     if(out.length < n) out.push(...shuffle(pool.filter(q => old.has(q.id))).slice(0, n - out.length));
     try { localStorage.setItem(SEEN, JSON.stringify(seen().concat(out.map(q => q.id)).slice(-Math.max(40, Math.floor(all.length * 0.7))))); } catch(e){}
-    return out.map(local);
+    return out.map(q => local(q));
   }
   const count = (deck, tier) => all ? all.filter(q => match(q, deck, tier)).length : 0;
   /* 0 right, 1 close (o[0]), 2 off (o[1]), 3 wrong (o[2]) or no answer */
@@ -52,6 +54,8 @@
   const dayNo = d => Math.round((Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) - WALK0) / DAY);
   const dateOf = n => new Date(WALK0 + n * DAY).toISOString().slice(0, 10);
   const fnv = s => { let h = 2166136261; for(const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+  /* seeded dice (mulberry32): the same numbers on every phone for the same seed */
+  const rng = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
   let walk = null;
   function walkTo(n){
     if(!walk){
@@ -82,5 +86,8 @@
   /* one row by its id, in the chosen language (a paused quiz, the daily you already played) */
   const byId = id => { const q = all && all.find(x => x.id === id); return q ? local(q) : null; };
 
-  R.qs = { DECKS: Object.keys(NAMES), load, pick, count, name, shuffle, grade, daily, today, byId, dayNo, get decks(){ return all ? Object.keys(NAMES).filter(d => all.some(q => q.deck === d)) : []; } };
+  /* the rows every game may ask (loaded, not dull), as they are in the bank: Tiebreak of the day walks these on its own dice */
+  const rows = () => all ? all.filter(q => !q.dull) : [];
+
+  R.qs = { DECKS: Object.keys(NAMES), load, pick, count, name, shuffle, grade, daily, today, byId, dayNo, dateOf, fnv, rng, rows, local, get decks(){ return all ? Object.keys(NAMES).filter(d => all.some(q => q.deck === d)) : []; } };
 })(window.RACKET);

@@ -63,12 +63,13 @@ function syncFitLog(field){
     return out();
   };
 }
-function syncFitDays(field){
+function syncFitDays(field, room){
+  room = room || SYNC_ROOM;
   return v => {
-    if(!syncObj(v) || !syncObj(v[field]) || syncBytes(JSON.stringify(v)) <= SYNC_ROOM) return v;
+    if(!syncObj(v) || !syncObj(v[field]) || syncBytes(JSON.stringify(v)) <= room) return v;
     const o = Object.assign({}, v, { [field]: {} });
     for(const p of Object.keys(v[field])) o[field][p] = syncObj(v[field][p]) ? Object.assign({}, v[field][p]) : v[field][p];
-    while(syncBytes(JSON.stringify(o)) > SYNC_ROOM){
+    while(syncBytes(JSON.stringify(o)) > room){
       let cut = 0;
       for(const p of Object.keys(o[field])){
         const d = o[field][p]; if(!syncObj(d)) continue;
@@ -80,6 +81,45 @@ function syncFitDays(field){
     return o;
   };
 }
+
+/* RACKET's dailies: a dictionary of days at the top ({ "2026-12-06": { player: entry } }), the oldest days go first */
+function syncFitDayMap(room){
+  room = room || SYNC_ROOM;
+  return v => {
+    if(!syncObj(v) || syncBytes(JSON.stringify(v)) <= room) return v;
+    let ks = Object.keys(v).sort((a, b) => (syncDayNum(a) ?? 0) - (syncDayNum(b) ?? 0));
+    const out = () => { const o = {}; for(const k of ks) o[k] = v[k]; return o; };
+    while(ks.length && syncBytes(JSON.stringify(out())) > room) ks = ks.slice(Math.max(1, Math.ceil(ks.length / 10)));
+    return out();
+  };
+}
+/* a dictionary of days one level further down, per player ({ p: { player: { days: { "2026-12-06": entry } } } }: DART's
+   Timeline): the oldest days of every player go first, the rest of the value stays whole */
+function syncFitPlayerDays(sub, room){
+  room = room || SYNC_ROOM;
+  return v => {
+    if(!syncObj(v) || !syncObj(v.p) || syncBytes(JSON.stringify(v)) <= room) return v;
+    const o = Object.assign({}, v, { p: {} });
+    for(const pl of Object.keys(v.p)){
+      const x = v.p[pl];
+      o.p[pl] = syncObj(x) && syncObj(x[sub]) ? Object.assign({}, x, { [sub]: Object.assign({}, x[sub]) }) : x;
+    }
+    while(syncBytes(JSON.stringify(o)) > room){
+      let cut = 0;
+      for(const pl of Object.keys(o.p)){
+        const d = syncObj(o.p[pl]) && o.p[pl][sub]; if(!syncObj(d)) continue;
+        const ks = Object.keys(d).sort((a, b) => (syncDayNum(a) ?? 0) - (syncDayNum(b) ?? 0));
+        for(const k of ks.slice(0, Math.max(1, Math.ceil(ks.length / 10)))){ delete d[k]; cut++; }
+      }
+      if(!cut) break;
+    }
+    return o;
+  };
+}
+/* the sports' second dailies (rounds 3-6: DART's Guess the darter and Timeline, RACKET's Tiebreak of the day, Guess the
+   player and Tennis grid) go up as their newest months, so the sports together stay a small part of the player's 1 MB; what matters
+   on the next phone is that a day played on one is spent on the other. The phone keeps every day */
+const SYNC_ROOM_DAYS = 16000;
 
 /* EVERY KEY THAT FOLLOWS YOU (the table with what each holds is _plans/sync.md). raw: a plain string, not JSON.
    fit: how a long value is trimmed on the way up (the phone keeps all of it). */
@@ -188,16 +228,49 @@ const SYNC_KEYS = {
      copy); what goes up is trimmed to fit (syncFitDartProgress, syncFitLog, syncFitDays) and the phone keeps all of it */
   "dart.v1": { rule: syncF({ rec: syncK(syncK(SYNC_SPORT_REC)), "*": SYNC_LATEST }) },
   "dart.progress.v1": { fit: syncFitDartProgress, rule: syncF({ v: SYNC_MAX, "*": SYNC_LATEST,
-      p: syncK(syncF({ xp: SYNC_MAX, ach: syncU({ each: SYNC_MIN }), best: syncF({ leg: SYNC_MIN, "*": SYNC_MAX }), tot: SYNC_MAX, beat: SYNC_MAX,
+      p: syncK(syncF({ xp: SYNC_MAX, gx: SYNC_MAX, ach: syncU({ each: SYNC_MIN }), best: syncF({ leg: SYNC_MIN, "*": SYNC_MAX }), tot: SYNC_MAX, beat: SYNC_MAX,
         log: syncU({ id: "id", sort: "t", cap: 200, each: syncP("hits") }), "*": SYNC_LATEST })) }) },
-  "dart.daily.v1": { fit: syncFitDays("p"), rule: syncF({ p: syncK(syncD({})), "*": SYNC_LATEST }) },
+  /* every day from both phones; a day both have (round 3: m, fin, the rotating games' fields, xg) the one whose go is over,
+     then the one whose XP and log are given, so a go finished on one phone can't be thrown again on the other */
+  "dart.daily.v1": { fit: syncFitDays("p"), rule: syncF({ p: syncK(syncD({ same: syncP("dartDay") })), "*": SYNC_LATEST }) },
   "dart.seen": { rule: syncU({ cap: 1500 }), fit: "list" },
+  /* Guess the darter (round 3), { p: { player: { day: { s, g, done, won, lg, xg } } } }: every day from both phones; a day both
+     have, the finished one, then the one with more guesses */
+  "dart.guess.v1": { fit: syncFitDays("p", SYNC_ROOM_DAYS), rule: syncF({ p: syncK(syncD({ same: syncP("guesses") })), "*": SYNC_LATEST }) },
+  /* Road to the Palace (round 4), { v, p: { player: { run, shelf: { t, best, runs, last } } } }: a title is never lost (joined by
+     its run's id), the furthest round per field and the runs the higher; the run the newer one, the same run the one further on */
+  "dart.palace.v1": { rule: syncF({ v: SYNC_MAX, "*": SYNC_LATEST,
+      p: syncK(syncF({ run: syncP("run"), "*": SYNC_LATEST,
+        shelf: syncF({ t: syncU({ id: "id", sort: "d" }), best: SYNC_MAX, runs: SYNC_MAX, "*": SYNC_LATEST }) })) }) },
+  /* round 6. Top 10s, { p: { player: { best: { list: { f, n, m } }, golds, t } } }: per list the better medal, then more names
+     found; golds the higher, t the newer. Timeline, { p: { player: { best, runs, days: { day: { s, n, g, done, xg } } } } }: the
+     best run and the runs the higher, every day from both phones, a day both have the finished one (its XP given once).
+     Netherlands v England, { p: { player: { w, l, d, best, side } } }: each count and the best the higher, the side the newer */
+  "dart.lists.v1": { rule: syncF({ p: syncK(syncF({ best: syncK(syncP("medal")), golds: SYNC_MAX, t: SYNC_MAX, "*": SYNC_LATEST })), "*": SYNC_LATEST }) },
+  "dart.timeline.v1": { fit: syncFitPlayerDays("days", SYNC_ROOM_DAYS), rule: syncF({ "*": SYNC_LATEST,
+      p: syncK(syncF({ best: SYNC_MAX, runs: SYNC_MAX, days: syncD({ same: syncP("tday") }), "*": SYNC_LATEST })) }) },
+  "dart.nleng.v1": { rule: syncF({ p: syncK(syncF({ w: SYNC_MAX, l: SYNC_MAX, d: SYNC_MAX, best: SYNC_MAX, "*": SYNC_LATEST })), "*": SYNC_LATEST }) },
   "dart.matchPref": { rule: SYNC_LATEST },
   "dart.framePref": { rule: SYNC_LATEST },
   "racket.v1": { fit: syncFitLog("log"), rule: syncF({ rec: syncK(syncK(SYNC_SPORT_REC)), log: syncU({ id: "t", sort: "t", cap: 300 }),
       daily: syncK(syncK(SYNC_LATEST)), "*": SYNC_LATEST }) },   // daily[date][player] = { ok, ms, id, left }: every day, a player's the newer write
   "racket.seen": { rule: syncU({ cap: 1500 }), fit: "list" },
-  "racket.match": { rule: SYNC_LATEST },
+  "racket.match": { rule: SYNC_LATEST },   // the setup's choices (round 5 added fview, teams, dfmt): the newer write
+  /* rounds 3-6: { day: { player: entry } }, by day and player. Tiebreak of the day the newer t (a day played on one phone is spent
+     on the other), Guess the player a finished day, then the longer list of guesses, the grid of the day the more guesses (n) */
+  "racket.tiebreak": { fit: syncFitDayMap(SYNC_ROOM_DAYS), rule: syncK(syncK(syncP("t"))) },
+  "racket.guess": { fit: syncFitDayMap(SYNC_ROOM_DAYS), rule: syncK(syncK(syncP("guesses"))) },
+  "racket.grid": { fit: syncFitDayMap(SYNC_ROOM_DAYS), rule: syncK(syncK(syncP("n"))) },
+  /* The Draw (round 4), per player: titles the higher per surface, runs and the furthest round the higher, the history joined
+     by id (the last 50), the run the newer one, the same run the one further on (a round played on one phone carries on on the other) */
+  "racket.draw": { rule: syncK(syncF({ run: syncP("run"), titles: SYNC_MAX, runs: SYNC_MAX, best: SYNC_MAX, t: SYNC_MAX,
+      hist: syncU({ id: "id", sort: "t", cap: 50 }), "*": SYNC_LATEST })) },
+  /* XP and counts per game (round 4), per player: the higher, as DART's; the finish ids (a game counted once) joined, the newest 300 */
+  "racket.prog": { rule: syncK(syncF({ xp: SYNC_MAX, n: SYNC_MAX, t: SYNC_MAX, ids: syncU({ cap: 300 }), "*": SYNC_LATEST })) },
+  /* Top 10s (round 6), per player per list: the better medal, then more names (a medal is never lost); golds the higher */
+  "racket.lists": { rule: syncK(syncF({ best: syncK(syncP("medal")), golds: SYNC_MAX, t: SYNC_MAX, "*": SYNC_LATEST })) },
+  /* Higher or Lower (round 6), per player: the best run and the runs the higher */
+  "racket.hilo": { rule: syncK(syncF({ best: SYNC_MAX, plays: SYNC_MAX, t: SYNC_MAX, "*": SYNC_LATEST })) },
 };
 /* the server's name for a key: a ball4- key's own, a sport's under ball4-x- (dart.progress.v1 is ball4-x-dart-progress-v1) */
 const syncWire = k => /^ball4-/.test(k) ? k : "ball4-x-" + String(k).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -245,6 +318,13 @@ const SYNC_NEVER = {
   "racket.qstats": "RACKET's answer counts per question, for the bank tool on the phone they were played on",
   "racket.quizrun": "a Quiz round left part-way, kept a day on the phone it was played on",
   "racket.reports": "RACKET's reports from before the bridge, kept on the phone; a new one goes to the server (report_question)",
+  /* rounds 3-6 */
+  "dart.daylive.v1": "DART's daily throw part-way, kept so a reload carries on, on the phone it was thrown on; the day's result syncs (dart.daily.v1)",
+  "dart.palive.v1": "a Road to the Palace match left half-way, on the phone it was played on; the run itself syncs (dart.palace.v1)",
+  "dart.friendsPref": "DART's friends' games as last set up: who played are this phone's players by index, its friends round the table",
+  "racket.friends": "a friends' match in progress, passed round one phone",
+  "racket.duel": "Tiebreak Duel's head to head, by this phone's player indexes",
+  "racket.grid.pref": "the computer opponent last picked for the Tennis grid, a setting of this phone's setup screen",
 };
 
 /* ---------- the pure part ---------- */
@@ -281,6 +361,14 @@ const SYNC_BETTER = {
   shootout: (a, b) => (!!a.done - !!b.done) || syncLen(a.kicks) - syncLen(b.kicks),
   quiz: (a, b) => (!!a.d - !!b.d) || (a.d ? (+b.d || 0) - (+a.d || 0) : String(a.s || "").length - String(b.s || "").length),   // finished beats under way, the first finish stands
   season: (a, b) => (+a.id || 0) - (+b.id || 0) || (+a.y || 0) - (+b.y || 0) || String(a.res || "").length - String(b.res || "").length || (a.live ? +a.live.k + 1 : 0) - (b.live ? +b.live.k + 1 : 0),
+  /* the sports (rounds 3-6) */
+  dartDay: (a, b) => (!!a.fin - !!b.fin) || (!!a.xg - !!b.xg) || (!!a.lg - !!b.lg),         // DART's daily throw: the go that is over
+  guesses: (a, b) => (!!a.done - !!b.done) || syncLen(a.g) - syncLen(b.g),                     // a guess-the-player day: finished, then further on
+  t: (a, b) => (+a.t || 0) - (+b.t || 0),
+  tday: (a, b) => (!!a.done - !!b.done) || (+a.n || 0) - (+b.n || 0),                     // a Timeline day: finished, then more cards placed                                                      // the newer write
+  medal: (a, b) => (SYNC_MEDAL[a.m] || 0) - (SYNC_MEDAL[b.m] || 0) || (+a.f || 0) - (+b.f || 0),   // a sport's list: the medal, then names found
+  /* a run (DART's Road to the Palace, RACKET's The Draw): the newer run; the same run, the one with more rounds played, then over */
+  run: (a, b) => a.id != null && a.id === b.id ? syncLen(a.res) - syncLen(b.res) || (!!a.done - !!b.done) || (+a.t || 0) - (+b.t || 0) : (+a.t || 0) - (+b.t || 0),
   gtp: (a, b) => (!!a.done - !!b.done) || (a.done
     ? (!!a.won - !!b.won) || (a.won ? syncLen(b.guesses) - syncLen(a.guesses) : 0)       // found in fewer is better
     : syncLen(a.guesses) - syncLen(b.guesses)),                                         // a day under way: the further one
@@ -442,8 +530,10 @@ function syncFit(k, v){
     const loc = Object.keys(spec.rule.f).filter(f => spec.rule.f[f] === SYNC_LOCAL && f in v);
     if(loc.length){ v = Object.assign({}, v); for(const f of loc) delete v[f]; }
   }
-  if(!spec.fit || syncBytes(JSON.stringify(v)) <= SYNC_ROOM) return v;
+  if(!spec.fit) return v;
+  /* a fit of its own knows its own room (the sports' second dailies keep under SYNC_ROOM_DAYS) and returns v when it fits */
   if(typeof spec.fit === "function"){ try{ return spec.fit(v); }catch(e){ return v; } }
+  if(syncBytes(JSON.stringify(v)) <= SYNC_ROOM) return v;
   if(spec.fit === "list" && Array.isArray(v)){
     let o = v.slice();
     while(o.length && syncBytes(JSON.stringify(o)) > SYNC_ROOM) o = o.slice(Math.max(1, Math.ceil(o.length / 10)));
@@ -902,4 +992,4 @@ function syncInstall(){
 if(typeof ACCT !== "undefined" && typeof localStorage !== "undefined") syncInstall();
 
 if(typeof module !== "undefined" && module.exports) module.exports = { SYNC_KEYS, SYNC_NEVER, SYNC_LIMITS, SYNC_BETTER, syncMerge, syncCanon,
-  syncHash, syncFit, syncDayNum, syncInventory, syncWire, syncLocal };
+  syncHash, syncFit, syncDayNum, syncInventory, syncWire, syncLocal, SYNC_ROOM_DAYS };

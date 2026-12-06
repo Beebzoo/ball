@@ -3,7 +3,7 @@
    Rooms: the oche (darts) and the table (snooker). At first open each player picks a sport
    (darts, snooker or both, D.store.sport); Play opens in that player's room, the other room
    is one tap away (#spelen-oche, #spelen-tafel).
-   Routes: #spelen  #quiz  #checkout  #match  #daily  (darts)  #squiz  #frame  (snooker)  #poule
+   Routes: #spelen  #quiz  #checkout(-race)  #match  #daily  #guess  #palace  #multi  #killer  #pub  #lists(-each)  #timeline(-day)  #nleng  (darts)  #squiz  #frame  (snooker)  #poule
            #stand  #ik  #stats(-player index(-sport))
    Every text goes through T(english, dutch); the language is set on Me (default English). */
 (function(D){
@@ -146,11 +146,20 @@
   function howTo(){
     const g = (n, t) => '<div class="hs-row d-howrow"><span><b>' + n + "</b><small>" + t + "</small></span></div>";
     openSheet(T("How to play", "Hoe speel je"), '<div class="hs-rows">' +
-      g(T("Checkout of the day", "Checkout van de dag"), T("One number for everyone, nine darts to check it out. Today’s first go counts.", "Eén getal voor iedereen, negen pijlen om uit te gooien. Je eerste poging vandaag telt.")) +
+      g(T("The daily throw", "De worp van de dag"), T("One game a day on the real board, the same for everyone: Checkout of the day, Bob’s 27, the 121 ladder or the nine-darter, in turn. Today’s first go counts.", "Elke dag één spel op het echte bord, voor iedereen hetzelfde: Checkout van de dag, Bob’s 27, de 121-ladder of de negendarter, om de beurt. Je eerste poging vandaag telt.")) +
+      g(T("Guess the darter", "Raad de darter"), T("One pro a day, six guesses. The tiles say how close you are: nation, born, world titles, best ranking, first World Championship on TV.", "Eén prof per dag, zes pogingen. De vakjes zeggen hoe dichtbij je zit: land, geboortejaar, wereldtitels, beste ranking, eerste WK op tv.")) +
       g(T("Quick match", "Snelle match"), T("One leg against a character from the pub, straight in.", "Eén leg tegen een type uit het café, meteen beginnen.")) +
+      g(T("Road to the Palace", "Op weg naar het Paleis"), T("Seven knockout rounds to a title, the semi-final and final in sets. Lose once and the run is over. Saved after every round.", "Zeven knock-outrondes naar een titel, de halve finale en finale in sets. Eén keer verliezen en je run is voorbij. Na elke ronde bewaard.")) +
       g("Quiz", T("Ten questions, the faster you answer the more you score. Right within 4 seconds is 180.", "Tien vragen, snel antwoorden is meer punten. Binnen 4 seconden goed is 180.")) +
       g("501 Match", T("A real leg. A right answer gives a steady hand, a wrong one pulls into the 1. Hold the board and let go when the ring turns gold.", "Een echte leg. Goed antwoord is een vaste hand, fout trekt naar de 1. Houd het bord vast en laat los als de ring goud wordt.")) +
-      g("Checkout", T("Check out the score on a double. Ten in a row or against the clock.", "Gooi de score uit, op een dubbel. Tien stuks of tegen de klok.")) + "</div>");
+      g("Checkout", T("Check out the score on a double. Ten in a row or against the clock, alone or as a race with a friend.", "Gooi de score uit, op een dubbel. Tien stuks of tegen de klok, alleen of als race tegen een vriend.")) +
+      g(T("Match for 3–4", "Match voor 3–4"), T("One leg of 301 or 501 for three or four on one phone, in a drawn order. Pass the phone before every visit; a question sets each hand. First to check out wins.", "Eén leg 301 of 501 met drie of vier man op één telefoon, in een gelote volgorde. Geef de telefoon door voor elke beurt; een vraag bepaalt elke hand. Wie het eerst uitgooit, wint.")) +
+      g("Killer", T("Three to six players, a drawn number each and three lives. Hit your own double to become a killer, then hit the others’ doubles to take their lives. A killer’s own double costs a life. Last one standing wins.", "Drie tot zes spelers, ieder een geloot getal en drie levens. Raak je eigen dubbel en je bent killer, raak dan de dubbels van de rest om hun levens te pakken. Je eigen dubbel kost een killer een leven. Wie als laatste overblijft, wint.")) +
+      g(T("Top 10s", "Top 10’s"), T("Name everyone on a list. A top 10 has three darts: a name not on it costs one. A list of all of them runs against the clock. Gold for the whole list. One name each is the same with friends: miss and you’re out.", "Noem iedereen op een lijst. Een top 10 heeft drie pijlen: een naam die er niet op staat kost er één. Een lijst van allemaal gaat tegen de klok. Goud voor de hele lijst. Om de beurt een naam is hetzelfde met vrienden: mis en je ligt eruit.")) +
+      g(T("Timeline", "Tijdlijn"), T("Place each card in the gap where its year belongs. A run lasts three misses; today’s ten are the same for everyone.", "Leg elke kaart in het gat waar zijn jaartal hoort. Een run duurt drie missers; de tien van vandaag zijn voor iedereen hetzelfde.")) +
+      g(T("Netherlands v England", "Nederland – Engeland"), T("Pick a side. Questions about your own country’s darts in turn, five each, then sudden death. Against the computer or a friend on one phone.", "Kies een kant. Om de beurt vragen over het darts van je eigen land, vijf per kant, dan sudden death. Tegen de computer of een vriend op één telefoon.")) +
+      g(T("Pub quiz", "Kroegquiz"), T("Two to eight players or teams, rounds of darts questions, each team its own question in turn. Ten seconds: quick and right is 3 points. The last round counts double.", "Twee tot acht spelers of teams, rondes dartsvragen, elk team om de beurt een eigen vraag. Tien seconden: snel en goed is 3 punten. De laatste ronde telt dubbel.")) +
+      g("XP", T("Every game gives XP and has trophies of its own: the matches, the Quiz, Checkout, both dailies, the Road to the Palace, Top 10s, the Timeline, Netherlands v England and the games with friends. You never lose any, and every game stays open.", "Elk spel geeft XP en heeft eigen bekers: de matches, de Quiz, Checkout, allebei de dagspellen, Op weg naar het Paleis, de Top 10’s, de Tijdlijn, Nederland – Engeland en de spellen met vrienden. Je raakt nooit iets kwijt, en elk spel blijft open.")) + "</div>");
   }
   document.addEventListener("click", e => {
     const t = e.target && e.target.closest ? e.target : null; if(!t) return;
@@ -188,6 +197,11 @@
     frame: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="7"/><circle cx="17.6" cy="17.6" r="1.6" fill="currentColor" stroke="none"/><path d="M3 5l10.5 10.5"/><path d="M12 14l2 2"/></svg>',
     squiz: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7.5A3.5 3.5 0 0 1 9.5 4h13A3.5 3.5 0 0 1 26 7.5v10a3.5 3.5 0 0 1-3.5 3.5H15l-6 5v-5h0.5A3.5 3.5 0 0 1 6 17.5z"/><circle cx="16" cy="12.5" r="4.2"/><circle cx="14.8" cy="11.3" r="1" fill="currentColor" stroke="none"/></svg>',
     poule: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h6v6H4M4 20h6v6H4M10 9h4v14h-4M14 16h5"/><path d="M19 11h9v10h-9z"/><path d="M23.5 14v4"/></svg>',
+    palace: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 28h10M16 22v6M10 5h12v7a6 6 0 0 1-12 0z"/><path d="M10 8H6.5v2a4.5 4.5 0 0 0 4.5 4.5M22 8h3.5v2a4.5 4.5 0 0 1-4.5 4.5"/></svg>',
+    multi: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="12" r="3"/><circle cx="23.5" cy="12" r="3"/><circle cx="16" cy="9.5" r="3.4"/><path d="M3 24.5a5.5 5.5 0 0 1 8.6-4.5M29 24.5a5.5 5.5 0 0 0-8.6-4.5M9.5 26.5a6.5 6.5 0 0 1 13 0"/></svg>',
+    killer: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="10.5"/><circle cx="16" cy="16" r="5"/><path d="M16 2.5v6M16 23.5v6M2.5 16h6M23.5 16h6"/><circle cx="16" cy="16" r="1" fill="currentColor"/></svg>',
+    pub: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13l-1.5 20.2a2 2 0 0 1-2 1.8h-6a2 2 0 0 1-2-1.8z"/><path d="M8.6 12h11.8"/><path d="M21.2 10H24a3.2 3.2 0 0 1 0 6.4h-3.2"/><path d="M12 17.5v5"/></svg>',
+    race: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="18.5" r="9.5"/><path d="M16 18.5l4.2-4.2M12.5 4h7M16 4v5M24.5 9.5l2-2"/></svg>',
     quick: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3 7 18h8l-2 11 12-16h-9z"/></svg>',
     dart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="7"/><circle cx="10" cy="14" r="3"/><path d="M10 14 21 3M18 2.5 21 3l.5 3"/></svg>',
     ball: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="9.5" r="1.8" fill="currentColor" stroke="none"/></svg>',
@@ -199,6 +213,8 @@
     const r = D.store.rec(D.store.me, key);
     return r && r.plays ? '<small class="mr">' + T("Best ", "Record ") + r.best + (unit || "") + "</small>" : '<small class="mr new">' + T("Not played yet", "Nog niet gespeeld") + "</small>";
   }
+  /* a round 6 card's line: what you did (gold) or what it is (new) */
+  const small = (t, fresh) => t ? '<small class="mr">' + esc(t) + "</small>" : '<small class="mr new">' + fresh + "</small>";
   /* a game on Home: BALL's photo card. The picture is a dark card with the board's glow until the photos are picked
      (.mi holds the game's line drawing over it), then the name, a line, the record and a white Play */
   const mode = (cls, href, icon, name, txt, rec) => '<a class="mode ' + cls + '" href="' + href + '"><span class="mi" data-photo="' + cls.replace("m-", "") + '" aria-hidden="true">' + icon + "</span><b>" + name + '</b><span class="md">' + txt + "</span>" + rec + '<i class="mgo">' + T("Play", "Spelen") + "</i></a>";
@@ -285,21 +301,41 @@
       "<b>" + esc(nm(a)) + " " + a.legs + "–" + b.legs + " " + esc(nm(b)) + "</b><small>Leg " + s.leg + " · " + s.pref.start + " · " + T("carry on where you were", "speel verder waar je was") + "</small></span><i>›</i></a>";
   }
   function oche(el, doors, poule){
-    const q = D.match.quick();
+    const q = D.match.quick(), pc = D.palace.cardText();
     /* Home, BALL's: the greeting and the title, Checkout of the day as the featured card (Today), then the games in a rail */
     el.innerHTML = D.top() + doors +
       '<section class="d-hi"><p class="hs-meta">' + greet() + ", " + esc(D.store.name) + '</p><h1 class="hs-title">Game on.</h1></section>' +
-      D.daily.card() + resume() + worlds() +
+      /* TODAY (round 3): the two dailies, the throw of the day and Guess the darter, then a match left behind and the Worlds */
+      '<h2 class="hs-h2 d-today">' + T("Today", "Vandaag") + "</h2>" +
+      '<div class="d-two">' + D.daily.card() + D.guess.card() + "</div>" + resume() + D.palace.resumeCard(ICON.palace) + worlds() +
       '<h2 class="hs-h2 d-games">' + T("Games", "Spellen") + "</h2>" +
       '<div class="modes">' +
         mode("m-quick", "#match-quick", ICON.quick, T("Quick match", "Snelle match"), q.text, '<small class="mr">' + (q.first ? T("Start here", "Begin hier") : T("Your last settings", "Je laatste keuze")) + "</small>") +
+        /* ROAD TO THE PALACE (round 4): the run to a title, next to the Quick match */
+        mode("m-palace", "#palace", ICON.palace, T("Road to the Palace", "Op weg naar het Paleis"), pc.t, '<small class="mr' + (pc.s ? "" : " new") + '">' + (pc.s || T("Not played yet", "Nog niet gespeeld")) + "</small>") +
         mode("m-quiz", "#quiz", ICON.quiz, "Quiz", T("Ten questions, the faster you answer the more you score. Can you hit 180?", "Tien vragen, snel antwoorden is meer punten. Haal je de 180?"), best("quiz")) +
         mode("m-match", "#match", ICON.match, "501 Match", T("A real leg. A right answer gives a steady hand, a wrong one pulls into the 1.", "Een echte leg. Goed antwoord is een vaste hand, fout trekt naar de 1."), best("m501", T(" avg", " gem."))) +
         mode("m-co", "#checkout", ICON.co, "Checkout", T("Check out the score on a double. Ten in a row or against the clock.", "Gooi de score uit, op een dubbel. Tien stuks of tegen de klok."), best("co10")) +
+        /* MORE ENGINES (round 6): Top 10s, the Timeline, Netherlands v England */
+        mode("m-lists", "#lists", D.lists.ICON, T("Top 10s", "Top 10’s"), T("Name everyone on a list: every world champion, nine-darters on TV, the majors’ winners.", "Noem iedereen op een lijst: alle wereldkampioenen, negendarters op tv, de winnaars van de grote toernooien."), small(D.lists.cardText(), T("31 lists", "31 lijsten"))) +
+        mode("m-timeline", "#timeline", D.timeline.ICON, T("Timeline", "Tijdlijn"), T("Put darts history in order, from the board’s numbers to last season.", "Zet de dartsgeschiedenis op volgorde, van de getallen op het bord tot vorig seizoen."), small(D.timeline.cardText(), T("Today’s ten", "De tien van vandaag"))) +
+        mode("m-nleng", "#nleng", D.nleng.ICON, T("Netherlands v England", "Nederland – Engeland"), T("A shoot-out of questions about your own country’s darts. Against the computer or a friend.", "Een penaltyserie met vragen over het darts van je eigen land. Tegen de computer of een vriend."), small(D.nleng.cardText(), T("Pick a side", "Kies een kant"))) +
+      "</div>" +
+      /* WITH FRIENDS (round 5): the games for a group round one phone */
+      '<h2 class="hs-h2 d-friends">' + T("With friends", "Met vrienden") + "</h2>" +
+      '<div class="modes fr-modes">' +
+        mode("m-multi", "#multi", ICON.multi, T("Match for 3–4", "Match voor 3–4"), T("One leg for three or four. Pass the phone, a question every visit.", "Eén leg met drie of vier man. Geef de telefoon door, elke beurt een vraag."), '<small class="mr">' + T("3 or 4 players", "3 of 4 spelers") + "</small>") +
+        mode("m-killer", "#killer", ICON.killer, "Killer", T("A number each, three lives. Hit your double, then take theirs.", "Ieder een getal, drie levens. Raak je dubbel en pak die van de rest."), '<small class="mr">' + T("3 to 6 players", "3 tot 6 spelers") + "</small>") +
+        mode("m-pub", "#pub", ICON.pub, T("Pub quiz", "Kroegquiz"), T("Rounds of darts questions for a table of friends. The phone goes round.", "Rondes dartsvragen voor een tafel vol vrienden. De telefoon gaat rond."), '<small class="mr">' + T("2 to 8 teams", "2 tot 8 teams") + "</small>") +
+        mode("m-each", "#lists-each", D.lists.ICON, T("One name each", "Om de beurt een naam"), T("A Top 10s list for the table: a name each in turn. Miss and you’re out.", "Een Top 10-lijst voor de tafel: om de beurt een naam. Mis en je ligt eruit."), '<small class="mr">' + T("2 to 6 players", "2 tot 6 spelers") + "</small>") +
+        mode("m-race", "#checkout-race", ICON.race, T("Checkout race", "Checkout-race"), T("The same ten scores for two of you. Who checks out more?", "Dezelfde tien scores voor jullie tweeën. Wie gooit er meer uit?"), '<small class="mr">' + T("2 players", "2 spelers") + "</small>") +
       "</div>" +
       poule;
     fx.stagger(el.querySelector(".modes"), null, 3);
-    fx.stagger(el, ".rooms, .cod, .d-worlds, .poule-card", 1);
+    fx.stagger(el.querySelector(".fr-modes"), null, 3);
+    fx.stagger(el, ".rooms, .d-today, .cod, .gd-card, .d-worlds, .poule-card", 1);
+    /* Guess the darter's card shows its tiles once the players are in (a small file, loaded once) */
+    if(!D.guess.data) D.guess.load().then(() => { const c = el.querySelector(".gd-card"); if(c && c.isConnected) c.outerHTML = D.guess.card(); }).catch(() => {});
   }
   function tafel(el, doors, poule){
     const bd = breakOfDay(), TB = D.table, P = D.phys;
@@ -404,11 +440,19 @@
     if(!decks.length) D.qs.load().then(() => { if(location.hash.slice(1).split("-")[0] === "stand"){ el.classList.add("still"); stand(el); } }).catch(() => {});
   }
 
+  /* Me's XP line: each game's XP, the most first; before any, what gives XP */
+  function gxLine(){
+    const g = D.progress.byGame(D.store.me), lv = D.progress.info(D.store.me);
+    return '<p class="pg-gx">' + (g.length ? g.map(([n, v]) => "<span>" + esc(n) + " <b>" + v + "</b></span>").join("") : "<span>" + T("Every game gives XP: the matches, the Quiz, Checkout, the dailies, the Road to the Palace, the games with friends.", "Elk spel geeft XP: de matches, de Quiz, Checkout, de dagspellen, Op weg naar het Paleis, de spellen met vrienden.") + "</span>") +
+      (lv.next ? '<span class="pg-gx-n">' + T("Level " + (lv.lv + 1) + " in " + (lv.next - lv.xp) + " XP", "Level " + (lv.lv + 1) + " over " + (lv.next - lv.xp) + " XP") + "</span>" : "") + "</p>";
+  }
   function ik(el){
     const P = D.store.players, lang = D.store.lang, sp = D.store.sport, many = P.length > 1;
     const lv = D.progress.info(D.store.me);
     el.innerHTML = D.top(T("Me", "Ik")) +
       '<a class="pg-mecard" href="#stats-' + D.store.me + '"><span class="pg-lv"><small>LV</small><b>' + lv.lv + '</b></span><span class="pg-who"><b>' + esc(lv.title) + '</b><span class="pg-bar"><i style="width:' + (lv.frac * 100).toFixed(1) + '%"></i></span><small>' + lv.xp + " XP · " + T("stats and trophies", "statistieken en bekers") + '</small></span><i class="pg-go">›</i></a>' +
+      /* round 4: where the XP came from, a line under the level (every game gives XP now) */
+      gxLine() +
       (!many ? "" : '<h2 class="sub-h">' + T("Who’s playing?", "Wie speelt er?") + '</h2><div class="players">' +
       P.map((p, i) => '<button data-i="' + i + '"' + (i === D.store.me ? ' class="on"' : "") + ">" + D.av(i) + "<b>" + esc(p) + "</b><span>" + (i === D.store.me ? T("playing", "speelt") : T("pick", "kies")) + "</span></button>").join("") +
       "</div>") + (!D.SNOOKER ? "" : '<h2 class="sub-h">' + T("Your game", "Jouw spel") + '</h2><div class="chips sp3" id="sport">' +
@@ -473,12 +517,22 @@
 
   const arg = () => location.hash.split("-");
   const SCREENS = { spelen, stand, ik, stats: el => D.progress.page(el, arg()[1], arg()[2]), quiz: el => D.quiz(el, "darts"), squiz: el => D.quiz(el, "snooker"),
-    checkout: el => D.checkout(el), match: el => D.match(el, arg()[1]), frame: el => D.frame(el), poule: el => D.poule(el, arg()[1]) };
+    checkout: el => D.checkout(el, arg()[1]), match: el => D.match(el, arg()[1]), frame: el => D.frame(el), poule: el => D.poule(el, arg()[1]) };
   if(!D.SNOOKER){ delete SCREENS.squiz; delete SCREENS.frame; }
   if(!D.POULE) delete SCREENS.poule;
   const DEPTH = { spelen: 0, stand: 1, ik: 2, stats: 2.5, quiz: 3, squiz: 3, checkout: 3, match: 3, frame: 3, poule: 3 };
   const GAMES = { quiz: "oche", checkout: "oche", match: "oche", squiz: "tafel", frame: "tafel" };
   SCREENS.daily = el => D.daily.screen(el); DEPTH.daily = 3; GAMES.daily = "oche";
+  SCREENS.guess = el => D.guess.screen(el); DEPTH.guess = 3; GAMES.guess = "oche";
+  SCREENS.palace = el => D.palace.screen(el); DEPTH.palace = 3; GAMES.palace = "oche";
+  /* with friends (round 5) */
+  SCREENS.multi = el => D.multi(el); DEPTH.multi = 3; GAMES.multi = "oche";
+  SCREENS.killer = el => D.killer(el); DEPTH.killer = 3; GAMES.killer = "oche";
+  SCREENS.pub = el => D.pub(el); DEPTH.pub = 3; GAMES.pub = "oche";
+  /* more engines (round 6) */
+  SCREENS.lists = el => D.lists(el); DEPTH.lists = 3; GAMES.lists = "oche";
+  SCREENS.timeline = el => D.timeline(el); DEPTH.timeline = 3; GAMES.timeline = "oche";
+  SCREENS.nleng = el => D.nleng(el); DEPTH.nleng = 3; GAMES.nleng = "oche";
   let cleanup = null, last = null;
   function route(){
     const raw = location.hash.slice(1).split("-")[0] || "spelen", name = D.store.needsName ? "hello" : SCREENS[raw] ? raw : "spelen", fn = name === "hello" ? hello : SCREENS[name];

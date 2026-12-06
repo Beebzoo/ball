@@ -19,8 +19,11 @@
   const FACE = { captain: [1, 3, 0, 1], moonball: [1, 4, 4, 0], wall: [3, 0, 2, 2], lefty: [0, 7, 4, 0], cannon: [0, 5, 3, 0], fox: [2, 1, 4, 0], engine: [1, 4, 0, 0], storm: [6, 0, 4, 0], ice: [0, 4, 4, 0], closer: [2, 0, 3, 0] };
   const WOMEN = { moonball: 1, lefty: 1, fox: 1, storm: 1, ice: 1 };
   const SHOE = ["#eceee9", "#1b1c1f"];
-  const rnd = Math.random, esc = s => R.esc(s), clamp = (t, a, b) => t < a ? a : t > b ? b : t;
-  let run = 0, me = null, cpu = null, opp = null, NAME = "", SURF = "hard", host = null, hud = null, onAsk = null, setupP = null, shots = 0, gaveUp = null, giveUp = null;
+  /* the dice. Tiebreak of the day hands each point its own seeded dice (point(p).rnd) and its own questions (mount's
+     o.question), so every phone plays the same points; any other match rolls Math.random */
+  let rnd = Math.random;
+  const esc = s => R.esc(s), clamp = (t, a, b) => t < a ? a : t > b ? b : t;
+  let run = 0, me = null, cpu = null, opp = null, NAME = "", SURF = "hard", host = null, hud = null, onAsk = null, QSRC = null, setupP = null, shots = 0, gaveUp = null, giveUp = null;
   const hooks = { bot: null, tap: null, onHit: null, allLive: false };
   const $ = s => hud && hud.querySelector(s), later = ms => V.real(ms);
 
@@ -47,7 +50,9 @@
   /* ---------- the clock follows the words ---------- */
   const words = q => String(q.q).trim().split(/\s+/).length;
   const clockFor = (q, k) => Math.max(6, Math.min(12, words(q) / 3.5 + 3)) * (k || 1) * H.SURF[SURF].clock;
-  function question(tier, deck){ return R.qs.pick(deck || "all", TIERS[tier], 1)[0] || R.qs.pick("all", "mix", 1)[0]; }
+  function question(tier, deck){ return (QSRC && QSRC(TIERS[tier], deck)) || R.qs.pick(deck || "all", TIERS[tier], 1)[0] || R.qs.pick("all", "mix", 1)[0]; }
+  /* a shuffle on this point's dice (the Live Ball's three topics) */
+  const mix = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   /* ---------- shots ---------- */
   const other = a => a === me ? cpu : me;
@@ -116,7 +121,7 @@
         const secs = (V.now() - t0) / 1000, pick = k >= 0 ? q.opts[k] : null, g = R.qs.grade(q, pick), fast = g === 0 && secs < C * 0.55, rush = g >= 2 && secs < C * 0.35;
         const c = $("#c3-clk"); if(c) c.style.opacity = 0;
         asking(false);
-        if(onAsk) onAsk(q, g, secs);
+        if(onAsk) onAsk(q, g, secs, o.who || 0);
         res({ k, g, fast, rush, secs, q, right: q.opts.indexOf(q.a), heat: o.heat });
       };
       hud.querySelectorAll(".spot").forEach(b => b.onclick = () => finish(+b.dataset.i));
@@ -176,20 +181,22 @@
   function react(w){ const a = w === 0 ? me : cpu, b = other(a); V.slow(1, 120); a.act(t => M.fistPump(t, 3), V.gt); b.act(t => M.handsOnHead(t, 5), V.gt + 0.2); }
   const done = (o, w, end, by) => { clearMsg(); return { w, server: o.server, by: by == null ? 1 - w : by, end, shots, first: true }; };
 
-  /* You run. Sets your feet off the answer. Returns the plan, or null if you never get to it */
-  async function runFor(a, lost, P, spots, target, r0){
+  /* You run (X: whoever answered, you unless a friend on the far side did). Sets the feet off the answer. Returns the
+     plan, or null if X never gets to it */
+  async function runFor(a, lost, P, spots, target, r0, X){
+    X = X || me;
     const wrong = a.k >= 0 && a.g >= 2 ? spots[a.k] : null;
     if(lost){
-      if(wrong) me.go(wrong[0] * 0.8, Math.max(wrong[1], 8.5), V.gt, V.gt + 0.75);
+      if(wrong) X.go(wrong[0] * 0.8, X.side > 0 ? Math.max(wrong[1], 8.5) : Math.min(wrong[1], -8.5), V.gt, V.gt + 0.75);
       return null;
     }
-    const pl = plan(me, P, target);
-    if(a.g <= 1) commit(me, pl, a.fast ? 0.3 : a.g === 0 ? 0.16 : 0.02); // right: there early and set; close: at full stretch
+    const pl = plan(X, P, target);
+    if(a.g <= 1) commit(X, pl, a.fast ? 0.3 : a.g === 0 ? 0.16 : 0.02); // right: there early and set; close: at full stretch
     else {
       /* off, or wrong but saved: a few steps the wrong way, then back */
-      me.go(wrong[0] * 0.55 + me.x * 0.45, me.z, V.gt, V.gt + 0.2);
+      X.go(wrong[0] * 0.55 + X.x * 0.45, X.z, V.gt, V.gt + 0.2);
       await V.until(V.gt + 0.2); if(run !== r0) return null;
-      commit(me, pl, 0);
+      commit(X, pl, 0);
     }
     return pl;
   }
@@ -257,7 +264,7 @@
   const TG = [["Body", "Lichaam"], ["Corner", "Hoek"], ["Line", "Lijn"]];
   const TGT_UI = [[19.5, 37], [50, 37], [80.5, 37]];
   function target(o){
-    head(T("Your serve", "Jouw opslag"), null, o.live, o.score); $("#c3-q").textContent = o.prompt; asking(true);
+    head(o.label || T("Your serve", "Jouw opslag"), null, o.live, o.score); $("#c3-q").textContent = o.prompt; asking(true);
     ui(o.items.map((it, i) => '<button class="tgt" data-i="' + i + '" style="left:' + TGT_UI[i][0] + "%;top:" + TGT_UI[i][1] + '%"><b>' + esc(R.L(TG[i])) + "</b><small>" + esc(it) + "</small></button>").join(""));
     return new Promise(res => { hud.querySelectorAll(".tgt").forEach(b => b.onclick = () => { R.sfx.tick(); ui(""); asking(false); res(+b.dataset.i); }); if(hooks.bot) V.real(600).then(ok => { const e = ok && hud && hud.querySelector('.tgt[data-i="' + Math.floor(rnd() * 3) + '"]'); if(e) e.click(); }); });
   }
@@ -328,6 +335,79 @@
     return how === "winner" ? done(o, win, "winner") : done(o, win, "ue", 1 - win);
   }
 
+  /* ---------- two friends on one phone (round 5) ---------- */
+  /* No computer and no dice for skill: the server picks a target and times the toss, the returner answers while the serve
+     hangs and times the return, the server answers the third ball and times it, and hang.js duel() weighs the two answers
+     and the taps. Before each part the phone goes to whoever plays it (o.pass(side): app/match.js's pass screen) while
+     the ball waits, nearly still. You (P[0]) stay on the near side, your friend on the far one, their answers on their
+     own half (mirror). A big point is a quiet point with less time on the clock: a Live Ball would pass the phone on
+     every shot */
+  const mirror = pts => pts.map(([x, z]) => [-x, -z]).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  let NAMES = ["", ""];
+  async function friendHang(P, X, who, heat, o, r0, spots, label){
+    await untilZ(P, X.side > 0 ? -2.4 : 2.4); if(r0 !== run) return null;
+    V.slow(0.012, 240);
+    if(o.pass){ await o.pass(who); if(r0 !== run) return null; }
+    if(o.big) R.sfx.heart();
+    const a = await hang(question(heat), { kind: label, label: NAMES[who] + " · " + label, heat, score: o.score, path: P, spots, who, k: o.big ? 0.8 : 1, cam: X === me ? "hang" : "tv" });
+    return a == null || r0 !== run ? null : a;
+  }
+  /* X answered a: the marks on the court, the ball turns, X runs. Returns X's plan, or null when X never gets there */
+  async function friendRun(a, X, P, spots, heat, r0){
+    const lost = H.lost(a, rnd);
+    after1(a, lost); if(a.g <= 1) R.sfx.good(); else R.sfx.bad();
+    colour(a); V.spots(spots.map((p, i) => i === a.right ? [p[0], p[1], "#2fc56f"] : i === a.k ? [p[0], p[1], "#e85a5a"] : null));
+    V.slow(0.66, 170); V.cam("tv", 2.6); R.sfx.whoosh();
+    const Q = turn(spots[a.right], heat), pl = await runFor(a, lost, Q, spots, rallySpot(X), r0, X);
+    if(r0 !== run) return undefined;
+    await later(a.g <= 1 ? 420 : 650); ui(""); V.spots(null); if(a.g <= 1) clearMsg();
+    if(!pl){ V.slow(1, 200); await V.until(V.gt + Math.min(Q.len - (V.gt - V.ball.t0), Q.tLand + 0.8)); return r0 !== run ? undefined : null; }
+    return pl;
+  }
+  const window3 = a => a.fast ? 260 : a.g === 0 ? 170 : a.g === 1 ? 100 : 80;
+  async function friendQuiet(o){
+    const r0 = run, server = o.server, recv = 1 - server, sx = sideX(o.side), A = [me, cpu], Sv = A[server], Rv = A[recv];
+    shots = 0;
+    if(o.pass){ await o.pass(server); if(r0 !== run) return null; }
+    const tgt = await target({ score: o.score, label: NAMES[server] + T(" to serve", " slaat op"), prompt: T("Pick a target, then time the toss. Riskier is tighter timing, with a chance of an ace.", "Kies een doel en time de toss. Riskanter is krappere timing, met kans op een ace."), items: [T("safe", "veilig"), T("solid", "stevig"), T("risky", "riskant")] });
+    if(r0 !== run) return null;
+    const box = server === 0 ? farBox(sx, tgt) : mirror([farBox(sx, tgt)])[0];
+    const m = await serveMotion(Sv, box, r0); if(!m) return null;
+    const hit = await contact(m.t, [240, 160, 95][tgt]); if(hit == null) return null;
+    const th = hit ? tgt : 0, heat = Math.max(th, 1);
+    V.cam("tv", 3); $("#c3-q").textContent = "";
+    const S = strike(Sv, box, { T: 0.56 - th * 0.03, rpm: 900, heat, clear: 0.04 });
+    if(th === 2 && rnd() < 0.15){
+      Rv.go(Rv.x + (box[0] - Rv.x) * 0.5, Rv.z, V.gt, V.gt + 0.7); msg("Ace!", "good"); react(server); await later(1000);
+      return done(o, server, "ace");
+    }
+    /* the return: the serve hangs on its way to the returner, in the returner's service box */
+    const rs = recv === 0 ? nearBox(sx) : mirror(nearBox(-sx));
+    const ar = await friendHang(S, Rv, recv, heat, o, r0, rs, T("Return", "Return")); if(ar == null) return null;
+    const plR = await friendRun(ar, Rv, S, rs, heat, r0); if(plR === undefined) return null;
+    if(!plR){ clearMsg(); react(server); await later(500); return done(o, server, "winner"); }
+    const tapR = await contact(plR.t, window3(ar)); if(tapR == null) return null;
+    msg(tapR ? T("Clean", "Zuiver") : T("Mistimed", "Mis getimed"), tapR ? "good" : "bad");
+    const P2 = strike(Rv, rallySpot(Rv), { T: HEAT_T[heat], rpm: RPM[heat], heat, pl: plR });
+    recover(Rv, V.gt + 1.6);
+    later(420).then(() => { if(r0 === run) clearMsg(); });
+    /* the third ball: the server's question */
+    const ss = server === 0 ? RALLY : mirror(RALLY);
+    const as = await friendHang(P2, Sv, server, heat, o, r0, ss, T("Third ball", "Derde bal")); if(as == null) return null;
+    const plS = await friendRun(as, Sv, P2, ss, heat, r0); if(plS === undefined) return null;
+    if(!plS){ clearMsg(); react(recv); await later(500); return done(o, recv, "winner"); }
+    const tapS = await contact(plS.t, window3(as)); if(tapS == null) return null;
+    clearMsg(); $("#c3-q").textContent = ""; head(R.L(LEVEL[heat]) + T(" ball", " bal"), null, false, o.score);
+    msg(tapS ? T("Clean", "Zuiver") : T("Mistimed", "Mis getimed"), tapS ? "good" : "bad");
+    const win = rnd() < H.duel(as, ar, th, tapS, tapR) ? server : recv, how = rnd() < 0.6 ? "winner" : "error";
+    const lastHitter = how === "winner" ? win : 1 - win, n = (lastHitter === server ? 0 : 1) + 2 * Math.floor(rnd() * 2);
+    later(420).then(() => { if(r0 === run) clearMsg(); });
+    await exchange(Sv, n, how, heat, r0, plS);
+    if(r0 !== run) return null;
+    react(win); await later(500);
+    return how === "winner" ? done(o, win, "winner") : done(o, win, "ue", 1 - win);
+  }
+
   /* ---------- the Live Ball: every shot a question, no dice ---------- */
   let liveScore = "";
   /* the other side answers while the ball hangs there */
@@ -364,7 +444,7 @@
     const r0 = run, server = o.server, sx = sideX(o.side); liveScore = o.score; shots = 0;
     hud.classList.add("liveon", "hush"); V.mood(1); msg(T("Quiet, please", "Stilte, alstublieft")); R.sfx.heart(); await later(900); clearMsg();
     if(r0 !== run) return null;
-    const decks = R.qs.shuffle(R.qs.decks);
+    const decks = mix(R.qs.decks);
     let W = 1, hit = server, P = null;
     if(server === 0){
       const t = await target({ score: o.score, live: true, prompt: T("Pick a target: its level and topic come with it.", "Kies een doel: niveau en onderwerp horen erbij."), items: [0, 1, 2].map(i => R.L(LEVEL[i]) + " · " + R.qs.name(decks[i])) });
@@ -513,8 +593,10 @@
   /* ---------- the court, as app/match.js sees it ---------- */
   function dress(P){
     if(me){ me.free(); cpu.free(); }
-    opp = P[1].o; NAME = String(P[1].name).split(" ")[0];
-    const f = FACE[opp.id], woman = !!WOMEN[opp.id], base = V.players.looksOf(opp.name, {});
+    opp = P[1].o || null; NAME = String(P[1].name).split(" ")[0]; NAMES = P.map(x => String(x.name).split(" ")[0]);
+    /* Match point's ten by id; The Draw's field (app/field.js) brings its own look; a friend gets one from their name */
+    const hn = String(P[1].name).split("").reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const f = opp ? opp.face || FACE[opp.id] || [1, 3, 0, 0] : [hn % 8, (hn >> 3) % 9, (hn >> 7) % 5, 0], woman = !!(opp && (opp.w || WOMEN[opp.id])), base = V.players.looksOf(P[1].name, {});
     me = A.make(V, { shirt: "#f2f3ef", shorts: "#1b2a4a", socks: "#f2f3ef", side: 1, seed: 11, frame: P[0].col, looks: { boot: SHOE } });
     cpu = A.make(V, { shirt: P[1].col, shorts: woman ? P[1].col : "#20242c", socks: "#f2f3ef", side: -1, seed: 29, frame: "#e8ebe6", slim: woman ? HAIRS[f[1]] : null,
       looks: Object.assign(base, { skin: SKINS[f[0]], skinI: f[0], hair: HAIRS[f[1]], style: f[2], beard: f[3], boot: SHOE }) });
@@ -522,7 +604,7 @@
     V.focus = () => me.x; V.deep = () => Math.max(0, me.z - BASE - 0.4);
   }
   async function mount(el, o){
-    const r0 = ++run; host = el; SURF = o.surf; onAsk = o.onAsk;
+    const r0 = ++run; host = el; SURF = o.surf; onAsk = o.onAsk; QSRC = o.question || null; rnd = Math.random;
     if(!V.init(el, o.surf)) throw new Error("no WebGL");
     await A.load("app/3d/clips.json");
     if(r0 !== run) return null;
@@ -546,7 +628,7 @@
     return {
       /* match.js's calls: ready() between points, point() plays one and says how it ended */
       ready, cheer(){},
-      point: p => { const r1 = run, play = setupP.then(() => r1 !== run ? null : (p.live ? livePoint : quiet)(p)); return Promise.race([play, gaveUp]); },
+      point: p => { rnd = p.rnd || Math.random; const r1 = run, play = setupP.then(() => r1 !== run ? null : (p.friends ? friendQuiet : p.live ? livePoint : quiet)(p)); return Promise.race([play, gaveUp]); },
       fps: () => V.frames.n ? Math.round(1000 / (V.frames.ms / V.frames.n)) : null,
       stop(){
         if(stopped) return; stopped = true;

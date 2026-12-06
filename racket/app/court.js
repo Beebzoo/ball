@@ -40,14 +40,14 @@
     s += '<g class="c-ump"><line x1="' + ux.toFixed(1) + '" y1="' + uy.toFixed(1) + '" x2="' + ux.toFixed(1) + '" y2="' + uy2.toFixed(1) + '"/><rect x="' + (ux - 0.4 * uk).toFixed(1) + '" y="' + (uy2 - 0.2 * uk).toFixed(1) + '" width="' + (0.8 * uk).toFixed(1) + '" height="' + (0.25 * uk).toFixed(1) + '" rx="1"/>' +
       '<circle cx="' + ux.toFixed(1) + '" cy="' + (uy2 - 0.75 * uk).toFixed(1) + '" r="' + (0.22 * uk).toFixed(1) + '"/><rect x="' + (ux - 0.25 * uk).toFixed(1) + '" y="' + (uy2 - 0.6 * uk).toFixed(1) + '" width="' + (0.5 * uk).toFixed(1) + '" height="' + (0.45 * uk).toFixed(1) + '" rx="2"/></g>';
     /* far player, then the net, then the ball (it flies in front of the net), then the near player */
-    s += '<g class="pl pl1"></g>';
+    s += '<g class="pl pl1"></g><g class="pl pl3"></g>';
     s += '<g class="sh-far"></g>';
     const nx = HW + 0.914;
     s += '<polygon class="c-net" points="' + [P(-nx, NET, 0), P(nx, NET, 0), P(nx, NET, 1.07), P(0, NET, 0.914), P(-nx, NET, 1.07)].join(" ") + '"/>' +
       '<polyline class="c-tape" points="' + [P(-nx, NET, 1.07), P(0, NET, 0.914), P(nx, NET, 1.07)].join(" ") + '"/>' +
       '<line class="c-post" x1="' + proj(-nx, NET, 0)[0].toFixed(1) + '" y1="' + proj(-nx, NET, 0)[1].toFixed(1) + '" x2="' + proj(-nx, NET, 1.07)[0].toFixed(1) + '" y2="' + proj(-nx, NET, 1.07)[1].toFixed(1) + '"/>' +
       '<line class="c-post" x1="' + proj(nx, NET, 0)[0].toFixed(1) + '" y1="' + proj(nx, NET, 0)[1].toFixed(1) + '" x2="' + proj(nx, NET, 1.07)[0].toFixed(1) + '" y2="' + proj(nx, NET, 1.07)[1].toFixed(1) + '"/>';
-    s += '<g class="sh-near"></g><ellipse class="b-sh" rx="2" ry="1"/><g class="pl pl0"></g><circle class="ball" r="3"/>';
+    s += '<g class="sh-near"></g><ellipse class="b-sh" rx="2" ry="1"/><g class="pl pl2"></g><g class="pl pl0"></g><circle class="ball" r="3"/>';
     return s + "</svg>";
   }
 
@@ -71,6 +71,11 @@
       const ball = sv.querySelector(".ball"), bsh = sv.querySelector(".b-sh"), marks = sv.querySelector(".c-marks"), crowd = sv.querySelector(".crowd");
       const pl = [sv.querySelector(".pl0"), sv.querySelector(".pl1")];
       opts.players.forEach((p, i) => { pl[i].innerHTML = figure(p.col, p.hand); });
+      /* doubles (round 5): each side's partner stands at the net, across from the one playing the point */
+      const mates = opts.partners ? [sv.querySelector(".pl2"), sv.querySelector(".pl3")] : null;
+      if(mates) opts.partners.forEach((c, i) => { mates[i].innerHTML = figure(c, "R"); });
+      const drawMates = () => { if(!mates) return; [0, 1].forEach(i => { const x = (pos[i].x >= 0 ? -1 : 1) * 2.1, [sx, sy, k] = proj(x, i ? NET + 2.6 : NET - 2.6, 0);
+        mates[i].setAttribute("transform", "translate(" + sx.toFixed(1) + " " + sy.toFixed(1) + ") scale(" + (k * 1.15).toFixed(2) + ")"); }); };
       const pos = [{ x: 0.5, y: -1 }, { x: -0.5, y: L + 1 }];
       let alive = true, raf = 0;
       const k1 = SPEED[surf];
@@ -215,7 +220,7 @@
           const sgn = server === 0 ? 1 : -1, deuce = side === "deuce", o = 1 - server;
           pos[server] = { x: sgn * (deuce ? 1 : -1) * 0.8, y: server === 0 ? -0.3 : L + 0.3 };
           pos[o] = { x: (o === 0 ? 1 : -1) * (deuce ? 1 : -1) * 2.9, y: o === 0 ? -1.2 : L + 1.2 };
-          drawPlayer(0); drawPlayer(1); drawBall(null); marks.innerHTML = "";
+          drawPlayer(0); drawPlayer(1); drawMates(); drawBall(null); marks.innerHTML = "";
         },
         cheer(k){ crowd.classList.remove("cheer", "big"); void root.offsetWidth; crowd.classList.add("cheer"); if(k > 1) crowd.classList.add("big"); },
         call, setPace(p){ pace = p; },

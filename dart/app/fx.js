@@ -12,11 +12,13 @@
     opts = opts || {};
     const dec = opts.dec || 0, from = opts.from || 0, dur = opts.dur || 900, delay = opts.delay || 0;
     const fmt = v => dec ? v.toFixed(dec) : String(Math.round(v));
+    /* the newest count on an element wins: an older one still running stops (a fast tap on Checkout's Next showed the last score's 0) */
+    const id = el._fxCount = (el._fxCount || 0) + 1;
     if(calm() || to === from){ el.textContent = fmt(to); return; }
     el.textContent = fmt(from);
     const t0 = performance.now() + delay;
     const step = now => {
-      if(!el.isConnected) return;
+      if(!el.isConnected || el._fxCount !== id) return;
       const t = Math.max(0, Math.min(1, (now - t0) / dur));
       el.textContent = fmt(from + (to - from) * ease(t));
       if(t < 1) requestAnimationFrame(step); else { el.textContent = fmt(to); if(opts.done) opts.done(); }

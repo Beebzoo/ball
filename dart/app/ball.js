@@ -31,13 +31,17 @@
     SPORT,
     get on(){ return !!bridge(); },
     has,
-    /* game: "daily", "match", "quick", "quiz", "checkout" (BALL's names and XP caps: sports-bridge.md). r: score (needed),
-       max, won (games against someone), xp, mode, level, id (this finish's own, so a second call is ignored), label (the
-       line on Your games), detail ({ vs: the opponent's name }) */
+    /* game: "daily", "match", "quick", "quiz", "checkout", "guess", "palace" (BALL's names and XP caps: sports-bridge.md).
+       r: score (needed), max, won (games against someone), vs (true: this game was against someone, so won counts; round 4,
+       Checkout's race and Road to the Palace), result ("W", "D" or "L", for a game that can be level), xp, mode, level, id
+       (this finish's own, so a second call is ignored), label (the line on Your games), detail ({ vs: the opponent's name,
+       title: true for a Road to the Palace title }) */
     log(game, r){
       r = r || {};
       const o = { score: num(r.score), max: num(r.max), xp: Math.max(0, Math.round(num(r.xp) || 0)), mode: r.mode || null, level: r.level || null, detail: r.detail || null };
       if(typeof r.won === "boolean") o.won = r.won;
+      if(r.vs === true) o.vs = true;
+      if(r.result === "W" || r.result === "D" || r.result === "L") o.result = r.result;
       if(r.id) o.id = String(r.id);
       if(r.label) o.label = String(r.label);
       return call("log", SPORT, game, o);

@@ -1,0 +1,79 @@
+/* Road to the Palace (palace.js, round 4): the run's page, the road, the shelf and the result */
+.pal .lead{ margin: 4px 0 14px; }
+.pal > .lbl{ margin: 6px 0 10px; text-align: center; }
+
+/* the three fields: one to pick */
+.pal-fields{ display: grid; gap: 8px; margin: 0 0 14px; }
+.pal-f{ display: grid; gap: 3px; padding: 14px 16px; border: 2px solid transparent; border-radius: var(--r-card); background: var(--th-card); color: var(--th-ink); text-align: left; font: inherit; cursor: pointer; }
+.pal-f.on{ border-color: var(--gold); background: color-mix(in srgb, var(--gold) 9%, var(--th-card)); }
+.pal-f b{ display: flex; align-items: center; gap: 8px; font: 800 19px/1.15 var(--ui); font-stretch: var(--wide); }
+.pal-f span{ color: var(--th-ink); font: 400 15px/1.35 var(--ui); }
+.pal-f small{ color: var(--th-dim); font: 400 13px/1.3 var(--ui); }
+.pal-n{ display: inline-flex; align-items: center; gap: 2px; color: var(--gold); font: 700 14px/1 var(--ui); font-style: normal; }
+.pal-n svg{ width: 16px; height: 16px; }
+.pal .ms-go{ display: grid; gap: 8px; margin: 0 0 8px; }
+.pal .count{ text-align: center; }
+
+/* the next match */
+.pal-next{ display: grid; gap: 2px; padding: 16px; border-radius: var(--r-card); text-align: center; isolation: isolate; overflow: hidden;
+  background: radial-gradient(80% 90% at 0% 0%, var(--glow-a), transparent 75%), radial-gradient(80% 90% at 100% 100%, var(--glow-b), transparent 75%), var(--th-card); }
+.pal-next .lbl{ color: var(--th-dim); }
+.pal-nick{ margin: 6px 0 0; font: 900 clamp(26px, 8.5vw, 36px)/1.05 var(--ui); font-stretch: var(--wide); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.pal-next > small{ color: var(--th-dim); font: 400 14px/1.3 var(--ui); }
+.pal-tell{ margin: 8px 0 12px; color: var(--th-ink); font: 400 15px/1.4 var(--ui); text-wrap: balance; }
+.pal-live{ margin: 0 0 10px; color: var(--gold); font: 600 14px/1.3 var(--ui); }
+
+/* the road: seven rows */
+.pal-road{ display: grid; gap: 2px; border-radius: var(--r-card); overflow: hidden; margin: 0 0 12px; }
+.pal-r{ display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) auto; align-items: center; column-gap: 10px; padding: 10px 14px; background: var(--th-card); }
+.pal-r > span{ display: grid; gap: 1px; min-width: 0; }
+.pal-rn{ font: 600 15px/1.2 var(--ui); }
+.pal-rn small, .pal-o small{ color: var(--th-dim); font: 400 12px/1.25 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pal-o b{ font: 700 15px/1.2 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pal-r:not(.w):not(.l):not(.now){ color: var(--th-dim); }
+.pal-r.now{ background: color-mix(in srgb, var(--gold) 12%, var(--th-card)); }
+.pal-s{ min-width: 54px; padding: 4px 8px; border-radius: 999px; text-align: center; font: 700 13px/1.1 var(--ui); font-style: normal; background: var(--th-raised); color: var(--th-dim); white-space: nowrap; }
+.pal-s.w{ background: var(--pos); color: var(--pos-ink); }
+.pal-s.l{ background: var(--neg); color: #2a0d0a; }
+.pal-s.now{ background: var(--gold); color: #16110a; }
+.pal-quit{ display: block; margin: 0 auto 6px; padding: 10px 14px; border: 0; background: none; color: var(--th-dim); font: 500 14px/1.2 var(--ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pal-quit.sure{ color: var(--neg); }
+
+/* the shelf: a cup a field */
+.pal-shelf{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 6px; }
+.pal-cup{ display: grid; justify-items: center; gap: 4px; padding: 12px 6px; border-radius: var(--r-card); background: var(--th-card); text-align: center; min-width: 0; }
+.pal-cup svg{ width: 34px; height: 34px; color: var(--th-raised-dim); opacity: .5; }
+.pal-cup.won svg{ color: var(--gold); opacity: 1; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--gold) 45%, transparent)); }
+/* a long field name at 320 ("Wereldklasse") breaks where the language allows (html lang is set), not at any letter */
+.pal-cup b{ font: 700 clamp(12.5px, 4vw, 14px)/1.15 var(--ui); hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
+.pal-cup small{ color: var(--th-dim); font: 400 12px/1.25 var(--ui); text-wrap: balance; }
+
+/* the result */
+.pal-end .lead{ text-align: center; text-wrap: balance; }
+.pal-sets{ margin: -4px 0 6px; text-align: center; color: var(--th-dim); font: 500 14px/1.2 var(--ui); }
+.pal-trophy{ display: grid; place-items: center; margin: 4px auto 0; }
+.pal-trophy svg{ width: 96px; height: 96px; color: var(--gold); filter: drop-shadow(0 0 24px color-mix(in srgb, var(--gold) 50%, transparent)); }
+@media (prefers-reduced-motion: no-preference){ body:not(.lowend) .pal-trophy svg{ animation: pal-lift .9s var(--ease-out, ease-out) both; } }
+@keyframes pal-lift{ from{ transform: translateY(18px) scale(.8); opacity: 0; } to{ transform: none; opacity: 1; } }
+.pal-end .stats{ margin: 6px 0 4px; }
+.pal-end .row{ margin: 12px 0 8px; }
+
+/* Checkout's race (co-game.js, round 4) */
+.co-vs{ display: grid; grid-template-columns: 82px minmax(0, 1fr); align-items: center; gap: 8px; padding: 8px 0 0; }
+.co-vs > span{ color: var(--th-dim); font: 500 15px/1.2 var(--ui); }
+/* a friend's name to type: the field gets the whole row under "Against" (at 320 it had room for four letters) */
+.co-vs:has(#fr){ grid-template-columns: minmax(0, 1fr); }
+.co-bogey{ margin: 12px 0 4px; }
+.co-who{ margin: 0 0 6px; text-align: center; color: var(--gold); font: 600 15px/1.2 var(--ui); }
+.co-pass .pass-n{ margin: 8px 0; text-align: center; font: 900 clamp(28px, 9vw, 40px)/1.05 var(--ui); font-stretch: var(--wide); }
+.co-pass .lead, .co-race .verdict{ text-align: center; }
+.co-race .dl-sb > div.w .chalk{ color: var(--gold); }
+
+/* Me: where the XP came from (round 4) */
+.pg-gx{ display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; font: 400 13px/1.3 var(--ui); color: var(--th-dim); }
+.pg-gx > span{ padding: 4px 10px; border-radius: 999px; background: var(--th-card); }
+.pg-gx b{ color: var(--th-ink); font-weight: 700; }
+.pg-gx .pg-gx-n{ background: none; padding-left: 2px; }
+
+/* the score bug in sets: the sets big, this set's legs small (match.js) */
+#app.s-match .sbp .lg .lg-l{ display: block; margin-top: 2px; font: 600 12px/1 var(--ui); color: var(--th-dim); }

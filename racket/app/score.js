@@ -1,13 +1,19 @@
 /* Tennis scoring: points, games and sets, deuce and advantage, tiebreaks and who serves.
    Plain data and no DOM, so the match screen and _tests/score-test.js use the same code.
    Formats: "tb" a single tiebreak to 7, "short" one set to 4 games (tiebreak at 4-4),
-   "set" one set to 6 games (tiebreak at 6-6). Tiebreaks are first to 7, two clear. */
+   "set" one set to 6 games (tiebreak at 6-6). Tiebreaks are first to 7, two clear.
+   "tb5" Tiebreak of the day: first to 5, two clear, and at 6-6 the next point wins (cap), so never more than 13
+   points: about 2-3 minutes in 3D.
+   "set3" The Draw's final (app/draw.js): first to 3 games, no-ad (at deuce the next point takes the game), and at 3-3
+   a tiebreak to 5 with the same 6-6 golden point. About 6-8 minutes in 3D. */
 window.RACKET = window.RACKET || {};
 (function(R){
   const FORMATS = {
     tb: { id: "tb", tbOnly: true, tbTo: 7, sets: 1 },
     short: { id: "short", games: 4, tbAt: 4, tbTo: 7, sets: 1 },
-    set: { id: "set", games: 6, tbAt: 6, tbTo: 7, sets: 1 }
+    set: { id: "set", games: 6, tbAt: 6, tbTo: 7, sets: 1 },
+    tb5: { id: "tb5", tbOnly: true, tbTo: 5, cap: 6, sets: 1 },
+    set3: { id: "set3", games: 3, tbAt: 3, tbTo: 5, cap: 6, noAd: true, sets: 1 }
   };
 
   /* a new match; server: who serves the first point (0 or 1) */
@@ -30,13 +36,15 @@ window.RACKET = window.RACKET || {};
     s.pts[w]++;
     const a = s.pts[w], b = s.pts[o];
     if(s.tb){
-      if(a >= s.f.tbTo && a - b >= 2){
+      /* two clear, or a point past the cap (6-6 in Tiebreak of the day: the next point wins) */
+      if(a >= s.f.tbTo && (a - b >= 2 || (s.f.cap && a > s.f.cap))){
         ev.game = w; s.games[w]++;
         winSet(s, w, ev, [s.pts[0], s.pts[1]]);
       } else s.server = tbServer(s.tbFirst, a + b);
       return ev;
     }
-    if(a >= 4 && a - b >= 2){
+    /* no-ad: at deuce (3-3) the next point takes the game */
+    if(a >= 4 && (a - b >= 2 || s.f.noAd)){
       ev.game = w; ev.brk = w !== s.gameServer;
       s.games[w]++; s.pts = [0, 0];
       const g = s.games[w], h = s.games[o];

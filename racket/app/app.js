@@ -1,6 +1,7 @@
 /* RACKET shell: the router, the three tabs (Play, Table, Me) and shared helpers.
    First open: one screen that asks your name (hello), then Play.
-   Routes: #play  #quiz  #daily  #match  #table  #me
+   Routes: #play  #tiebreak  #guess  #quiz  #daily  #match (#match-friends)  #draw  #duel  #doubles  #table  #me
+           round 6: #grid (#grid-day, #grid-friends)  #lists (#lists-each)  #hilo
    Every text goes through T(english, dutch); the language is set on Me (default English). */
 (function(R){
   const app = document.getElementById("app"), tabs = document.getElementById("tabs");
@@ -66,7 +67,9 @@
     "match-head": "match-head.webp",       // Match setup: the header (1000×560)
     "match-loading": "match-loading.webp", // the 3D court loading: full screen (tall, 1080×1920)
     "quiz-head": "quiz-head.webp",         // Quiz setup: the header (1000×560)
-    "daily-head": "daily-head.webp"        // Match point of the day: the header (1000×560)
+    "daily-head": "daily-head.webp",       // Match point of the day: the header (1000×560). The home's Tiebreak of the day card uses home-daily
+    "home-draw": "match-loading.webp",     // Home: The Draw's wide card (the court from above, the 3D court's loading photo)
+    "draw-head": "match-loading.webp"      // The Draw: the header
   };
   /* the drawn placeholder stays under the photo, so a slow phone sees the court glow until the photo has come; the
      home's three come first, the rest when their screen opens */
@@ -129,7 +132,12 @@
   /* small flags for the fictional opponents (stripes, crosses, a disc) */
   const FLAGS = {
     NED: ["h", "#ae1c28", "#fff", "#21468b"], FRA: ["v", "#002654", "#fff", "#ed2939"], ITA: ["v", "#009246", "#fff", "#ce2b37"], AUT: ["h", "#ed2939", "#fff", "#ed2939"],
-    BEL: ["v", "#111", "#fdda24", "#ef3340"], ESP: ["es"], SWE: ["x", "#006aa7", "#fecc00"], DEN: ["x", "#c8102e", "#fff"], SEN: ["sn"], CZE: ["cz"], JPN: ["jp"]
+    BEL: ["v", "#111", "#fdda24", "#ef3340"], ESP: ["es"], SWE: ["x", "#006aa7", "#fecc00"], DEN: ["x", "#c8102e", "#fff"], SEN: ["sn"], CZE: ["cz"], JPN: ["jp"],
+    /* The Draw's field (app/field.js) */
+    IRL: ["v", "#169b62", "#fff", "#ff883e"], ROU: ["v", "#002b7f", "#fcd116", "#ce1126"], NGR: ["v", "#008751", "#fff", "#008751"], PER: ["v", "#d91023", "#fff", "#d91023"],
+    GER: ["h", "#000", "#dd0000", "#ffce00"], HUN: ["h", "#ce2939", "#fff", "#477050"], EST: ["h", "#0072ce", "#000", "#fff"], LTU: ["h", "#fdb913", "#006a44", "#c1272d"], BUL: ["h", "#fff", "#00966e", "#d62612"],
+    POL: ["h2", "#fff", "#dc143c"], UKR: ["h2", "#0057b7", "#ffd700"], FIN: ["x", "#fff", "#003580"], NOR: ["x3", "#ba0c2f", "#fff", "#00205b"],
+    ARG: ["ar"], COL: ["co"], CHI: ["cl"], IND: ["in"], GHA: ["gh"], THA: ["th"]
   };
   R.flag = code => {
     const f = FLAGS[code]; if(!f) return "";
@@ -141,6 +149,14 @@
     else if(f[0] === "sn") b = '<rect width="10" height="20" fill="#00853f"/><rect x="10" width="10" height="20" fill="#fdef42"/><rect x="20" width="10" height="20" fill="#e31b23"/><path d="M15 6.6l1 3.1h3.2l-2.6 1.9 1 3.1-2.6-1.9-2.6 1.9 1-3.1-2.6-1.9H14z" fill="#00853f"/>';
     else if(f[0] === "cz") b = '<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#d7141a"/><path d="M0 0l15 10L0 20z" fill="#11457e"/>';
     else if(f[0] === "jp") b = '<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/>';
+    else if(f[0] === "h2") b = '<rect width="30" height="10" fill="' + f[1] + '"/><rect y="10" width="30" height="10" fill="' + f[2] + '"/>';
+    else if(f[0] === "x3") b = '<rect width="30" height="20" fill="' + f[1] + '"/><rect x="8" width="6" height="20" fill="' + f[2] + '"/><rect y="7" width="30" height="6" fill="' + f[2] + '"/><rect x="9.5" width="3" height="20" fill="' + f[3] + '"/><rect y="8.5" width="30" height="3" fill="' + f[3] + '"/>';
+    else if(f[0] === "ar") b = '<rect width="30" height="20" fill="#74acdf"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><circle cx="15" cy="10" r="2.3" fill="#f6b40e"/>';
+    else if(f[0] === "co") b = '<rect width="30" height="10" fill="#fcd116"/><rect y="10" width="30" height="5" fill="#003893"/><rect y="15" width="30" height="5" fill="#ce1126"/>';
+    else if(f[0] === "cl") b = '<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#d52b1e"/><rect width="10" height="10" fill="#0039a6"/><path d="M15 6.6l1 3.1h3.2l-2.6 1.9 1 3.1-2.6-1.9-2.6 1.9 1-3.1-2.6-1.9H14z" fill="#fff" transform="translate(-10 -5)"/>';
+    else if(f[0] === "in") b = '<rect width="30" height="20" fill="#ff9933"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><rect y="13.33" width="30" height="6.67" fill="#138808"/><circle cx="15" cy="10" r="2.6" fill="none" stroke="#000080" stroke-width=".8"/>';
+    else if(f[0] === "gh") b = '<rect width="30" height="20" fill="#ce1126"/><rect y="6.67" width="30" height="6.67" fill="#fcd116"/><rect y="13.33" width="30" height="6.67" fill="#006b3f"/><path d="M15 6.6l1 3.1h3.2l-2.6 1.9 1 3.1-2.6-1.9-2.6 1.9 1-3.1-2.6-1.9H14z" fill="#000"/>';
+    else if(f[0] === "th") b = '<rect width="30" height="20" fill="#a51931"/><rect y="3.33" width="30" height="13.33" fill="#f4f5f8"/><rect y="6.67" width="30" height="6.67" fill="#2d2a4a"/>';
     return '<svg class="flag" viewBox="0 0 30 20" aria-label="' + code + '">' + b + "</svg>";
   };
   /* a tennis ball (the hero, the daily card) */
@@ -210,36 +226,88 @@
   };
 
   function play(el){
-    const qb = R.store.rec(R.store.me, "quiz"), mw = wins(R.store.me), dc = dailyCount(R.store.me);
+    const qb = R.store.rec(R.store.me, "quiz"), mw = wins(R.store.me);
     const day = R.store.daily(R.qs.today()), mine = day[R.store.me];
+    /* today's two dailies: the tiebreak (its opponent is known before the bank loads) and Guess the player */
+    const tb = R.tbToday(), tv = tb.v, gt = R.guessToday(), gv = gt.v, gd = R.gridR ? R.gridR.get(R.qs.today()) : null, today = R.qs.today(), tbAll = R.tb.read()[today] || {}, ds = R.drawState(), fl = R.friendsLive ? R.friendsLive() : null;
+    const tbScore = v => { const s = R.tb.score(v); return s[0] + "–" + s[1]; };
+    const lsAll = R.listsR ? R.listsR.readAll()[R.store.me] : null, lsBest = lsAll && lsAll.best ? Object.keys(lsAll.best).length : 0, hlBest = R.hiloR ? R.hiloR.best().best : 0;
     const date = new Date().toLocaleDateString(R.store.lang === "nl" ? "nl-NL" : "en-GB", { weekday: "short", day: "numeric", month: "short" });
     /* a game as BALL's shelf card: the picture (the court glow until the photos are picked) with its name on it, the record under it */
     const mode = (cls, slot, art, href, name, txt, rec) => '<a class="mode ' + cls + '" href="' + href + '"><span class="hs-photo">' + R.photo(slot, art) + '<b>' + name + '</b><span class="md">' + txt + "</span></span>" + rec + "</a>";
     el.innerHTML = R.top() +
       '<p class="h-day hs-meta">' + date + " · " + greet() + ", " + esc(R.store.name) + "</p>" +
-      '<a class="dly hs-photo" href="#daily">' + R.photo("home-daily") +
-        '<span class="dly-days"><b>' + dc.streak + "</b><small>" + (dc.streak === 1 ? T("day", "dag") : T("days", "dagen")) + "</small></span>" +
-        '<span class="dly-txt"><small>' + T("Match point of the day", "Matchpoint van de dag") + "</small><b>" + (mine ? (mine.ok ? T("Match won!", "Partij gewonnen!") : T("Saved by the opponent", "Weggewerkt door de tegenstander")) : T("One hard question. One shot.", "Eén moeilijke vraag. Eén kans.")) + "</b></span>" +
-        (R.store.players.length > 1 ? '<span class="dly-who">' + R.store.players.map((p, i) => { const v = day[i]; return '<span class="hs-pill ' + (v ? (v.ok ? "ok" : "no") : "open") + '">' + R.av(i) + esc(p) + " <em>" + (v ? (v.ok ? "✓" : "✗") : "–") + "</em></span>"; }).join("") + "</span>" : "") +
-        '<span class="dly-foot"><span class="dly-go hs-btn small' + (mine ? " done" : "") + '">' + (mine ? T("See it", "Bekijk") : T("Play", "Speel")) + "</span><small>" + (mine ? T("A new one tomorrow", "Morgen een nieuwe") : T("20 seconds, the same question on every phone", "20 seconden, dezelfde vraag op elke telefoon")) + "</small></span></a>" +
-      '<h2 class="hs-h2">' + T("Games", "Spellen") + "</h2>" +
+      /* TODAY: the two dailies, the tiebreak big (the photo card), Guess the player beside it as a row card, and the old
+         one-question daily kept as a small row under them */
+      '<h2 class="hs-h2 h-today">' + T("Today", "Vandaag") + "</h2>" +
+      '<a class="dly hs-photo" href="#tiebreak">' + R.photo("home-daily") +
+        '<span class="dly-days"><b>' + tb.stats.streak + "</b><small>" + (tb.stats.streak === 1 ? T("day", "dag") : T("days", "dagen")) + "</small></span>" +
+        '<span class="dly-txt"><small>' + T("Tiebreak of the day", "Tiebreak van de dag") + "</small><b>" + (tv ? (tv.w === 0 ? T("Won ", "Gewonnen ") + esc(tv.line) : tv.w == null ? T("Left at ", "Weggelopen bij ") + tbScore(tv) : T("Lost ", "Verloren ") + esc(tv.line)) : T("First to 5 against ", "Eerste tot 5 tegen ") + esc(tb.opp.name)) + "</b>" +
+        '<span class="dly-sub">' + esc(R.L(R.rally.LEVELS[tb.opp.lvl])) + " · " + esc(R.L(R.rally.SURF[tb.plan.surf].name)) + (tv || R.lite ? "" : " · " + T("in 3D", "in 3D")) + "</span></span>" +
+        (R.store.players.length > 1 ? '<span class="dly-who">' + R.store.players.map((p, i) => { const v = tbAll[i]; return '<span class="hs-pill ' + (v ? (v.w === 0 ? "ok" : "no") : "open") + '">' + R.av(i) + esc(p) + " <em>" + (v ? (v.w === 0 ? "✓" : "✗") : "–") + "</em></span>"; }).join("") + "</span>" : "") +
+        '<span class="dly-foot"><span class="dly-go hs-btn small' + (tv ? " done" : "") + '">' + (tv ? T("See it", "Bekijk") : T("Play", "Speel")) + "</span><small>" + (tv ? T("A new opponent tomorrow", "Morgen een nieuwe tegenstander") : T("2-3 minutes, the same points on every phone", "2-3 minuten, dezelfde punten op elke telefoon")) + "</small></span></a>" +
+      '<a class="gp-home hs-card' + (gv && gv.done ? " done" : "") + '" href="#guess"><span class="gp-mini" aria-hidden="true">' + "<i></i>".repeat(6) + "</span>" +
+        "<span><small>" + T("Guess the player", "Raad de speler") + "</small><b>" + (gv && gv.done ? (gv.won ? T("Found in ", "Gevonden in ") + gv.g.length : T("Not this time", "Deze keer niet")) : gv && gv.g.length ? T("Guess ", "Poging ") + (gv.g.length + 1) + T(" of 6", " van 6") : T("Who is today’s player?", "Wie is de speler van vandaag?")) + "</b>" +
+        "<em>" + T("Six guesses · men and women", "Zes pogingen · mannen en vrouwen") + (gt.stats.streak ? " · " + gt.stats.streak + " " + (gt.stats.streak === 1 ? T("day", "dag") : T("days", "dagen")) : "") + "</em></span><i class=\"gp-go\">›</i></a>" +
+      /* round 6: the grid of the day, a third daily, as a row card like Guess the player's */
+      '<a class="gp-home gr-home hs-card' + (gd && gd.done ? " done" : "") + '" href="#grid-day"><span class="gr-mini" aria-hidden="true">' + (gd ? gd.sq : Array(9).fill(null)).map(x => "<i" + (x ? ' class="on"' : "") + "></i>").join("") + "</span>" +
+        "<span><small>" + T("Tennis grid of the day", "Tennisraster van de dag") + "</small><b>" + (gd && gd.done ? gd.sq.filter(Boolean).length + T(" of 9 squares", " van 9 vakjes") : gd && gd.n ? T("Guess ", "Poging ") + (gd.n + 1) + T(" of 9", " van 9") : T("A player for every square", "Een speler voor elk vakje")) + "</b>" +
+        "<em>" + T("Nine squares, nine guesses", "Negen vakjes, negen pogingen") + "</em></span><i class=\"gp-go\">›</i></a>" +
+      '<div class="hs-rows h-mp"><a class="hs-row" href="#daily"><span>' + T("Match point of the day", "Matchpoint van de dag") + "<small>" +
+        (mine ? (mine.ok ? T("Won today", "Vandaag gewonnen") : T("Saved today", "Vandaag weggewerkt")) : T("One hard question, one shot", "Eén moeilijke vraag, één kans")) + "</small></span></a></div>" +
+      '<h2 class="hs-h2">' + T("Play", "Spelen") + "</h2>" +
       '<div class="modes">' +
+        /* The Draw, wide over the two: the draw on (the round and the next opponent), or the trophy shelf's count */
+        mode("m-draw", "home-draw", "a-net", "#draw", T("The Draw", "Het toernooi"),
+          ds.run ? T("Round ", "Ronde ") + (ds.k + 1) + T(" of 7", " van 7") + " · " + esc(R.L(R.rally.SURF[ds.run.surf].name)) + T(" · next: ", " · nu: ") + esc(ds.opp.name) : T("Seven rounds to a title. Lose once and it’s over.", "Zeven rondes naar een titel. Eén keer verliezen en het is voorbij."),
+          ds.run ? '<small class="mr best">' + (ds.run.live && ds.run.live.s ? T("Your round is waiting", "Je ronde wacht") : T("Your draw is waiting", "Je schema wacht")) + "</small>" :
+          ds.titles ? '<small class="mr best">' + ds.titles + (ds.titles === 1 ? T(" title", " titel") : T(" titles", " titels")) + "</small>" : '<small class="mr">' + T("Not played yet", "Nog niet gespeeld") + "</small>") +
         mode("m-quiz", "home-quiz", "a-ball", "#quiz", "Quiz", T("Ten questions. Fast is an ace.", "Tien vragen. Snel is een ace."),
           R.quizPaused && R.quizPaused() ? '<small class="mr best">' + T("Your round is waiting", "Je ronde wacht") + "</small>" :
           qb && qb.plays ? '<small class="mr best">' + T("Best ", "Record ") + qb.best + "</small>" : '<small class="mr">' + T("Not played yet", "Nog niet gespeeld") + "</small>") +
         mode("m-match", "home-match", "a-net", "#match", T("Match point", "Matchpoint"), T("A real match. Every answer is a shot.", "Een echte partij. Elk antwoord is een slag."),
           mw.n ? '<small class="mr best">' + mw.w + T(" won", " gewonnen") + " · " + mw.n + T(" played", " gespeeld") + "</small>" : '<small class="mr">' + T("Not played yet", "Nog niet gespeeld") + "</small>") +
       "</div>" +
-      '<div class="hs-rows h-foot"><button class="hs-row" id="howto"><span>' + T("How to play", "Zo speel je") + "<small>" + T("Points, aces, the 3D match and your serve", "Punten, aces, de 3D-partij en je opslag") + "</small></span></button></div>";
-    fx.stagger(el, ".dly, .hs-h2, .mode, .h-foot", 1);
+      /* WITH FRIENDS (round 5): one phone, passed around. A friends' match left part-way says so on its row */
+      '<h2 class="hs-h2 h-fr-h">' + T("With friends", "Met vrienden") + '</h2><p class="h-fr-say hs-meta">' + T("One phone, passed around. Each of you answers your own questions.", "Eén telefoon die rondgaat. Ieder beantwoordt zijn eigen vragen.") + "</p>" +
+      '<div class="hs-rows h-friends">' + [
+        ["#match-friends", "fr-3d", T("Match point with friends", "Matchpoint met vrienden"), fl && fl.mode === "friend" ? T("Your match is waiting", "Je partij wacht") : R.lite ? T("Two players, a real match", "Twee spelers, een echte partij") : T("Two players on the 3D court", "Twee spelers op de 3D-baan")],
+        ["#duel", "fr-duel", T("Tiebreak Duel", "Tiebreakduel"), T("Head to head, first to 7 · about 3 minutes", "Eén tegen één, eerste tot 7 · ongeveer 3 minuten")],
+        ["#doubles", "fr-dbl", T("Doubles", "Dubbelspel"), fl && fl.mode === "doubles" ? T("Your match is waiting", "Je partij wacht") : T("Two against two, four players", "Twee tegen twee, vier spelers")],
+        ["#grid-friends", "fr-grid", T("Tennis grid", "Tennisraster"), T("Noughts and crosses with players, two of you", "Boter-kaas-en-eieren met spelers, met z’n tweeën")],
+        ["#lists-each", "fr-each", T("One name each", "Om de beurt een naam"), T("A list, 2 to 6 players, a miss and you’re out", "Een lijst, 2 tot 6 spelers, een misser en je ligt eruit")]
+      ].map(r => '<a class="hs-row ' + r[1] + '" href="' + r[0] + '"><span>' + r[2] + "<small>" + r[3] + "</small></span></a>").join("") + "</div>" +
+      /* QUICK GAMES (round 6): the tennis grid against the computer, the Top 10s, Higher or Lower; a few minutes each */
+      '<h2 class="hs-h2 h-q-h">' + T("Quick games", "Snelle spellen") + '</h2><div class="hs-rows h-quick">' + [
+        ["#grid", "q-grid", T("Tennis grid", "Tennisraster"), T("Three in a row against the computer", "Drie op een rij tegen de computer")],
+        ["#lists", "q-lists", T("Top 10s", "Top 10’s"), lsBest ? T("40 lists · ", "40 lijsten · ") + lsBest + T(" played", " gespeeld") : T("40 lists: majors, No. 1s, the Low Countries", "40 lijsten: majors, nummers 1, de Lage Landen")],
+        ["#hilo", "q-hilo", T("Higher or Lower", "Hoger of lager"), hlBest ? T("Best run ", "Beste reeks ") + hlBest : T("More or fewer? One wrong call ends the run", "Meer of minder? Eén verkeerde keuze en het is voorbij")]
+      ].map(r => '<a class="hs-row ' + r[1] + '" href="' + r[0] + '"><span>' + r[2] + "<small>" + r[3] + "</small></span></a>").join("") + "</div>" +
+      '<div class="hs-rows h-foot"><button class="hs-row" id="howto"><span>' + T("How to play", "Zo speel je") + "<small>" + T("The dailies, The Draw, the 3D match, your serve, the quick games and the games with friends", "De dagelijkse, het toernooi, de 3D-partij, je opslag, de snelle spellen en de spellen met vrienden") + "</small></span></button></div>";
+    fx.stagger(el, ".hs-h2, .dly, .gp-home, .h-mp, .mode, .h-fr-say, .h-friends, .h-quick, .h-foot", 1);
+    const rows = a => '<div class="how">' + a.map(h => "<div><b>" + h[0] + "</b><span>" + h[1] + "</span></div>").join("") + "</div>";
     el.querySelector("#howto").onclick = () => R.sheet(
       "<h2>" + T("How to play", "Zo speel je") + "</h2>" +
+      /* the two dailies first: the tiebreak's rows end with the 3D court's own, the serve line among them */
+      "<h3>" + T("Tiebreak of the day", "Tiebreak van de dag") + "</h3>" + rows(R.howTiebreak()) +
+      "<h3>" + T("Guess the player", "Raad de speler") + "</h3>" + rows(R.howGuess()) +
+      /* round 6: the grid (its day and its matches), the Top 10s, Higher or Lower */
+      (R.howGrid ? "<h3>" + T("Tennis grid", "Tennisraster") + "</h3>" + rows(R.howGrid()) : "") +
+      (R.howLists ? "<h3>" + T("Top 10s and One name each", "Top 10’s en om de beurt een naam") + "</h3>" + rows(R.howLists()) : "") +
+      (R.howHilo ? "<h3>" + T("Higher or Lower", "Hoger of lager") + "</h3>" + rows(R.howHilo()) : "") +
+      /* The Draw's own rows (its 3D rows are the tiebreak's, above) */
+      "<h3>" + T("The Draw", "Het toernooi") + "</h3>" + rows(R.howDraw().slice(0, 6)) +
       "<h3>Quiz</h3><div class=\"how\">" + [[T("Ace", "Ace"), T("Right within 3 seconds: 100 points.", "Binnen 3 seconden goed: 100 punten.")], [T("Winner", "Winner"), T("Right within 6 seconds: 75. Within 10: 50. Later: 25.", "Binnen 6 seconden goed: 75. Binnen 10: 50. Later: 25.")], [T("Just wide", "Net naast"), T("The nearly-right answer. No points, but close.", "Het bijna-goede antwoord. Geen punten, wel dichtbij.")]].map(h => "<div><b>" + h[0] + "</b><span>" + h[1] + "</span></div>").join("") + "</div>" +
       /* the 3D court's rules (match.js's HOW3, the same rows as its setup), then a line for the flat court */
       "<h3>" + T("Match point", "Matchpoint") + "</h3><div class=\"how\">" + [[T("A real score", "Een echte stand"), T("15, 30, 40, deuce and advantage, games and a tiebreak.", "15, 30, 40, deuce en voordeel, games en een tiebreak.")]].concat((R.HOW3 || []).map(h => [esc(R.L(h[0])), esc(R.L(h[1]))]))
         .concat([[T("Flat court", "Platte baan"), T("Against a friend, or on an older phone: every answer is a shot, and you pick easy, medium or hard questions for your serve.", "Tegen een vriend, of op een oudere telefoon: elk antwoord is een slag, en je kiest makkelijke, gemiddelde of moeilijke vragen voor je opslag.")]])
         .map(h => "<div><b>" + h[0] + "</b><span>" + h[1] + "</span></div>").join("") + "</div>" +
-      "<h3>" + T("Match point of the day", "Matchpoint van de dag") + "</h3><p>" + T("One hard question a day, the same on every phone. Right and you win the match.", "Elke dag één moeilijke vraag, dezelfde op elke telefoon. Goed en je wint de partij.") + "</p>", "howsheet");
+      /* with friends (round 5): the 3D court for two, Tiebreak Duel, Doubles */
+      "<h3>" + T("Match point with friends", "Matchpoint met vrienden") + "</h3>" + rows((R.HOWF || []).map(h => [esc(R.L(h[0])), esc(R.L(h[1]))])) +
+      "<h3>" + T("Tiebreak Duel", "Tiebreakduel") + "</h3>" + rows(R.howDuel ? R.howDuel() : []) +
+      "<h3>" + T("Doubles", "Dubbelspel") + "</h3>" + rows((R.HOWD || []).map(h => [esc(R.L(h[0])), esc(R.L(h[1]))])) +
+      "<h3>" + T("Match point of the day", "Matchpoint van de dag") + "</h3><p>" + T("One hard question a day, the same on every phone. Right and you win the match.", "Elke dag één moeilijke vraag, dezelfde op elke telefoon. Goed en je wint de partij.") + "</p>" +
+      "<h3>" + T("Your serve in 3D", "Je opslag in 3D") + "</h3><p>" + T("Body is safe, Corner is solid, Line is risky: tighter timing and a chance of an ace, but a harder ball back. Miss the timing and it goes in as a safe serve.", "Lichaam is veilig, Hoek is stevig, Lijn is riskant: krappere timing en kans op een ace, maar een hardere bal terug. Mis je de timing, dan gaat hij erin als veilige opslag.") + "</p>", "howsheet");
   }
 
   function table(el){
@@ -291,11 +359,35 @@
   function me(el){
     const P = R.store.players, lang = R.store.lang, court = R.store.court, many = P.length > 1;
     const d = dailyCount(R.store.me), mw = wins(R.store.me), fbc = R.fb.counts();
+    const L = R.prog.get(), rc = R.prog.records(), LV = R.rally.LEVELS;
+    /* the records: only what has been played, each from its game's own save (app/prog.js) */
+    const recs = [
+      [T("Quiz, best", "Quiz, record"), rc.quiz.best ? rc.quiz.best + (rc.quiz.deck ? " <small>" + esc(R.qs.name(rc.quiz.deck)) + "</small>" : "") : null],
+      [T("Tiebreaks of the day won in a row", "Tiebreaks van de dag op rij gewonnen"), rc.tbRun || null],
+      [T("Titles in The Draw", "Titels in het toernooi"), rc.titles ? rc.titles + " <small>" + ["hard", "clay", "grass"].filter(s => rc.by[s]).map(s => esc(R.L(R.rally.SURF[s].name)) + (rc.by[s] > 1 ? " ×" + rc.by[s] : "")).join(", ") + "</small>" : null],
+      [T("Furthest in The Draw", "Verst in het toernooi"), rc.drawBest >= 0 && !rc.titles ? esc(R.L(R.drawR.ROUNDS[Math.min(6, rc.drawBest)])) : null],
+      [T("Guess the player, fewest guesses", "Raad de speler, minste pogingen"), rc.guess || null],
+      [T("Best win in Match point", "Beste zege in Matchpoint"), rc.win >= 0 ? esc(R.L(LV[rc.win])) : null],
+      /* round 6 */
+      [T("Tennis grids of the day filled", "Volle tennisrasters van de dag"), R.gridR && R.gridR.stats(R.store.me).full || null],
+      [T("Top 10s: gold medals", "Top 10’s: gouden medailles"), R.listsR && (R.listsR.readAll()[R.store.me] || {}).golds || null],
+      [T("Higher or Lower, best run", "Hoger of lager, beste reeks"), R.hiloR && R.hiloR.best(R.store.me).best || null]
+    ].filter(r => r[1] != null);
+    const decks = Object.keys(rc.quiz.decks);
     el.innerHTML = R.top() + '<h1 class="pt">' + T("Me", "Ik") + "</h1>" +
+      /* the level: fed by every game (app/prog.js) */
+      '<div class="lv-card hs-card"><i class="lv-ring">' + L.lv + "</i><span><small>" + T("Level ", "Niveau ") + L.lv + "</small><b>" + esc(L.name) + "</b>" +
+        '<span class="lv-bar" aria-hidden="true"><i style="--p:' + Math.min(1, (L.xp - L.from) / Math.max(1, L.to - L.from)).toFixed(3) + '"></i></span>' +
+        "<em>" + L.xp + " XP · " + (L.to - L.xp) + T(" to level ", " tot niveau ") + (L.lv + 1) + "</em></span></div>" +
       '<div class="facts"><div><b data-count="' + mw.w + '">' + mw.w + "</b><span>" + T("matches won", "partijen gewonnen") + '</span></div><div><b data-count="' + d.ok + '">' + d.ok + "</b><span>" + T("daily questions right", "dagvragen goed") + '</span></div><div><b data-count="' + d.streak + '">' + d.streak + "</b><span>" + T("days in a row", "dagen op rij") + "</span></div></div>" +
       (!many ? "" : '<h2 class="sub-h">' + T("Who’s playing?", "Wie speelt er?") + '</h2><div class="players">' +
       P.map((p, i) => '<button data-i="' + i + '"' + (i === R.store.me ? ' class="on"' : "") + ">" + R.av(i) + "<b>" + esc(p) + "</b><span>" + (i === R.store.me ? T("on court", "op de baan") : T("pick", "kies")) + "</span></button>").join("") +
-      "</div>") + '<h2 class="sub-h">' + T("Language", "Taal") +'</h2><div class="seg" id="lang"><button data-v="en"' + (lang === "en" ? ' class="on"' : "") + '>English</button><button data-v="nl"' + (lang === "nl" ? ' class="on"' : "") + ">Nederlands</button></div>" +
+      "</div>") +
+      '<h2 class="sub-h">' + T("Records", "Records") + "</h2>" + (recs.length ? '<div class="recs">' + recs.map(r => "<div><span>" + r[0] + "</span><b>" + r[1] + "</b></div>").join("") + "</div>" :
+        '<p class="hint">' + T("Play a game and your records show up here.", "Speel een spel en je records staan hier.") + "</p>") +
+      (decks.length > 1 ? '<details class="recs-decks"><summary class="hs-row"><span>' + T("Quiz, best per topic", "Quiz, record per onderwerp") + '</span></summary><div class="recs">' + decks.map(k => "<div><span>" + esc(R.qs.name(k)) + "</span><b>" + rc.quiz.decks[k] + "</b></div>").join("") + "</div></details>" : "") +
+      '<h2 class="sub-h">' + T("Trophy shelf", "Prijzenkast") + "</h2>" + R.drawShelf() +
+      '<h2 class="sub-h">' + T("Language", "Taal") +'</h2><div class="seg" id="lang"><button data-v="en"' + (lang === "en" ? ' class="on"' : "") + '>English</button><button data-v="nl"' + (lang === "nl" ? ' class="on"' : "") + ">Nederlands</button></div>" +
       '<h2 class="sub-h">' + T("Court colour", "Kleur van de baan") + '</h2><div class="chips hs-chips" id="court">' + ["hard", "clay", "grass"].map(c => '<button data-v="' + c + '"' + (c === court ? ' class="on"' : "") + '><i class="sw ' + c + '"></i>' + R.L(R.rally.SURF[c].name) + "</button>").join("") + "</div>" +
       '<h2 class="sub-h">' + (many ? T("Names", "Namen") : T("Your name", "Je naam")) + '</h2><div class="names">' +
       P.map((p, i) => "<label>" + R.av(i) + '<input data-i="' + i + '" value="' + esc(p) + '" maxlength="14" aria-label="' + T("Name player ", "Naam speler ") + (i + 1) + '"></label>').join("") +
@@ -310,7 +402,7 @@
       const seen = {}, who = c.photos.filter(x => !seen[x.author] && (seen[x.author] = 1));
       p.innerHTML = T("Photos on Unsplash by ", "Foto’s op Unsplash van ") + who.map(x => '<a href="' + esc(x.photo) + '" target="_blank" rel="noopener">' + esc(x.author) + "</a>").join(", ") + ".";
     }).catch(() => {});
-    fx.stagger(el, ".facts, .players > button, .sub-h, .seg, .chips, .names, .toggle, .ghostbtn", 1);
+    fx.stagger(el, ".lv-card, .facts, .players > button, .sub-h, .recs, .recs-decks, .dr-shelf, .seg, .chips, .names, .toggle, .ghostbtn", 1);
     fx.counts(el.querySelector(".facts"), { delay: 200 });
     const again = () => { me(el); el.querySelectorAll(".rise").forEach(x => x.classList.remove("rise")); };
     const add = el.querySelector("#addp");
@@ -355,14 +447,16 @@
   }
   R.paint = paint;
 
-  const SCREENS = { play, table, me, quiz: el => R.quiz(el), daily: el => R.daily(el), match: el => R.match(el) };
-  const DEPTH = { play: 0, table: 1, me: 2, quiz: 3, daily: 3, match: 3 };
+  /* #match-friends opens Match point on A friend (app/match.js reads the address); #doubles is Match point's Doubles */
+  const SCREENS = { play, table, me, quiz: el => R.quiz(el), daily: el => R.daily(el), match: el => R.match(el), tiebreak: el => R.tiebreak(el), guess: el => R.guess(el), draw: el => R.draw(el),
+    duel: el => R.duel(el), doubles: el => R.match(el, null, { doubles: true }), grid: el => R.grid(el), lists: el => R.lists(el), hilo: el => R.hilo(el) };
+  const DEPTH = { play: 0, table: 1, me: 2, quiz: 3, daily: 3, match: 3, tiebreak: 3, guess: 3, draw: 3, duel: 3, doubles: 3, grid: 3, lists: 3, hilo: 3 };
   let cleanup = null, last = null;
   function route(){
     const raw = location.hash.slice(1).split("-")[0] || "play", name = R.store.needsName ? "hello" : SCREENS[raw] ? raw : "play", fn = name === "hello" ? hello : SCREENS[name];
     if(cleanup){ try { cleanup(); } catch(e){} cleanup = null; }
     if(shut) shut();   /* a sheet belongs to the screen it was opened on */
-    const game = name === "quiz" || name === "daily" || name === "match" || name === "hello";
+    const game = ["quiz", "daily", "match", "tiebreak", "guess", "draw", "duel", "doubles", "grid", "lists", "hilo", "hello"].includes(name);
     document.body.classList.toggle("in-game", game);
     paint();
     tabs.querySelectorAll("a").forEach(a => a.classList.toggle("on", a.dataset.tab === name));

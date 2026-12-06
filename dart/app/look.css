@@ -91,6 +91,12 @@ button.hs-row{ font-family: var(--ui); }
 /* ---------- A GAME'S TITLE ROW (.g-top): Stop or Menu in glass on the left, the title in the middle, a score on the right ---------- */
 .g-top{ min-height: 56px; margin: 0 -16px 6px; padding: calc(6px + var(--safe-t)) 16px 6px; background: none; }
 #app.screen .g-top{ margin-top: calc(-8px - var(--safe-t)); }
+/* scrolled, the row fills with the page, so a long page no longer runs under Stop and the title. A scroll-driven fill: a colour,
+   not a motion, so it stays on with reduced motion (style.css stops every animation there); older browsers keep the see-through row */
+@supports (animation-timeline: scroll()){
+  #app.screen:not(.s-match) .g-top{ animation: d-gtop linear both !important; animation-timeline: scroll(root) !important; animation-range: 0 64px !important; }
+}
+@keyframes d-gtop{ to{ background-color: color-mix(in srgb, var(--th-page) 96%, transparent); box-shadow: 0 1px 0 var(--th-line); } }
 .g-top b{ font: 800 18px/1.15 var(--ui); font-stretch: var(--wide); letter-spacing: -.01em; text-transform: none; color: var(--th-band-ink); }
 .back{ display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--glass-line); background: var(--glass);
   color: var(--th-band-ink); font: 600 15px/1 var(--ui); letter-spacing: 0; text-decoration: none; white-space: nowrap; }
@@ -366,6 +372,9 @@ button.hs-row{ font-family: var(--ui); }
 .sheet .tier b{ font-size: 17px; }
 .sheet .tier.t-easy b{ color: var(--gold); } .sheet .tier.t-medium b{ color: var(--pos-text); } .sheet .tier.t-hard b{ color: #9fc3f5; }
 .sheet .tier small{ font: 400 12px/1.3 var(--ui); color: var(--th-raised-dim); }
+/* three tiers side by side fit a 320 phone in Dutch too ("Makkelijk", "Gemiddeld", "Moeilijk"): seen in round 5's shots */
+.sheet.choose .tiers{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 360px){ .sheet .tier{ padding-left: 3px; padding-right: 3px; } .sheet .tier b{ font-size: 14px; } .sheet .tier small{ font-size: 11px; } }
 .sheet .tier.last{ box-shadow: inset 0 0 0 2px var(--gold); }
 .verdict-h b{ font-size: 19px; }
 .verdict-h span{ font: 400 14px/1.35 var(--ui); color: var(--th-dim); }
@@ -436,6 +445,7 @@ button.hs-row{ font-family: var(--ui); }
 [data-photo="quiz"]{ --photo: url("photos/quiz-card.webp"); }     /* Home rail: Quiz */
 [data-photo="match"]{ --photo: url("photos/match-card.webp"); }   /* Home rail: 501 Match */
 [data-photo="co"]{ --photo: url("photos/co-card.webp"); }         /* Home rail: Checkout */
+[data-photo="palace"]{ --photo: url("photos/palace-card.webp"); } /* Home rail: Road to the Palace (round 4; a crop of the match-head photo) */
 [data-photo="frame"]{ --photo: none; }   /* Home rail, snooker (parked, ?snooker=1): Frame */
 [data-photo="squiz"]{ --photo: none; }   /* Home rail, snooker (parked, ?snooker=1): Snooker quiz */
 .mode .mi[data-photo]::before{ content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--photo) center / cover no-repeat; }
@@ -487,6 +497,7 @@ body.snooker-on .room b{ font-size: 15px; }
 [data-photo="quiz-head"]{ --photo: url("photos/quiz-head-band.webp"); } [data-photo="co-head"]{ --photo: url("photos/co-head-band.webp"); }
 [data-photo="match-head"]{ --photo: url("photos/match-head-band.webp"); } [data-photo="daily-head"]{ --photo: url("photos/daily-head-band.webp"); }
 [data-photo="squiz-head"]{ --photo: none; }
+[data-photo="palace-head"]{ --photo: url("photos/daily-head-band.webp"); }   /* Road to the Palace (round 4) */
 /* the daily's intro and result have the glow too (they borrow the match's class for its look) */
 #app.screen.s-match:has(> .g-body.dy, > .g-body.dy-end)::before{ content: ""; position: absolute; left: 0; right: 0; top: 0; height: 300px; z-index: -1; pointer-events: none;
   background: var(--th-band); -webkit-mask-image: linear-gradient(180deg, #000 38%, transparent); mask-image: linear-gradient(180deg, #000 38%, transparent); }

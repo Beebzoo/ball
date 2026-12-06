@@ -142,6 +142,8 @@
             label: total + " · " + right + "/" + log.length + T(" right", " goed") + (max ? " · " + max + "×180" : "") });
           D.ball.event("game_finish", { game: "quiz", score: total, right, deck: pref.deck, level: pref.tier });
         }
+        /* DART's own XP and trophies (round 4): the same XP BALL is sent */
+        const prog = sn ? null : D.progress.award(D.store.me, "quiz", Math.round(total / 10), { score: total, right, n: log.length });
         el.innerHTML = '<div class="g-top">' + D.back(S.back, "Menu") + "<b>" + T("Result", "Uitslag") + '</b><span></span></div>' +
           '<div class="g-body end"><p class="lbl">' + D.esc(D.store.name) + " · " + deckName(pref.deck) + '</p><div class="score-hero"><p class="chalk huge" id="big">' + total + '</p><small>' + T("points out of " + S.max, "punten van de " + S.max) + "</small></div>" +
           (nb || lvNew ? '<p class="nb">' + (nb ? T("New record!", "Nieuw record!") : T("New record on " + tierName(pref.tier) + "!", "Nieuw record op " + tierName(pref.tier).toLowerCase() + "!")) + "</p>" : "") + '<p class="verdict">' + S.verdict(total) + "</p>" +
@@ -149,6 +151,7 @@
             (sn ? '<div><b data-count="' + hb + '">' + hb + "</b><span>" + T("highest break", "hoogste break") + "</span></div>"
               : '<div><b data-count="' + max + '">' + max + "</b><span>" + T("times 180", "keer 180") + "</span></div>") +
             '<div><b data-count="' + Math.max(lvOld, total) + '">' + Math.max(lvOld, total) + "</b><span>" + T("record · ", "record · ") + D.esc(tierName(pref.tier)).toLowerCase() + "</span></div></div>" +
+          (prog ? '<div class="prog-slot"></div>' : "") +
           '<div class="review">' + log.map((l, j) => '<div class="' + (l.pts === S.top ? "mx" : l.pts ? "ok" : "no") + '"><span>' + D.esc(l.q.q) + "</span><b>" + D.esc(l.q.a) + "</b><i>" + (l.pts || "–") + "</i>" +
             (rep && D.ball.reportable(l.q) ? '<button class="q-rep" type="button" data-j="' + j + '">' + T("Report", "Melden") + "</button>" : "") + "</div>").join("") + "</div>" +
           '<div class="row"><button class="go" id="again">' + T("Again", "Nog een keer") + '</button><a class="go ghost" href="' + S.back + '">Menu</a></div></div>';
@@ -158,6 +161,7 @@
         D.fx.count(el.querySelector("#big"), total, { dur: 1300 });
         D.fx.counts(el.querySelector(".stats"), { delay: 500 });
         D.fx.stagger(g, ".verdict, .stats, .review > div, .row", 2);
+        if(prog) D.progress.render(el.querySelector(".prog-slot"), prog, 900, { party: false });
         if(nb || lvNew){ D.sfx.good(); setTimeout(() => alive && D.fx.party(), 700); }
         else if(total >= S.good) setTimeout(() => alive && D.fx.sparks(el.querySelector("#big")), 1200);
       }

@@ -1,0 +1,98 @@
+/* WITH FRIENDS (round 5): Match for 3–4, Killer and the pub quiz (friends.js, pub.js). The house's tokens only; a seat's
+   colour comes in as --pc (friends.js SEAT). */
+
+/* ---------- the setups: who plays ---------- */
+.fr-who{ display: flex; flex-wrap: wrap; gap: 6px; }
+.fr-who button{ display: inline-flex; align-items: center; gap: 7px; min-height: 40px; max-width: 100%; padding: 4px 14px 4px 5px; border: 1px solid var(--th-outline); border-radius: 999px;
+  background: none; color: var(--th-ink); font: 600 14px/1.1 var(--ui); }
+.fr-who button span{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-who button .av{ width: 28px; height: 28px; font-size: 13px; flex: none; }
+.fr-who button.on{ background: var(--th-pill); color: var(--th-acc-ink); border-color: transparent; }
+.fr-who button.me{ cursor: default; }
+.fr-who button:not(.on){ color: var(--th-dim); }
+.fr-who button:not(.on) .av{ opacity: .45; }
+.fr-add{ margin-top: 8px; }
+/* four computer seats: two by two, the names whole */
+.fr #cpu{ grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+@media (max-width: 360px){ .fr #tier{ grid-auto-flow: row; grid-template-columns: 1fr 1fr; } }
+
+/* ---------- the walk-on: the order (and Killer's numbers) ---------- */
+#app.s-match .banner.fr-walk{ display: block; }
+.fr-order{ display: grid; gap: 6px; width: min(340px, 100%); margin: 12px auto 4px; padding: 0; list-style: none; position: relative; z-index: 2; }
+.fr-order li{ display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--r-card);
+  background: radial-gradient(80% 160% at 0% 50%, color-mix(in srgb, var(--pc) 45%, transparent), transparent 75%), var(--th-card); text-align: left; }
+.fr-order li b{ display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pc); color: #fff; font: 800 15px/1 var(--ui); }
+.fr-order li span{ font: 700 19px/1.15 var(--ui); color: var(--th-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-order li small{ font: 400 13px var(--ui); color: var(--th-dim); }
+.fr-order li em{ font: 800 20px/1 var(--ui); font-style: normal; font-stretch: var(--wide); color: var(--gold); }
+#app.s-match .banner.fr-walk .w-tell{ margin-bottom: 4px; }
+
+/* ---------- the score bug with three or more: two players a row, one line each plus a small line ---------- */
+#app.s-match .sb.many{ grid-template-columns: 1fr 1fr; gap: 0; }
+#app.s-match .sb.many .sbp{ grid-template-columns: 10px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 7px; row-gap: 1px; padding: 6px 10px 6px 8px; min-width: 0; }
+#app.s-match .sb.many .sbp + .sbp{ border-top: 0; }
+#app.s-match .sb.many .sbp:nth-child(n + 3){ border-top: 1px solid var(--th-line); }
+#app.s-match .sb.many .sbp:nth-child(even){ border-left: 1px solid var(--th-line); }
+#app.s-match .sb.many .sbp .dot{ grid-row: 1; grid-column: 1; width: 8px; height: 8px; border-width: 0; background: var(--pc); box-shadow: none; }
+#app.s-match .sb.many .sbp .nm{ grid-row: 1; grid-column: 2; font-size: 15px; }
+#app.s-match .sb.many .sbp .lg{ display: none; }
+#app.s-match .sb.many .sbp .lf{ grid-row: 1 / 3; grid-column: 3; margin: 0; font-size: 26px; text-align: right; }
+#app.s-match .sb.many .sbp .sbx{ grid-row: 2; grid-column: 1 / 3; display: flex; flex-wrap: nowrap; align-items: center; gap: 5px; overflow: hidden; white-space: nowrap; font-size: 11px; }
+#app.s-match .sb.many .sbp .sbx .ag, #app.s-match .sb.many .sbp .sbx .last{ display: none; }
+#app.s-match .sb.many .sbp.on .sbx .ag{ display: inline; }
+#app.s-match .sb.many .sbp .sbx em{ padding: 0 6px; }
+/* five or six (Killer): three rows; on a short phone the small line goes, the lives stay big */
+#app.s-match:has(.sb.n5), #app.s-match:has(.sb.n6){ --chrome: 420px; }
+@media (max-height: 780px){
+  #app.s-match .sb.many .sbp{ grid-template-rows: 30px; padding: 0 8px; }
+  #app.s-match .sb.many .sbp .lf{ grid-row: 1; font-size: 22px; }
+  #app.s-match .sb.many .sbp .sbx{ display: none; }
+  #app.s-match .sb.many .sbp .nm{ font-size: 15px; }
+  #app.s-match:has(.sb.n5) , #app.s-match:has(.sb.n6){ --chrome: 290px; }
+  /* Killer keeps the double and the killer mark on the line */
+  #app.s-match .sb.many .sbp:has(.k-lives){ grid-template-columns: 10px minmax(0, 1fr) auto auto; }
+  #app.s-match .sb.many .sbp:has(.k-lives) .sbx{ display: flex; grid-row: 1; grid-column: 3; }
+  #app.s-match .sb.many .sbp:has(.k-lives) .sbx .k-lives{ display: none; }
+  #app.s-match .sb.many .sbp:has(.k-lives) .lf{ grid-column: 4; }
+}
+@media (max-height: 620px) and (orientation: portrait){
+  #app.s-match:has(.sb.n5), #app.s-match:has(.sb.n6){ --chrome: 262px; }
+}
+
+/* Killer: three lives as pips, the killer mark, out */
+.k-lives{ display: inline-flex; gap: 3px; flex: none; }
+.k-lives b{ width: 7px; height: 7px; border-radius: 50%; background: var(--pc, var(--th-ink)); }
+.k-lives b.gone{ background: none; box-shadow: inset 0 0 0 1.2px var(--th-dim); }
+.k-st{ flex: none; padding: 0 6px; border-radius: 999px; font: 800 10.5px/1.6 var(--ui); letter-spacing: .04em; text-transform: uppercase; }
+.k-st.k{ background: var(--neg); color: #fff; }
+.k-st.out{ background: var(--th-raised); color: var(--th-dim); }
+#app.s-match .sbp:has(.k-st.out){ opacity: .5; }
+
+/* ---------- the end screens: a table, best first ---------- */
+.fr-table{ display: grid; gap: 2px; margin: 12px 0 14px; border-radius: var(--r-card); overflow: hidden; }
+.fr-tr{ display: grid; grid-template-columns: 28px minmax(0, 1fr) repeat(var(--cols), minmax(38px, auto)); align-items: center; column-gap: 8px; padding: 10px 12px;
+  background: radial-gradient(70% 160% at 0% 50%, color-mix(in srgb, var(--pc, transparent) 30%, transparent), transparent 70%), var(--th-card); font: 400 14px/1.2 var(--ui); color: var(--th-dim); }
+.fr-tr > span:not(.fr-nm){ text-align: right; font-variant-numeric: tabular-nums; }
+.fr-tr b{ color: var(--th-ink); }
+.fr-th{ padding-top: 7px; padding-bottom: 7px; background: var(--th-card); font: 700 11px/1 var(--ui); letter-spacing: .06em; text-transform: uppercase; }
+.fr-pos{ display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--th-raised); color: var(--th-ink); font: 800 14px/1 var(--ui); }
+.fr-tr.w .fr-pos{ background: var(--gold); color: #1a1405; }
+.fr-nm{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 16px/1.2 var(--ui); color: var(--th-ink); }
+@media (max-width: 360px){ .fr-tr{ column-gap: 5px; padding: 9px 8px; font-size: 13px; } .fr-tr{ grid-template-columns: 26px minmax(0, 1fr) repeat(var(--cols), minmax(30px, auto)); } .fr-nm{ font-size: 15px; } }
+
+/* ---------- the pub quiz ---------- */
+.pub-names{ display: grid; gap: 6px; }
+.pub-n{ display: grid; grid-template-columns: 30px minmax(0, 1fr) 36px; align-items: center; gap: 8px; }
+.pub-n b{ display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pc); color: #fff; font: 800 14px/1 var(--ui); }
+.pub-n input{ min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--th-outline); border-radius: 12px; background: var(--th-card); color: var(--th-ink); font: 600 16px var(--ui); }
+.pub-n small{ font: 400 12px var(--ui); color: var(--th-dim); text-align: center; }
+.pub-x{ width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--th-raised); color: var(--th-dim); font: 600 20px/1 var(--ui); }
+.pub-add{ justify-self: start; min-height: 40px; padding: 8px 14px; border: 1px dashed var(--th-outline); border-radius: 999px; background: none; color: var(--th-ink); font: 600 14px var(--ui); }
+.pub-round .pub-topic{ margin: 6px 0 2px; font: 800 clamp(28px, 9vw, 40px)/1.05 var(--ui); letter-spacing: -.01em; color: var(--th-ink); text-wrap: balance; }
+.pub-dbl{ display: inline-block; margin: 6px 0 0; padding: 3px 10px; border-radius: 999px; background: var(--gold); color: #1a1405; font: 800 13px/1.4 var(--ui); }
+.pub-round .lead{ margin-top: 10px; }
+.pub-pass .pass-n{ margin: 8px 0 6px; font: 900 clamp(30px, 10vw, 44px)/1.05 var(--ui); color: var(--th-ink); overflow-wrap: anywhere; }
+.pub-pass .pass-n::before{ content: ""; display: block; width: 44px; height: 6px; margin: 0 auto 12px; border-radius: 3px; background: var(--pc); }
+.pub-dot{ display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--pc); vertical-align: 0; }
+.pub-q .g-top .chalk{ min-width: 2ch; text-align: right; }
+.pub-round .row, .pub-pass .row{ grid-template-columns: 1fr; margin-top: 22px; }

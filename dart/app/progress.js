@@ -130,7 +130,36 @@
     { id: "s_brag", g: "fist", tier: "b", n: ["Bragging Rights at the Table", "Opscheppen aan tafel"], d: ["Beat a friend at Frame", "Versla een vriend in Frame"], t: (e, s) => Object.keys(s.beat).some(k => /^p\d/.test(k)) },
     { id: "s_m10", g: "10", tier: "s", n: ["Table Regular", "Vaste klant aan tafel"], d: ["Play 10 Frame matches", "Speel 10 Frame-matches"], t: (e, s) => s.tot.n >= 10 }
   ];
+  /* THE OTHER GAMES' TROPHIES (round 4): every game gives XP and has trophies of its own, not only the 501 Match. on: the
+     game whose finish checks it (award below), never a match's record. e: what award() was given for that finish */
+  const GACH = [
+    { id: "q_full", on: "quiz", g: "q", tier: "s", n: ["Full House", "Volle bak"], d: ["All ten right in a Quiz", "Alle tien goed in een Quiz"], t: e => e.right >= 10 },
+    { id: "q_1500", on: "quiz", g: "flame", tier: "g", n: ["Quick on the Draw", "Snel van begrip"], d: ["1,500 points or more in a Quiz", "1500 punten of meer in een Quiz"], t: e => e.score >= 1500 },
+    { id: "co_30", on: "checkout", g: "30", tier: "g", n: ["Perfect Ten", "Perfecte tien"], d: ["30 out of 30 in Checkout’s ten scores", "30 van de 30 bij Checkout, tien stuks"], t: e => e.mode === "co10" && e.score >= 30 },
+    { id: "co_bogey", on: "checkout", g: "lock", tier: "b", n: ["Bogey Spotter", "Bogeykenner"], d: ["Spot a bogey number in Checkout: tap No out", "Herken een bogey-nummer in Checkout: tik op Kan niet"], t: e => e.bogey > 0 },
+    { id: "co_race", on: "checkout", g: "fist", tier: "b", n: ["Race Winner", "Racewinnaar"], d: ["Win a Checkout race against a friend", "Win een Checkout-race tegen een vriend"], t: e => e.race === true },
+    { id: "d_all", on: "daily", g: "dart", tier: "b", n: ["All Four", "Alle vier"], d: ["Play all four games of the daily throw", "Speel alle vier de spellen van de worp van de dag"], t: e => (e.games || []).length >= 4 },
+    { id: "d_week", on: "daily", g: "7", tier: "s", n: ["Seven in a Row", "Zeven op rij"], d: ["The daily throw seven days in a row", "De worp van de dag zeven dagen op rij"], t: e => e.streak >= 7 },
+    { id: "g_one", on: "guess", g: "1", tier: "g", n: ["First Guess", "In één keer"], d: ["Find the darter with your first guess", "Raad de darter in één keer"], t: e => e.won && e.n === 1 },
+    { id: "g_week", on: "guess", g: "q", tier: "s", n: ["Walking Encyclopedia", "Wandelende encyclopedie"], d: ["Guess the darter seven days in a row", "Zeven dagen op rij Raad de darter"], t: e => e.streak >= 7 },
+    { id: "p_qf", on: "palace", g: "8", tier: "b", n: ["Quarter-finalist", "Kwartfinalist"], d: ["Reach the quarter-finals on the Road to the Palace", "Haal de kwartfinale op weg naar het Paleis"], t: e => e.reached >= 4 },
+    { id: "p_final", on: "palace", g: "2", tier: "s", n: ["Finalist", "Finalist"], d: ["Reach the final on the Road to the Palace", "Haal de finale op weg naar het Paleis"], t: e => e.reached >= 6 },
+    { id: "p_title", on: "palace", g: "trophy", tier: "g", n: ["Palace Champion", "Kampioen van het Paleis"], d: ["Win the Road to the Palace", "Win Op weg naar het Paleis"], t: e => !!e.title },
+    { id: "p_world", on: "palace", g: "crown", tier: "l", n: ["World-class Champion", "Kampioen in wereldklasse"], d: ["Win the Road to the Palace in the World-class field", "Win Op weg naar het Paleis in het veld Wereldklasse"], t: e => !!e.title && e.field === "world" },
+    /* round 5: the games with friends, each from its own game only */
+    { id: "mu_win", on: "multi", g: "crown", tier: "s", n: ["Top of the Group", "De beste van het stel"], d: ["Win a Match for 3–4", "Win een Match voor 3–4"], t: e => !!e.won },
+    { id: "k_win", on: "killer", g: "fist", tier: "s", n: ["Last One Standing", "Als laatste over"], d: ["Win a game of Killer", "Win een potje Killer"], t: e => !!e.won },
+    { id: "k_hat", on: "killer", g: "3", tier: "g", n: ["Hat-trick", "Hattrick"], d: ["Take three lives in one visit of Killer", "Pak drie levens in één beurt bij Killer"], t: e => e.best >= 3 },
+    { id: "pub_win", on: "pub", g: "q", tier: "s", n: ["Quizmaster", "Quizmaster"], d: ["Win a pub quiz, or share the win", "Win een kroegquiz, of win hem samen"], t: e => !!e.won },
+    /* round 6: Top 10s, the Timeline, Netherlands v England */
+    { id: "ls_gold", on: "lists", g: "crown", tier: "s", n: ["The Whole List", "De hele lijst"], d: ["Name a whole Top 10s list on your own", "Noem in je eentje een hele lijst bij de Top 10’s"], t: e => e.medal === "gold" && !e.each },
+    { id: "ls_five", on: "lists", g: "trophy", tier: "g", n: ["Record Keeper", "Archivaris"], d: ["Gold on five Top 10s lists", "Goud op vijf lijsten bij de Top 10’s"], t: e => e.golds >= 5 },
+    { id: "tl_15", on: "timeline", g: "flame", tier: "s", n: ["Darts Historian", "Dartshistoricus"], d: ["15 cards in order in one Timeline run", "15 kaarten op volgorde in één run van de Tijdlijn"], t: e => e.mode === "run" && e.right >= 15 },
+    { id: "tl_ten", on: "timeline", g: "10", tier: "g", n: ["Ten Out of Ten", "Tien uit tien"], d: ["All of today’s ten in order on the Timeline", "Alle tien van vandaag op volgorde op de Tijdlijn"], t: e => e.mode === "day" && e.right >= 10 },
+    { id: "nl_win", on: "nleng", g: "fist", tier: "b", n: ["Shoot-out Winner", "Winnaar van de shoot-out"], d: ["Win a Netherlands v England duel", "Win een duel Nederland – Engeland"], t: e => !!e.won }
+  ];
   ACH.forEach(a => a.sp = a.late ? "all" : "darts");
+  GACH.forEach(a => { a.sp = "darts"; ACH.splice(ACH.length - 2, 0, a); });
   SACH.forEach(a => { a.sp = "snooker"; ACH.splice(ACH.length - 2, 0, a); });
   const ACH_XP = { b: 20, s: 40, g: 75, l: 120 };
   const byId = id => ACH.find(a => a.id === id);
@@ -198,8 +227,18 @@
     pq: ["Pressure questions", "Drukvragen"], pf: ["Perfect visits", "Perfecte beurten"], t140: ["140+ visits", "Beurten van 140+"],
     t180: ["180s", "180's"], co: ["Checkouts", "Uitgooien"], bigco: ["Ton-plus checkout", "Ton-plus finish"], ach: ["Achievements", "Prestaties"],
     fplayed: ["Frame match played", "Frame-match gespeeld"], frames: ["Frames won", "Frames gewonnen"], brk: ["Highest break", "Hoogste break"], pots: ["Pots", "Gepot"],
-    safe: ["Safeties that held", "Geslaagde safety's"], b50: ["50+ breaks", "Breaks van 50+"], cent: ["Centuries", "Centuries"], max: ["Maximum", "Maximum"], spf: ["Perfect strikes", "Perfecte stoten"]
+    safe: ["Safeties that held", "Geslaagde safety's"], b50: ["50+ breaks", "Breaks van 50+"], cent: ["Centuries", "Centuries"], max: ["Maximum", "Maximum"], spf: ["Perfect strikes", "Perfecte stoten"],
+    /* round 4: the other games */
+    quiz: ["Quiz", "Quiz"], checkout: ["Checkout", "Checkout"], daily: ["The daily throw", "De worp van de dag"], guess: ["Guess the darter", "Raad de darter"],
+    round: ["Round won", "Ronde gewonnen"], title: ["Title", "Titel"], race: ["Race won", "Race gewonnen"],
+    multi: ["Match for 3–4", "Match voor 3–4"], killer: ["Killer", "Killer"], pub: ["Pub quiz", "Kroegquiz"],
+    lists: ["Top 10s", "Top 10’s"], timeline: ["Timeline", "Tijdlijn"], nleng: ["Netherlands v England", "Nederland – Engeland"]
   };
+  /* the games XP comes from, for Me's line (round 4). Before round 4 only matches gave XP, so XP no game claims is the 501 Match's */
+  const GAMES = { match: ["501 Match", "501 Match"], quick: ["Quick match", "Snelle match"], palace: ["Road to the Palace", "Op weg naar het Paleis"], quiz: ["Quiz", "Quiz"],
+    checkout: ["Checkout", "Checkout"], daily: ["The daily throw", "De worp van de dag"], guess: ["Guess the darter", "Raad de darter"],
+    multi: ["Match for 3–4", "Match voor 3–4"], killer: ["Killer", "Killer"], pub: ["Pub quiz", "Kroegquiz"],
+    lists: ["Top 10s", "Top 10’s"], timeline: ["Timeline", "Tijdlijn"], nleng: ["Netherlands v England", "Nederland – Engeland"] };
   function xpFor(e, strong, rank){
     const x = [];
     const add = (k, v) => { v = Math.round(v); if(v > 0) x.push([k, v]); };
@@ -261,7 +300,7 @@
       /* achievements, then XP, then the level ones */
       const got = [];
       const check = late => ACH.forEach(a => {
-        if(!!a.late !== late || p.ach[a.id] || a.sp === "snooker") return;
+        if(!!a.late !== late || p.ach[a.id] || a.sp === "snooker" || a.on) return;
         let ok = false; try { ok = !!a.t(e, p, i); } catch(err){}
         if(ok){ p.ach[a.id] = e.t; got.push(a.id); }
       });
@@ -276,6 +315,8 @@
       gain = p.xp - before;
 
       e.xp = gain; e.ach = got;
+      /* XP per game (round 4): a match counts under its game (501 Match, Quick match, Road to the Palace) */
+      if(m.game){ p.gx = p.gx || {}; p.gx[m.game] = (p.gx[m.game] || 0) + gain; }
       p.log.push(e);
       if(p.log.length > KEEP) p.log.splice(0, p.log.length - KEEP);
       p.log.forEach((x, k) => { if(k < p.log.length - KEEP_HITS && x.h) delete x.h; });
@@ -283,6 +324,51 @@
     });
     save();
     return out.length ? { id: m._id, players: out } : null;
+  }
+
+  /* ---------- XP FROM EVERY GAME (round 4) ----------
+     award(i, game, xp, e, o): player i finished a game that isn't a match record (the Quiz, Checkout, the daily throw, Guess
+     the darter) or earned a Road to the Palace bonus on top of its match. xp: what the game gives (the same number BALL is
+     sent); e: the finish, for that game's trophies (GACH, on: game); o.why: the lines on the end screen ([key, xp]);
+     o.into: a record() result to add this to (the match and its bonus show as one card). Returns a result for render().
+     Nothing is ever taken away: XP only goes up, and every game stays open at every level */
+  function award(i, game, xp, e, o){
+    i = +i; o = o || {};
+    if(!(i >= 0)) return null;
+    xp = Math.max(0, Math.round(+xp || 0)); e = e || {};
+    const p = P(i), before = p.xp, lvB = lvOf(before), got = [];
+    const check = late => ACH.forEach(a => {
+      if(p.ach[a.id] || (late ? !a.late : a.on !== game)) return;
+      let ok = false; try { ok = !!a.t(e, p, i); } catch(err){}
+      if(ok){ p.ach[a.id] = Date.now(); got.push(a.id); }
+    });
+    check(false);
+    p.xp = before + xp + got.reduce((s, id) => s + ACH_XP[byId(id).tier], 0);
+    const n0 = got.length; check(true);
+    p.xp += got.slice(n0).reduce((s, id) => s + ACH_XP[byId(id).tier], 0);
+    const gain = p.xp - before;
+    p.gx = p.gx || {}; p.gx[game] = (p.gx[game] || 0) + gain;
+    save();
+    const why = (o.why || [[game, xp]]).filter(w => w[1] > 0);
+    if(gain > xp) why.push(["ach", gain - xp]);
+    const into = o.into && o.into.players && o.into.players.find(r => r.idx === i);
+    if(into){
+      into.xp += gain; into.xpAfter = p.xp; into.lvAfter = lvOf(p.xp);
+      const ach = why.find(w => w[0] === "ach"), was = into.why.find(w => w[0] === "ach");
+      into.why = into.why.filter(w => w[0] !== "ach").concat(why.filter(w => w[0] !== "ach"));
+      if(ach || was) into.why.push(["ach", (ach ? ach[1] : 0) + (was ? was[1] : 0)]);
+      into.ach = into.ach.concat(got);
+      return o.into;
+    }
+    return { id: uid(), players: [{ idx: i, name: D.store.players[i], xp: gain, xpBefore: before, xpAfter: p.xp, lvBefore: lvB, lvAfter: lvOf(p.xp), why, ach: got, bests: [], won: false }] };
+  }
+  /* XP per game for Me: [[name, xp], …], the most first */
+  function byGame(i){
+    const p = peek(i), gx = p.gx || {}, out = [];
+    let rest = p.xp;
+    Object.keys(gx).forEach(k => { rest -= gx[k]; });
+    Object.keys(GAMES).forEach(k => { const v = (gx[k] || 0) + (k === "match" ? Math.max(0, rest) : 0); if(v > 0) out.push([T(GAMES[k][0], GAMES[k][1]), v, k]); });
+    return out.sort((a, b) => b[1] - a[1]);
   }
 
   /* ---------- Frame (snooker): its own totals, log and trophies; the XP and level are shared ----------
@@ -383,7 +469,7 @@
         '<div class="pg-bar"><i style="width:' + (f0 * 100).toFixed(1) + '%"></i></div>' +
         '<div class="pg-barl"><span class="pg-xpn">' + r.xpBefore + " XP</span><span>" + (r.lvBefore >= MAXLV ? T("Top level", "Hoogste level") : T("Next: ", "Volgende: ") + need(r.lvBefore + 1) + " XP") + "</span></div>" +
         '<div class="pg-up" hidden></div>' +
-        '<div class="pg-why">' + r.why.map(w => "<span>" + T(WHY[w[0]][0], WHY[w[0]][1]) + " <b>+" + w[1] + "</b></span>").join("") + "</div>" +
+        '<div class="pg-why">' + r.why.map(w => { const l = WHY[w[0]] || w[2] || [w[0], w[0]]; return "<span>" + esc(T(l[0], l[1])) + " <b>+" + w[1] + "</b></span>"; }).join("") + "</div>" +
         (r.bests.length ? '<div class="pg-bests">' + r.bests.map(b => '<div class="pg-best"><span>' + T("New personal best", "Nieuw persoonlijk record") + " · " + BEST_L[b.k][0]() + "</span><b>" + BEST_L[b.k][1](b.old) + ' <i>›</i> <em>' + BEST_L[b.k][1](b.val) + "</em></b></div>").join("") + "</div>" : "") +
         (r.ach.length ? '<div class="pg-new"><p class="lbl">' + T("Unlocked", "Ontgrendeld") + '</p><div class="pg-achs">' + r.ach.map((id, j) => { const a = byId(id); return '<div class="pg-ach t-' + a.tier + '" style="--j:' + j + '">' + badge(a) + "<div><b>" + esc(T(a.n[0], a.n[1])) + "</b><span>" + esc(T(a.d[0], a.d[1])) + "</span></div></div>"; }).join("") + "</div></div>" : "") +
         "</section>";
@@ -614,7 +700,7 @@
   }
 
   D.progress = {
-    record, recordFrame, render, page, info, h2h, vsCpu, badge, ACH, TITLES, need, lvOf, title, ago,
+    record, recordFrame, render, page, info, h2h, vsCpu, badge, ACH, TITLES, need, lvOf, title, ago, award, byGame, GAMES,
     data: i => peek(i), snooker: i => snPeek(i), form,
     /* tests and a fresh start */
     _reset(){ S = { v: 1, p: {} }; save(); },

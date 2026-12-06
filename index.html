@@ -14144,7 +14144,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 6 Dec 2026 · The darts Worlds league, DART and RACKET in BALL";
+const BUILD = "BALL 4 · 6 Dec 2026 · Sixteen new games in DART and RACKET";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five
@@ -31160,7 +31160,9 @@ const FYC_STASH_KEYS = ["ball4-prog", "ball4-club", "ball4-best", "ball4-mine", 
   /* fix/today: the names for Shootout with a mate, Head to head and One name each */
   "ball4-dsmate", "ball4-gtph", "ball4-lists-each",
   /* the sports' own (DART and RACKET in their frames, the cloud save's sport keys): the next account starts its own */
-  "dart.v1", "dart.progress.v1", "dart.daily.v1", "dart.seen", "dart.matchPref", "dart.framePref", "racket.v1", "racket.seen", "racket.match"];
+  "dart.v1", "dart.progress.v1", "dart.daily.v1", "dart.seen", "dart.matchPref", "dart.framePref", "racket.v1", "racket.seen", "racket.match",
+  /* and the sports' rounds 3-6: DART's Guess the darter, Road to the Palace, Top 10s, Timeline and Netherlands v England, RACKET's dailies, The Draw, XP, Top 10s, Higher or Lower */
+  "dart.guess.v1", "dart.palace.v1", "dart.lists.v1", "dart.timeline.v1", "dart.nleng.v1", "racket.tiebreak", "racket.guess", "racket.grid", "racket.draw", "racket.prog", "racket.lists", "racket.hilo"];
 const FYC_STASH_ACCT = ["founded", "fav", "marketing", "replayed", "clubSeen", "clubRenamed", "fycAsked", "reported", "mky", "favPending"];
 function fycStash(uid){
   if(!uid) return false;
@@ -48002,23 +48004,42 @@ function sportDrop(k){
    a sport's in). Each has a name and a photo here (SPORT_GAMES): an id not listed is still logged, as "DART · <id>". */
 const SPORT_IDS = ["dart", "racket"];
 const SPORT_GAME_RE = /^[a-z][a-z0-9_-]{0,15}$/;
-/* [name, its photo in the sport's own folder] */
+/* [name, its photo in the sport's own folder]. Rounds 3-6 of the apps (sports/r36) added the rest; a new game borrows
+   the photo of the game it is most like until its own is in the sport's folder (no logos, no players' faces) */
 const SPORT_GAMES = {
-  dart: { daily: ["Checkout of the day", "daily-wide.webp"], quick: ["Quick match", "quick-card.webp"], match: ["501 Match", "match-card.webp"],
-    quiz: ["Darts quiz", "quiz-card.webp"], checkout: ["Checkout", "co-card.webp"], drill: ["Checkout drill", "co-card.webp"] },
+  dart: { daily: ["Daily throw", "daily-wide.webp"], quick: ["Quick match", "quick-card.webp"], match: ["501 Match", "match-card.webp"],
+    quiz: ["Darts quiz", "quiz-card.webp"], checkout: ["Checkout", "co-card.webp"], drill: ["Checkout drill", "co-card.webp"],
+    guess: ["Guess the darter", "quiz-card.webp"], palace: ["Road to the Palace", "palace-card.webp"],
+    multi: ["Match for 3–4", "quick-card.webp"], killer: ["Killer", "co-card.webp"], pub: ["Pub quiz", "quiz-card.webp"],
+    lists: ["Top 10s", "quiz-card.webp"], timeline: ["Timeline", "quiz-card.webp"], nleng: ["Netherlands v England", "match-card.webp"] },
   racket: { daily: ["Match point of the day", "home-daily.webp"], quiz: ["Tennis quiz", "home-quiz.webp"], match: ["Match point", "home-match.webp"],
-    match3d: ["Match point 3D", "home-match.webp"] }
+    match3d: ["Match point 3D", "home-match.webp"],
+    tiebreak: ["Tiebreak of the day", "daily-head.webp"], guess: ["Guess the player", "quiz-head.webp"], draw: ["The Draw", "match-head.webp"],
+    duel: ["Tiebreak Duel", "home-match.webp"], doubles: ["Doubles", "match-head.webp"], grid: ["Tennis grid", "quiz-head.webp"],
+    lists: ["Top 10s", "home-quiz.webp"], hilo: ["Higher or Lower", "quiz-head.webp"] }
 };
-/* THE MOST XP ONE FINISH COUNTS FOR (027's _qt_max_xp says the same; sports-test.js compares them). A sport's game is
+/* THE MOST XP ONE FINISH COUNTS FOR (028's _qt_max_xp says the same; sports-test.js compares them). A sport's game is
    measured against BALL's own: a daily as Guess the player's (150), ten questions as Club Expert's (300), a whole match
    at BALL's Daily cap (400), so one darts win can't outweigh a football Daily. More is cut to the cap here, so the
-   server never refuses it; a game not listed counts for SPORT_XP_ELSE */
+   server never refuses it; a game not listed counts for SPORT_XP_ELSE.
+   Rounds 3-6: a run's round or a match with friends as a match (Road to the Palace, Match for 3-4, Killer 400; RACKET's
+   The Draw 250, a round of seven), a game of questions with friends as a quiz (the pub quiz 300), a daily as a daily
+   (Guess the darter, Tiebreak of the day, RACKET's Guess the player 150), the short ones at what they can give
+   (Tiebreak Duel 100, Doubles 150, Tennis grid and Top 10s 120, Higher or Lower 150) */
 const SPORT_XP_MAX = {
-  dart: { daily: 150, quick: 200, match: 400, quiz: 300, checkout: 150, drill: 150 },
-  racket: { daily: 150, quiz: 300, match: 400, match3d: 400 } };
+  dart: { daily: 150, quick: 200, match: 400, quiz: 300, checkout: 150, drill: 150,
+    guess: 150, palace: 400, multi: 400, killer: 400, pub: 300, lists: 120, timeline: 150, nleng: 150 },
+  racket: { daily: 150, quiz: 300, match: 400, match3d: 400,
+    tiebreak: 150, guess: 150, draw: 250, duel: 100, doubles: 150, grid: 120, lists: 120, hilo: 150 } };
 const SPORT_XP_ELSE = 150;
-/* games against someone: their won is a W or an L; any other game's won says nothing (a quiz isn't won or lost) */
-const SPORT_VS = { quick: 1, match: 1, match3d: 1 };
+/* games always against someone, per sport: their won is a W or an L; any other game's won says nothing (a quiz isn't
+   won or lost). A game that is sometimes against someone (DART's Checkout race and One name each, RACKET's Tennis grid and
+   Top 10s with friends) says so with vs: true on that finish. A result of its own (W, D or L) always wins over won: a level
+   Checkout race, a shared pub-quiz win and a drawn grid are a D, a draw, never a loss */
+const SPORT_VS = {
+  dart: { quick: 1, match: 1, palace: 1, multi: 1, killer: 1, pub: 1, nleng: 1 },
+  racket: { match: 1, match3d: 1, tiebreak: 1, draw: 1, duel: 1, doubles: 1 } };
+const sportHas = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const sportOk = s => SPORT_IDS.includes(s);
 const sportXpMax = (s, g) => { const m = SPORT_XP_MAX[s] || {}; return Object.prototype.hasOwnProperty.call(m, g) ? m[g] : SPORT_XP_ELSE; };
 const sportWord = s => (SPORTS[s] && SPORTS[s].name) || String(s).toUpperCase();
@@ -48031,7 +48052,7 @@ function sportGameId(s, g){
 function sportGameLook(id){
   const m = /^([a-z]+)\.([a-z][a-z0-9_-]{0,15})$/.exec(String(id || ""));
   if(!m || !sportOk(m[1])) return null;
-  const G = (SPORT_GAMES[m[1]] || {})[m[2]];
+  const G = sportHas(SPORT_GAMES[m[1]], m[2]) ? SPORT_GAMES[m[1]][m[2]] : null;
   return G ? { name: G[0], src: m[1] + "/app/photos/" + G[1] }
     : { name: sportWord(m[1]) + " · " + m[2].charAt(0).toUpperCase() + m[2].slice(1).replace(/[_-]+/g, " "), src: null };
 }
@@ -48046,8 +48067,10 @@ function sportLog(sport, game, r){
     const score = sportNum(r.score);
     if(score == null) return null;
     const g = id.slice(sport.length + 1), max = sportNum(r.max), xp = Math.max(0, Math.min(sportXpMax(sport, g), sportNum(r.xp) || 0));
-    const vs = !!SPORT_VS[g] || r.vs === true;
-    const result = r.result === "W" || r.result === "D" || r.result === "L" ? r.result : vs && typeof r.won === "boolean" ? (r.won ? "W" : "L") : null;
+    const vs = sportHas(SPORT_VS[sport], g) || r.vs === true;
+    /* the sport's own result first (a D is a draw, never a loss), else won on a game against someone */
+    const said = typeof r.result === "string" ? r.result.trim().toUpperCase() : "";
+    const result = said === "W" || said === "D" || said === "L" ? said : vs && typeof r.won === "boolean" ? (r.won ? "W" : "L") : null;
     /* one finish, once: the sport's own id for it, or the day's for a daily, else a new one */
     const own = r.id != null && String(r.id).trim() ? String(r.id).trim().replace(/[^A-Za-z0-9_.:-]/g, "_").slice(0, 40) : null;
     const pid = id + "-" + (own || (g === "daily" ? dayKey(new Date()) : playId()));
@@ -48059,7 +48082,7 @@ function sportLog(sport, game, r){
         : score + (max != null && max > 0 ? " of " + max : score === 1 ? " point" : " points");   // the game's name is on the line under it
     }
     const rec = playLog({ id: pid, game: id, xp, score, of: max != null && max > 0 ? max : null, result, label: label.slice(0, 80) });
-    if(rec) tlmEvent("sport_done", { s: sport, g, won: result === "W" ? 1 : 0, mode: r.mode == null ? null : String(r.mode).slice(0, 20),
+    if(rec) tlmEvent("sport_done", { s: sport, g, won: result === "W" ? 1 : 0, res: result, mode: r.mode == null ? null : String(r.mode).slice(0, 20),
       level: r.level == null ? null : String(r.level).slice(0, 20) });
     return rec ? Object.assign({}, rec) : null;
   }catch(e){ return null; }

@@ -1,9 +1,14 @@
 /* SHARE PICTURES (round 1, 5 Dec 2026): what a share sends besides its line of text. Drawn on a canvas in the house look
    (the page's dark, the two glows, Archivo), 1080 × 1350, the shape a chat shows best.
-     D.card.daily(o)  Checkout of the day: the board with your nine darts where they landed, numbered by visit, and the
-                      score. o = { n, out, darts, left, right, asked, hits: [[x, y, label], …] (board mm), day, streak, name }
+     D.card.daily(o)  the daily throw: the board with your darts where they landed (nine numbered by visit, more as dots),
+                      and the score. o = { title, n, how, out, darts, left, right, asked, hits: [[x, y, label], …] (board mm), day, streak }
+     D.card.guess(o)  Guess the darter: the grid of tiles, no names. o = { day, rows: [["g","y","m",…],…], won, n, max, streak }
      D.card.match(o)  a match result: the two players, the legs, the verdict and a few figures.
                       o = { head, verdict, players: [{ name, legs, avg, n180, hiCo, co }], lost }
+     D.card.palace(o) a Road to the Palace title (round 4): a gold cup, the field, and the road of seven rounds with the scores.
+                      o = { field, name, day, rows: [{ round, vs, s: [for, against], sets }] }
+     D.card.lists / timeline / nleng / friends (round 6): a Top 10s list (bars, no names), a Timeline go, a Netherlands v
+                      England shoot-out, a game with friends (the pub quiz, Killer, Match for 3–4: a row a player)
      D.card.ready(make)  draws the picture now (make() → a Promise of it), so it is there by the tap: { blob, p }
      D.card.share(pic, text, btn, title, file)  from the tap. In BALL's frame through BALL's share, called at once (its
                       share sheet needs the tap); when BALL says no (the player closed the sheet) that's the end of it.
@@ -62,28 +67,48 @@
   async function daily(o){
     await fontsIn();
     const { c, x } = canvas();
-    head(x, T("Checkout of the day", "Checkout van de dag") + (o.day ? " · " + o.day : ""));
+    head(x, (o.title || T("Checkout of the day", "Checkout van de dag")) + (o.day ? " · " + o.day : ""));
     /* the number, and how it went */
     text(x, String(o.n), 150, 800, o.out ? COL.gold : COL.ink, [72, 340]);
-    const how = o.out ? T("Out in " + o.darts + " darts", "Uit in " + o.darts + " pijlen") : T("Not out · " + o.left + " left", "Niet uit · nog " + o.left);
-    text(x, how, 44, 700, COL.ink, [72, 408]);
+    const how = o.how || (o.out ? T("Out in " + o.darts + " darts", "Uit in " + o.darts + " pijlen") : T("Not out · " + o.left + " left", "Niet uit · nog " + o.left));
+    text(x, fit(x, how, 44, 700, W - 144), 44, 700, COL.ink, [72, 408]);
     /* the board, the darts on it numbered by visit */
     const cx = W / 2, cy = 770, s = 680 / 480;     /* the board (edge 226 mm) from 450 to 1090: clear of the key */
     board(x, cx, cy, s);
-    (o.hits || []).slice(0, 9).forEach((h, i) => {
+    /* more than nine darts (Bob's 27, the ladder): small dots, no numbers, no key */
+    const many = (o.hits || []).length > 9;
+    (o.hits || []).slice(0, many ? 63 : 9).forEach((h, i) => {
       if(!Array.isArray(h) || h[2] === "BO") return;
+      if(many){ const px = cx + h[0] * s, py = cy + h[1] * s; x.beginPath(); x.arc(px, py, 11, 0, 7); x.fillStyle = "rgba(0,0,0,.55)"; x.fill(); x.beginPath(); x.arc(px, py, 8, 0, 7); x.fillStyle = COL.gold; x.fill(); return; }
       const px = cx + h[0] * s, py = cy + h[1] * s, v = Math.min(2, Math.floor(i / 3));
       x.beginPath(); x.arc(px, py, 19, 0, 7); x.fillStyle = "rgba(0,0,0,.55)"; x.fill();
       x.beginPath(); x.arc(px, py, 15, 0, 7); x.fillStyle = VISIT[v]; x.fill();
       x.font = font(800, 18); x.fillStyle = "#111"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(String(i + 1), px, py + 1);
     });
     /* a key for the dots: visit 1, 2, 3 */
-    [0, 1, 2].forEach(v => {
+    if(!many) [0, 1, 2].forEach(v => {
       const kx = 72 + v * 190, ky = 1150;
       x.beginPath(); x.arc(kx + 12, ky - 10, 12, 0, 7); x.fillStyle = VISIT[v]; x.fill();
       text(x, T("Visit ", "Beurt ") + (v + 1), 28, 400, COL.dim, [kx + 34, ky]);
     });
     foot(x, (o.asked ? o.right + "/" + o.asked + T(" right", " goed") : "") + (o.streak ? (o.asked ? " · " : "") + T("streak ", "reeks ") + o.streak : ""));
+    return blob(c);
+  }
+
+  async function guess(o){
+    await fontsIn();
+    const { c, x } = canvas();
+    head(x, T("Guess the darter", "Raad de darter") + (o.day ? " · " + o.day : ""));
+    text(x, o.won ? T("Found in " + o.n + "/" + o.max, "Gevonden in " + o.n + "/" + o.max) : "X/" + o.max, 110, 800, o.won ? COL.gold : COL.ink, [72, 330]);
+    /* the tiles, one row a guess: green a match, gold close, dark a miss */
+    const COLS = { g: "#2f9e5b", y: "#e9b84c", m: "#3a3c42" }, rows = o.rows || [], cols = (rows[0] || []).length || 5, gap = 18;
+    const size = Math.min(130, Math.floor((W - 144 - gap * (cols - 1)) / cols)), left = (W - (size * cols + gap * (cols - 1))) / 2;
+    for(let r = 0; r < o.max; r++) for(let k = 0; k < cols; k++){
+      const b = rows[r] && rows[r][k];
+      x.fillStyle = b ? COLS[b] : "rgba(255,255,255,.06)";
+      roundRect(x, left + k * (size + gap), 420 + r * (size * 0.72 + gap), size, size * 0.72, 16); x.fill();
+    }
+    foot(x, o.streak ? T("streak ", "reeks ") + o.streak : "");
     return blob(c);
   }
 
@@ -106,6 +131,111 @@
       text(x, l, 34, 400, COL.dim, [104, y]);
       text(x, f(a), 40, 800, COL.ink, [W - 330, y + 2], "right"); text(x, f(b), 40, 800, COL.ink, [W - 104, y + 2], "right");
       y += 104;
+    });
+    foot(x, o.foot || "");
+    return blob(c);
+  }
+  /* a cup, drawn: the bowl, the handles, the stem and the foot, in gold, centred at cx, top at y, w wide */
+  function cup(x, cx, y, w){
+    const s = w / 24;
+    x.save(); x.translate(cx - 12 * s, y); x.scale(s, s);
+    x.strokeStyle = COL.gold; x.lineWidth = 1.7; x.lineCap = "round"; x.lineJoin = "round";
+    x.shadowColor = "rgba(233,184,76,.55)"; x.shadowBlur = 30 / s;
+    /* the same cup as the page's (palace.js), as a path */
+    if(typeof Path2D === "function") x.stroke(new Path2D("M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4.5v1.5A3.5 3.5 0 0 0 8 11M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"));
+    x.restore();
+  }
+  async function palace(o){
+    await fontsIn();
+    const { c, x } = canvas();
+    head(x, T("Road to the Palace", "Op weg naar het Paleis"));
+    cup(x, W / 2, 210, 230);
+    text(x, T("Champion", "Kampioen"), 84, 800, COL.ink, [W / 2, 590], "center");
+    text(x, fit(x, (o.name ? o.name + " · " : "") + o.field, 36, 600, W - 160), 36, 600, COL.gold, [W / 2, 644], "center");
+    /* the road: a row a round, the score on the right */
+    let y = 730;
+    (o.rows || []).forEach(r => {
+      x.fillStyle = COL.card; roundRect(x, 72, y - 44, W - 144, 64, 14); x.fill();
+      text(x, fit(x, r.round, 28, 600, 330), 28, 600, COL.dim, [100, y]);
+      text(x, fit(x, r.vs, 30, 700, 380), 30, 700, COL.ink, [440, y]);
+      text(x, r.s ? r.s[0] + "–" + r.s[1] + (r.sets ? T(" sets", " sets") : "") : "–", 32, 800, COL.gold, [W - 100, y + 1], "right");
+      y += 74;
+    });
+    foot(x, o.day || "");
+    return blob(c);
+  }
+  /* ---------- round 6: Top 10s, the Timeline, Netherlands v England, and the games with friends ---------- */
+  const MEDAL = { gold: "#e9b84c", silver: "#c9ccd3", bronze: "#c98a4b" };
+  /* a Top 10s list: the score and a bar a place, gold where you named it (no names: a friend can still play it) */
+  async function lists(o){
+    await fontsIn();
+    const { c, x } = canvas();
+    head(x, T("Top 10s", "Top 10’s"));
+    const words = fit(x, o.title, 52, 800, W - 144);
+    text(x, words, 52, 800, COL.ink, [72, 290]);
+    text(x, o.f + "/" + o.n, 150, 800, o.medal ? MEDAL[o.medal] : COL.ink, [72, 470]);
+    if(o.medal) text(x, o.medalName, 46, 700, MEDAL[o.medal], [W - 72, 470], "right");
+    const rows = o.found || [], n = rows.length, cols = n > 14 ? 2 : 1, per = Math.ceil(n / cols), gap = 12, h = Math.min(42, Math.floor((H - 260 - 560 - gap * per) / per) + 0);
+    const w = (W - 144 - (cols - 1) * 24) / cols;
+    rows.forEach((f, i) => {
+      const col = Math.floor(i / per), r = i % per, l = 72 + col * (w + 24), t = 560 + r * (h + gap);
+      x.fillStyle = f ? COL.gold : "rgba(255,255,255,.08)"; roundRect(x, l, t, w, h, 10); x.fill();
+    });
+    foot(x, o.name || "");
+    return blob(c);
+  }
+  /* the Timeline: right and wrong in the order placed, as a row of tiles */
+  async function timeline(o){
+    await fontsIn();
+    const { c, x } = canvas();
+    head(x, T("Timeline", "Tijdlijn") + (o.day ? " · " + o.day : ""));
+    text(x, o.mode === "day" ? o.right + "/" + o.max : String(o.right), 170, 800, COL.gold, [72, 420]);
+    text(x, o.mode === "day" ? T("today’s ten in order", "van de tien van vandaag op volgorde") : T("cards in order", "kaarten op volgorde"), 40, 600, COL.ink, [72, 490]);
+    const m = o.marks || [], per = 8, size = Math.min(100, Math.floor((W - 144 - 7 * 16) / per));
+    m.slice(0, 40).forEach((ok, i) => {
+      const l = 72 + (i % per) * (size + 16), t = 580 + Math.floor(i / per) * (size + 16);
+      x.fillStyle = ok ? "#2f9e5b" : "#c8202f"; roundRect(x, l, t, size, size, 14); x.fill();
+    });
+    foot(x, o.best ? T("best run ", "beste run ") + o.best : "");
+    return blob(c);
+  }
+  /* Netherlands v England: the two sides, the score, the shoot-out's marks */
+  async function nleng(o){
+    await fontsIn();
+    const { c, x } = canvas();
+    head(x, T("Netherlands v England", "Nederland – Engeland"));
+    const flagAt = (code, cx, cy, r) => {
+      x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip();
+      if(code === "NED"){ x.fillStyle = "#f36c21"; x.fillRect(cx - r, cy - r, 2 * r, 2 * r); }
+      else { x.fillStyle = "#ffffff"; x.fillRect(cx - r, cy - r, 2 * r, 2 * r); x.fillStyle = "#c8202f"; x.fillRect(cx - r, cy - r * .2, 2 * r, r * .4); x.fillRect(cx - r * .2, cy - r, r * .4, 2 * r); }
+      x.restore();
+    };
+    [0, 1].forEach(k => {
+      const y = 330 + k * 300;
+      flagAt(o.codes[k], 130, y, 58);
+      text(x, fit(x, o.sides[k], 60, 800, 560), 60, 800, COL.ink, [220, y - 4]);
+      text(x, fit(x, o.names[k], 32, 400, 560), 32, 400, COL.dim, [220, y + 44]);
+      text(x, String(o.sc[k]), 150, 800, o.sc[k] >= o.sc[1 - k] ? COL.gold : COL.dim, [W - 72, y + 50], "right");
+      (o.marks[k] || []).slice(0, 10).forEach((ok, i) => { x.fillStyle = ok ? "#2f9e5b" : "rgba(255,255,255,.14)"; x.beginPath(); x.arc(240 + i * 60, y + 120, 20, 0, 7); x.fill(); });
+    });
+    text(x, fit(x, o.verdict, 44, 700, W - 144), 44, 700, COL.ink, [72, 1060]);
+    foot(x, "");
+    return blob(c);
+  }
+  /* a game with friends (the pub quiz, Killer, Match for 3–4): the winner, then a row a player, the phone's owner marked */
+  async function friends(o){
+    await fontsIn();
+    const { c, x } = canvas();
+    head(x, o.head);
+    text(x, fit(x, o.verdict, 58, 800, W - 144), 58, 800, COL.ink, [72, 300]);
+    if(o.sub) text(x, fit(x, o.sub, 34, 600, W - 144), 34, 600, COL.gold, [72, 356]);
+    let y = 470;
+    (o.rows || []).slice(0, 8).forEach(r => {
+      x.fillStyle = r.me ? "rgba(233,184,76,.18)" : COL.card; roundRect(x, 72, y - 52, W - 144, 80, 18); x.fill();
+      text(x, String(r.pos), 38, 800, r.pos === 1 ? COL.gold : COL.dim, [112, y + 2], "center");
+      text(x, fit(x, r.name, 38, 700, 560), 38, 700, COL.ink, [170, y + 2]);
+      text(x, String(r.val), 40, 800, COL.ink, [W - 104, y + 2], "right");
+      y += 98;
     });
     foot(x, o.foot || "");
     return blob(c);
@@ -138,5 +268,5 @@
     })();
   }
 
-  D.card = { daily, match, ready, share, W, H };
+  D.card = { daily, guess, match, palace, lists, timeline, nleng, friends, ready, share, W, H };
 })(window.DART);

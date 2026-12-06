@@ -17,7 +17,9 @@
    typo is forgiven in a key of 7 letters or more, two in 12 or more, accents folded.
    Saved: dart.lists.v1 = { p: { player: { best: { list id: { f, n, m } }, golds, t } } } (sync: per list the better).
    BALL: only the phone's owner, game id "lists": alone { score: found, max, mode: "top10"/"all", level: list id, xp },
-   with friends { score: named, max, vs: true, won or result "D", mode: "each" }. */
+   with friends { score: named, max, vs: true, won or result "D", mode: "each" }.
+   Round 7: One name each survives a reload (dart.friendslive.v1, slot "each", this phone only); a turn open at the reload
+   counts as the clock running out. */
 (function(D){
   const T = D.T, L = a => T(a[0], a[1]), esc = s => D.esc(s), KEY = "dart.lists.v1", DARTS = 3, TURN = 25;
   let DATA = null, loading = null;
@@ -151,7 +153,7 @@
     if(e.res) return e.res;
     const shared = !!(e.shared && e.shared.length), place = i => e.win === i || (shared && e.shared.includes(i)) ? 1 : 2;
     const rs = e.players.map((p, i) => D.progress.award(p, "lists", xpEach(e.got[i], e.win === i), { each: true, won: e.win === i }));
-    const me = e.players.indexOf(D.store.me), id = "lists-each-" + Date.now().toString(36);
+    const me = e.players.indexOf(D.store.me), id = e.gid || "lists-each-" + Date.now().toString(36);
     if(me >= 0){
       const others = e.players.filter((p, i) => i !== me).map(p => D.store.players[p] || "?");
       D.ball.log("lists", Object.assign({ score: e.got[me], max: e.list.m.length, vs: true, mode: "each", level: e.id, xp: xpEach(e.got[me], e.win === me), id,
@@ -202,7 +204,7 @@
     const NAME = () => T("Top 10s", "Top 10’s");
     const sub = location.hash.slice(1).split("-")[1] || "";
     el.innerHTML = top(NAME()) + '<div class="g-body ls">' + D.skel("match", T("Fetching the lists…", "De lijsten ophalen…")) + "</div>";
-    load().then(() => { if(!live) return; sub === "each" ? eachSetup(null) : shelf(); })
+    load().then(() => { if(!live) return; const kept = sub === "each" && liveEach(); sub === "each" ? (kept ? eachOffer(kept) : eachSetup(null)) : shelf(); })
       .catch(() => { if(live) el.querySelector(".g-body").innerHTML = D.empty(T("The lists won’t load. Try again in a moment.", "De lijsten laden niet. Probeer het zo nog eens.")); });
 
     /* the shelf: the friends' card first, then the lists by group with your best on each */
@@ -319,6 +321,7 @@
         const pool = DATA.lists.filter(l => l.m.length >= 8);
         const Ls = list || pool[Math.floor(Math.random() * pool.length)];
         E = each(Ls, pickP); say = "";
+        E.gid = "lists-each-" + Date.now().toString(36);
         D.ball.event("game_start", { game: "lists", mode: "each", list: Ls.id, players: pickP.length });
         cover();
       };
@@ -330,8 +333,15 @@
       const l = E.last; if(!l) return "";
       return '<p class="gmsg ls-last">' + (l.ok ? pl(l.who) + ": <b>" + esc(l.n) + "</b>." : pl(l.who) + (l.why === "time" ? T(" ran out of time: out.", ": tijd om, eruit.") : l.why === "pass" ? T(" passed: out.", " paste: eruit.") : T(": “", ": “") + esc(l.n || "") + T("” isn’t on it. Out.", "” staat er niet op. Eruit."))) + "</p>";
     }
+    /* kept at every step (round 7): the game without its list (the list's id), and open while a turn's clock runs */
+    function keepEach(open){
+      const x = Object.assign({}, E, { list: null, res: null });
+      D.friends.liveSet("each", { e: x, open: !!open, who: D.friends.whoOf(E.players),
+        line: E.done ? ["The winner is waiting", "De winnaar wacht"] : [E.list.t[0].slice(0, 40) + " · " + nm(E.players[E.turn]) + " is up", E.list.t[1].slice(0, 40) + " · " + nm(E.players[E.turn]) + " is aan de beurt"] });
+    }
     function cover(){
       stop();
+      keepEach(false);
       if(E.done) return eachDone();
       el.innerHTML = top(E.found.length + T(" of ", " van ") + E.list.m.length) + '<div class="g-body ls end">' + '<p class="ls-t">' + esc(L(E.list.t)) + "</p>" + standing() + lastSay() +
         '<p class="lbl">' + T("Pass the phone", "Telefoon doorgeven") + '</p><p class="pass-n">' + pl(E.turn) + "</p><p class=\"lead\">" + T("25 seconds for a name on the list. The clock starts when you tap.", "25 seconden voor een naam op de lijst. De klok loopt als je tikt.") + "</p>" +
@@ -341,6 +351,7 @@
     function turnUp(){
       const end0 = Date.now() + TURN * 1000;
       say = "";
+      keepEach(true);
       el.innerHTML = top(E.found.length + T(" of ", " van ") + E.list.m.length) + '<div class="g-body ls ls-play"><div class="ls-top"><p class="ls-t">' + esc(L(E.list.t)) + '</p><b class="ls-clock" id="clk">' + TURN + "</b></div>" + standing() +
         '<p class="lbl ls-turn">' + D.av(E.players[E.turn]) + pl(E.turn) + T(", a name:", ", een naam:") + "</p>" + box(T("Type a name", "Typ een naam")) +
         '<div class="row"><button class="go ghost" id="pass" type="button">' + T("I pass (out)", "Ik pas (eruit)") + "</button></div>" + slots(E.list, E.found, E.by) + "</div>";
@@ -358,6 +369,8 @@
     }
     function eachDone(){
       stop();
+      /* over: nothing left to carry on, before the one log to BALL */
+      D.friends.liveClear("each");
       const w = E.win, prog = eachEnd(E), shared = E.shared && E.shared.length, meIn = E.players.indexOf(D.store.me), meWon = meIn >= 0 && (w === meIn || (shared && E.shared.includes(meIn)));
       el.innerHTML = top(T("Full time", "Afgelopen")) + '<div class="g-body end ls">' +
         '<p class="verdict">' + (w != null ? pl(w) + T(" wins!", " wint!") : shared ? esc(D.friends.and(E.shared.map(i => nm(E.players[i])))) + T(" share it", " delen de winst") : T("Nobody left", "Niemand over")) + "</p><p class=\"lead\">" + (E.found.length >= E.list.m.length ? T("The whole list named!", "De hele lijst genoemd!") : T("The last one in.", "Als laatste over.")) + "</p>" + standing() +
@@ -369,6 +382,27 @@
       /* confetti only when the phone's owner wins or shares the win */
       if(meWon){ D.sfx.good(); later(() => D.fx.party(), 300); }
       D.fx.stagger(el.querySelector(".g-body"), ".verdict, .lead, .ls-ppl, .ls-t, .ls-slots, .row", 0);
+    }
+    /* a game left behind by a reload: the names so far, then carry on or a new one */
+    function liveEach(){
+      const k = D.friends.liveGet("each"), e = k && k.e, l = e && DATA.byId.get(e.id);
+      return l && Array.isArray(e.players) && Array.isArray(e.found) ? Object.assign(k, { L: l }) : null;
+    }
+    function eachOffer(k){
+      const e = k.e;
+      D.friends.offer(el, { top: top(T("One name each", "Om de beurt een naam")),
+        board: D.friends.liveBoard(e.players.map((p, i) => ({ n: nm(p), pc: "var(--p" + (p % 3) + ")", big: e.got[i], s: e.out[i] ? T("out", "eruit") : T("names", "namen") }))),
+        lead: esc(L(k.L.t)) + " · " + e.found.length + T(" of ", " van ") + k.L.m.length + (e.done ? "" : " · " + esc(nm(e.players[e.turn])) + T(" is up", " is aan de beurt")),
+        note: k.open ? T("The turn that was open counts as the clock running out.", "De beurt die openstond, telt als tijd om.") : "",
+        carry: () => {
+          if(!live) return;
+          E = Object.assign(e, { list: k.L }); say = "";
+          D.ball.event("game_resume", { game: "lists", mode: "each", list: e.id, players: e.players.length });
+          /* a turn open at the reload: the clock ran out */
+          if(k.open && !E.done) eachOut(E, "time");
+          cover();
+        },
+        fresh: () => { D.friends.liveClear("each"); eachSetup(null); } });
     }
     return () => { live = false; stop(); };
   };

@@ -862,3 +862,15 @@ body.scrolled :is(.s-grid, .s-lists, .s-hilo) > .g-top.hs-gbar{ background-color
 /* a longer game name in the bar (Higher or Lower) steps down a size on the narrowest phones instead of being cut */
 @media (max-width: 359px){ .g-top.hs-gbar .hs-gtitle.long{ font-size: 18px; } }
 .ls .nw{ white-space: nowrap; }
+/* ---------- round 7: friends' games carried on, Higher or Lower with friends ---------- */
+/* the waiting card sits under a game's header card (the Top 10s' shelf, Higher or Lower, the grid's setup) */
+.ls-shelf .m-live, .hl .m-live, .gr-set .m-live{ margin-top: 14px; }
+.hl .hl-fr-card{ margin-top: 14px; }
+/* whose call: their badge and name opposite the set's pill */
+.hl-who{ display: inline-flex; align-items: center; gap: 8px; min-width: 0; font: 700 16px/1.2 var(--ui); color: var(--th-ink); }
+.hl-who .av{ width: 24px; height: 24px; font-size: 12px; }
+.hl-ppl{ margin-bottom: 10px; }
+/* wrong this round: out at its end unless everyone was */
+.ls-ppl .hs-pill.no em{ color: var(--neg); }
+.ls-ppl .hs-pill.no{ box-shadow: inset 0 0 0 1.5px var(--neg); }
+.hl .gr-last{ margin-bottom: 4px; }

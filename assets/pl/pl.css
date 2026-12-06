@@ -997,6 +997,28 @@ button.mch-dayl{cursor:pointer}
 .cl-cbpick.wait{font-weight:400;color:var(--th-card-dim);white-space:normal;text-align:right;font-size:13px}
 .cl-cbpts{font:800 15px/1 var(--ui);color:var(--th-card-ink);font-variant-numeric:tabular-nums}
 .cl-cboard .b4btn{margin-top:10px}
+/* Fill the last 32 (029): a round-by-round list of matches, two rows each, your pick under it once it closes */
+.cl-brcard .b4btn{margin-top:14px}
+.cl-brhead{margin-bottom:6px}
+.cl-champtime .cl-brsave{font-weight:600;color:var(--th-card-ink)}
+.cl-champtime .cl-brsave.wait{font-weight:400;color:var(--th-card-dim)}
+.cl-champtime .cl-brsave.error{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.cl-brsub{margin:-4px 0 10px;font:400 14px/1.3 var(--ui);color:var(--th-dim)}
+.cl-brsub b{font-weight:700;color:var(--th-ink);font-variant-numeric:tabular-nums}
+.cl-tpick>.cl-flag{width:24px}
+.cl-brr{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+.cl-brm{display:flex;flex-direction:column;padding:2px 10px 4px;border:1px solid var(--th-line);border-radius:12px;min-width:0}
+.cl-brh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:9px 4px 3px;min-width:0}
+.cl-brh b{font:700 13.5px/1.2 var(--ui);color:var(--th-ink);white-space:nowrap}
+.cl-brh span{font:400 13px/1.2 var(--ui);color:var(--th-dim);text-align:right;font-variant-numeric:tabular-nums}
+.cl-brm .cl-tpick{grid-template-columns:24px minmax(0,1fr) auto;gap:8px;min-height:48px;padding:6px 4px}
+.cl-brm .cl-tpick:last-child,.cl-brm .cl-brwait:last-child{border-bottom:0}
+.cl-brm .cl-tpick.on{border-radius:8px}
+.cl-brwait{display:flex;align-items:center;min-height:48px;padding:6px 4px;border-bottom:1px solid var(--th-line);font:400 14px/1.3 var(--ui);color:var(--th-dim)}
+.cl-brmine{display:flex;align-items:center;gap:7px;min-height:40px;padding:6px 4px;border-top:1px dashed var(--th-line);font:400 13.5px/1.2 var(--ui);color:var(--th-dim)}
+.cl-brmine b{flex:1;min-width:0;font-weight:700;color:var(--th-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-brmine.dead b{text-decoration:line-through;opacity:.6}
+.cl-brmine .cl-tag{flex:none}
 /* the admin: big targets, one card a match, nothing to read twice */
 .cl-adminrow .cl-pos{color:var(--th-acc-text)}
 .cl-dastat{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px;font:400 13.5px/1.3 var(--ui);color:var(--th-dim)}

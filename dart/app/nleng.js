@@ -7,7 +7,9 @@
    The questions: the bank's rows about a country (the "Dutch darts" deck, a row's player, or a row that names that
    country's darters and not the other's, from app/data/darters.json), plus a few worked out from that table (a nickname,
    the year born, world titles). Only the phone's owner goes to BALL (game id nleng, vs: true).
-   Saved: dart.nleng.v1 = { p: { player: { w, l, d, best, side } } } (sync: the higher of each count, side the newer). */
+   Saved: dart.nleng.v1 = { p: { player: { w, l, d, best, side } } } (sync: the higher of each count, side the newer).
+   Round 7: a duel in play survives a reload (dart.friendslive.v1, slot "nleng", this phone only); a question open at the
+   reload counts as too late (the computer's is asked again). */
 (function(D){
   const T = D.T, esc = s => D.esc(s), KEY = "dart.nleng.v1", EACH = 5, MAXQ = 10, TIME = 8;
   const SIDES = { NED: ["Netherlands", "Nederland", "Oranje", "Oranje"], ENG: ["England", "Engeland", "England", "Engeland"] };
@@ -144,7 +146,7 @@
     const me = D.store.me, v0 = mine(me);
     let side = v0.side, sel = [me], cpu = "county";
     el.innerHTML = top() + '<div class="g-body nl">' + D.skel("match", T("Fetching the questions…", "De vragen ophalen…")) + "</div>";
-    Promise.all([D.qs.load(), loadDarters()]).then(() => live && setup())
+    Promise.all([D.qs.load(), loadDarters()]).then(() => { if(!live) return; const k = D.friends.liveGet("nleng"); k && k.G && k.Q ? offer(k) : setup(); })
       .catch(() => { if(live) el.querySelector(".g-body").innerHTML = D.empty(T("The questions won’t load. Try again in a moment.", "De vragen laden niet. Probeer het zo nog eens.")); });
 
     function setup(){
@@ -173,8 +175,12 @@
       G = create(side, players[1] == null ? { cpu } : { friend: players[1] });
       Q = [deck(G.sides[0], MAXQ), deck(G.sides[1], MAXQ)];
       D.ball.event("game_start", { game: "nleng", side, cpu: players[1] == null ? cpu : null, friend: players[1] != null });
+      keep(false);
       turn();
     }
+    /* kept at every step (round 7); open: a person's question is on screen */
+    const keep = open => D.friends.liveSet("nleng", { G, Q, players, open: !!open, who: D.friends.whoOf(players),
+      line: G.done ? ["Full time: see the result", "Afgelopen: bekijk de uitslag"] : [SIDES[G.sides[0]][2] + " " + G.sc[0] + "–" + G.sc[1] + " " + SIDES[G.sides[1]][2], SIDES[G.sides[0]][3] + " " + G.sc[0] + "–" + G.sc[1] + " " + SIDES[G.sides[1]][3]] });
     const who = k => players[k] == null ? T("The computer", "De computer") : D.store.players[players[k]] || "?";
     const board = () => '<div class="nl-board">' + [0, 1].map(k => '<div class="nl-side' + (G.turn === k && !G.done ? " up" : "") + (k === 1 ? " r" : "") + '">' + flag(G.sides[k]) +
       '<span class="nl-nm"><b>' + T(SIDES[G.sides[k]][2], SIDES[G.sides[k]][3]) + "</b><small>" + esc(who(k)) + '</small></span><b class="nl-sc">' + G.sc[k] + "</b>" +
@@ -191,11 +197,13 @@
         q.opts.map((o, j) => '<button data-k="' + j + '"' + (cpuTurn ? " disabled" : "") + "><i>" + "ABCD"[j] + "</i><span>" + esc(o) + "</span></button>").join("") + "</div>" +
         '<p class="nl-res" id="res" role="status"></p></div>';
       const $ = s => el.querySelector(s), secs = $("#secs"), clk = $("#clk");
+      keep(!cpuTurn);
       const answer_ = j => {
         if(done) return; done = true; stop();
         const right = j >= 0 && q.opts[j] === q.a;
         el.querySelectorAll("#ans button").forEach((b, x) => { b.disabled = true; if(q.opts[x] === q.a) b.classList.add("right"); else if(x === j) b.classList.add("wrong"); });
         answer(G, right);
+        keep(false);
         $("#res").innerHTML = (right ? T("Right!", "Goed!") : j < 0 ? T("Too late.", "Te laat.") : T("Wrong.", "Fout.")) + (right ? "" : " " + T("It’s ", "Het is ") + "<b>" + esc(q.a) + "</b>.");
         $("#res").className = "nl-res " + (right ? "ok" : "bad");
         if(right){ D.sfx.good(); D.fx.buzz(10); } else { D.sfx.bad(); D.fx.buzz([30, 40, 30]); }
@@ -215,6 +223,8 @@
     }
     function end(){
       stop();
+      /* over: nothing left to carry on, before the one log to BALL */
+      D.friends.liveClear("nleng");
       const prog = finish(G, players), mk = players.indexOf(me), res = G.win === -1 ? 0 : G.win === mk ? 1 : -1;
       const head = T(SIDES[G.sides[0]][2], SIDES[G.sides[0]][3]) + " " + G.sc[0] + "–" + G.sc[1] + " " + T(SIDES[G.sides[1]][2], SIDES[G.sides[1]][3]);
       const verdict = G.win === -1 ? T("All square. A draw.", "Gelijk. Niemand wint.") : players[G.win] == null ? T("The computer wins it for ", "De computer wint het voor ") + sideName(G.sides[G.win]) + "." : esc(who(G.win)) + T(" wins it for ", " wint het voor ") + sideName(G.sides[G.win]) + "!";
@@ -233,6 +243,23 @@
       /* confetti only when the phone's owner wins */
       if(res === 1){ D.sfx.good(); later(() => D.fx.party(), 300); } else if(res === -1) D.sfx.bad();
       D.fx.stagger(el.querySelector(".g-body"), ".verdict, .nl-board, .dy-line, #share, .row", 0);
+    }
+    /* a duel left behind by a reload: the score as it stood, then carry on or a new one */
+    function offer(k){
+      const g = k.G, F = D.friends;
+      G = g; Q = k.Q; players = k.players;
+      F.offer(el, { top: '<div class="g-top">' + D.back("#spelen", "Menu") + "<b>" + NAME() + "</b><span></span></div>" + D.band("nleng-head"),
+        board: F.liveBoard([0, 1].map(i => ({ n: T(SIDES[g.sides[i]][2], SIDES[g.sides[i]][3]) + " · " + who(i), pc: i ? "var(--p1)" : "var(--p0)", big: g.sc[i], s: g.marks[i].map(m => m ? "✓" : "✗").join(" ") || T("no question yet", "nog geen vraag") }))),
+        lead: g.done ? T("Full time. The result is waiting.", "Afgelopen. De uitslag wacht.") : (g.asked[0] >= EACH && g.asked[1] >= EACH ? T("Sudden death", "Sudden death") : T("Question " + (Math.min(g.asked[0], g.asked[1]) + 1) + " of " + EACH, "Vraag " + (Math.min(g.asked[0], g.asked[1]) + 1) + " van " + EACH)) + " · " + esc(who(g.turn)) + T(" to answer", " is aan de beurt"),
+        note: k.open ? F.tooLate() : "",
+        carry: () => {
+          if(!live) return;
+          D.ball.event("game_resume", { game: "nleng", cpu: players[1] == null });
+          /* a person's question open at the reload: too late */
+          if(k.open && !G.done){ answer(G, false); keep(false); }
+          turn();
+        },
+        fresh: () => { F.liveClear("nleng"); G = null; setup(); } });
     }
     return () => { live = false; stop(); };
   };

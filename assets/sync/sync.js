@@ -228,7 +228,7 @@ const SYNC_KEYS = {
      copy); what goes up is trimmed to fit (syncFitDartProgress, syncFitLog, syncFitDays) and the phone keeps all of it */
   "dart.v1": { rule: syncF({ rec: syncK(syncK(SYNC_SPORT_REC)), "*": SYNC_LATEST }) },
   "dart.progress.v1": { fit: syncFitDartProgress, rule: syncF({ v: SYNC_MAX, "*": SYNC_LATEST,
-      p: syncK(syncF({ xp: SYNC_MAX, gx: SYNC_MAX, ach: syncU({ each: SYNC_MIN }), best: syncF({ leg: SYNC_MIN, "*": SYNC_MAX }), tot: SYNC_MAX, beat: SYNC_MAX,
+      p: syncK(syncF({ xp: SYNC_MAX, gx: SYNC_MAX, gr: syncK(syncK(SYNC_MAX)), ach: syncU({ each: SYNC_MIN }), best: syncF({ leg: SYNC_MIN, "*": SYNC_MAX }), tot: SYNC_MAX, beat: SYNC_MAX,
         log: syncU({ id: "id", sort: "t", cap: 200, each: syncP("hits") }), "*": SYNC_LATEST })) }) },
   /* every day from both phones; a day both have (round 3: m, fin, the rotating games' fields, xg) the one whose go is over,
      then the one whose XP and log are given, so a go finished on one phone can't be thrown again on the other */
@@ -270,7 +270,7 @@ const SYNC_KEYS = {
   /* Top 10s (round 6), per player per list: the better medal, then more names (a medal is never lost); golds the higher */
   "racket.lists": { rule: syncK(syncF({ best: syncK(syncP("medal")), golds: SYNC_MAX, t: SYNC_MAX, "*": SYNC_LATEST })) },
   /* Higher or Lower (round 6), per player: the best run and the runs the higher */
-  "racket.hilo": { rule: syncK(syncF({ best: SYNC_MAX, plays: SYNC_MAX, t: SYNC_MAX, "*": SYNC_LATEST })) },
+  "racket.hilo": { rule: syncK(syncF({ best: SYNC_MAX, plays: SYNC_MAX, fw: SYNC_MAX, t: SYNC_MAX, "*": SYNC_LATEST })) },
 };
 /* the server's name for a key: a ball4- key's own, a sport's under ball4-x- (dart.progress.v1 is ball4-x-dart-progress-v1) */
 const syncWire = k => /^ball4-/.test(k) ? k : "ball4-x-" + String(k).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -325,6 +325,9 @@ const SYNC_NEVER = {
   "racket.friends": "a friends' match in progress, passed round one phone",
   "racket.duel": "Tiebreak Duel's head to head, by this phone's player indexes",
   "racket.grid.pref": "the computer opponent last picked for the Tennis grid, a setting of this phone's setup screen",
+  /* round 7 */
+  "dart.friendslive.v1": "DART's friends' games and a Timeline run left part-way, kept a day so a reload carries on, on the phone they were played on",
+  "racket.live": "RACKET's friends' games and Higher or Lower left part-way, kept a day so a reload carries on, on the phone they were played on",
 };
 
 /* ---------- the pure part ---------- */

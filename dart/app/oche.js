@@ -16,6 +16,10 @@
        R.left, sbx, target, aims, ask, question, visit, pop, climb: a mode's hooks (match.js has them in full)
        R.open(p, tier)  a question opened (for a mode that keeps itself)
        R.next(turn, p)  who throws next (default the next seat round the table)
+       R.cpuAim(p, k, op)  a computer seat's bed for its next dart (k darts left), for a game whose aim isn't x01's (Killer);
+                     the dart itself is thrown as always (hand.js cpuThrow, untouched). Default hand.js's cpuAim
+       R.over(p, darts)  round 7: the visit's darts so far decide the game (Killer's last one standing): the visit ends
+                     there, the rest aren't thrown
        R.keep(s, over)  a moment to keep: s the state ({ pl, leg, starter, turn, q, set } and over on top)
        R.clear()     the match is won: nothing left to keep
        R.stop()      Leave, tapped twice              R.sure()   Leave's second text
@@ -133,6 +137,12 @@
       }
       /* "on a finish": the route big above the slots, the next dart's bed glowing on the board */
       function finish(){
+        /* a dart that decided the game (R.over): the visit ends at it. Here, as the next dart would be readied, so the
+           throw's own part stays as it is */
+        if(R.over && phase === "throw" && visit.length && visit.length < 3 && R.over(pl[turn], visit.slice())){
+          const p0 = pl[turn]; phase = "after"; $("#ac").innerHTML = "";
+          later(() => endVisit(p0, "done"), 0);
+        }
         const p = pl[turn], k = 3 - visit.length, r = onFinish(p.left) && D.co.show(p.left), fin = $("#fin");
         svg.querySelectorAll(".bed.tgt").forEach(x => x.remove());
         const mt = R.target && phase !== "after" && R.target(p);
@@ -486,13 +496,18 @@
           const form = H.oppVisit(OP, p.form);
           finish();
           const one = () => {
-            const k = 3 - visit.length, t = H.cpuAim(p.left, k, OP);
+            const k = 3 - visit.length, t = R.cpuAim ? R.cpuAim(p, k, OP) : H.cpuAim(p.left, k, OP);
             /* the pressure of anyone else on a finish (with two players: the other one, as it always was) */
             const pressure = pl.some((x, i) => i !== turn && onFinish(x.left)) || (atDouble(p.left) && p.legs + 1 >= need);
             const go = () => {
               const r = H.cpuThrow(t, OP, { form, inBoard: visitPts, pressure }), slow = !!chase;
               if(heart){ clearInterval(heart); heart = 0; }
-              throwDart(p, r.raw, r, slow ? (chase.kind === "max" && !calm() ? 650 : 400) : 260, { slow }, res => { if(res === null) later(one, OP.tempo); });
+              throwDart(p, r.raw, r, slow ? (chase.kind === "max" && !calm() ? 650 : 400) : 260, { slow }, res => {
+                if(res !== null) return;
+                /* the game decided mid-visit (R.over): the computer's visit ends at that dart, as a third dart's would */
+                if(R.over && R.over(p, visit.slice())) return endVisit(p, "done");
+                later(one, OP.tempo);
+              });
             };
             chaseCheck();
             if(chase) later(go, 1100); else go();

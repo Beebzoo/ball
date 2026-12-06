@@ -19,8 +19,10 @@
    by the build and again by _tests/round6-test.js. The day's grid walks the easy and medium ones in a fixed order.
 
    Saved: the day's grid per player under racket.grid ({ "YYYY-MM-DD": { "0": { gid, sq: [9 ids or null], miss: [ids],
-   n, done, logged } } }, 400 days, sync); a match against the computer or a friend is not saved (two or three minutes).
-   BALL: id "grid", R.ball.XP.grid. */
+   n, done, logged } } }, 400 days, sync). A match against the computer or a friend (round 7) is saved after every move
+   under racket.live's "grid" (app/store.js R.live, a day, phone only): a reload or the arrow and the setup (and the
+   home) offer "Carry on", back at the turn it was (a friend's behind the pass screen). BALL: id "grid", R.ball.XP.grid
+   for the day, R.ball.XP.gridVs for a match (its id made at the start and kept in the save, so it logs once). */
 (function(R){
   const T = R.T, KEY = "racket.grid", KEEP = 400, GUESSES = 9, CPU_MS = 1100;
   const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -290,11 +292,13 @@
     /* ---------- the setup ---------- */
     function setup(){
       clearTimeout(cpuT); M = null; sel = null; msg = ""; typed = "";
-      const g = dayGrid(date), v = get(date), S = stats(me), others = R.store.players.map((p, i) => i).filter(i => i !== me);
+      const g = dayGrid(date), v = get(date), S = stats(me), others = R.store.players.map((p, i) => i).filter(i => i !== me), sv = saved();
+      const svSq = w => sv.M.board.filter(x => x && x.who === w).length;
       if(!others.includes(pick)) pick = others[0];
       const dayLine = v && v.done ? T("Done today: ", "Vandaag gespeeld: ") + score(g, v).f + T(" of 9", " van 9") : v && v.n ? T("Guess ", "Poging ") + (v.n + 1) + T(" of 9", " van 9") : T("Nine squares, nine guesses", "Negen vakjes, negen pogingen");
       el.innerHTML = bar(T("Name a player who fits", "Noem een speler die past")) + '<div class="g-body gr-set">' +
         '<div class="m-head hs-photo">' + R.photo("match-head", "a-net") + '<h1 class="g-h">' + T("Tennis grid", "Tennisraster") + "</h1><p>" + T("Three rows, three columns. Name a player who fits <b>both</b> to take the square.", "Drie rijen, drie kolommen. Noem een speler die bij <b>allebei</b> past en het vakje is van jou.") + "</p></div>" +
+        (sv ? R.live.card(esc(nm(sv.who[0])) + T(" v ", " tegen ") + esc(sv.M.vs === "cpu" ? R.L(R.rally.LEVELS[CPU[sv.M.cpu].lv]) : nm(sv.who[1])) + " · " + svSq(0) + "–" + svSq(1) + T(" squares", " vakjes")) : "") +
         '<a class="gr-day hs-card' + (v && v.done ? " done" : "") + '" href="#grid-day"><span class="gr-mini" aria-hidden="true">' + "<i></i>".repeat(9) + "</span><span><small>" + T("Grid of the day", "Raster van de dag") + "</small><b>" + dayLine + "</b><em>" +
           T("The same grid for everyone", "Hetzelfde raster voor iedereen") + (S.streak ? " · " + S.streak + " " + (S.streak === 1 ? T("day", "dag") : T("days", "dagen")) : "") + '</em></span><i class="gp-go">›</i></a>' +
         '<h2 class="sub-h">' + T("Against the computer", "Tegen de computer") + '</h2><div class="gr-cpu">' + CPU.map((c, i) => '<button type="button" data-i="' + i + '"' + (i === opp ? ' class="on"' : "") + "><b>" + esc(R.L(R.rally.LEVELS[c.lv])) + "</b><span>" +
@@ -315,8 +319,27 @@
       el.querySelector("#gocpu").onclick = () => { R.sfx.unlock(); start("cpu"); };
       gofr.onclick = () => { R.sfx.unlock(); start("friend"); };
       el.querySelector("#how").onclick = howSheet;
-      if(sub === "friends"){ const h = el.querySelector("#fr-h"); if(h && h.scrollIntoView) h.scrollIntoView({ block: "start" }); }
-      R.fx.stagger(el.querySelector(".g-body"), ".m-head, .gr-day, .sub-h, .gr-cpu, #gocpu, #pick, #gofr, .m-how", 0);
+      if(sv) el.querySelector("#carry").onclick = () => { R.sfx.unlock(); resume(sv); };
+      /* #grid-friends opens at the friend's part, unless a game is waiting at the top */
+      if(sub === "friends" && !sv){ const h = el.querySelector("#fr-h"); if(h && h.scrollIntoView) h.scrollIntoView({ block: "start" }); }
+      R.fx.stagger(el.querySelector(".g-body"), ".m-head, .m-live, .gr-day, .sub-h, .gr-cpu, #gocpu, #pick, #gofr, .m-how", 0);
+    }
+    /* ---------- a match left part-way (round 7) ---------- */
+    const KEEP_M = ["id", "gid", "board", "turn", "used", "steals", "vs", "cpu", "picks", "done", "line", "moves", "last"];
+    function saved(){
+      const v = R.live.get("grid"), m = v && v.M;
+      if(!m || !G.byId.get(m.gid) || !Array.isArray(m.board) || m.board.length !== 9 || !Array.isArray(v.who)) return null;
+      const ok = m.vs === "cpu" ? Number.isInteger(v.who[0]) && v.who[0] >= 0 && v.who[0] < R.store.players.length && !!CPU[m.cpu] : R.live.players(v.who);
+      return ok ? v : null;
+    }
+    const save = () => { const m = {}; KEEP_M.forEach(k => m[k] = M[k]); R.live.put("grid", { who, M: m }); };
+    function resume(v){
+      const g = G.byId.get(v.M.gid);
+      M = Object.assign(create(g, { vs: v.M.vs, cpu: v.M.cpu }), v.M, { g });
+      who = v.who.slice(); sel = null; mode = "claim"; msg = ""; typed = ""; holder = M.vs === "cpu" ? who[0] : null;
+      /* a game on again: a level-up card waits for its end, as after game_start (no second start for BALL) */
+      if(R.prog && R.prog.hold) R.prog.hold(true);
+      turn();
     }
     const howSheet = () => R.sheet("<h2>" + T("Tennis grid", "Tennisraster") + '</h2><div class="how">' + R.howGrid().map(h => "<div><b>" + h[0] + "</b><span>" + h[1] + "</span></div>").join("") + "</div>", "howsheet");
 
@@ -372,7 +395,7 @@
       const lvl = vs === "cpu" ? CPU[opp].grids : "easy";
       who = [me, vs === "cpu" ? null : pick];
       M = create(forMatch(vs === "cpu" ? lvl : Math.random() < .5 ? "easy" : "medium"), { vs, cpu: opp, first: vs === "cpu" ? 0 : Math.random() < .5 ? 0 : 1 });
-      sel = null; mode = "claim"; msg = ""; typed = ""; holder = vs === "cpu" ? me : null;
+      sel = null; mode = "claim"; msg = ""; typed = ""; holder = vs === "cpu" ? me : null; M.id = "grid-" + Date.now().toString(36);
       R.ball.event("game_start", { game: "grid", mode: vs === "cpu" ? "cpu" : "friends", level: vs === "cpu" ? R.ball.LEVEL[CPU[opp].lv] : null, grid: M.gid });
       turn();
     }
@@ -393,6 +416,8 @@
     }
     function turn(){
       clearTimeout(cpuT);
+      /* after every move (and the start): the match as it stands, for a reload */
+      if(!M.ended) save();
       /* over: the board stays a beat, but nothing on it answers (a tap mustn't bring a second end or log) */
       if(M.done != null){
         if(M.ending) return;
@@ -402,7 +427,7 @@
       const t = M.turn, cpuGo = M.vs === "cpu" && t === 1;
       /* friends: the phone goes over before each turn */
       if(M.vs === "friend" && holder !== who[t]){
-        el.innerHTML = bar(pfirst(0) + " v " + pfirst(1)) + '<div class="g-body gr">' + head() + '<p class="dd-leave hs-meta" hidden>' + T("Tap the arrow again to leave. Nothing is kept.", "Tik nog eens op de pijl om te stoppen. Er wordt niets bewaard.") + "</p>" +
+        el.innerHTML = bar(pfirst(0) + " v " + pfirst(1)) + '<div class="g-body gr">' + head() + '<p class="dd-leave hs-meta" hidden>' + T("Tap the arrow again to leave. You can carry on later.", "Tik nog eens op de pijl om te stoppen. Je kunt later verder.") + "</p>" +
           lastLine() + '<div class="dd-pass hs-card"><p class="pass">' + T("Phone to ", "Telefoon naar ") + "<b>" + esc(pname(t)) + "</b></p><p class=\"hint\">" + T("Your turn: take a square, steal one, or pass.", "Jouw beurt: pak een vakje, steel er een of pas.") + "</p>" +
           '<button class="go hs-btn" id="ready">' + R.av(who[t]) + T("I’m ready", "Ik ben er klaar voor") + "</button></div></div>";
         stopper();
@@ -410,7 +435,7 @@
         return;
       }
       const g = M.g, canSteal = !cpuGo && M.steals[t] > 0;
-      el.innerHTML = bar(cpuGo ? pfirst(1) + T(" is thinking", " denkt na") : esc(pname(t)) + T(" to play", " is aan de beurt")) + '<div class="g-body gr">' + head() + '<p class="dd-leave hs-meta" hidden>' + T("Tap the arrow again to leave. Nothing is kept.", "Tik nog eens op de pijl om te stoppen. Er wordt niets bewaard.") + "</p>" +
+      el.innerHTML = bar(cpuGo ? pfirst(1) + T(" is thinking", " denkt na") : esc(pname(t)) + T(" to play", " is aan de beurt")) + '<div class="g-body gr">' + head() + '<p class="dd-leave hs-meta" hidden>' + T("Tap the arrow again to leave. You can carry on later.", "Tik nog eens op de pijl om te stoppen. Je kunt later verder.") + "</p>" +
         boardHtml(g, c => sqHtml(g, c, M.board[c], M.board[c] && M.board[c].who !== t && !M.board[c].rare && canSteal ? " can-steal" : ""), { cls: cpuGo ? "wait" : "" }) + lastLine() +
         (cpuGo ? '<p class="gr-say hs-card quiet">' + pfirst(1) + T(" is picking a square…", " kiest een vakje…") + "</p>" :
           sel == null ? '<p class="gr-say hs-card quiet">' + T("Tap an empty square and name a player who fits it.", "Tik een leeg vakje aan en noem een speler die past.") + (canSteal ? " " + T("Or tap one of the other side’s squares to steal it with a rarer name (once a match).", "Of tik een vakje van de ander aan om het te stelen met een zeldzamere naam (één keer per partij).") : "") + (msg ? "<br><b>" + msg + "</b>" : "") + "</p>" :
@@ -461,7 +486,9 @@
     function end(){
       if(M.ended) return;
       M.ended = true;
-      const w = M.done, draw = w === "draw", t = Date.now(), id = "grid-" + t.toString(36), lv = CPU[M.cpu].lv;
+      /* the save goes in the same moment BALL hears it: a reload after this can't log it again */
+      R.live.drop("grid");
+      const w = M.done, draw = w === "draw", id = M.id || "grid-" + Date.now().toString(36), lv = CPU[M.cpu].lv;
       const xpOf = i => R.ball.XP.gridVs(squares(M, i), draw ? null : w === i, M.vs === "cpu" ? lv : -1);
       /* both friends' XP on the phone; BALL hears the phone's first player (app/ball.js) */
       const sides = M.vs === "cpu" ? [0] : [0, 1];

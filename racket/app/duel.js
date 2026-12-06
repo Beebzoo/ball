@@ -7,9 +7,13 @@
    The phone is passed whenever the serve changes hands: a pass screen names who has it, and the question only shows
    once they tap.
 
-   Saved: nothing while it runs (it takes about 3 minutes); at the end the result goes to racket.duel, a head to head
-   per pair (phone only), and to BALL through app/ball.js: id "duel", player 0's result only (R.ball.log does that),
-   each player's own XP on the phone (R.ball.XP.duel, at most 100). */
+   Saved (round 7): after the toss, each question shown and each answer, under racket.live's "duel" (app/store.js
+   R.live, a day, phone only): the two players, the points, the questions asked, the question open and when its clock
+   runs out. A reload or Stop and the setup (and the home) offer "Carry on": straight back to an open question with
+   the time it has left (the clock ran on; none left is too late), else the pass screen. At the end the result goes to
+   racket.duel, a head to head per pair (phone only), and to BALL through app/ball.js: id "duel" (made at the toss and
+   kept in the save, so a carried-on duel logs once), player 0's result only (R.ball.log does that), each player's
+   own XP on the phone (R.ball.XP.duel, at most 100). */
 (function(R){
   const T = R.T, KEY = "racket.duel", HIST = 50, TO = 7, CAP = 30, QT = 12, QP = 8;
   const esc = s => R.esc(s);
@@ -53,7 +57,7 @@
 
   /* ---------- the screen ---------- */
   R.duel = function(el){
-    let alive = true, timer = null, d = null, who = null, holder = null, asked = [];
+    let alive = true, timer = null, d = null, who = null, holder = null, asked = [], gid = null, open = null;
     const me = R.store.me, nm = i => R.store.players[i] || "?", first = i => esc(String(nm(i)).split(" ")[0]);
     const stop = () => { clearInterval(timer); timer = null; };
     const later = (f, ms) => setTimeout(() => { if(alive) f(); }, ms);
@@ -65,9 +69,10 @@
     function setup(){
       const others = R.store.players.map((p, i) => i).filter(i => i !== me);
       if(!others.includes(pick)) pick = others[0];
-      const hh = pick != null ? h2h(me, pick) : [0, 0];
+      const hh = pick != null ? h2h(me, pick) : [0, 0], sv = saved();
       el.innerHTML = bar(T("Tiebreak Duel", "Tiebreakduel")) + '<div class="g-body"><div class="m-head hs-photo">' + R.photo("match-head", "a-net") +
         '<h1 class="g-h">' + T("Tiebreak Duel", "Tiebreakduel") + "</h1><p>" + T("Head to head on one phone. Each point is a question for the one serving: <b>right wins it, wrong gives it away.</b> First to 7, two clear.", "Eén tegen één op één telefoon. Elk punt is een vraag voor wie serveert: <b>goed wint het punt, fout geeft het weg.</b> Eerste tot 7, twee verschil.") + "</p></div>" +
+        (sv ? R.live.card(esc(nm(sv.who[0])) + T(" v ", " tegen ") + esc(nm(sv.who[1])) + " · " + sv.d.pts[0] + "–" + sv.d.pts[1]) : "") +
         '<h2 class="sub-h">' + T("Against", "Tegen") + '</h2><div id="pick"></div>' +
         (pick != null && hh[0] + hh[1] ? '<p class="dd-h2h hs-meta">' + T("Between you: ", "Onderling: ") + "<b>" + first(me) + " " + hh[0] + "–" + hh[1] + " " + first(pick) + "</b></p>" : "") +
         '<div class="hs-rows m-how"><button class="hs-row" id="how"><span>' + T("How to play", "Zo speel je") + "<small>" + T("The serve order, 6-6 and passing the phone", "De volgorde van serveren, 6-6 en de telefoon doorgeven") + "</small></span></button></div>" +
@@ -82,16 +87,37 @@
       }
       el.querySelector("#how").onclick = () => R.sheet("<h2>" + T("Tiebreak Duel", "Tiebreakduel") + '</h2><div class="how">' + R.howDuel().map(h => "<div><b>" + h[0] + "</b><span>" + h[1] + "</span></div>").join("") + "</div>", "howsheet");
       go.disabled = true;
-      R.qs.load().then(() => { if(alive) go.disabled = pick == null || R.qs.count("all", "mix") < 20; })
+      const carry = el.querySelector("#carry");
+      if(carry){ carry.disabled = true; carry.onclick = () => { R.sfx.unlock(); resume(sv); }; }
+      R.qs.load().then(() => { if(!alive) return; go.disabled = pick == null || R.qs.count("all", "mix") < 20; if(carry) carry.disabled = false; })
         .catch(() => { if(alive) el.querySelector("#cnt").textContent = T("The questions won’t load. Try again in a moment.", "De vragen laden niet. Probeer het zo nog eens."); });
       go.onclick = () => { R.sfx.unlock(); toss(); };
-      R.fx.stagger(body(), ".m-head, .sub-h, #pick, .dd-h2h, .m-how", 0);
+      R.fx.stagger(body(), ".m-head, .m-live, .sub-h, #pick, .dd-h2h, .m-how", 0);
+    }
+
+    /* ---------- the save (round 7) ---------- */
+    /* a duel left part-way, its two players still on this phone */
+    function saved(){
+      const v = R.live.get("duel");
+      return v && R.live.players(v.who) && v.d && Array.isArray(v.d.pts) && Array.isArray(v.d.log) && v.id ? v : null;
+    }
+    const save = () => R.live.put("duel", { id: gid, who, d: { pts: d.pts, n: d.n, first: d.first, log: d.log, done: d.done }, asked: asked.map(x => ({ id: x.q.id, g: x.g, s: x.s })), open });
+    /* carried on: the score and the questions as they were; an open question comes back with the time it has left */
+    function resume(v){
+      gid = v.id; who = v.who.slice(); d = Object.assign(create(v.d.first), v.d); holder = null; open = null;
+      asked = (v.asked || []).map(x => ({ q: R.qs.byId(x.id), g: x.g, s: x.s })).filter(x => x.q);
+      /* a game on again: a level-up card waits for its end, as after game_start (no second start for BALL) */
+      if(R.prog && R.prog.hold) R.prog.hold(true);
+      if(d.done != null) return end();
+      if(v.open && v.open.id){ holder = who[v.open.s]; return ask(v.open.s, v.open); }
+      next();
     }
 
     /* the coin, then the first pass */
     function toss(){
-      who = [me, pick]; d = create(Math.random() < 0.5 ? 0 : 1); holder = null; asked = [];
+      who = [me, pick]; d = create(Math.random() < 0.5 ? 0 : 1); holder = null; asked = []; open = null; gid = "duel-" + Date.now().toString(36);
       R.ball.event("game_start", { game: "duel", mode: "friends" });
+      save();
       el.innerHTML = '<div class="walk">' + '<p class="lbl">' + T("Tiebreak Duel", "Tiebreakduel") + " · " + T("first to 7", "eerste tot 7") + "</p>" +
         '<div class="w-p w0">' + R.av(who[0]) + "<b>" + esc(nm(who[0])) + '</b></div><p class="w-vs hs-pill">vs</p><div class="w-p w1">' + R.av(who[1]) + "<b>" + esc(nm(who[1])) + "</b></div>" +
         '<div class="w-toss"><span class="coin" id="coin"><i>' + first(who[0]).charAt(0) + "</i><i>" + first(who[1]).charAt(0) + '</i></span><p id="tossay">' + T("The coin toss…", "De toss…") + "</p></div>" +
@@ -108,12 +134,15 @@
     /* the scoreboard: both players, the points, a ball by the server */
     const board = srv => '<div class="dd-top"><div class="dd-board">' + [0, 1].map(i => '<div class="dd-row' + (srv === i ? " srv" : "") + (d.done === i ? " won" : "") + '"><i class="sb-ball"></i>' + R.av(who[i]) + "<b>" + esc(nm(who[i])) + '</b><span class="dd-pts">' + d.pts[i] + "</span></div>").join("") + "</div>" +
       '<div class="dd-grid" aria-hidden="true">' + d.log.map(p => '<i class="p' + p.w + (p.ace ? " ace" : "") + '"></i>').join("") + "</div></div>";
-    /* the stop at the top: two taps, and nothing is kept */
+    /* the stop at the top: two taps, and the game waits (racket.live). Inside BALL a tap on a # link leaves at once
+       (app.js), so this one is marked data-twice and leaves by R.go on the second tap */
     function stopper(){
       const b = el.querySelector("#back"); let sure = 0;
+      b.dataset.twice = "1";
       b.onclick = e => {
-        if(sure) return;
-        e.preventDefault(); b.classList.add("sure"); b.setAttribute("aria-label", T("Leave? Tap again", "Weg? Tik nog eens")); R.fx.buzz(10);
+        e.preventDefault();
+        if(sure){ clearTimeout(sure); return R.go(b.getAttribute("href")); }
+        b.classList.add("sure"); b.setAttribute("aria-label", T("Leave? Tap again", "Weg? Tik nog eens")); R.fx.buzz(10);
         el.querySelector(".dd-leave").hidden = false;
         sure = setTimeout(() => { sure = 0; b.classList.remove("sure"); const l = el.querySelector(".dd-leave"); if(l) l.hidden = true; }, 3000);
       };
@@ -124,7 +153,7 @@
       const s = server(d.n, d.first), p = who[s];
       if(holder === p) return ask(s);
       const left = d.n === 0 ? 1 : 2, hot = pressure(d.pts);
-      el.innerHTML = bar(T("Tiebreak Duel", "Tiebreakduel"), d.pts[0] + "–" + d.pts[1]) + '<div class="g-body dd">' + board(s) + '<p class="dd-leave hs-meta" hidden>' + T("Tap the arrow again to leave. Nothing is kept.", "Tik nog eens op de pijl om te stoppen. Er wordt niets bewaard.") + "</p>" +
+      el.innerHTML = bar(T("Tiebreak Duel", "Tiebreakduel"), d.pts[0] + "–" + d.pts[1]) + '<div class="g-body dd">' + board(s) + '<p class="dd-leave hs-meta" hidden>' + T("Tap the arrow again to leave. You can carry on later.", "Tik nog eens op de pijl om te stoppen. Je kunt later verder.") + "</p>" +
         '<div class="dd-pass hs-card' + (hot ? " hot" : "") + '"><p class="pass">' + T("Phone to ", "Telefoon naar ") + "<b>" + esc(nm(p)) + "</b></p>" +
         '<p class="hint">' + (hot ? T("6-6 or later: hard questions, 8 seconds. ", "6-6 of later: moeilijke vragen, 8 seconden. ") : "") + (left === 1 ? T("You serve one point.", "Jij serveert één punt.") : T("You serve two points.", "Jij serveert twee punten.")) + " " + T("The question shows when you tap.", "De vraag komt als je tikt.") + "</p>" +
         '<button class="go hs-btn" id="ready">' + R.av(p) + T("I’m ready", "Ik ben er klaar voor") + "</button></div></div>";
@@ -132,31 +161,38 @@
       R.sfx.tick(); R.fx.buzz(10);
       el.querySelector("#ready").onclick = () => { holder = p; R.sfx.tick(); ask(s); };
     }
-    function ask(s){
+    /* was: a question open at a reload (round 7), { id, opts, s, due }: the same one, the clock where it stands */
+    function ask(s, was){
       const hot = pressure(d.pts), time = hot ? QP : QT;
-      const q = R.qs.pick("all", hot ? "hard" : "mix", 1)[0] || R.qs.pick("all", "mix", 1)[0];
-      el.innerHTML = bar(T("Tiebreak Duel", "Tiebreakduel"), d.pts[0] + "–" + d.pts[1]) + '<div class="g-body dd quiz' + (hot ? " hot" : "") + '">' + board(s) + '<p class="dd-leave hs-meta" hidden>' + T("Tap the arrow again to leave. Nothing is kept.", "Tik nog eens op de pijl om te stoppen. Er wordt niets bewaard.") + "</p>" +
-        '<div class="tbar"><div class="clock" id="clk"><i id="bar"></i></div><span class="secs" id="secs">' + time + "</span></div>" +
+      let q = was ? R.qs.byId(was.id) : null;
+      if(q && was.opts && was.opts.length === q.opts.length && was.opts.every(o => q.opts.includes(o))) q.opts = was.opts.slice();
+      if(!q) q = R.qs.pick("all", hot ? "hard" : "mix", 1)[0] || R.qs.pick("all", "mix", 1)[0];
+      const due = was && was.due ? was.due : Date.now() + time * 1000, start = Math.max(0, Math.min(time, Math.ceil((due - Date.now()) / 1000)));
+      open = { id: q.id, opts: q.opts, s, due }; save();
+      el.innerHTML = bar(T("Tiebreak Duel", "Tiebreakduel"), d.pts[0] + "–" + d.pts[1]) + '<div class="g-body dd quiz' + (hot ? " hot" : "") + '">' + board(s) + '<p class="dd-leave hs-meta" hidden>' + T("Tap the arrow again to leave. You can carry on later.", "Tik nog eens op de pijl om te stoppen. Je kunt later verder.") + "</p>" +
+        '<div class="tbar"><div class="clock" id="clk"><i id="bar"></i></div><span class="secs" id="secs">' + start + "</span></div>" +
         '<div class="qcard hs-q"><p class="lbl hs-meta">' + R.av(who[s]) + esc(nm(who[s])) + T(" serves", " serveert") + (hot ? ' · <span class="pq">' + T("Pressure", "Druk") + "</span>" : "") + '</p><p class="q hs-qtext">' + esc(q.q) + "</p></div>" +
         '<div class="answers hs-answers" id="ans">' + q.opts.map((o, k) => '<button class="hs-ans" data-k="' + k + '"><i class="k">' + "ABCD"[k] + "</i><span>" + esc(o) + "</span></button>").join("") + "</div>" +
         '<div class="after" id="after" hidden><p id="sub"></p><button class="go hs-btn" id="nx"></button></div></div>';
       stopper();
       R.fx.stagger(el.querySelector("#ans"), null, 1);
       if(hot) R.sfx.heart();
-      const t0 = performance.now(), b = el.querySelector("#bar"), secs = el.querySelector("#secs");
-      b.style.transition = "none"; b.style.transform = "scaleX(1)";
-      requestAnimationFrame(() => requestAnimationFrame(() => { b.style.transition = "transform " + time + "s linear"; b.style.transform = "scaleX(0)"; }));
-      let done = false, left = time;
+      /* the time counts from when the question first showed, so a reload can't buy an ace */
+      const shown = due - time * 1000, b = el.querySelector("#bar"), secs = el.querySelector("#secs");
+      b.style.transition = "none"; b.style.transform = "scaleX(" + (start / time) + ")";
+      requestAnimationFrame(() => requestAnimationFrame(() => { b.style.transition = "transform " + start + "s linear"; b.style.transform = "scaleX(0)"; }));
+      let done = false, left = start;
       const answer = k => {
         if(done) return; done = true; stop();
-        const sec = (performance.now() - t0) / 1000, pick = k >= 0 ? q.opts[k] : null, g = R.qs.grade(q, pick), ace = g === 0 && sec < 3;
+        const sec = Math.max(0, (Date.now() - shown) / 1000), pick = k >= 0 ? q.opts[k] : null, g = R.qs.grade(q, pick), ace = g === 0 && sec < 3;
         R.fb.note(q, g, sec * 1000); asked.push({ q, g, s });
         b.style.transition = "none"; b.style.transform = getComputedStyle(b).transform;
         el.querySelectorAll("#ans button").forEach((x, j) => { x.disabled = true; if(q.opts[j] === q.a) x.classList.add("right"); else if(j === k) x.classList.add("wrong", "g" + g); });
-        play(d, g, ace);
+        play(d, g, ace); open = null; save();
         const w = d.log[d.log.length - 1].w;
         if(g === 0){ R.sfx.pock(ace ? 1.3 : 1); R.fx.buzz(10); if(ace) R.sfx.applause(0.6); } else { R.sfx.bad(); R.fx.buzz([30, 40, 30]); }
         el.querySelector(".dd-top").outerHTML = board(d.done == null ? server(d.n, d.first) : null);
+        const cx = el.querySelector(".hs-gctx"); if(cx) cx.textContent = d.pts[0] + "–" + d.pts[1];
         const call = g === 0 ? (ace ? "Ace! " : "") + T("Point ", "Punt ") + first(who[w]) : (k < 0 ? T("Too late. ", "Te laat. ") : "Out. ") + T("Point ", "Punt ") + first(who[w]);
         el.querySelector("#sub").innerHTML = "<b>" + call + "</b> " + (g === 0 ? "" : T("Right answer: <b>", "Goed antwoord: <b>") + esc(q.a) + "</b>. ") + esc(q.sub || "") + R.fb.flag(q);
         el.querySelector("#after").className = "after " + (g === 0 ? "ok" : "no"); el.querySelector("#after").hidden = false;
@@ -165,6 +201,8 @@
         nx.onclick = () => next();
       };
       el.querySelectorAll("#ans button").forEach(x => x.onclick = () => answer(+x.dataset.k));
+      /* nothing left on a carried-on question's clock: too late, at once */
+      if(start <= 0) return answer(-1);
       timer = setInterval(() => {
         left--; secs.textContent = Math.max(0, left);
         if(left <= 3 && left > 0) R.sfx.tick();
@@ -173,7 +211,9 @@
     }
 
     function end(){
-      const w = d.done, ln = line(d), t = Date.now(), id = "duel-" + t.toString(36);
+      const w = d.done, ln = line(d), id = gid || "duel-" + Date.now().toString(36);
+      /* the save goes in the same moment BALL hears it: a reload after this can't log it again */
+      R.live.drop("duel");
       remember(who[0], who[1], who[w], ln);
       /* both players' XP on the phone; BALL hears only the phone's first player (app/ball.js) */
       [0, 1].forEach(i => R.ball.log("duel", { score: d.pts[i], max: d.pts[0] + d.pts[1], won: w === i, vs: true, mode: "friends", xp: R.ball.XP.duel(d.pts[i], w === i), id,

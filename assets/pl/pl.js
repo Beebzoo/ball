@@ -267,7 +267,7 @@ async function clLoad(force){
     if(!a.ok || !b.ok) throw new Error("not ok");
     CL.cards = a.cards || []; CL.leagues = b.leagues || []; CL.at = Date.now();
     clStripSave();
-    clChampLoad(); clAdminCheck();             /* the Worlds' champion pick and the darts admin: on their own, never in the way */
+    clChampLoad(); clBrLoad(); clAdminCheck(); /* the Worlds' champion pick, Fill the last 32 and the darts admin: on their own, never in the way */
     const top = clTop();
     if(top){
       await clLoadCard(top.card, true);
@@ -330,7 +330,7 @@ function clRender(st){
   const v = clV();
   const page = { card: clCardPage, calls: clCallsPage, new: clNewPage, invite: clInvitePage, join: clJoinPage,
     table: clTablePage, reveal: clRevealPage, comp: clCompPage, club: clClubPage, match: clMatchPage, matches: clMatchesPage, quiz: x => clQzPage(x),
-    champ: clChampPage, dadmin: clDAdminPage }[v.s];
+    champ: clChampPage, brk: clBrPage, dadmin: clDAdminPage }[v.s];
   st.innerHTML = page ? page(v) : mcHub();
   clTickOn();
 }
@@ -399,7 +399,7 @@ function clHome(){
   }
   if(Date.now() - CL.at > 60000 && !CL.loading) clLoad();
   const t = clTop();
-  return clHub(clRevealBanner() + clNextCard() + (t ? clQzHTML(t.card) : "") + clChampHTML() + clOtherCards() + clLeaguesHTML() + clAdminRowHTML());
+  return clHub(clRevealBanner() + clNextCard() + (t ? clQzHTML(t.card) : "") + clChampHTML() + clBrHTML() + clOtherCards() + clLeaguesHTML() + clAdminRowHTML());
 }
 /* THE ROUND QUIZ (assets/pl/pl-quiz.js; was the Matchday Quiz): the warm-up under a round. It comes after the screens, the first time a
    round is drawn; a phone without that file simply has no quiz */
@@ -439,7 +439,7 @@ function clNextCard(){
     (armF ? '<span>Armband on ' + clE(clTeam(armF.home).name) + ' – ' + clE(clTeam(armF.away).name) + '</span>' : "") + '</div>' +
     (mine.wait ? '<p class="cl-wait">Not sent yet: ' + mine.wait + ' change' + (mine.wait === 1 ? "" : "s") + '. They go as soon as BALL reaches the server.</p>' : "") +
     board +
-    (open ? b4Btn(all ? "Check your calls ›" : "Call " + clE(t.label) + " ›", all ? "clGo('calls',{card:" + t.card + "})" : "clOpenCard(" + t.card + ")") :
+    (open ? b4Btn(all ? "Check your calls ›" : "Call " + clE(clCardTitle(t)[0]) + " ›", all ? "clGo('calls',{card:" + t.card + "})" : "clOpenCard(" + t.card + ")") :
       b4Btn("See the round ›", "clOpenCard(" + t.card + ")", "dark")) + '</div>';
 }
 /* who in your league has called (never what), from the board */
@@ -461,7 +461,7 @@ function clOtherCards(){
     const toCall = c.open > 0 ? Math.max(0, Math.min(c.open, c.matches - c.called)) : 0;
     /* a darts day before its pairings are in (until round 2 is over): coming, not locked */
     if(clDartsCard(c) && !(c.matches > 0)) return '<button class="cl-lrow" onclick="clChampGo()"><span class="cl-pos cl-dark">' + clDartsIco() + '</span>' +
-      '<span class="m"><b>' + clE(clSeriesName(c.series, c.series_name)) + '</b><small>' + clE(c.label) + ' · the matches go on after round 2</small></span>' +
+      '<span class="m"><b>' + clE(clSeriesName(c.series, c.series_name)) + '</b><small>' + clE(c.label) + ' · the matches go on as the round before is played</small></span>' +
       '<span class="st"><span class="cl-tag ghost">Soon</span></span><span class="chev">›</span></button>';
     return '<button class="cl-lrow" onclick="clOpenCard(' + c.card + ')"><span class="cl-pos cl-dark"><b>' + c.called + '</b><small>of ' + c.matches + '</small></span>' +
       '<span class="m"><b>' + clE(clSeriesName(c.series, c.series_name)) + '</b><small>' + clE(c.label) + (c.next_lock ? ' · locks ' + clDay(c.next_lock) : ' · locked') + '</small></span>' +
@@ -499,7 +499,8 @@ function clCardPage(v){
   }
   const F = clF(id), n = F.length, mine = clMine(id);
   if(!n && clKD(k)){ if(!CL.champ) clChampLoad(); return clChampPage(v); }
-  if(!n) return b4Page({ title: k.card.label, ctx: clSeriesName(k.card.series, k.card.series_name), back: "clBack()", cls: "clpage",
+  const tt = clCardTitle(k.card);
+  if(!n) return b4Page({ title: tt[0], ctx: tt[1] + clSeriesName(k.card.series, k.card.series_name), back: "clBack()", cls: "clpage",
     body: '<div class="lgempty"><b>No matches on this round yet</b><span>They are added as soon as the fixtures are set.</span></div>' });
   let i = CL.i[id];
   if(i == null || i >= n) i = CL.i[id] = clFirstOpen(F, mine);
@@ -510,7 +511,7 @@ function clCardPage(v){
     (byDay && (j === 0 || dayOf(F[j - 1]) !== dayOf(x)) ? '<span class="cl-jday" aria-hidden="true">' + CL_DAYS[new Date(x.ko).getDay()] + '</span>' : "") +
     '<button class="' + [mine.calls[x.id] ? "done" : "", j === i ? "cur" : "", String(mine.arm) === String(x.id) ? "ab" : "", clOpen(x) ? "" : "lk"].filter(Boolean).join(" ") +
     '" onclick="clAt(' + j + ')" aria-label="Match ' + (j + 1) + (mine.calls[x.id] ? ", called" : "") + '">' + (j + 1) + '</button>').join("") + '</div>';
-  return b4Page({ title: k.card.label, ctx: clSeriesName(k.card.series, k.card.series_name) + " · " + called + " of " + n + " called", back: "clBack()", cls: "clpage",
+  return b4Page({ title: tt[0], ctx: tt[1] + clSeriesName(k.card.series, k.card.series_name) + " · " + called + " of " + n + " called", back: "clBack()", cls: "clpage",
     body: jump + clMatchHTML(k, f, i, n, mine) + (clOpen(f) ? clQuickHTML(f, mine, k) : clDoneHTML(k, f, mine)) });
 }
 function clRead(H, A, c){
@@ -1093,7 +1094,7 @@ function clInvitePage(v){
 }
 function clInviteText(v){
   const lg = (CL.leagues || []).find(l => l.id === v.league || l.code === v.code), ds = clDarts((v.follow && v.follow.series) || (lg && lg.series));
-  if(ds) return "Call the World Darts Championship on BALL with me, in " + clStr(v.name) + ": pick your champion, then the sets of every match from the last 32.\n" + "Join my league " + clStr(v.name) + ": " + clJoinURL(v.code);
+  if(ds) return "Call the World Darts Championship on BALL with me, in " + clStr(v.name) + ": the sets of every match from the first night, your champion, and the last 32 to fill.\n" + "Join my league " + clStr(v.name) + ": " + clJoinURL(v.code);
   return "Call the scores every round on BALL, in my league " + clStr(v.name) + ".\n" + "Join my league " + clStr(v.name) + ": " + clJoinURL(v.code);
 }
 function clShareText(text, said){
@@ -1119,7 +1120,7 @@ function clJoinPage(v){
     '<p class="cl-when">' + p.members + ' player' + (p.members === 1 ? "" : "s") + (p.card ? ' · ' + clE(p.card.label) + (p.card.next_lock ? ' locks ' + clDay(p.card.next_lock) : "") : "") + '</p>' +
     facts + (top ? '<div class="cl-who dark">' + top + '</div>' : "") + '</div>' +
     (p.full ? '<div class="lgempty"><b>This league is full</b><span>Ask whoever sent the code to make room, or start your own.' + (clSup() ? " A BALL Supporter's league takes 200: tell whoever runs it." : "") + '</span></div>' + b4Btn("Start your own", "clNew()", "dark")
-      : b4Btn("Join the league", "clJoin()") + '<p class="cl-sum">' + (clDarts(p.series) ? "You call every match from the last 32 on: who wins, and the sets. The right winner is 2 points, the exact sets 5. And pick your champion before 27 December."
+      : b4Btn("Join the league", "clJoin()") + '<p class="cl-sum">' + (clDarts(p.series) ? "You call every match from 11 December: who wins, and the sets. The right winner is 2 points, the exact sets 5. Pick your champion before 27 December, then fill in the last 32."
         : "You call every round: the score of each match. The right result is 2 points, the exact score 5.") + '</p>') });
 }
 async function clLook(code){
@@ -1227,10 +1228,10 @@ function clPredTableHTML(t){
   const notes = '<p><b>Calls</b> ' + clE(clFollowText(clLeagueFollow(L.id))) + '.' +
     (clCanChange(L.id) ? ' <button class="cl-change" onclick="clMatchesGo(\'' + L.id + '\')">Change the matches</button>' : "") + '</p>' +
     (cols.length > 1 ? '<p>' + cols.slice(1).map(c => said[c.k]).join(" ") + '</p>' : "") +
-    '<p>Level on points: ' + (dz ? "more exact sets, then more right winners. Pts includes the champion pick. " :"more exact scores, then more right results. ") + rows.length + ' player' + (rows.length === 1 ? "" : "s") + ' · code ' + clE(clCode(L.code)) + '.</p>';
+    '<p>Level on points: ' + (dz ? "more exact sets, then more right winners. Pts includes the champion pick and Fill the last 32. " :"more exact scores, then more right results. ") + rows.length + ' player' + (rows.length === 1 ? "" : "s") + ' · code ' + clE(clCode(L.code)) + '.</p>';
   const owner = clOwner(L.id), darts = clDarts(L.series);
   return solo + stdHTML({ label: L.name + ", predictions", key: "cl:" + L.id, head: "Player", nameW: 140, cols, rows: T, zones: CL_TZONES }) +
-    stdKeyHTML({ keys, zones: CL_TZONES, show: used, head: "Top and bottom" }) + (darts ? clChampBoardHTML(L.id) : "") + stdNotesHTML(notes) +
+    stdKeyHTML({ keys, zones: CL_TZONES, show: used, head: "Top and bottom" }) + (darts ? clChampBoardHTML(L.id) + clBrBoardHTML(L.id) : "") + stdNotesHTML(notes) +
     stdLinksHTML([{ label: "Share the table", sub: "A picture of it, for the group", go: "clTableShare('" + L.id + "')" },
       { label: "How points work", go: darts ? "clPointsSheet('darts')" : "clPointsSheet()" },
       { label: "Invite friends", sub: "Code " + clE(clCode(L.code)), go: "clInviteFrom('" + L.id + "')" },
@@ -1717,6 +1718,10 @@ function clMatchPage(v){
   return b4Page({ title: "Match", ctx: "Loading…", back: "clBack()", cls: "clpage mcpage", body: '<div class="lgskel"></div>' });
 }
 /* the page class for a title: a long name gets the smaller title (pl.css) */
+/* a darts day card's title: the day alone ("Sat 12 Dec"), its round ("First round", "Last 32 and 16") in front of the line
+   under it, so the longest round fits at 320 (029, 6 Dec 2026). Football's cards keep their label. */
+const clCardTitle = c => { const m = /^(\w{3} \d{1,2} \w{3}) · (.+)$/.exec(clStr(c && c.label));
+  return clDartsCard(c) && m ? [m[1], m[2] + " · "] : [clStr(c && c.label), ""]; };
 const clTitleCls = t => "clpage" + (clStr(t).length > 16 ? " cl-long" : "");
 /* ---------- MC v3: THE COMPETITION PAGE AND THE CLUB PAGE (_plans/match-centre-v3.md §1.1 items 6–7, the pages stream) ----------
    Sofascore's density in BALL's materials: the table with its zones, the matches with a Results · Fixtures filter, the
@@ -2637,9 +2642,9 @@ function mchEditHTML(){
      tap and save (pl_dart_set_result, the one door for every result), Wikipedia's proposals with a one-tap Confirm,
      the next pairing to add, the champion and the field. Built for a phone, at night. */
 const CL_DARTS = {
-  "darts-wc-2027": { name: "World Darts Championship", short: "The Worlds", sub: "A champion pick now, then every match from the last 32",
-    follow: "The World Darts Championship: the last 32 to the final, and your champion",
-    plan: "31 matches from Sun 27 Dec to Sun 3 Jan, by the day. Your champion pick is open until the last 32 begins.",
+  "darts-wc-2027": { name: "World Darts Championship", short: "The Worlds", sub: "Every match from 11 Dec, your champion, the last 32 to fill",
+    follow: "The World Darts Championship: every match, your champion and the last 32",
+    plan: "127 matches from Fri 11 Dec to Sun 3 Jan, by the day. Your champion pick is open until the last 32 begins; then you fill in the last 32.",
     until: Date.parse("2027-01-06T12:00:00Z") } };
 const clDarts = s => Object.prototype.hasOwnProperty.call(CL_DARTS, clStr(s));
 const clDartsLive = s => clDarts(s) && clNow() < CL_DARTS[s].until;
@@ -2647,12 +2652,13 @@ const clDF = f => !!f && f.sport === "darts";
 const clKD = k => !!k && !!k.card && (k.card.sport === "darts" || clDarts(k.card.series));
 const clDartsCard = c => !!c && (c.sport === "darts" || clDarts(c.series));
 const CL_STAGE = { R1: "First round", R2: "Second round", R3: "Last 32", R4: "Last 16", QF: "Quarter-final", SF: "Semi-final", F: "The final" };
-const CL_STAGES = ["R3", "R4", "QF", "SF", "F"];
+const CL_STAGES = ["R1", "R2", "R3", "R4", "QF", "SF", "F"];
 const CL_FIRST_TO = { R1: 3, R2: 3, R3: 4, R4: 4, QF: 5, SF: 6, F: 7 };
 const clBestOf = n => "Best of " + (2 * n - 1) + " sets";
 const CL_DARTS_RULES = "<b>The rules:</b> the right winner 2 points; the sets one off as well (4–2 on 4–3) 1 more; the exact sets 2 more " +
   "(5 in all). The right winner that fewer than 1 in 5 of BALL called: 1 more. Your armband doubles one match a day. " +
-  "Your champion: 10 if they win it, 4 if they lose the final.";
+  "Your champion: 10 if they win it, 4 if they lose the final. Fill the last 32: a right pick is 1 in the last 32, 2 in the last 16, " +
+  "4 in the quarter-finals, 8 in the semis, 16 in the final.";
 /* "Michael van Gerwen" → "Van Gerwen", "Luke Littler" → "Littler": the short name for a tight row */
 function clSurname(n){
   const w = clStr(n).trim().split(/\s+/);
@@ -2682,7 +2688,7 @@ function clDartsMatchHTML(k, f, i, n, mine){
   const side = P => '<div class="cl-side cl-dside">' + clFlag(P, 30) + '<b>' + clE(P.name) + '</b><small>' + (P.seed ? "Seed " + (P.seed | 0) : "&nbsp;") + '</small></div>';
   const head = '<div class="cl-meta"><span>' + CL_DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + CL_MONTHS[d.getMonth()] + ' · ' + clE(CL_STAGE[f.stage] || "Match") + '</span>' + tag + '</div>' +
     '<div class="cl-vs">' + side(A) + when + side(B) + '</div>' +
-    '<div class="cl-dfmt">' + clBestOf(ft) + ' · match ' + (i + 1) + ' of ' + n + '</div>';
+    '<div class="cl-dfmt">' + clBestOf(ft) + (open ? ' · locks ' + clTime(f.ko) : "") + ' · match ' + (i + 1) + ' of ' + n + '</div>';
   if(!open){
     const p = mine.points[f.id];
     return '<div class="b4card dark cl-pick cl-dpick cl-lock">' + head +
@@ -2838,7 +2844,7 @@ function clChampLeaguesHTML(){
   const L = clDartsLeagues();
   return b4Sec("Your darts leagues") + (L.length ? L.map(l => '<button class="cl-lrow" onclick="clGo(\'table\',{league:\'' + clE(l.id) + '\'})"><span class="cl-pos"><b>' + (l.pos || "–") + '</b><small>of ' + (l.members | 0) + '</small></span>' +
       '<span class="m"><b>' + clE(l.name) + '</b><small>' + (l.pts || 0) + ' pts · code ' + clE(clCode(l.code)) + '</small></span><span class="chev">›</span></button>').join("")
-    : '<div class="b4card cream cl-empty"><b>Play it with your group</b><span>Start a darts league and share the code: everyone picks a champion, then calls the sets of every match from the last 32 on.</span></div>') +
+    : '<div class="b4card cream cl-empty"><b>Play it with your group</b><span>Start a darts league and share the code: everyone calls the sets of every match, picks a champion and fills in the last 32.</span></div>') +
     '<div class="cl-two">' + b4Btn("New darts league", "clNewDarts()", "dark") + b4Btn("Join with code", "clGo('join')", "dark") + '</div>';
 }
 /* in a darts league's table: who picked whom (whom from the lock on, as calls show at the start) */
@@ -2860,12 +2866,182 @@ function clChampBoardHTML(id){
     (b.locked ? "" : b4Btn(clChampMine() ? "Change your pick ›" : "Pick your champion ›", "clChampGo()", "dark")) + '</div>';
 }
 function clDartsPointsSheet(){
-  sheet('<h2>How points work</h2><p class="pgsheetp">Every match from the last 32 on, you call the sets: who wins, and by how much.</p>' +
+  sheet('<h2>How points work</h2><p class="pgsheetp">Every match of the Worlds, you call the sets: who wins, and by how much.</p>' +
     '<div class="std-legend cl-pointskey">' + [["2", "The right winner"], ["+1", "The sets one off as well: <span style=\"white-space:nowrap\">4–2 on a 4–3</span>"], ["+2", "The exact sets as well: 5 in all"],
       ["+1", "The right winner that fewer than 1 in 5 of BALL called"], ["×2", "Your armband doubles one match a day"],
-      ["10", "Your champion wins the Worlds"], ["4", "Your champion loses the final"]].map(k => '<div class="std-lg"><span class="std-lk">' + k[0] + '</span><span>' + k[1] + '</span></div>').join("") + '</div>' +
+      ["10", "Your champion wins the Worlds"], ["4", "Your champion loses the final"],
+      ["1", "Fill the last 32: a right pick in the last 32"], ["2", "In the last 16"], ["4", "In the quarter-finals"], ["8", "In the semi-finals"],
+      ["16", "The right winner of the final"]].map(k => '<div class="std-lg"><span class="std-lk">' + k[0] + '</span><span>' + k[1] + '</span></div>').join("") + '</div>' +
     '<p class="pgsheetp">Every match of a session locks when the session starts. Level on points: more exact sets, then more right winners.</p>' +
     b4Btn("Close", "closeSheet()", "dark"));
+}
+
+/* ---- FILL THE LAST 32 (029_darts_every_match.sql: pl_bracket, pl_bracket_save, pl_bracket_board). Martijn, 6 Dec 2026.
+   Once all 32 places are known (after round 2, about 23 Dec): the winner of each of the last 32's 31 matches up to the
+   final, in one go, until the first last-32 session. A later pick is one of your own two picks before it; change a
+   last-32 pick and whatever hung on it goes. A right pick: 1 in the last 32, 2 last 16, 4 quarters, 8 semis, 16 the
+   final (80 at most), in the league's total. A pick whose player is out is dead. A round-by-round list: it fits a phone. */
+const CL_BR_ROUNDS = [["R3", "Last 32", 16], ["R4", "Last 16", 8], ["QF", "Quarter-finals", 4], ["SF", "Semi-finals", 2], ["F", "The final", 1]];
+const CL_BR_PREV = { R4: "R3", QF: "R4", SF: "QF", F: "SF" };
+const CL_BR_PTS = { R3: 1, R4: 2, QF: 4, SF: 8, F: 16 };
+function clBrLoad(force){
+  if(!force && !clOnce("br", 60000)) return;
+  clRpc("pl_bracket", { p_series: "darts-wc-2027" }).then(d => {
+    if(!d || !d.ok) return;
+    const keep = CL.br && (CL.br.dirty || CL.br.busy) ? CL.br.picks : null;   /* a pick on its way stays */
+    CL.br = d; CL.br.picks = keep || clBrMine(d);
+    clRedraw();
+  }).catch(() => {});
+}
+const clBrMine = d => { const o = {}; Object.keys(d.mine || {}).forEach(k => { o[k] = d.mine[k][0]; }); return o; };
+const clBrP = key => ((CL.br && CL.br.players) || []).find(p => p.key === key) || clChampP(key) || { key, name: clStr(key).replace(/^dp:/, "") };
+const clBrSlot = (st, p) => ((CL.br && CL.br.slots) || []).find(s => s.stage === st && +s.pos === p) || null;
+const clBrCount = () => Object.keys((CL.br && CL.br.picks) || {}).length;
+/* the two a pick can be: the match's own players (the last 32), else my own two picks before it */
+function clBrOpts(st, p){
+  const prev = CL_BR_PREV[st];
+  if(!prev){ const s = clBrSlot(st, p); return s ? [s.a || null, s.b || null] : [null, null]; }
+  const m = CL.br.picks || {};
+  return [m[prev + ":" + (2 * p - 1)] || null, m[prev + ":" + (2 * p)] || null];
+}
+/* a pick that is no longer one of its two goes, and so on up the rounds */
+function clBrPrune(){
+  const m = CL.br.picks;
+  CL_BR_ROUNDS.slice(1).forEach(([st, , n]) => { for(let p = 1; p <= n; p++){ const k = st + ":" + p; if(m[k] && !clBrOpts(st, p).includes(m[k])) delete m[k]; } });
+}
+/* where a pick stands: right, wrong, dead (its player is out, its match to come) or alive */
+function clBrState(st, p, key){
+  const s = clBrSlot(st, p);
+  if(s && s.w) return s.w === key ? "right" : "wrong";
+  return clBrP(key).out ? "dead" : "alive";
+}
+const clBrAlive = () => Object.keys((CL.br && CL.br.picks) || {}).filter(k => { const [st, p] = k.split(":"); return clBrState(st, +p, CL.br.picks[k]) === "alive"; }).length;
+let clBrT = 0;
+function clBrPick(st, p, key){
+  audio();
+  const B = CL.br; if(!B || !B.open) return;
+  const k = st + ":" + p;
+  if(B.picks[k] === key) return;
+  B.picks[k] = key; clBrPrune(); B.dirty = true; B.state = "wait";
+  try{ buzz(10); }catch(e){}
+  render();
+  clearTimeout(clBrT); clBrT = setTimeout(clBrSave, 700);
+}
+async function clBrSave(){
+  const B = CL.br; if(!B || !B.dirty) return;
+  if(B.busy){ clearTimeout(clBrT); clBrT = setTimeout(clBrSave, 600); return; }
+  B.busy = true; B.dirty = false;
+  let msg = null;
+  try{
+    const d = await clRpc("pl_bracket_save", { p_series: "darts-wc-2027", p_picks: Object.assign({}, B.picks) });
+    if(d.ok) B.state = B.dirty ? "wait" : "saved";
+    else{
+      B.state = "error";
+      msg = { locked: "Fill the last 32 has closed: the last 32 has started.", not_open: "It opens when all 32 places are known.",
+        slow_down: "That's a lot of changes. Try again in a few minutes." }[d.code] || "Couldn't save that. Try again.";
+      if(d.code === "locked" || d.code === "not_open"){ B.picks = null; clBrLoad(true); }
+    }
+  }catch(e){ B.state = "error"; B.dirty = true; msg = "Not saved yet: check the connection, then tap a pick again."; }
+  B.busy = false;
+  if(msg) toast(msg, true);
+  if(clV().s === "brk") render(); else clRedraw();
+}
+function clBrGo(){ clGo("brk", { from: clV() }); clBrLoad(true); }
+const clBrWhen = ms => { const d = new Date(ms); return CL_DAYS[d.getDay()] + " " + d.getDate() + " " + CL_MONTHS[d.getMonth()] + " " + clTime(ms); };
+/* on Call It's front, while the Worlds are on: a row until it opens, a card while it is open, a row with the points after */
+function clBrHTML(){
+  const B = CL.br;
+  if(!B || !clDartsLive("darts-wc-2027")) return "";
+  if(!B.picks) B.picks = clBrMine(B);
+  const row = (sub, tag) => '<button class="cl-lrow" onclick="clBrGo()"><span class="cl-pos cl-dark">' + clDartsIco() + '</span>' +
+    '<span class="m"><b>Fill the last 32</b><small>' + sub + '</small></span><span class="st">' + tag + '</span><span class="chev">›</span></button>';
+  if(B.locked) return row((B.points | 0) + " point" + ((B.points | 0) === 1 ? "" : "s") + " · " + clBrAlive() + " picks still alive", '<span class="cl-tag ghost">Closed</span>');
+  if(!B.open) return row("Opens when all 32 places are known · " + (B.known | 0) + " of 32 so far", '<span class="cl-tag ghost">Soon</span>');
+  const n = clBrCount();
+  return '<div class="b4card dark cl-next cl-champ cl-brcard"><span class="cl-kick">' + clDartsIco() + ' The World Darts Championship</span>' +
+    '<h2>' + (n >= 31 ? "Your last 32 is in" : "Fill the last 32") + '</h2><p class="cl-when">' + (n ? n + " of 31 picked. " : "") +
+    'Who wins each match, up to the final: 1, 2, 4, 8 and 16 points a right pick, round by round.</p>' +
+    '<div class="cl-champtime"><small>Closes in</small><b data-cl-until="' + B.lock + '">' + clLeft(B.lock)[0] + '</b></div>' +
+    b4Btn(n ? (n >= 31 ? "Check your picks ›" : "Carry on ›") : "Fill the last 32 ›", "clBrGo()") + '</div>';
+}
+function clBrPage(v){
+  const B = CL.br;
+  const body = !B ? (CL.err ? '<div class="lgempty"><b>Not available right now.</b><span>Check the connection and try again.</span></div>' : '<div class="lgskel"></div>') : clBrBodyHTML(B);
+  return b4Page({ title: "Fill the last 32", ctx: "The World Darts Championship", back: "clBack()", cls: "clpage cl-brpage", body });
+}
+function clBrBodyHTML(B){
+  if(!B.picks) B.picks = clBrMine(B);
+  const n = clBrCount();
+  const save = { wait: "Saving…", saved: "Saved", error: "Not saved" }[B.state] || (n ? "Saved" : "");
+  let h = '<div class="b4card dark cl-champ cl-champbig cl-brhead">';
+  if(B.locked){
+    h += '<span class="cl-kick">Your last 32</span><h2>' + (B.points | 0) + ' point' + ((B.points | 0) === 1 ? "" : "s") + '</h2>' +
+      '<p class="cl-when">' + (n ? n + " picks · " + clBrAlive() + " still alive." : "You didn't fill it in this time. Every match still counts.") + ' It closed when the last 32 began.</p>';
+  }else if(B.open){
+    h += '<span class="cl-kick">Your last 32</span><h2>' + n + ' of 31 picked</h2>' +
+      '<div class="cl-champtime"><small>Closes in</small><b data-cl-until="' + B.lock + '">' + clLeft(B.lock)[0] + '</b><span>' + clBrWhen(B.lock) + ', when the last 32 begins' +
+      '</span>' + (save ? '<span class="cl-brsave ' + (B.state || "saved") + '">' + save + '</span>' : "") + '</div>';
+  }else{
+    h += '<span class="cl-kick">Not open yet</span><h2>The last 32 isn\'t set yet</h2><p class="cl-when">' + (B.known | 0) + ' of its 32 places are known. ' +
+      'It opens when all of them are, after the second round (about 23 Dec), and closes when the last 32 begins.</p>';
+  }
+  h += '<p class="cl-champrule">A right pick: 1 point in the last 32, 2 in the last 16, 4 in the quarter-finals, 8 in the semis, 16 for the winner of the final. ' +
+    (B.locked ? "" : "Pick the winner of each last-32 match, then pick on from your own picks.") + '</p></div>';
+  if(!B.open && !B.locked) return h + b4Btn(clChampMine() ? "Your champion ›" : "Pick your champion ›", "clChampGo()", "dark");
+  CL_BR_ROUNDS.forEach(([st, name, cnt]) => {
+    const got = Array.from({ length: cnt }, (x, j) => B.picks[st + ":" + (j + 1)]).filter(Boolean).length;
+    h += b4Sec(name) + '<p class="cl-brsub">' + CL_BR_PTS[st] + (CL_BR_PTS[st] === 1 ? " point" : " points") + (st === "F" ? " for the winner" : " a right pick") +
+      (B.locked ? "" : ' · <b>' + got + ' of ' + cnt + '</b> picked') + '</p><div class="cl-brr">';
+    for(let p = 1; p <= cnt; p++) h += clBrMatchHTML(B, st, p);
+    h += '</div>';
+  });
+  return h;
+}
+function clBrMatchHTML(B, st, p){
+  const s = clBrSlot(st, p) || {}, k = st + ":" + p, mine = B.picks[k];
+  const head = '<div class="cl-brh"><b>' + (st === "F" ? "The final" : "Match " + p) + '</b><span>' +
+    (s.ft ? "Result " + s.ft[0] + "–" + s.ft[1] : s.ko ? clBrWhen(s.ko) : "") + '</span></div>';
+  const who = (P, cls, tail) => '<div class="cl-tpick ' + cls + '">' + clFlag(P, 16) + '<b>' + clE(P.name) + '</b><span class="cl-pn">' + tail + '</span></div>';
+  if(B.locked){
+    const pl = [s.a, s.b].map(x => x ? who(clBrP(x), s.w ? (s.w === x ? "on" : "out") : "", s.w === x ? "Through" : clBrP(x).seed ? "Seed " + clBrP(x).seed : "")
+      : '<div class="cl-brwait">To be decided</div>').join("");
+    let mineH = '<div class="cl-brmine"><span>No pick</span></div>';
+    if(mine){
+      const P = clBrP(mine), stt = clBrState(st, p, mine);
+      const tag = stt === "right" ? '<span class="cl-tag gold">+' + CL_BR_PTS[st] + '</span>' : stt === "wrong" ? '<span class="cl-tag ghost">0</span>'
+        : stt === "dead" ? '<span class="cl-tag red">Out</span>' : '<span class="cl-tag ghost">Still in</span>';
+      mineH = '<div class="cl-brmine' + (stt === "dead" ? " dead" : "") + '"><span>Your pick</span>' + clFlag(P, 13) + '<b>' + clE(clSurname(P.name)) + '</b>' + tag + '</div>';
+    }
+    return '<div class="cl-brm">' + head + pl + mineH + '</div>';
+  }
+  const o = clBrOpts(st, p);
+  const btn = (key, j) => {
+    if(!key) return '<div class="cl-brwait">' + (CL_BR_PREV[st] ? "Your pick in " + CL_BR_ROUNDS.find(r => r[0] === CL_BR_PREV[st])[1].toLowerCase() + " match " + (2 * p - 1 + j) + " first" : "To be decided") + '</div>';
+    const P = clBrP(key), on = mine === key;
+    return '<button class="cl-tpick' + (on ? " on" : "") + '" aria-pressed="' + on + '" onclick="clBrPick(\'' + st + '\',' + p + ',\'' + clE(key) + '\')">' + clFlag(P, 16) +
+      '<b>' + clE(P.name) + '</b><span class="cl-pn">' + (on ? "Your pick" : P.seed ? "Seed " + (P.seed | 0) : "") + '</span></button>';
+  };
+  return '<div class="cl-brm">' + head + btn(o[0], 0) + btn(o[1], 1) + '</div>';
+}
+/* in a darts league's table: the brackets, how far before the lock (never what), the points and final picks after */
+function clBrBoardHTML(id){
+  CL.bb = CL.bb || {};
+  if(clOnce("bb:" + id, 45000)) clRpc("pl_bracket_board", { p_league: id }).then(d => { if(d && d.ok){ CL.bb[id] = d; clRedraw(); } }).catch(() => {});
+  const b = CL.bb[id];
+  if(!b || !(b.members || []).length || (!b.locked && (b.known | 0) < 32)) return "";
+  const M = b.members.slice();
+  if(b.locked) M.sort((x, y) => (y.points | 0) - (x.points | 0));
+  const done = M.filter(m => (m.picks | 0) >= 31).length, me = M.find(m => m.me);
+  const rows = M.map(m => {
+    const F = m.final;
+    const mid = (b.locked || m.me) && F ? '<span class="cl-cbpick' + (F.out ? " out" : "") + '">' + clFlag(F, 13) + clE(clSurname(F.name)) + '</span>'
+      : '<span class="cl-cbpick wait">' + ((m.picks | 0) ? (m.picks | 0) + " of 31" : b.locked ? "No bracket" : "Not yet") + '</span>';
+    return '<div class="cl-cbrow' + (m.me ? " me" : "") + '">' + clCrest(m, 24) + '<b>' + clE(m.display_name) + '</b>' + mid +
+      (b.locked ? '<span class="cl-cbpts">' + (m.points | 0) + '</span>' : "") + '</div>';
+  }).join("");
+  return '<div class="b4card dark cl-cboard cl-brboard"><div class="cl-cbhead"><span class="cl-kick">' + clDartsIco() + ' Fill the last 32</span><small>' +
+    (b.locked ? "Points so far (in Pts), each with the final pick" : done + " of " + M.length + " filled in · shown when the last 32 starts, in <b data-cl-until=\"" + b.lock + "\">" + clLeft(b.lock)[0] + "</b>") + '</small></div>' + rows +
+    b4Btn(b.locked || (me && (me.picks | 0)) ? "Your last 32 ›" : "Fill in the last 32 ›", "clBrGo()", "dark") + '</div>';
 }
 
 /* ---- THE DARTS ADMIN (pl_dart_admin): only for an account in pl_admins; the server checks every call again.
@@ -2902,7 +3078,7 @@ function clDAdminPage(v){
   const now = clNow(), F = D.fixtures || [];
   const todo = F.filter(f => !f.ft && f.status !== "cancelled" && f.ko <= now), next = F.filter(f => !f.ft && f.status !== "cancelled" && f.ko > now), done = F.filter(f => f.ft || f.status === "cancelled");
   const w = D.wiki_last;
-  const stat = '<div class="cl-dastat"><span>' + (w ? "Wikipedia read " + clDAWhen(w.at) + (w.error ? " · " + clE(w.error) : w.status && w.status !== 200 ? " · status " + (w.status | 0) : " · " + (w.rows | 0) + " results seen") : "Wikipedia not read yet") + '</span>' +
+  const stat = '<div class="cl-dastat"><span>' + (w ? "Wikipedia read " + clDAWhen(w.at) + (w.error ? " · " + clE(w.error) : w.status && w.status !== 200 ? " · status " + (w.status | 0) : " · " + (w.rows | 0) + " results seen") : "Wikipedia not read yet") + (D.auto && D.auto.on ? " · its scores go in on their own after " + (D.auto.minutes | 0) + " min" : "") + '</span>' +
     '<button class="cl-change" onclick="clDAdminLoad()">' + (CL.daBusy ? "Loading…" : "Refresh") + '</button></div>';
   let h = stat;
   h += b4Sec("To enter" + (todo.length ? " · " + todo.length : "")) + (todo.length ? todo.map(f => clDAResultHTML(v, f)).join("") : '<p class="cl-sum">Nothing waiting: every match that has started has its result.</p>');
@@ -2949,8 +3125,19 @@ async function clDASave(id, a, b, src){
 }
 function clDAVoid(id){
   audio();
-  sheet('<h2>Void this match?</h2><p class="pgsheetp">Nobody scores on it. Use this for a walkover or a match that never happened; a wrong score is corrected with the sets instead.</p>' +
-    '<button class="bigbtn" onclick="clDAVoidGo(' + (+id) + ')">Void it</button><button class="acnot" onclick="closeSheet()">Keep it</button>');
+  /* 029: a walkover puts the other player through (the bracket goes on); void alone only for a match gone altogether */
+  const f = ((CL.dadmin && CL.dadmin.fixtures) || []).find(x => x.id === +id);
+  const wo = f ? [f.a, f.b].map(P => '<button class="bigbtn" onclick="clDAWalkover(' + (+id) + ',\'' + clE(P.key) + '\')">' + clE(clSurname(clDAP(P.key).name)) + ' goes through</button>').join("") : "";
+  sheet('<h2>A walkover?</h2><p class="pgsheetp">Nobody scores on this match either way. A walkover puts the other player through to the next round; ' +
+    'void it only if the match is gone altogether. A wrong score is corrected with the sets instead.</p>' + wo +
+    '<button class="acnot" onclick="clDAVoidGo(' + (+id) + ')">Void, nobody through</button><button class="acnot" onclick="closeSheet()">Keep it</button>');
+}
+async function clDAWalkover(id, key){
+  closeSheet();
+  try{ const d = await clRpc("pl_dart_walkover", { p_fixture: +id, p_winner: key }); toast(d.ok ? "Walkover: " + clSurname(clDAP(key).name) + " goes through." : CL_DA_CODES[d.code] || "Couldn't do that.", !d.ok); }
+  catch(e){ toast("Couldn't do that.", true); }
+  CL.cards = null; CL.at = 0;
+  await clDAdminLoad();
 }
 async function clDAVoidGo(id){
   closeSheet();

@@ -13,6 +13,9 @@
    A typed name is matched on the full name, other spellings, and a surname nobody else on the list has; one typo is
    forgiven in a key of 7 letters or more, two in 12 or more, accents folded ("swiatek").
    Saved: each list's best per player under racket.lists ({ "0": { best: { id: { f, n, m } }, golds, t } }, sync).
+   One name each in play (round 7) under racket.live's "each" (app/store.js R.live, a day, phone only), after every
+   name and when a turn's clock starts: a reload or the arrow and the shelf and its setup (and the home) offer "Carry
+   on"; a turn whose clock was running comes back with the time it has left (it ran on; none left is out on time).
    BALL: id "lists" (R.ball.XP.lists alone, R.ball.XP.listsEach with friends: vs, won). */
 (function(R){
   const T = R.T, KEY = "racket.lists", BALLS = 3, TURN = 25;
@@ -170,9 +173,10 @@
     /* the shelf: the friends' card first, then the lists by group with your best on each */
     function shelf(){
       stop(); G = null; E = null;
-      const n = D.lists.length, done = D.lists.filter(l => best(l.id)).length, golds = D.lists.filter(l => (best(l.id) || {}).m === "gold").length;
+      const n = D.lists.length, done = D.lists.filter(l => best(l.id)).length, golds = D.lists.filter(l => (best(l.id) || {}).m === "gold").length, sv = saved();
       el.innerHTML = bar(n + T(" lists", " lijsten")) + '<div class="g-body ls-shelf">' +
         '<div class="m-head hs-photo">' + R.photo("quiz-head", "a-ball") + '<h1 class="g-h">' + T("Top 10s", "Top 10’s") + "</h1><p>" + T("Name everyone on a list: the most majors, every No. 1, the best Dutch and Belgians. Each list checked on ", "Noem iedereen op een lijst: de meeste majors, alle nummers 1, de beste Nederlanders en Belgen. Elke lijst nagelezen op ") + esc(D.asof) + ".</p></div>" +
+        (sv ? waiting(sv) : "") +
         (done ? '<p class="hs-meta ls-tally">' + done + T(" of ", " van ") + n + T(" played", " gespeeld") + (golds ? " · " + golds + T(" gold", " goud") : "") + "</p>" : "") +
         '<a class="gr-day hs-card ls-each-card" href="#lists-each"><span class="ls-ico" aria-hidden="true">1·2·3</span><span><small>' + T("With friends", "Met vrienden") + "</small><b>" + T("One name each", "Om de beurt een naam") + "</b><em>" + T("2 to 6 on one phone. A miss and you’re out.", "2 tot 6 op één telefoon. Een misser en je ligt eruit.") + '</em></span><i class="gp-go">›</i></a>' +
         D.groups.map(([gid, en, nl]) => '<h2 class="sub-h">' + T(en, nl) + '</h2><div class="hs-rows ls-rows">' + D.lists.filter(l => l.g === gid).map(l => { const b = best(l.id);
@@ -181,7 +185,8 @@
         '<div class="hs-rows m-how"><button class="hs-row" id="how" type="button"><span>' + T("How to play", "Zo speel je") + "<small>" + T("Balls, the clock, medals and One name each", "Ballen, de klok, medailles en om de beurt een naam") + "</small></span></button></div></div>";
       el.querySelectorAll(".ls-rows .hs-row").forEach(b => b.onclick = () => { R.sfx.tick(); intro(D.byId.get(b.dataset.id)); });
       el.querySelector("#how").onclick = howSheet;
-      R.fx.stagger(el.querySelector(".g-body"), ".m-head, .ls-tally, .ls-each-card, .sub-h, .ls-rows, .m-how", 0);
+      if(sv) el.querySelector("#carry").onclick = () => { R.sfx.unlock(); resume(sv); };
+      R.fx.stagger(el.querySelector(".g-body"), ".m-head, .m-live, .ls-tally, .ls-each-card, .sub-h, .ls-rows, .m-how", 0);
     }
     const howSheet = () => R.sheet("<h2>" + T("Top 10s", "Top 10’s") + '</h2><div class="how">' + R.howLists().map(h => "<div><b>" + h[0] + "</b><span>" + h[1] + "</span></div>").join("") + "</div>", "howsheet");
     /* a list's card: what it is, your best, alone or with friends */
@@ -256,14 +261,33 @@
       return '<li class="' + (f ? "got" + (by && by[m.n] != null ? " p" + (by[m.n] % 3) : "") : "miss") + '"><span class="ls-r">' + (list.kind === "all" ? "" : m.r) + "</span><b>" + esc(m.n) + (m.w ? "<small>" + esc(R.L(m.w)) + "</small>" : m.e ? "<small>" + esc(m.e) + "</small>" : "") + "</b><em>" + esc(val(list, m)) + "</em></li>"; }).join("") + "</ol>";
 
     /* ---------- One name each ---------- */
+    /* ---------- One name each left part-way (round 7) ---------- */
+    const KEEP_E = ["gid", "id", "players", "out", "got", "turn", "found", "by", "done", "win", "last"];
+    function saved(){
+      const v = R.live.get("each"), L = v && D.byId.get(v.id);
+      return L && v.gid && R.live.players(v.players) && Array.isArray(v.out) && v.out.length === v.players.length && Array.isArray(v.found) ? v : null;
+    }
+    const save = due => { const v = { due: due || null }; KEEP_E.forEach(k => v[k] = E[k]); R.live.put("each", v); };
+    const waiting = v => R.live.card(esc(R.L(D.byId.get(v.id).t)) + " · " + v.players.map(i => esc(nm(i))).join(", ") + " · " + v.found.length + T(" of ", " van ") + D.byId.get(v.id).m.length);
+    function resume(v){
+      E = Object.assign(each(D.byId.get(v.id), v.players), {}); KEEP_E.forEach(k => { if(k in v) E[k] = v[k]; });
+      say = "";
+      /* a game on again: a level-up card waits for its end, as after game_start (no second start for BALL) */
+      if(R.prog && R.prog.hold) R.prog.hold(true);
+      if(E.done) return eachEnd();
+      /* the clock was running: the rest of the turn, or out on time */
+      if(v.due){ if(Date.now() < v.due - 500) return turnUp(v.due); eachOut(E, "time"); }
+      cover();
+    }
     function eachSetup(list){
       stop(); E = null;
-      const P = R.store.players;
+      const P = R.store.players, sv = saved();
       if(!pickP) pickP = P.map((p, i) => i).slice(0, 6);
       pickP = pickP.filter(i => i < P.length);
       el.innerHTML = bar(T("One name each", "Om de beurt een naam"), "#lists") + '<div class="g-body ls">' +
         '<div class="ls-card hs-card"><small>' + T("With friends, one phone", "Met vrienden, één telefoon") + "</small><h1>" + (list ? esc(R.L(list.t)) : T("A random list", "Een willekeurige lijst")) + "</h1><p>" +
           T("A name each, in turn, with 25 seconds. Not on the list, a pass or the clock, and you’re out. The last one in wins.", "Om de beurt een naam, met 25 seconden. Staat hij er niet op, pas je of is de tijd om, dan lig je eruit. Wie overblijft wint.") + "</p></div>" +
+        (sv ? waiting(sv) : "") +
         '<h2 class="sub-h">' + T("Who’s playing? (2 to 6)", "Wie spelen er? (2 tot 6)") + '</h2><div class="players fr ls-who">' + P.map((p, i) => '<button data-i="' + i + '"' + (pickP.includes(i) ? ' class="on"' : "") + ">" + R.av(i) + "<b>" + esc(p) + "</b><span>" + (pickP.includes(i) ? T("in", "doet mee") : T("out", "niet")) + "</span></button>").join("") + "</div>" +
         (P.length < R.store.MAX ? '<div id="addp"></div>' : "") +
         '<div class="hs-sticky"><button class="go hs-btn" id="go">' + T("Start", "Beginnen") + "</button></div></div>";
@@ -272,11 +296,12 @@
       if(add) R.addForm(add, T("Add a friend", "Voeg een vriend toe"), i => { pickP = pickP.concat(i).slice(0, 6); eachSetup(list); });
       const go = el.querySelector("#go");
       go.disabled = pickP.length < 2;
+      if(sv) el.querySelector("#carry").onclick = () => { R.sfx.unlock(); resume(sv); };
       go.onclick = () => {
         R.sfx.unlock();
         const pool = D.lists.filter(l => l.m.length >= 8);
         const L = list || pool[Math.floor(Math.random() * pool.length)];
-        E = each(L, pickP); say = "";
+        E = each(L, pickP); say = ""; E.gid = "lists-each-" + Date.now().toString(36);
         R.ball.event("game_start", { game: "lists", mode: "friends", list: L.id, n: pickP.length });
         cover();
       };
@@ -292,16 +317,19 @@
     function cover(){
       stop();
       if(E.done) return eachEnd();
+      save(null);
       el.innerHTML = bar(E.found.length + T(" of ", " van ") + E.list.m.length, "#lists") + '<div class="g-body ls">' + '<p class="ls-t">' + esc(R.L(E.list.t)) + "</p>" + standing() + lastSay() +
         '<div class="dd-pass hs-card"><p class="pass">' + T("Phone to ", "Telefoon naar ") + "<b>" + pl(E.turn) + "</b></p><p class=\"hint\">" + T("25 seconds for a name on the list. The clock starts when you tap.", "25 seconden voor een naam op de lijst. De klok loopt als je tikt.") + "</p>" +
         '<button class="go hs-btn" id="ready">' + R.av(E.players[E.turn]) + T("I’m ready", "Ik ben er klaar voor") + "</button></div>" + slots(E.list, E.found, E.by) + "</div>";
       el.querySelector("#ready").onclick = () => { R.sfx.tick(); turnUp(); };
     }
-    function turnUp(){
-      const end0 = Date.now() + TURN * 1000;
+    /* endAt: a turn carried on after a reload ends when it would have */
+    function turnUp(endAt){
+      const end0 = endAt || Date.now() + TURN * 1000, secs0 = Math.max(1, Math.ceil((end0 - Date.now()) / 1000));
       say = "";
+      save(end0);
       const paint = () => {
-        el.innerHTML = bar(E.found.length + T(" of ", " van ") + E.list.m.length, "#lists") + '<div class="g-body ls">' + '<div class="ls-top"><p class="ls-t">' + esc(R.L(E.list.t)) + '</p><b class="ls-clock" id="clk">' + TURN + "</b></div>" + standing() +
+        el.innerHTML = bar(E.found.length + T(" of ", " van ") + E.list.m.length, "#lists") + '<div class="g-body ls">' + '<div class="ls-top"><p class="ls-t">' + esc(R.L(E.list.t)) + '</p><b class="ls-clock' + (secs0 <= 5 ? " low" : "") + '" id="clk">' + secs0 + "</b></div>" + standing() +
           '<p class="hs-meta ls-turn">' + R.av(E.players[E.turn]) + pl(E.turn) + T(", a name:", ", een naam:") + "</p>" + box(T("Type a name", "Typ een naam")) + '<button class="hs-btn quiet" id="pass" type="button">' + T("I pass (out)", "Ik pas (eruit)") + "</button>" + slots(E.list, E.found, E.by) + "</div>";
         const inp = el.querySelector("#lq");
         const go = r => { stop(); if(r.kind === "hit"){ R.sfx.good(); R.fx.buzz(10); } else { R.sfx.bad(); R.fx.buzz(30); } cover(); };
@@ -319,7 +347,9 @@
     }
     function eachEnd(){
       stop();
-      const w = E.win, id = "lists-each-" + Date.now().toString(36);
+      /* the save goes in the same moment BALL hears it: a reload after this can't log it again */
+      R.live.drop("each");
+      const w = E.win, id = E.gid || "lists-each-" + Date.now().toString(36);
       E.players.forEach((p, i) => R.ball.log("lists", { score: E.got[i], max: E.list.m.length, won: w === i, vs: true, mode: "friends", xp: R.ball.XP.listsEach(E.got[i], w === i), id,
         detail: { list: E.id, vs: E.players.length === 2 ? nm(E.players[1 - i]) : E.players.length - 1 + " friends", players: E.players.length }, label: ("One name each · " + (w === i ? "Won" : w == null ? "Shared" : "Out") + " · " + R.L(E.list.t)).slice(0, 80) }, p));
       R.ball.event("game_finish", { game: "lists", mode: "friends", list: E.id, players: E.players.length, found: E.found.length, of: E.list.m.length });

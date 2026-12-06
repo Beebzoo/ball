@@ -8,7 +8,9 @@
        lives; your first go of the day counts, after that it shows how it went.
    Exact years only; a card with the same year as its neighbour is right on either side.
    Saved: dart.timeline.v1 = { p: { player: { best, runs, days: { "YYYY-MM-DD": { s, n, g, done, xg } } } } } (sync).
-   BALL: the phone's owner, game id "timeline": { score: right, max: cards placed (a run) or 10, mode: "run"/"day", xp }. */
+   BALL: the phone's owner, game id "timeline": { score: right, max: cards placed (a run) or 10, mode: "run"/"day", xp }.
+   Round 7: a run and today's ten survive a reload (dart.friendslive.v1, slots "timeline" and "tlday", this phone only,
+   for the player who was playing): the line as it stood, the card in hand, the rest of the deck. */
 (function(D){
   const T = D.T, L = a => T(a[0], a[1]), esc = s => D.esc(s), KEY = "dart.timeline.v1", LIVES = 3, DAYN = 10;
   let DATA = null, loading = null;
@@ -47,6 +49,14 @@
     g.cur = g.deck.shift() || null;
     if(!g.cur || (g.lives != null && g.lives <= 0) || (g.mode === "day" && g.marks.length >= DAYN)) g.done = true;
     return { ok, at };
+  }
+  /* a game as card ids, and back (round 7: kept through a reload) */
+  const pack = g => ({ mode: g.mode, key: g.key, line: g.line.map(x => [x.c.id, x.ok]), deck: g.deck.map(c => c.id), cur: g.cur ? g.cur.id : null, right: g.right, miss: g.miss, lives: g.lives, marks: g.marks.slice(), done: g.done });
+  function unpack(o, byId){
+    const c = id => byId.get(id) || null;
+    if(!o || !Array.isArray(o.line) || !Array.isArray(o.deck) || o.line.some(x => !c(x[0])) || o.deck.some(id => !c(id)) || (o.cur && !c(o.cur))) return null;
+    return { mode: o.mode === "day" ? "day" : "run", key: o.key || null, line: o.line.map(x => ({ c: c(x[0]), ok: x[1] })), deck: o.deck.map(c), cur: o.cur ? c(o.cur) : null,
+      right: o.right | 0, miss: o.miss | 0, lives: o.mode === "day" ? null : o.lives, marks: (o.marks || []).map(Boolean), done: !!o.done, last: null };
   }
   /* XP (DART's and BALL's): a run 20 + 8 a right card; today's ten 30 + 10 a right card, once a day; at most 150 */
   const xpOf = (mode, right) => Math.min(150, mode === "day" ? 30 + 10 * right : 20 + 8 * right);
@@ -97,7 +107,7 @@
     const top = () => '<div class="g-top">' + D.back("#spelen", "Menu") + "<b>" + NAME() + "</b><span></span></div>";
     const sub = location.hash.slice(1).split("-")[1] || "";
     el.innerHTML = top() + '<div class="g-body tl">' + D.skel("match", T("Fetching the cards…", "De kaarten ophalen…")) + "</div>";
-    load().then(() => { if(!live) return; sub === "day" ? start("day") : home(); })
+    load().then(() => { if(!live) return; const k = kept(sub === "day" ? "day" : "run"); k ? offer(k) : sub === "day" ? start("day") : home(); })
       .catch(() => { if(live) el.querySelector(".g-body").innerHTML = D.empty(T("The cards won’t load. Try again in a moment.", "De kaarten laden niet. Probeer het zo nog eens.")); });
 
     function home(){
@@ -112,12 +122,36 @@
       el.querySelector("#day").onclick = () => start("day");
       D.fx.stagger(el.querySelector(".g-body"), ".lead, .stats, .row", 0);
     }
+    /* the slot a mode keeps itself in (round 7) */
+    const slot = mode => mode === "day" ? "tlday" : "timeline";
+    const keep = () => { const g = G;
+      D.friends.liveSet(slot(g.mode), { g: pack(g), own: me,
+        line: g.done ? ["The result is waiting", "De uitslag wacht"] : g.mode === "day" ? ["Today’s ten · card " + (g.marks.length + 1) + " of " + DAYN, "De tien van vandaag · kaart " + (g.marks.length + 1) + " van " + DAYN] : ["Run · " + g.right + " right · " + g.lives + (g.lives === 1 ? " life" : " lives"), "Run · " + g.right + " goed · " + g.lives + (g.lives === 1 ? " leven" : " levens")] }); };
+    /* a go left behind for this mode: a day's only on its own day, and only while that day hasn't counted */
+    function kept(mode){
+      const k = D.friends.liveGet(slot(mode)), g = k && unpack(k.g, DATA.byId);
+      if(!g || g.mode !== mode || (!g.done && !g.cur)) return null;
+      if(mode === "day" && (g.key !== dayKey() || (dayOf(me, g.key) || {}).done)){ D.friends.liveClear("tlday"); return null; }
+      return g;
+    }
     function start(mode){
       const key = dayKey(), d = mode === "day" ? dayOf(me, key) : null;
       G = create(DATA.cards, mode, key);
       if(d && d.done){ G.right = d.s; G.marks = String(d.g || "").split("").map(x => x === "1"); G.done = true; return end(false); }
       D.ball.event("game_start", { game: "timeline", mode });
+      keep();
       draw();
+    }
+    /* a run (or today's ten) left behind by a reload: carry on, or a new run (today's ten: count what you have) */
+    function offer(g){
+      const day = g.mode === "day";
+      D.friends.offer(el, { top: top() + D.band("timeline-head"),
+        board: D.friends.liveBoard([{ n: day ? T("Today’s ten", "De tien van vandaag") : T("Your run", "Je run"), pc: "var(--p0)", big: g.right, s: day ? T("right · card ", "goed · kaart ") + (g.marks.length + 1) + T(" of ", " van ") + DAYN : T("right · ", "goed · ") + g.lives + T(g.lives === 1 ? " life left" : " lives left", g.lives === 1 ? " leven over" : " levens over") }]),
+        lead: g.done ? T("The last card is down. The result is waiting.", "De laatste kaart ligt. De uitslag wacht.") : "“" + esc(L(g.cur.t)) + "”" + T(" is in your hand.", " ligt klaar."),
+        freshTxt: day ? T("Stop: count what I have", "Stop: tel wat ik heb") : T("New run", "Nieuwe run"),
+        carry: () => { if(!live) return; G = g; D.ball.event("game_resume", { game: "timeline", mode: g.mode }); g.done ? end(true) : draw(); },
+        /* today's ten counts once: stopping it counts what was placed, as its own Stop does */
+        fresh: () => { if(day){ G = g; G.done = true; return end(true); } D.friends.liveClear("timeline"); home(); } });
     }
     const card = (c, cls, year) => '<div class="tl-card' + (cls ? " " + cls : "") + '"><b class="tl-y">' + (year ? c.y : "?") + "</b><span>" + esc(L(c.t)) + "<small>" + esc(L(DATA.cats[c.c] || ["", ""])) + "</small></span></div>";
     const gap = k => '<button class="tl-gap" type="button" data-k="' + k + '" aria-label="' + T("Put it here", "Hier neerleggen") + '"><i></i><span>' + T("here", "hier") + "</span><i></i></button>";
@@ -133,6 +167,7 @@
       el.querySelectorAll(".tl-gap").forEach(b => b.onclick = () => {
         const r = place(G, +b.dataset.k);
         if(!r) return;
+        keep();
         if(r.ok){ D.sfx.good(); D.fx.buzz(10); } else { D.sfx.bad(); D.fx.buzz([30, 40, 30]); }
         if(G.done) return setTimeout(() => live && end(true), r.ok ? 500 : 1100);
         draw();
@@ -141,6 +176,8 @@
       el.querySelector("#stop").onclick = () => { G.done = true; end(true); };
     }
     function end(fresh){
+      /* over: nothing left to carry on, before the one log to BALL */
+      if(fresh) D.friends.liveClear(slot(G.mode));
       const g = G, res = fresh ? finish(g, me) : { right: g.right, best: mine(readAll(), me).best, counts: false }, text = shareText(g);
       el.innerHTML = top() + '<div class="g-body end tl">' +
         '<p class="lbl">' + (g.mode === "day" ? T("Today’s ten", "De tien van vandaag") + (fresh && !res.counts ? T(" · practice (your first go counted)", " · oefenen (je eerste poging telde)") : "") : T("Run over", "Run voorbij")) + "</p>" +
@@ -154,8 +191,8 @@
       const pic = D.card.ready(() => D.card.timeline({ mode: g.mode, right: g.right, max: g.mode === "day" ? DAYN : g.marks.length, marks: g.marks, day: g.mode === "day" ? g.key : "", best: res.best }));
       btn.onclick = () => { D.ball.event("share", { game: "timeline", mode: g.mode }); D.card.share(pic, text, btn, NAME(), "dart-timeline.png"); };
       el.querySelector("#again").onclick = () => start("run");
-      const slot = el.querySelector(".prog-slot");
-      if(res.prog) D.progress.render(slot, res.prog, 700, { party: false }); else slot.remove();
+      const ps = el.querySelector(".prog-slot");
+      if(res.prog) D.progress.render(ps, res.prog, 700, { party: false }); else ps.remove();
       if(fresh && ((res.newBest && g.right >= 10) || (g.mode === "day" && g.right >= DAYN))) setTimeout(() => live && D.fx.party(), 300);
       D.fx.stagger(el.querySelector(".g-body"), ".verdict, .lead, .tl-marks, .tl-line, .dy-line, #share, .row", 0);
     }
@@ -167,6 +204,6 @@
     return [v.best ? T("Best run " + v.best, "Beste run " + v.best) : "", d ? T("today " + d.s + "/" + DAYN, "vandaag " + d.s + "/" + DAYN) : ""].filter(Boolean).join(" · ");
   }
   D.timeline.ICON = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16h26"/><circle cx="8" cy="16" r="2.4"/><circle cx="16" cy="16" r="2.4"/><circle cx="24" cy="16" r="2.4"/><path d="M8 13.6V7h6M24 18.4V25h-6"/></svg>';
-  Object.assign(D.timeline, { KEY, LIVES, DAYN, load, use, create, place, fits, where, dayDeck, dayKey, xpOf, finish, readAll, dayOf, shareText, cardText, rules });
+  Object.assign(D.timeline, { KEY, LIVES, DAYN, load, use, create, place, fits, where, dayDeck, dayKey, xpOf, finish, readAll, dayOf, shareText, cardText, rules, pack, unpack });
   Object.defineProperty(D.timeline, "data", { get: () => DATA });
 })(window.DART);

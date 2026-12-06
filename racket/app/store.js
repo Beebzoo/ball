@@ -74,8 +74,30 @@ window.RACKET.FEEDBACK = typeof location !== "undefined" && /[?&]feedback=1/.tes
     setDaily(date, p, v){ (s.daily[date] = s.daily[date] || {})[p] = v; save(); },
     get dailyAll(){ return s.daily; }
   };
+  /* FRIENDS' GAMES LEFT PART-WAY (round 7): Tiebreak Duel, the tennis grid's matches (a friend or the computer), One
+     name each and Higher or Lower with friends, one of each kind, under racket.live { duel, grid, each, hilo }. Saved
+     after every move, offered again ("Carry on") on the game's setup and the home, gone at the end. Kept a day, on this
+     phone only: the players are this phone's indexes, and a game passed around one phone makes no sense on another.
+     Match point with friends and Doubles keep their own save (racket.friends, app/match.js, 14 days). A game's end
+     drops its save in the same moment it tells BALL, and every save carries the id the end logs with (BALL and
+     R.prog count an id once), so a carried-on game is logged once. */
+  const LIVE = "racket.live", LIVE_MS = 864e5;
+  const liveAll = () => { try { const v = JSON.parse(localStorage.getItem(LIVE) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch(e){ return {}; } };
+  const liveWrite = v => { try { if(Object.keys(v).length) localStorage.setItem(LIVE, JSON.stringify(v)); else localStorage.removeItem(LIVE); } catch(e){} };
+  const fresh = v => !!v && typeof v === "object" && !!v.t && Date.now() - v.t < LIVE_MS;
+  R.live = {
+    KEY: LIVE, MS: LIVE_MS,
+    get(game){ const v = liveAll()[game]; return fresh(v) ? v : null; },
+    put(game, v){ const a = liveAll(); for(const k in a) if(!fresh(a[k])) delete a[k]; a[game] = Object.assign({}, v, { t: Date.now() }); liveWrite(a); },
+    drop(game){ const a = liveAll(); if(game in a){ delete a[game]; liveWrite(a); } },
+    /* the players of a saved game are all still on this phone, each once */
+    players: ids => Array.isArray(ids) && ids.length > 1 && new Set(ids).size === ids.length && ids.every(i => Number.isInteger(i) && i >= 0 && i < s.players.length)
+  };
   /* T("English", "Nederlands"): the text in the chosen language */
   R.T = (en, nl) => R.store.lang === "nl" ? nl : en;
   /* L(["English", "Nederlands"]) */
   R.L = a => Array.isArray(a) ? R.T(a[0], a[1]) : a;
+  /* the card a game's setup shows for a saved one: what it is, then Carry on (#carry) */
+  R.live.card = line => '<div class="q-paused hs-card m-live"><p><b>' + R.T("Your game is waiting", "Je spel wacht") + "</b>" + line +
+    '</p><button class="go hs-btn" id="carry">' + R.T("Carry on", "Verder spelen") + "</button></div>";
 })(window.RACKET);

@@ -1,7 +1,7 @@
 /* RACKET shell: the router, the three tabs (Play, Table, Me) and shared helpers.
    First open: one screen that asks your name (hello), then Play.
    Routes: #play  #tiebreak  #guess  #quiz  #daily  #match (#match-friends)  #draw  #duel  #doubles  #table  #me
-           round 6: #grid (#grid-day, #grid-friends)  #lists (#lists-each)  #hilo
+           round 6: #grid (#grid-day, #grid-friends)  #lists (#lists-each)  #hilo (#hilo-friends, round 7)
    Every text goes through T(english, dutch); the language is set on Me (default English). */
 (function(R){
   const app = document.getElementById("app"), tabs = document.getElementById("tabs");
@@ -13,7 +13,8 @@
   R.go = h => { if(location.hash === h) route(); else if(R.EMBED) stay(h); else location.hash = h; };
   /* In BALL's frame the hash adds no history: the phone's back belongs to BALL and goes straight back to it. */
   if(R.EMBED) document.addEventListener("click", e => {
-    const a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    /* data-twice: a two-tap leave (the Duel's) goes its own way, R.go on the second tap */
+    const a = e.target.closest ? e.target.closest('a[href^="#"]:not([data-twice])') : null;
     if(a){ e.preventDefault(); stay(a.getAttribute("href")); }
   }, true);
   /* out of sight it stays loaded, so a match isn't lost, and it stays quiet */
@@ -231,6 +232,8 @@
     /* today's two dailies: the tiebreak (its opponent is known before the bank loads) and Guess the player */
     const tb = R.tbToday(), tv = tb.v, gt = R.guessToday(), gv = gt.v, gd = R.gridR ? R.gridR.get(R.qs.today()) : null, today = R.qs.today(), tbAll = R.tb.read()[today] || {}, ds = R.drawState(), fl = R.friendsLive ? R.friendsLive() : null;
     const tbScore = v => { const s = R.tb.score(v); return s[0] + "–" + s[1]; };
+    /* round 7: a friends' game left part-way says so on its row (racket.live, app/store.js) */
+    const lv = k => R.live && R.live.get(k), lvGrid = lv("grid"), wait = T("Your game is waiting", "Je spel wacht");
     const lsAll = R.listsR ? R.listsR.readAll()[R.store.me] : null, lsBest = lsAll && lsAll.best ? Object.keys(lsAll.best).length : 0, hlBest = R.hiloR ? R.hiloR.best().best : 0;
     const date = new Date().toLocaleDateString(R.store.lang === "nl" ? "nl-NL" : "en-GB", { weekday: "short", day: "numeric", month: "short" });
     /* a game as BALL's shelf card: the picture (the court glow until the photos are picked) with its name on it, the record under it */
@@ -272,14 +275,15 @@
       '<h2 class="hs-h2 h-fr-h">' + T("With friends", "Met vrienden") + '</h2><p class="h-fr-say hs-meta">' + T("One phone, passed around. Each of you answers your own questions.", "Eén telefoon die rondgaat. Ieder beantwoordt zijn eigen vragen.") + "</p>" +
       '<div class="hs-rows h-friends">' + [
         ["#match-friends", "fr-3d", T("Match point with friends", "Matchpoint met vrienden"), fl && fl.mode === "friend" ? T("Your match is waiting", "Je partij wacht") : R.lite ? T("Two players, a real match", "Twee spelers, een echte partij") : T("Two players on the 3D court", "Twee spelers op de 3D-baan")],
-        ["#duel", "fr-duel", T("Tiebreak Duel", "Tiebreakduel"), T("Head to head, first to 7 · about 3 minutes", "Eén tegen één, eerste tot 7 · ongeveer 3 minuten")],
+        ["#duel", "fr-duel", T("Tiebreak Duel", "Tiebreakduel"), lv("duel") ? wait : T("Head to head, first to 7 · about 3 minutes", "Eén tegen één, eerste tot 7 · ongeveer 3 minuten")],
         ["#doubles", "fr-dbl", T("Doubles", "Dubbelspel"), fl && fl.mode === "doubles" ? T("Your match is waiting", "Je partij wacht") : T("Two against two, four players", "Twee tegen twee, vier spelers")],
-        ["#grid-friends", "fr-grid", T("Tennis grid", "Tennisraster"), T("Noughts and crosses with players, two of you", "Boter-kaas-en-eieren met spelers, met z’n tweeën")],
-        ["#lists-each", "fr-each", T("One name each", "Om de beurt een naam"), T("A list, 2 to 6 players, a miss and you’re out", "Een lijst, 2 tot 6 spelers, een misser en je ligt eruit")]
+        ["#grid-friends", "fr-grid", T("Tennis grid", "Tennisraster"), lvGrid && lvGrid.M && lvGrid.M.vs === "friend" ? wait : T("Noughts and crosses with players, two of you", "Boter-kaas-en-eieren met spelers, met z’n tweeën")],
+        ["#lists-each", "fr-each", T("One name each", "Om de beurt een naam"), lv("each") ? wait : T("A list, 2 to 6 players, a miss and you’re out", "Een lijst, 2 tot 6 spelers, een misser en je ligt eruit")],
+        ["#hilo-friends", "fr-hilo", T("Higher or Lower", "Hoger of lager"), lv("hilo") ? wait : T("2 to 4 players, a wrong call and you’re out", "2 tot 4 spelers, een verkeerde keuze en je ligt eruit")]
       ].map(r => '<a class="hs-row ' + r[1] + '" href="' + r[0] + '"><span>' + r[2] + "<small>" + r[3] + "</small></span></a>").join("") + "</div>" +
       /* QUICK GAMES (round 6): the tennis grid against the computer, the Top 10s, Higher or Lower; a few minutes each */
       '<h2 class="hs-h2 h-q-h">' + T("Quick games", "Snelle spellen") + '</h2><div class="hs-rows h-quick">' + [
-        ["#grid", "q-grid", T("Tennis grid", "Tennisraster"), T("Three in a row against the computer", "Drie op een rij tegen de computer")],
+        ["#grid", "q-grid", T("Tennis grid", "Tennisraster"), lvGrid && lvGrid.M && lvGrid.M.vs === "cpu" ? wait : T("Three in a row against the computer", "Drie op een rij tegen de computer")],
         ["#lists", "q-lists", T("Top 10s", "Top 10’s"), lsBest ? T("40 lists · ", "40 lijsten · ") + lsBest + T(" played", " gespeeld") : T("40 lists: majors, No. 1s, the Low Countries", "40 lijsten: majors, nummers 1, de Lage Landen")],
         ["#hilo", "q-hilo", T("Higher or Lower", "Hoger of lager"), hlBest ? T("Best run ", "Beste reeks ") + hlBest : T("More or fewer? One wrong call ends the run", "Meer of minder? Eén verkeerde keuze en het is voorbij")]
       ].map(r => '<a class="hs-row ' + r[1] + '" href="' + r[0] + '"><span>' + r[2] + "<small>" + r[3] + "</small></span></a>").join("") + "</div>" +
@@ -371,7 +375,9 @@
       /* round 6 */
       [T("Tennis grids of the day filled", "Volle tennisrasters van de dag"), R.gridR && R.gridR.stats(R.store.me).full || null],
       [T("Top 10s: gold medals", "Top 10’s: gouden medailles"), R.listsR && (R.listsR.readAll()[R.store.me] || {}).golds || null],
-      [T("Higher or Lower, best run", "Hoger of lager, beste reeks"), R.hiloR && R.hiloR.best(R.store.me).best || null]
+      [T("Higher or Lower, best run", "Hoger of lager, beste reeks"), R.hiloR && R.hiloR.best(R.store.me).best || null],
+      /* round 7 */
+      [T("Higher or Lower with friends, won", "Hoger of lager met vrienden, gewonnen"), R.hiloR && R.hiloR.best(R.store.me).fw || null]
     ].filter(r => r[1] != null);
     const decks = Object.keys(rc.quiz.decks);
     el.innerHTML = R.top() + '<h1 class="pt">' + T("Me", "Ik") + "</h1>" +

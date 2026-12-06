@@ -348,6 +348,8 @@
     p.xp += got.slice(n0).reduce((s, id) => s + ACH_XP[byId(id).tier], 0);
     const gain = p.xp - before;
     p.gx = p.gx || {}; p.gx[game] = (p.gx[game] || 0) + gain;
+    /* round 7: the games with friends keep a small record each for Stats and Me (gr), as the others keep theirs */
+    if(GREC[game] && !o.into){ p.gr = p.gr || {}; GREC[game](p.gr[game] = p.gr[game] || {}, e); }
     save();
     const why = (o.why || [[game, xp]]).filter(w => w[1] > 0);
     if(gain > xp) why.push(["ach", gain - xp]);
@@ -361,6 +363,32 @@
       return o.into;
     }
     return { id: uid(), players: [{ idx: i, name: D.store.players[i], xp: gain, xpBefore: before, xpAfter: p.xp, lvBefore: lvB, lvAfter: lvOf(p.xp), why, ach: got, bests: [], won: false }] };
+  }
+  /* THE RECORDS OF THE GAMES WITH FRIENDS (round 7): gr[game] in a player's progress, counted at each finish (award).
+     multi { n, w }; killer { n, w, tk (lives taken), bt (most in a visit) }; pub { n, w (a shared win counts), best (points) } */
+  const inc = (r, k, v) => { r[k] = (r[k] | 0) + (v == null ? 1 : v | 0); };
+  const GREC = {
+    multi: (r, e) => { inc(r, "n"); if(e.won) inc(r, "w"); },
+    killer: (r, e) => { inc(r, "n"); if(e.won) inc(r, "w"); inc(r, "tk", e.taken); r.bt = Math.max(r.bt | 0, e.best | 0); },
+    pub: (r, e) => { inc(r, "n"); if(e.won) inc(r, "w"); r.best = Math.max(r.best | 0, e.score | 0); }
+  };
+  /* a player's records in the games that keep their own (Top 10s, the Timeline, Netherlands v England: their keys) and in
+     the games with friends (gr): [{ k, n: name, v: the big figure, s: the line under it, on: played }], for Stats and Me */
+  function records(i){
+    const p = peek(i), gr = p.gr || {}, out = [];
+    const got = (o, k) => o && o.p && o.p[i] ? o.p[i] : null;
+    const ls = D.lists ? got(D.lists.readAll()) : null, lsN = ls && ls.best ? Object.keys(ls.best).length : 0, all = D.lists && D.lists.data ? D.lists.data.lists.length : 0;
+    out.push({ k: "lists", n: T("Top 10s", "Top 10’s"), on: lsN > 0, v: lsN ? (ls.golds | 0) + T(" gold", " goud") : "–",
+      s: !lsN ? T("No list yet", "Nog geen lijst") : all ? T(lsN + " of " + all + " lists done", lsN + " van " + all + " lijsten gedaan") : T(lsN + (lsN === 1 ? " list done" : " lists done"), lsN + (lsN === 1 ? " lijst gedaan" : " lijsten gedaan")) });
+    const tl = D.timeline ? got(D.timeline.readAll()) : null, days = tl && tl.days ? Object.keys(tl.days).filter(k => tl.days[k] && tl.days[k].done).length : 0;
+    out.push({ k: "timeline", n: T("Timeline", "Tijdlijn"), on: !!(tl && (tl.runs || days)), v: tl && tl.best ? String(tl.best) : "–", s: T("best run · ", "beste run · ") + ((tl && tl.runs) | 0) + T(" runs · ", " runs · ") + days + T(days === 1 ? " day" : " days", days === 1 ? " dag" : " dagen") });
+    const nl = D.nleng ? got(D.nleng.readAll()) : null, nlN = nl ? (nl.w | 0) + (nl.l | 0) + (nl.d | 0) : 0;
+    out.push({ k: "nleng", n: T("Netherlands v England", "Nederland – Engeland"), on: nlN > 0, v: nlN ? (nl.w | 0) + "–" + (nl.d | 0) + "–" + (nl.l | 0) : "–", s: nlN ? T("won, level, lost · best " + (nl.best | 0) + " right", "gewonnen, gelijk, verloren · beste " + (nl.best | 0) + " goed") : T("No duel yet", "Nog geen duel") });
+    const m = gr.multi || {}, k = gr.killer || {}, q = gr.pub || {};
+    out.push({ k: "multi", n: T("Match for 3–4", "Match voor 3–4"), on: !!m.n, v: m.n ? (m.w | 0) + "/" + m.n : "–", s: m.n ? T("won of " + m.n + " played", "gewonnen van " + m.n + " gespeeld") : T("Not played yet", "Nog niet gespeeld") });
+    out.push({ k: "killer", n: "Killer", on: !!k.n, v: k.n ? (k.w | 0) + "/" + k.n : "–", s: k.n ? T("won · " + (k.tk | 0) + " lives taken", "gewonnen · " + (k.tk | 0) + " levens gepakt") + (k.bt >= 2 ? T(" · " + k.bt + " in a visit", " · " + k.bt + " in een beurt") : "") : T("Not played yet", "Nog niet gespeeld") });
+    out.push({ k: "pub", n: T("Pub quiz", "Kroegquiz"), on: !!q.n, v: q.n ? (q.w | 0) + "/" + q.n : "–", s: q.n ? T("won · best " + (q.best | 0) + " points", "gewonnen · beste " + (q.best | 0) + " punten") : T("Not played yet", "Nog niet gespeeld") });
+    return out;
   }
   /* XP per game for Me: [[name, xp], …], the most first */
   function byGame(i){
@@ -645,7 +673,9 @@
         '<h2 class="sub-h">' + T("Form · average, last ", "Vorm · gemiddelde, laatste ") + Math.max(last.length, 0) + '</h2><div class="pg-box">' + spark(last) + "</div>" +
         '<h2 class="sub-h">' + T("Where your darts land", "Waar je pijlen landen") + '</h2><div class="pg-box pg-heat">' + hm.html +
           '<p class="note">' + (hm.n ? T(hm.n + " darts from the last " + hm.m + (hm.m === 1 ? " match" : " matches") + ". The brighter, the more often.", hm.n + " pijlen uit de laatste " + hm.m + (hm.m === 1 ? " match" : " matches") + ". Hoe feller, hoe vaker.") : T("Your darts show up here after a match.", "Na een match zie je hier je pijlen.")) + "</p></div>" +
-        '<h2 class="sub-h">' + T("Head to head", "Onderling") + "</h2>" + (friends ? '<div class="pg-h2hs">' + friends + "</div>" : "") + '<div class="pg-cpus">' + cpus + "</div>";
+        '<h2 class="sub-h">' + T("Head to head", "Onderling") + "</h2>" + (friends ? '<div class="pg-h2hs">' + friends + "</div>" : "") + '<div class="pg-cpus">' + cpus + "</div>" +
+        /* round 7: the other games' records */
+        '<h2 class="sub-h">' + T("More games", "Meer spellen") + '</h2><div class="pg-tiles pg-recs">' + records(i).map(r => tile(esc(r.n), r.v, esc(r.s), r.on ? "" : "off")).join("") + "</div>";
     } else {
       const t = sn.tot, log = sn.log, b = sn.best, frames = t.fw + t.fl;
       const last = log.slice(-20).map(e => e.hb);
@@ -700,7 +730,7 @@
   }
 
   D.progress = {
-    record, recordFrame, render, page, info, h2h, vsCpu, badge, ACH, TITLES, need, lvOf, title, ago, award, byGame, GAMES,
+    record, recordFrame, render, page, info, h2h, vsCpu, badge, ACH, TITLES, need, lvOf, title, ago, award, byGame, GAMES, records, GREC,
     data: i => peek(i), snooker: i => snPeek(i), form,
     /* tests and a fresh start */
     _reset(){ S = { v: 1, p: {} }; save(); },

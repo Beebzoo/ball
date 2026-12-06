@@ -74,7 +74,7 @@
   const HOWD = [[["Two against two", "Twee tegen twee"], ["Four players, one phone, two teams. The flat court: every answer is a shot.", "Vier spelers, één telefoon, twee teams. De platte baan: elk antwoord is een slag."]],
     [["Whose turn", "Wie is er aan de beurt"], ["Each team serves a game in turn, and within a team the two take turns to serve a game. The return goes to whoever stands on that side: one takes the right, the other the left. A rally question goes to each of you in turn. The phone screen names who answers.", "De teams slaan om de beurt een game op, en binnen een team wisselen de twee per game. De return is voor wie aan die kant staat: de een rechts, de ander links. Een rallyvraag gaat om en om naar elk van jullie. Het scherm zegt wie er antwoordt."]],
     [["Serve", "Opslag"], ["The server picks easy, medium or hard questions for the service game. Harder and right serves bigger; harder and wrong brings double faults.", "De serveerder kiest makkelijke, gemiddelde of moeilijke vragen voor de servicegame. Moeilijker en goed slaat harder op; moeilijker en fout geeft dubbele fouten."]],
-    [["Saved", "Bewaard"], ["After every point: stop and carry on later from the setup.", "Na elk punt: stop en speel later verder vanuit de opzet."]]];
+    [["Saved", "Bewaard"], ["After every point: stop and carry on later from the setup, from the start of the point you were in.", "Na elk punt: stop en speel later verder vanuit de opzet, vanaf het begin van het punt dat bezig was."]]];
   R.HOW3 = HOW3; R.HOWF = HOWF; R.HOWD = HOWD;
   /* Doubles' turns, no DOM (_tests/round5-test.js). turnKey: a service turn, a game or two points of a tiebreak (the
      first point alone). member: which of a team (0 or 1) answers: the serve by the team's service turns so far, the
@@ -480,6 +480,8 @@
     }
     /* a friends' match, after every point (racket.friends): the setup offers it again until it ends */
     function saveLive(){
+      /* not the last point: the end drops the save as it tells BALL (round 7: a finished score is never carried on) */
+      if(s.done != null) return;
       try { localStorage.setItem(LIVE, JSON.stringify({ mode: pref.mode, a: P[0].idx, b: P[1].idx, teams: P[0].team ? P.map(x => x.team) : null, surf, fmt, s: SC.clone(s), st, turns, key: tKey, t: Date.now() })); } catch(e){}
     }
     function tally(r, bp){

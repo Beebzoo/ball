@@ -3,7 +3,9 @@
    points), every team its own question in turn, ten seconds each: right within 3 s is 3 points, within 6 s 2, after
    that 1. The standings after every round, a winner at the end (level at the top is a shared win).
    Seat 0 is the phone's owner (filled in with their name): only their result goes to BALL (game id pub, vs: true) and
-   only they get XP, as the teams aren't players on this phone. The names and the setup are kept in dart.friendsPref. */
+   only they get XP, as the teams aren't players on this phone. The names and the setup are kept in dart.friendsPref.
+   Round 7: a quiz in play survives a reload (dart.friendslive.v1, slot "pub", this phone only): kept at every step, and a
+   question open at the reload counts as too late. */
 (function(D){
   const T = D.T, esc = s => D.esc(s), F = () => D.friends;
   const TIME = 10, MAXT = 8;
@@ -75,19 +77,27 @@
         const teams = list.map((x, i) => String(x || "").trim().slice(0, 14) || T("Team " + (i + 1), "Team " + (i + 1)));
         g.names = list.map(x => String(x || "").trim().slice(0, 14)); F().savePref(pref);
         go.disabled = true; ld.textContent = T("Loading questions…", "Vragen laden…");
-        D.qs.load().then(() => alive && play(teams)).catch(() => { go.disabled = false; ld.textContent = T("The questions won’t load. Try again in a moment.", "De vragen laden niet. Probeer het zo nog eens."); });
+        D.qs.load().then(() => alive && play(teams, { rounds: g.rounds, per: g.per, tier: g.tier })).catch(() => { go.disabled = false; ld.textContent = T("The questions won’t load. Try again in a moment.", "De vragen laden niet. Probeer het zo nog eens."); });
       };
     }
 
     /* ---------- the quiz ---------- */
-    function play(teams){
-      const N = teams.length, R = g.rounds, per = g.per, tier = g.tier, id = "pub-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    /* c: the quiz's own setup ({ rounds, per, tier }); snap: a quiz carried on after a reload */
+    function play(teams, c, snap){
+      const N = teams.length, R = c.rounds, per = c.per, tier = c.tier, id = snap ? snap.id : "pub-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
       /* a topic a round from the decks with enough questions at this level, the last round everything */
       const need = N * per, decks = F().shuffle(D.qs.decks("darts").filter(d => d !== "numbers" && D.qs.count(d, tier, "darts") >= need));
-      const topics = Array.from({ length: R }, (_, r) => r === R - 1 ? "alles" : decks[r] || "alles");
-      const S = { pts: teams.map(() => 0), right: teams.map(() => 0), fast: teams.map(() => 0) };
-      let r = 0, k = 0, list = [];
-      D.ball.event("game_start", { game: "pub", teams: N, rounds: R, per, level: tier });
+      const topics = snap ? snap.topics : Array.from({ length: R }, (_, r) => r === R - 1 ? "alles" : decks[r] || "alles");
+      const S = snap ? snap.S : { pts: teams.map(() => 0), right: teams.map(() => 0), fast: teams.map(() => 0) };
+      let r = snap ? snap.r : 0, k = snap ? snap.k : 0, list = snap ? snap.list : [];
+      /* kept at every step: at = "round" (its screen), "pass" (team k's pass screen), "ask" (team k's question open), "end" */
+      const keep = at => { const t = k % N;
+        F().liveSet("pub", { id, teams, c, topics, S, r, k, list: at === "round" || at === "end" ? [] : list, at, who: F().whoOf([D.store.me]),
+          line: at === "end" ? ["The winner is waiting", "De winnaar wacht"] : at === "round" ? ["Round " + (r + 1) + " of " + R, "Ronde " + (r + 1) + " van " + R]
+            : ["Round " + (r + 1) + " · " + teams[t] + " to answer", "Ronde " + (r + 1) + " · " + teams[t] + " is aan de beurt"] }); };
+      /* after team k's question: the next team, the next round, or the end */
+      const step = () => { const lastQ = k + 1 >= list.length || k + 1 >= need; if(!lastQ){ k++; return "pass"; } r++; k = 0; return r < R ? "round" : "end"; };
+      if(!snap) D.ball.event("game_start", { game: "pub", teams: N, rounds: R, per, level: tier });
       const seat = i => '<i class="pub-dot" style="--pc:' + F().SEAT[i % F().SEAT.length] + '"></i>';
       const table = () => {
         const order = teams.map((t, i) => i).sort((a, b) => S.pts[b] - S.pts[a] || a - b), pl = places(order.map(i => S.pts[i]));
@@ -99,7 +109,7 @@
         const final = r === R - 1, deck = topics[r];
         list = D.qs.pick(deck, tier, need, "darts");
         if(list.length < need) list = list.concat(D.qs.pick("alles", "mix", need - list.length, "darts"));
-        k = 0;
+        k = 0; keep("round");
         el.innerHTML = '<div class="g-top">' + D.back("#spelen", "Stop") + "<b>" + NAME() + '</b><span></span></div><div class="g-body end pub-round">' +
           '<p class="lbl">' + T("Round " + (r + 1) + " of " + R, "Ronde " + (r + 1) + " van " + R) + '</p><p class="pub-topic">' + deckName(deck) + "</p>" +
           (final ? '<p class="pub-dbl">' + T("Double points", "Dubbele punten") + "</p>" : "") +
@@ -111,6 +121,7 @@
       }
       function pass(){
         const t = k % N, q = Math.floor(k / N);
+        keep("pass");
         el.innerHTML = '<div class="g-top">' + D.back("#spelen", "Stop") + "<b>" + NAME() + '</b><span></span></div><div class="g-body end pub-pass">' +
           '<p class="lbl">' + T("Pass the phone", "Telefoon doorgeven") + '</p><p class="pass-n" style="--pc:' + F().SEAT[t % F().SEAT.length] + '">' + esc(teams[t]) + "</p>" +
           '<p class="lead">' + T("Round " + (r + 1) + " · question " + (q + 1) + " of " + per + " · " + TIME + " seconds", "Ronde " + (r + 1) + " · vraag " + (q + 1) + " van " + per + " · " + TIME + " seconden") + "</p>" +
@@ -120,6 +131,7 @@
       function ask(){
         const t = k % N, q = list[k], final = r === R - 1;
         let done = false;
+        keep("ask");
         el.innerHTML = '<div class="g-top">' + D.back("#spelen", "Stop") + '<b>' + esc(teams[t]) + '</b><span class="chalk sm">' + S.pts[t] + "</span></div>" +
           '<div class="g-body quiz pub-q"><div class="tbar"><div class="clock" id="clk"><i id="bar"></i></div><span class="secs" id="secs">' + TIME + "</span></div>" +
           '<div class="qcard"><p class="lbl">' + seat(t) + deckName(topics[r]) + (final ? " · " + T("double points", "dubbele punten") : "") + '</p><p class="q">' + esc(q.q) + '</p></div><div class="answers" id="ans">' +
@@ -143,7 +155,9 @@
           try { $("#nx").scrollIntoView({ block: "nearest" }); } catch(e){}
           const lastQ = k + 1 >= list.length || k + 1 >= need;
           $("#nx").textContent = !lastQ ? T("Next: ", "Volgende: ") + teams[(k + 1) % N] : r + 1 < R ? T("The standings", "De stand") : T("The winner", "De winnaar");
-          $("#nx").onclick = () => { k++; if(!lastQ) pass(); else { r++; r < R ? round() : end(); } };
+          /* the answer is in: kept at the next step, so a reload can't ask this one again */
+          const nx = step(); keep(nx);
+          $("#nx").onclick = () => go(nx);
         };
         el.querySelectorAll("#ans button").forEach(b => b.onclick = () => answer(+b.dataset.k));
         stop();
@@ -154,13 +168,16 @@
           if(left <= 3 && left > 0) D.sfx.tick();
         } });
       }
+      const go = at => at === "pass" ? pass() : at === "round" ? round() : end();
       function end(){
         stop();
+        /* over: nothing left to carry on, before the one log to BALL */
+        F().liveClear("pub");
         const order = teams.map((t, i) => i).sort((a, b) => S.pts[b] - S.pts[a] || a - b), pl = places(order.map(i => S.pts[i]));
         const top = order.filter((i, j) => pl[j] === 1), shared = top.length > 1, place0 = pl[order.indexOf(0)], max = maxOf(R, per);
         /* the phone's owner: XP and trophies, and the one line to BALL */
         const xp = xpOf(S.right[0], place0, shared);
-        const prog = D.progress.award(D.store.me, "pub", xp, { won: place0 === 1, shared, right: S.right[0], asked: R * per, n: N });
+        const prog = D.progress.award(D.store.me, "pub", xp, { won: place0 === 1, shared, right: S.right[0], asked: R * per, n: N, score: S.pts[0] });
         const won = place0 === 1 && !shared, others = teams.filter((t, i) => i !== 0);
         D.ball.log("pub", Object.assign({ score: S.pts[0], max, vs: true, mode: N + "t", level: tier, xp, id, detail: { vs: F().and(others) },
           label: (place0 === 1 ? (shared ? T("Shared win · ", "Samen gewonnen · ") : T("Won · ", "Gewonnen · ")) : T(F().nth(place0) + " of " + N + " · ", F().nth(place0) + " van " + N + " · ")) + S.pts[0] + T(" pts · ", " ptn · ") + N + " teams" },
@@ -181,12 +198,28 @@
         if(place0 === 1){ D.sfx.good(); setTimeout(() => alive && D.fx.party(), 700); }
         F().shareBtn(el, () => ({ head: NAME(), verdict: shared ? F().and(top.map(i => teams[i])) + T(" share the win!", " winnen samen!") : teams[top[0]] + T(" win the pub quiz!", " wint de kroegquiz!"),
           sub: T(R + " rounds · " + N + " teams · points", R + " rondes · " + N + " teams · punten"), rows: order.map((i, j) => ({ pos: pl[j], name: teams[i], me: i === 0, val: S.pts[i] })) }), "pub");
-        el.querySelector("#again").onclick = () => play(teams);
+        el.querySelector("#again").onclick = () => play(teams, c);
       }
-      round();
+      if(!snap) return round();
+      /* carried on: a question open at the reload counts as too late (nothing for that team), then on */
+      if(snap.at === "ask") return go(step());
+      go(snap.at);
     }
 
-    setup();
+    /* a quiz left behind by a reload: the standings as they were, then carry on or a new one */
+    function offer(s){
+      const N = s.teams.length, order = s.teams.map((t, i) => i).sort((a, b) => s.S.pts[b] - s.S.pts[a] || a - b);
+      F().offer(el, { top: F().top(NAME(), "pub-head"),
+        board: F().liveBoard(order.map(i => ({ n: s.teams[i], pc: F().SEAT[i % F().SEAT.length], big: s.S.pts[i], s: T("points · ", "punten · ") + s.S.right[i] + T(" right", " goed") }))),
+        lead: s.at === "end" ? T("The last question is in. The winner is waiting.", "De laatste vraag is gespeeld. De winnaar wacht.") : T("Round " + (s.r + 1) + " of " + s.c.rounds + " · " + N + " teams", "Ronde " + (s.r + 1) + " van " + s.c.rounds + " · " + N + " teams"),
+        note: s.at === "ask" ? F().tooLate() : "",
+        load: () => D.qs.load(),
+        carry: () => { if(!alive) return; D.ball.event("game_resume", { game: "pub", teams: N, round: s.r + 1 }); play(s.teams, s.c, s); },
+        fresh: () => { F().liveClear("pub"); setup(); } });
+    }
+
+    const kept = F().liveGet("pub");
+    if(kept && Array.isArray(kept.teams) && kept.S && kept.c) offer(kept); else setup();
     return () => { alive = false; stop(); };
   };
   D.pub.score = score; D.pub.maxOf = maxOf; D.pub.places = places; D.pub.xpOf = xpOf;

@@ -5,7 +5,8 @@
    The contract is BALL's: football-quiz-4/_plans/sports-bridge.md (v1).
      R.ball.log(game, r, p)  game: "quiz", "daily", "match" (the flat court), "match3d", "tiebreak", "guess", "draw",
                              "duel" (Tiebreak Duel), "doubles" (round 5; a friend in 3D is "match3d" with mode "friends"),
-                             "grid" (the tennis grid), "lists" (Top 10s, One name each), "hilo" (Higher or Lower), round 6
+                             "grid" (the tennis grid), "lists" (Top 10s, One name each), "hilo" (Higher or Lower), round 6;
+                             "hilo" with mode "friends" (round 7)
                              r: { score, max, won (games against someone only), result ("W", "D", "L": a game that can be drawn),
                                   mode, level, xp, detail: { vs }, label, id }
      R.ball.report(row)      row: { qid, text, answer, reason, note, deck, tier }
@@ -58,8 +59,10 @@ window.RACKET = window.RACKET || {};
        named, 30 for the last one standing (at most 120) */
     lists: (found, medal) => Math.min(120, 20 + Math.min(60, 5 * found) + ({ gold: 40, silver: 25, bronze: 10 }[medal] || 0)),
     listsEach: (named, won) => Math.min(120, 20 + 5 * named + (won ? 30 : 0)),
-    /* Higher or Lower: 10, 6 a right call in the run (at most 150) */
+    /* Higher or Lower: 10, 6 a right call in the run (at most 150). With friends (round 7): 10, 6 a right call, 30 for
+       the win, 10 for a shared one (won: true, null shared, false); under the same 150 */
     hilo: right => Math.min(150, 10 + 6 * right),
+    hiloVs: (right, won) => Math.min(150, 10 + 6 * right + (won === true ? 30 : won == null ? 10 : 0)),
     draw: (pts, won, lvl, title, club) => Math.min(250, 20 + 4 * pts + (won ? [20, 30, 45, 60, 80][lvl] || 20 : 0) + (won && title ? (club ? 50 : 100) : 0))
   };
   /* the levels as BALL's short words */

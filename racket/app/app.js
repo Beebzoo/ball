@@ -1,6 +1,8 @@
-/* RACKET shell: the router, the three tabs (Play, Table, Me) and shared helpers.
-   First open: one screen that asks your name (hello), then Play.
-   Routes: #play  #tiebreak  #guess  #quiz  #daily  #match (#match-friends)  #draw  #duel  #doubles  #table  #me
+/* RACKET shell: the router, the five tabs (Home, Rankings, the raised Play, Stats, Me) and shared helpers.
+   First open: one screen that asks your name (hello), then the home. Inside BALL (bridge v2) the name is BALL's: no
+   screen when BALL has one, and a guest's goes to BALL (setName), so nothing asks twice.
+   Routes: #play (#home)  #tiebreak  #guess  #quiz  #daily  #match (#match-friends)  #draw  #duel  #doubles  #table
+           #stats (#stats-<player>)  #me
            round 6: #grid (#grid-day, #grid-friends)  #lists (#lists-each)  #hilo (#hilo-friends, round 7)
    Every text goes through T(english, dutch); the language is set on Me (default English). */
 (function(R){
@@ -8,9 +10,14 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   R.esc = esc;
   const T = R.T, fx = R.fx;
+  /* the bridge (app/ball.js) is always on the page; a page without it is RACKET on its own */
+  if(!R.ball) R.ball = { on: false, v2: null, name: "", level: null, last: null, refresh: () => false, ready(){}, open(){}, setName: () => false, user: () => null };
   /* a whole address, not a bare #: a bare one is read against whichever page is running the script */
-  const stay = h => location.replace(location.href.split("#")[0] + h);
-  R.go = h => { if(location.hash === h) route(); else if(R.EMBED) stay(h); else location.hash = h; };
+  /* RACKET's own moves inside BALL's frame all go through here; an address that changed any other way is BALL
+     opening RACKET at a route (bridge v2: openSport, ?go=racket&r=), see route() */
+  let mine = null;
+  const stay = h => { mine = h; location.replace(location.href.split("#")[0] + h); };
+  R.go = h => { if(location.hash === h){ mine = h; route(); } else if(R.EMBED) stay(h); else location.hash = h; };
   /* In BALL's frame the hash adds no history: the phone's back belongs to BALL and goes straight back to it. */
   if(R.EMBED) document.addEventListener("click", e => {
     /* data-twice: a two-tap leave (the Duel's) goes its own way, R.go on the second tap */
@@ -76,12 +83,16 @@
      home's three come first, the rest when their screen opens */
   R.photo = (slot, art) => '<span class="hs-art art ' + (art || "") + '" data-photo="' + slot + '"></span>' + (R.PHOTOS[slot] ?
     '<img class="hs-art" data-photo="' + slot + '" src="app/photos/' + R.PHOTOS[slot] + '" alt="" loading="' + (slot.startsWith("home-") ? "eager" : "lazy") + '" decoding="async">' : "");
-  /* the way back to BALL: BALL's own rendered ball, as the account and menu sit in BALL's header */
+  /* the way back to BALL. On its own (or a BALL without the bridge): BALL's own rendered ball on the right of the
+     header, as before. Inside BALL (the one-app round, bridge v2): the same ball as a 40 px button on the LEFT of every
+     header and every game's title row (decorate() below puts it in the games' rows), and a tap is
+     parent.ballSport.open("home") */
+  R.backBall = () => '<button class="bl-back" type="button" aria-label="' + T("Back to BALL", "Terug naar BALL") + '"><img src="app/brand/ball.webp" alt="" draggable="false"></button>';
   const brand = () => '<a class="mark hs-mark" href="#play" aria-label="RACKET">' + R.mark() + '</a>';
   const toBallBtn = () => '<a class="toball hs-hbtn" href="https://ballquiz.app/" aria-label="' + T("Switch to BALL", "Naar BALL") + '"><img src="app/brand/ball.webp" alt=""></a>';
   /* the top bar of a tab: the mark, then who is playing (their initial, to Me) and BALL */
-  R.top = () => R.glow() + '<header class="top hs-head">' + brand() +
-    '<a class="who hs-hbtn" href="#me" aria-label="' + T("On court: ", "Op de baan: ") + esc(R.store.name) + '">' + R.av(R.store.me) + "</a>" + toBallBtn() + "</header>";
+  R.top = () => R.glow() + '<header class="top hs-head">' + (R.ball.on ? R.backBall() : "") + brand() +
+    '<a class="who hs-hbtn" href="#me" aria-label="' + T("On court: ", "Op de baan: ") + esc(R.store.name) + '">' + R.av(R.store.me) + "</a>" + (R.ball.on ? "" : toBallBtn()) + "</header>";
   /* the chevron back (house.css .hs-back) */
   R.chev = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   /* pull a sheet down to close it (BALL's round 4): from the grabber anywhere, or from the sheet while it is scrolled to its
@@ -203,15 +214,20 @@
 
   /* ---------- first open: your name, asked once (BALL's is filled in when RACKET runs in its frame) ---------- */
   function hello(el){
-    const ph = T("Your name", "Je naam");
-    el.innerHTML = '<div class="hs-glow brand" aria-hidden="true"></div><header class="top hs-head">' + brand() + '</header><section class="welcome"><h1>' + T("What’s your <em>name?</em>", "Hoe <em>heet</em> je?") + '</h1><p class="tag">' + T("It goes on the scoreboard. It stays on this phone, and you can change it on Me.", "Hij komt op het scorebord. Hij blijft op deze telefoon, en je past hem aan op Ik.") + "</p></section>" +
-      '<form class="hello"><input id="nm" maxlength="14" value="' + esc(R.store.ballName) + '" placeholder="' + ph + '" aria-label="' + ph + '" autocomplete="off" autocapitalize="words"><button class="go hs-btn">' + T("Play", "Spelen") + "</button></form>";
+    /* inside BALL (v2) this is a guest BALL has no name for: the name goes to BALL too, for BALL and DART */
+    const ph = T("Your name", "Je naam"), toBall = !!R.ball.v2;
+    el.innerHTML = '<div class="hs-glow brand" aria-hidden="true"></div><header class="top hs-head">' + (R.ball.on ? R.backBall() : "") + brand() + '</header><section class="welcome"><h1>' + T("What’s your <em>name?</em>", "Hoe <em>heet</em> je?") + '</h1><p class="tag">' +
+      (toBall ? T("It goes on the scoreboard. BALL, DART and RACKET all use it, so you only give it once.", "Hij komt op het scorebord. BALL, DART en RACKET gebruiken hem allemaal, dus je geeft hem maar één keer.") :
+        T("It goes on the scoreboard. It stays on this phone, and you can change it on Me.", "Hij komt op het scorebord. Hij blijft op deze telefoon, en je past hem aan op Ik.")) + "</p></section>" +
+      '<form class="hello"><input id="nm" maxlength="' + (toBall ? 20 : 14) + '" value="' + esc(R.store.ballName) + '" placeholder="' + ph + '" aria-label="' + ph + '" autocomplete="off" autocapitalize="words"><button class="go hs-btn">' + T("Play", "Spelen") + "</button></form>";
     fx.stagger(el, ".welcome, .hello", 0);
-    /* left empty it stays "Player": asked once, never again */
+    /* left empty it stays "Player": asked once, never again (and BALL isn't handed a "Player") */
     el.querySelector(".hello").onsubmit = e => {
       e.preventDefault();
-      R.store.rename(0, el.querySelector("#nm").value.trim() || T("Player", "Speler"));
-      R.sfx.good(); fx.buzz(10); route();
+      const v = el.querySelector("#nm").value.trim();
+      R.store.rename(0, v || T("Player", "Speler"));
+      if(toBall && v) R.ball.setName(v);
+      R.sfx.good(); fx.buzz(10); mine = location.hash; route();
     };
   }
   /* add a friend on this phone: a name field and a button (Me, and the setup of a match). done(index) once they're in */
@@ -221,6 +237,14 @@
     box.querySelector("form").onsubmit = e => {
       e.preventDefault();
       const i = R.store.addPlayer(inp.value);
+      /* inside BALL your BALL name is you, never a friend: say so */
+      const typed = inp.value.trim().toLowerCase().slice(0, 14), mine = R.store.players[0].toLowerCase();
+      if(i < 0 && R.store.fromBall && typed && (typed === mine || typed === mine.slice(0, 14))){
+        let say = box.querySelector(".addp-you");
+        if(!say){ say = document.createElement("p"); say.className = "addp-you hint"; say.setAttribute("role", "status"); box.appendChild(say); }
+        say.textContent = T("That’s you. Type your friend’s name.", "Dat ben jij. Typ de naam van je vriend.");
+        return inp.focus();
+      }
       if(i < 0 || i === R.store.me) return inp.focus();
       R.sfx.good(); fx.buzz(10); done(i);
     };
@@ -344,28 +368,23 @@
       const wn = m.w === 0 ? m.a : m.b, ls = m.w === 0 ? m.b : m.a;
       return '<div style="--ca:' + col(wn) + ";--cb:" + col(ls) + '"><i class="surf ' + m.surf + '"></i><span><b>' + esc(nm(wn)) + "</b> " + T("beat", "won van") + " " + esc(nm(ls)) + '</span><small class="hs-pill">' + esc(m.line) + "</small></div>";
     }).join("");
-    /* the topics that have questions: a deck still empty would show a row nobody can ever fill */
-    const me = R.store.me, decks = R.qs.decks;
-    const mine = decks.map(d => { const r = R.store.rec(me, "quiz:" + d); return "<div><span>" + R.qs.name(d) + "</span><b" + (r ? ' data-count="' + r.best + '">' + r.best : ">–") + '</b><i style="--p:' + (r ? Math.min(1, r.best / 1000).toFixed(3) : 0) + '"></i></div>'; }).join("");
-    el.innerHTML = R.top() + '<h1 class="pt">' + T("Table", "Stand") + "</h1>" +
+    /* RANKINGS (the one-app round: the second of five tabs, "Table" before; BALL has "Tables", and tennis ranks its
+       players): who is best on this phone, head to head, the recent matches. Your quiz per topic moved to Stats */
+    el.innerHTML = R.top() + '<h1 class="pt">' + T("Rankings", "Ranglijst") + "</h1>" +
       '<p class="lead">' + (many ? T('Best scores on this phone. Pass the phone and pick who is playing on <a href="#me">Me</a>.', 'Beste scores op deze telefoon. Geef de telefoon door en kies op <a href="#me">Ik</a> wie er speelt.') : T("Your best scores on this phone.", "Je beste scores op deze telefoon.")) + "</p>" +
       '<div class="board hs-std" style="--cols:3"><div class="hs-std-row hd"><span class="rk">#</span><span class="nm">' + T("Player", "Speler") + '</span><span class="v">Quiz</span><span class="v">' + T("Won", "Gew.") + '</span><span class="v">' + T("Daily", "Dag") + "</span></div>" + body + "</div>" +
       '<p class="note hs-card quiet">' + T("Quiz: your best, max 1000 (ten aces). Won: matches won of those played. Daily: days the Match point of the day was right. Best win: the strongest computer opponent you have beaten.", "Quiz: je beste, max 1000 (tien aces). Gew.: partijen gewonnen van de gespeelde. Dag: dagen dat het Matchpoint van de dag goed was. Beste zege: de sterkste computertegenstander die je hebt verslagen.") + "</p>" +
       (many ? '<h2 class="sub-h">' + T("Head to head", "Onderling") + '</h2><div class="riv">' + riv.join("") + "</div>" : "") +
-      (recent ? '<h2 class="sub-h">' + T("Recent matches", "Laatste partijen") + '</h2><div class="recent">' + recent + "</div>" : "") +
-      (decks.length ? '<h2 class="sub-h">' + esc(R.store.name) + T(", quiz by topic", ", quiz per onderwerp") + '</h2><div class="decks-best hs-rows">' + mine + "</div>" : "");
+      (recent ? '<h2 class="sub-h">' + T("Recent matches", "Laatste partijen") + '</h2><div class="recent">' + recent + "</div>" : "");
     fx.stagger(el, ".board, .note, .sub-h, .riv > div, .recent > div", 1);
-    fx.stagger(el.querySelector(".decks-best"), null, 6);
     fx.counts(el, { delay: 250 });
-    if(!decks.length) R.qs.load().then(() => { if(location.hash.slice(1).split("-")[0] === "table") table(el); }).catch(() => {});
   }
 
-  function me(el){
-    const P = R.store.players, lang = R.store.lang, court = R.store.court, many = P.length > 1;
-    const d = dailyCount(R.store.me), mw = wins(R.store.me), fbc = R.fb.counts();
-    const L = R.prog.get(), rc = R.prog.records(), LV = R.rally.LEVELS;
-    /* the records: only what has been played, each from its game's own save (app/prog.js) */
-    const recs = [
+  /* the records of a player (Stats, and BALL's summary): only what has been played, each from its game's own save
+     (app/prog.js) */
+  function records(p){
+    const rc = R.prog.records(p), LV = R.rally.LEVELS;
+    return { rc, rows: [
       [T("Quiz, best", "Quiz, record"), rc.quiz.best ? rc.quiz.best + (rc.quiz.deck ? " <small>" + esc(R.qs.name(rc.quiz.deck)) + "</small>" : "") : null],
       [T("Tiebreaks of the day won in a row", "Tiebreaks van de dag op rij gewonnen"), rc.tbRun || null],
       [T("Titles in The Draw", "Titels in het toernooi"), rc.titles ? rc.titles + " <small>" + ["hard", "clay", "grass"].filter(s => rc.by[s]).map(s => esc(R.L(R.rally.SURF[s].name)) + (rc.by[s] > 1 ? " ×" + rc.by[s] : "")).join(", ") + "</small>" : null],
@@ -373,32 +392,62 @@
       [T("Guess the player, fewest guesses", "Raad de speler, minste pogingen"), rc.guess || null],
       [T("Best win in Match point", "Beste zege in Matchpoint"), rc.win >= 0 ? esc(R.L(LV[rc.win])) : null],
       /* round 6 */
-      [T("Tennis grids of the day filled", "Volle tennisrasters van de dag"), R.gridR && R.gridR.stats(R.store.me).full || null],
-      [T("Top 10s: gold medals", "Top 10’s: gouden medailles"), R.listsR && (R.listsR.readAll()[R.store.me] || {}).golds || null],
-      [T("Higher or Lower, best run", "Hoger of lager, beste reeks"), R.hiloR && R.hiloR.best(R.store.me).best || null],
+      [T("Tennis grids of the day filled", "Volle tennisrasters van de dag"), R.gridR && R.gridR.stats(p).full || null],
+      [T("Top 10s: gold medals", "Top 10’s: gouden medailles"), R.listsR && (R.listsR.readAll()[p] || {}).golds || null],
+      [T("Higher or Lower, best run", "Hoger of lager, beste reeks"), R.hiloR && R.hiloR.best(p).best || null],
       /* round 7 */
-      [T("Higher or Lower with friends, won", "Hoger of lager met vrienden, gewonnen"), R.hiloR && R.hiloR.best(R.store.me).fw || null]
-    ].filter(r => r[1] != null);
-    const decks = Object.keys(rc.quiz.decks);
-    el.innerHTML = R.top() + '<h1 class="pt">' + T("Me", "Ik") + "</h1>" +
-      /* the level: fed by every game (app/prog.js) */
+      [T("Higher or Lower with friends, won", "Hoger of lager met vrienden, gewonnen"), R.hiloR && R.hiloR.best(p).fw || null]
+    ].filter(r => r[1] != null) };
+  }
+
+  /* STATS (the one-app round, the fourth tab; #stats is the phone's first player, BALL's, and #stats-<i> another on
+     this phone): the facts, the records, the quiz per topic and the trophy shelf, moved here from Me and the table */
+  function stats(el){
+    const P = R.store.players, many = P.length > 1, k = +(location.hash.split("-")[1]);
+    const p = Number.isInteger(k) && k >= 0 && k < P.length ? k : 0;
+    const d = dailyCount(p), mw = wins(p), { rows } = records(p), decks = R.qs.decks;
+    const topics = decks.map(dk => { const r = R.store.rec(p, "quiz:" + dk); return "<div><span>" + R.qs.name(dk) + "</span><b" + (r ? ' data-count="' + r.best + '">' + r.best : ">–") + '</b><i style="--p:' + (r ? Math.min(1, r.best / 1000).toFixed(3) : 0) + '"></i></div>'; }).join("");
+    el.innerHTML = R.top() + '<h1 class="pt">' + T("Stats", "Statistieken") + "</h1>" +
+      (many ? '<div class="chips hs-chips st-who" role="tablist">' + P.map((n, i) => '<a href="#stats-' + i + '" role="tab" aria-selected="' + (i === p) + '"' + (i === p ? ' class="on"' : "") + ">" + R.av(i) + esc(n) + "</a>").join("") + "</div>" : "") +
+      '<div class="facts"><div><b data-count="' + mw.w + '">' + mw.w + "</b><span>" + T("matches won", "partijen gewonnen") + '</span></div><div><b data-count="' + d.ok + '">' + d.ok + "</b><span>" + T("daily questions right", "dagvragen goed") + '</span></div><div><b data-count="' + d.streak + '">' + d.streak + "</b><span>" + T("days in a row", "dagen op rij") + "</span></div></div>" +
+      '<h2 class="sub-h">' + T("Records", "Records") + "</h2>" + (rows.length ? '<div class="recs">' + rows.map(r => "<div><span>" + r[0] + "</span><b>" + r[1] + "</b></div>").join("") + "</div>" :
+        '<p class="hint">' + T("Play a game and your records show up here.", "Speel een spel en je records staan hier.") + "</p>") +
+      (decks.length ? '<h2 class="sub-h">' + T("Quiz by topic", "Quiz per onderwerp") + '</h2><div class="decks-best hs-rows">' + topics + "</div>" : "") +
+      '<h2 class="sub-h">' + T("Trophy shelf", "Prijzenkast") + "</h2>" + R.drawShelf(p);
+    fx.stagger(el, ".st-who, .facts, .sub-h, .recs, .dr-shelf", 1);
+    fx.stagger(el.querySelector(".decks-best"), null, 6);
+    fx.counts(el, { delay: 200 });
+    if(!decks.length) R.qs.load().then(() => { if(location.hash.slice(1).split("-")[0] === "stats" && R.qs.decks.length) stats(el); }).catch(() => {});
+  }
+
+  /* ME (the one-app round: the player, the friends and the court colour; the records moved to Stats). Inside BALL
+     (v2) the level is BALL's, with RACKET's level name as a title under it, and the language and the sound are BALL's
+     settings: one row opens them */
+  function me(el){
+    const P = R.store.players, lang = R.store.lang, court = R.store.court, many = P.length > 1, inBall = R.store.ballSettings, fbc = R.fb.counts();
+    const L = R.prog.get(), BL = inBall && R.store.me === 0 ? R.ball.level : null, mine0 = R.store.fromBall;
+    const lv = BL ? '<div class="lv-card hs-card bl-me"><i class="lv-ring">' + BL.n + "</i><span><small>" + T("Level ", "Niveau ") + BL.n + T(" in BALL", " in BALL") + "</small><b>" + esc(BL.title) + "</b>" +
+        '<span class="lv-bar" aria-hidden="true"><i style="--p:' + BL.pct.toFixed(3) + '"></i></span>' +
+        "<em>" + BL.xp + " XP · " + Math.max(0, BL.next - BL.cur) + T(" to level ", " tot niveau ") + (BL.n + 1) + '</em><em class="lv-title">' + T("Your tennis title: ", "Je tennistitel: ") + "<b>" + esc(L.name) + "</b></em></span></div>" :
       '<div class="lv-card hs-card"><i class="lv-ring">' + L.lv + "</i><span><small>" + T("Level ", "Niveau ") + L.lv + "</small><b>" + esc(L.name) + "</b>" +
         '<span class="lv-bar" aria-hidden="true"><i style="--p:' + Math.min(1, (L.xp - L.from) / Math.max(1, L.to - L.from)).toFixed(3) + '"></i></span>' +
-        "<em>" + L.xp + " XP · " + (L.to - L.xp) + T(" to level ", " tot niveau ") + (L.lv + 1) + "</em></span></div>" +
-      '<div class="facts"><div><b data-count="' + mw.w + '">' + mw.w + "</b><span>" + T("matches won", "partijen gewonnen") + '</span></div><div><b data-count="' + d.ok + '">' + d.ok + "</b><span>" + T("daily questions right", "dagvragen goed") + '</span></div><div><b data-count="' + d.streak + '">' + d.streak + "</b><span>" + T("days in a row", "dagen op rij") + "</span></div></div>" +
+        "<em>" + L.xp + " XP · " + (L.to - L.xp) + T(" to level ", " tot niveau ") + (L.lv + 1) + "</em></span></div>";
+    el.innerHTML = R.top() + '<h1 class="pt">' + T("Me", "Ik") + "</h1>" + lv +
+      '<div class="hs-rows me-stats"><a class="hs-row" href="#stats' + (R.store.me ? "-" + R.store.me : "") + '"><span>' + T("Your stats", "Je statistieken") + "<small>" + T("Records, the quiz per topic, the trophy shelf", "Records, de quiz per onderwerp, de prijzenkast") + "</small></span></a></div>" +
       (!many ? "" : '<h2 class="sub-h">' + T("Who’s playing?", "Wie speelt er?") + '</h2><div class="players">' +
       P.map((p, i) => '<button data-i="' + i + '"' + (i === R.store.me ? ' class="on"' : "") + ">" + R.av(i) + "<b>" + esc(p) + "</b><span>" + (i === R.store.me ? T("on court", "op de baan") : T("pick", "kies")) + "</span></button>").join("") +
       "</div>") +
-      '<h2 class="sub-h">' + T("Records", "Records") + "</h2>" + (recs.length ? '<div class="recs">' + recs.map(r => "<div><span>" + r[0] + "</span><b>" + r[1] + "</b></div>").join("") + "</div>" :
-        '<p class="hint">' + T("Play a game and your records show up here.", "Speel een spel en je records staan hier.") + "</p>") +
-      (decks.length > 1 ? '<details class="recs-decks"><summary class="hs-row"><span>' + T("Quiz, best per topic", "Quiz, record per onderwerp") + '</span></summary><div class="recs">' + decks.map(k => "<div><span>" + esc(R.qs.name(k)) + "</span><b>" + rc.quiz.decks[k] + "</b></div>").join("") + "</div></details>" : "") +
-      '<h2 class="sub-h">' + T("Trophy shelf", "Prijzenkast") + "</h2>" + R.drawShelf() +
-      '<h2 class="sub-h">' + T("Language", "Taal") +'</h2><div class="seg" id="lang"><button data-v="en"' + (lang === "en" ? ' class="on"' : "") + '>English</button><button data-v="nl"' + (lang === "nl" ? ' class="on"' : "") + ">Nederlands</button></div>" +
+      (inBall ? "" : '<h2 class="sub-h">' + T("Language", "Taal") +'</h2><div class="seg" id="lang"><button data-v="en"' + (lang === "en" ? ' class="on"' : "") + '>English</button><button data-v="nl"' + (lang === "nl" ? ' class="on"' : "") + ">Nederlands</button></div>") +
       '<h2 class="sub-h">' + T("Court colour", "Kleur van de baan") + '</h2><div class="chips hs-chips" id="court">' + ["hard", "clay", "grass"].map(c => '<button data-v="' + c + '"' + (c === court ? ' class="on"' : "") + '><i class="sw ' + c + '"></i>' + R.L(R.rally.SURF[c].name) + "</button>").join("") + "</div>" +
       '<h2 class="sub-h">' + (many ? T("Names", "Namen") : T("Your name", "Je naam")) + '</h2><div class="names">' +
-      P.map((p, i) => "<label>" + R.av(i) + '<input data-i="' + i + '" value="' + esc(p) + '" maxlength="14" aria-label="' + T("Name player ", "Naam speler ") + (i + 1) + '"></label>').join("") +
-      "</div>" + (P.length < R.store.MAX ? '<div id="addp"></div>' : "") + '<h2 class="sub-h">' + T("Settings", "Instellingen") + '</h2><label class="toggle"><input type="checkbox" id="snd"' + (R.store.sound ? " checked" : "") + "><span>" + T("Sound", "Geluid") + "</span></label>" +
+      /* inside BALL your name is BALL's: shown, not changed here */
+      P.map((p, i) => "<label>" + R.av(i) + '<input data-i="' + i + '" value="' + esc(p) + '" maxlength="' + (i === 0 && mine0 ? 20 : 14) + '" aria-label="' + T("Name player ", "Naam speler ") + (i + 1) + '"' + (i === 0 && mine0 ? " readonly" : "") + "></label>").join("") +
+      "</div>" + (mine0 ? '<p class="hint bl-name">' + T("Your name comes from BALL.", "Je naam komt van BALL.") + "</p>" : "") +
+      (P.length < R.store.MAX ? '<div id="addp"></div>' : "") + '<h2 class="sub-h">' + T("Settings", "Instellingen") + "</h2>" +
+      (inBall ? '<div class="hs-rows bl-set"><button class="hs-row" id="ballset"><span>' + T("Language, sound and vibration", "Taal, geluid en trillen") + "<small>" + T("In BALL’s settings", "In de instellingen van BALL") + "</small></span></button></div>" :
+        '<label class="toggle"><input type="checkbox" id="snd"' + (R.store.sound ? " checked" : "") + "><span>" + T("Sound", "Geluid") + "</span></label>") +
       '<label class="toggle"><input type="checkbox" id="vc"' + (R.store.voice ? " checked" : "") + "><span>" + T("The umpire speaks out loud", "De scheidsrechter spreekt hardop") + "</span></label>" +
+      (inBall && !R.store.sound ? '<p class="hint bl-snd">' + T("BALL’s sound is off: turn it on in BALL’s settings to hear the umpire.", "Het geluid van BALL staat uit: zet het aan in de instellingen van BALL om de scheidsrechter te horen.") + "</p>" : "") +
       '<button class="ghostbtn hs-btn dark" id="utest">' + T("Test the umpire", "Test de scheidsrechter") + "<small>" + T("English, like on TV", "Engels, zoals op tv") + "</small></button>" +
       (!R.FEEDBACK ? "" : '<h2 class="sub-h">' + T("Question feedback", "Feedback op vragen") + '</h2><button class="ghostbtn hs-btn dark" id="fbcopy">' + T("Copy for Claude", "Kopieer voor Claude") + "<small>" + fbc.reports + T(" reported", " gemeld") + " · " + fbc.answers + T(" answers", " antwoorden") + "</small></button>") +
       '<p class="note dim photo-credit" id="pcred"></p><p class="note dim">RACKET</p>';
@@ -408,8 +457,7 @@
       const seen = {}, who = c.photos.filter(x => !seen[x.author] && (seen[x.author] = 1));
       p.innerHTML = T("Photos on Unsplash by ", "Foto’s op Unsplash van ") + who.map(x => '<a href="' + esc(x.photo) + '" target="_blank" rel="noopener">' + esc(x.author) + "</a>").join(", ") + ".";
     }).catch(() => {});
-    fx.stagger(el, ".lv-card, .facts, .players > button, .sub-h, .recs, .recs-decks, .dr-shelf, .seg, .chips, .names, .toggle, .ghostbtn", 1);
-    fx.counts(el.querySelector(".facts"), { delay: 200 });
+    fx.stagger(el, ".lv-card, .me-stats, .players > button, .sub-h, .seg, .chips, .names, .bl-set, .toggle, .ghostbtn", 1);
     const again = () => { me(el); el.querySelectorAll(".rise").forEach(x => x.classList.remove("rise")); };
     const add = el.querySelector("#addp");
     if(add) R.addForm(add, many ? T("Add another player", "Nog een speler toevoegen") : T("Add a friend", "Voeg een vriend toe"), again);
@@ -422,12 +470,14 @@
       if(was){ const o = document.createElement("div"); o.className = "hs-glow glow-was"; o.setAttribute("aria-hidden", "true"); o.style.backgroundImage = was;
         el.insertBefore(o, el.querySelector(".hs-glow").nextSibling); o.addEventListener("animationend", () => o.remove()); }
     });
-    el.querySelectorAll(".names input").forEach(inp => inp.onchange = () => { R.store.rename(+inp.dataset.i, inp.value); again(); });
-    el.querySelector("#snd").onchange = e => { R.store.setSound(e.target.checked); if(e.target.checked){ R.sfx.good(); fx.buzz(10); } else R.sfx.hush(); };
+    el.querySelectorAll(".names input:not([readonly])").forEach(inp => inp.onchange = () => { R.store.rename(+inp.dataset.i, inp.value); again(); });
+    const snd = el.querySelector("#snd");
+    if(snd) snd.onchange = e => { R.store.setSound(e.target.checked); if(e.target.checked){ R.sfx.good(); fx.buzz(10); } else R.sfx.hush(); };
+    const bs = el.querySelector("#ballset"); if(bs) bs.onclick = () => R.ball.open("settings");
     if(R.FEEDBACK) el.querySelector("#fbcopy").onclick = e => R.fb.copy(e.currentTarget);
-    /* the voice needs the sound on: asking for it turns both on */
+    /* the voice needs the sound on: asking for it turns both on (inside BALL the sound is BALL's switch, so only the voice) */
     const voiceOn = () => {
-      if(!R.store.sound){ R.store.setSound(true); el.querySelector("#snd").checked = true; }
+      if(!inBall && !R.store.sound){ R.store.setSound(true); el.querySelector("#snd").checked = true; }
       R.store.setVoice(true); el.querySelector("#vc").checked = true;
     };
     el.querySelector("#vc").onchange = e => { if(e.target.checked){ voiceOn(); R.sfx.call("Quiet, please."); } else { R.store.setVoice(false); R.sfx.hush(); } };
@@ -439,10 +489,31 @@
 
   /* the tab bar's words, the page language and the court colour */
   function labels(){
-    const L = { play: T("Play", "Spelen"), table: T("Table", "Stand"), me: T("Me", "Ik") };
-    tabs.querySelectorAll("a").forEach(a => a.querySelector("span").textContent = L[a.dataset.tab]);
+    const L = { play: T("Home", "Home"), table: T("Rankings", "Ranglijst"), stats: T("Stats", "Stats"), me: T("Me", "Ik") };
+    tabs.querySelectorAll("a.hs-tab").forEach(a => a.querySelector("span").textContent = L[a.dataset.tab]);
+    const go = tabs.querySelector(".r-play"); if(go && go.setAttribute) go.setAttribute("aria-label", T("Play", "Spelen"));
     document.documentElement.lang = R.store.lang;
+    line();
   }
+  /* the open tab's line under the open tab (five tabs and the raised Play are not the same width: measured) */
+  function line(){
+    const on = tabs.querySelector(".hs-tab.on");
+    if(on && on.offsetWidth) tabs.style.setProperty("--x", (on.offsetLeft + on.offsetWidth / 2).toFixed(1) + "px");
+  }
+  window.addEventListener("resize", line);
+  /* THE RAISED PLAY (as BALL's: the next of today's three): the next daily not played yet (the tiebreak, Guess the
+     player, the grid, Match point of the day), then a match */
+  function nextPlay(){
+    try {
+      const today = R.qs.today(), me = R.store.me;
+      if(!R.tbToday().v) return "#tiebreak";
+      const g = R.guessToday().v; if(!(g && g.done)) return "#guess";
+      const gd = R.gridR ? R.gridR.get(today) : null; if(R.gridR && !(gd && gd.done)) return "#grid-day";
+      if(!R.store.daily(today)[me]) return "#daily";
+    } catch(e){}
+    return "#match";
+  }
+  R.nextPlay = nextPlay;
   /* the court colour; a match paints its own surface while it runs */
   /* the phone's bar is the page's dark on every court: the glow under it does the colour */
   const THEME = { hard: "#191b1f", clay: "#191b1f", grass: "#191b1f" };
@@ -454,20 +525,38 @@
   R.paint = paint;
 
   /* #match-friends opens Match point on A friend (app/match.js reads the address); #doubles is Match point's Doubles */
-  const SCREENS = { play, table, me, quiz: el => R.quiz(el), daily: el => R.daily(el), match: el => R.match(el), tiebreak: el => R.tiebreak(el), guess: el => R.guess(el), draw: el => R.draw(el),
+  const SCREENS = { play, table, stats, me, quiz: el => R.quiz(el), daily: el => R.daily(el), match: el => R.match(el), tiebreak: el => R.tiebreak(el), guess: el => R.guess(el), draw: el => R.draw(el),
     duel: el => R.duel(el), doubles: el => R.match(el, null, { doubles: true }), grid: el => R.grid(el), lists: el => R.lists(el), hilo: el => R.hilo(el) };
-  const DEPTH = { play: 0, table: 1, me: 2, quiz: 3, daily: 3, match: 3, tiebreak: 3, guess: 3, draw: 3, duel: 3, doubles: 3, grid: 3, lists: 3, hilo: 3 };
+  const DEPTH = { play: 0, table: 1, stats: 2, me: 3, quiz: 4, daily: 4, match: 4, tiebreak: 4, guess: 4, draw: 4, duel: 4, doubles: 4, grid: 4, lists: 4, hilo: 4 };
+  const TABS = ["play", "table", "stats", "me"];
+  /* the routes BALL opens RACKET at (bridge v2), where they aren't RACKET's own already: #home, #stats, #daily, #guess
+     and #tiebreak are */
+  const BALL_ROUTES = { "#grid": "#grid-day" };
   let cleanup = null, last = null;
   function route(){
-    const raw = location.hash.slice(1).split("-")[0] || "play", name = R.store.needsName ? "hello" : SCREENS[raw] ? raw : "play", fn = name === "hello" ? hello : SCREENS[name];
+    /* BALL's user() again: a name, a language or a level that changed while RACKET was out of sight */
+    R.ball.refresh();
+    /* BALL opening RACKET at a route (v2): its names onto RACKET's (#grid is the grid of the day), and for BALL's
+       player, the phone's first; RACKET's own moves are left alone */
+    const fromBall = R.EMBED && R.ball.v2 && mine !== location.hash; mine = null;
+    if(fromBall){
+      const to = BALL_ROUTES[location.hash];
+      if(R.store.me !== 0 && R.store.players.length > 1) R.store.setMe(0);
+      if(to){ stay(to); return; }
+    }
+    let raw = location.hash.slice(1).split("-")[0] || "play";
+    if(raw === "home") raw = "play";
+    const name = R.store.needsName ? "hello" : SCREENS[raw] ? raw : "play", fn = name === "hello" ? hello : SCREENS[name];
     if(cleanup){ try { cleanup(); } catch(e){} cleanup = null; }
     if(shut) shut();   /* a sheet belongs to the screen it was opened on */
     const game = ["quiz", "daily", "match", "tiebreak", "guess", "draw", "duel", "doubles", "grid", "lists", "hilo", "hello"].includes(name);
     document.body.classList.toggle("in-game", game);
     paint();
-    tabs.querySelectorAll("a").forEach(a => a.classList.toggle("on", a.dataset.tab === name));
-    const ti = { play: 0, table: 1, me: 2 }[name];
-    if(ti != null) tabs.style.setProperty("--t", ti);
+    tabs.querySelectorAll("a.hs-tab").forEach(a => a.classList.toggle("on", a.dataset.tab === name));
+    const ti = TABS.indexOf(name);
+    if(ti >= 0) tabs.style.setProperty("--t", ti);
+    line();
+    const go = tabs.querySelector(".r-play"); if(go && go.setAttribute) go.setAttribute("href", nextPlay());
     const dir = last == null || last === name ? "n" : DEPTH[name] > DEPTH[last] ? "f" : DEPTH[name] < DEPTH[last] ? "b" : "n";
     app.className = "screen s-" + name;
     app.innerHTML = "";
@@ -475,12 +564,90 @@
     app.classList.add("enter-" + dir);
     last = name;
     cleanup = fn(app) || null;
+    decorate();
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
   /* the daily card needs the bank (for nothing but the date); load it early */
   R.qs.load().catch(() => {});
-  app.addEventListener("click", e => { if(e.target.closest && e.target.closest(".toball")) toBall(e); });
+  app.addEventListener("click", e => {
+    if(!e.target.closest) return;
+    if(e.target.closest(".toball")) toBall(e);
+    /* back to BALL (v2): BALL keeps this frame, so a game left this way is still here on the way back */
+    else if(e.target.closest(".bl-back")){ e.preventDefault(); R.sfx.tick && R.sfx.tick(); if(R.ball.on) R.ball.open("home"); else toBall(e); }
+  });
+
+  /* ---------- THE ONE-APP ROUND (bridge v2, inside BALL) ---------- */
+  /* every game's title row gets BALL's ball on its left, before its own chevron (the games build their rows
+     themselves, and again and again: this watches the screen and adds it where it is missing); every end screen gets
+     BALL's level above its buttons, for the phone's first player (BALL's) */
+  function decorate(){
+    if(!R.ball.on) return;
+    app.querySelectorAll(".g-top:not(.bl-on)").forEach(g => {
+      g.classList.add("bl-on");
+      const lead = document.createElement("div"); lead.className = "bl-lead";
+      lead.innerHTML = R.backBall();
+      const first = g.firstElementChild;
+      g.insertBefore(lead, first);
+      if(first) lead.appendChild(first);
+    });
+    if(R.ball.v2 && R.store.me === 0) app.querySelectorAll(".end-go:not(.bl-on)").forEach(x => { x.classList.add("bl-on"); const h = levelLine(); if(h) x.insertAdjacentHTML("beforebegin", h); });
+  }
+  if(R.ball.on && typeof MutationObserver !== "undefined") new MutationObserver(decorate).observe(app, { childList: true, subtree: true });
+  /* BALL's level on an end screen: the level BALL gave back for this finish (with the XP it added), else BALL's level
+     now; RACKET's level name as a title under it. BALL shows a level-up itself, over the frame */
+  function levelLine(){
+    /* the finish's own answer only on the screen it finished on (its address), and not from long ago */
+    const lb = R.ball.last, last = lb && Date.now() - lb.t < 6e5 && lb.h === location.hash.split("-")[0] ? lb : null, L = (last && last.level) || R.ball.level;
+    if(!L) return "";
+    return '<div class="lv-card hs-card bl-lv' + (last && last.up ? " up" : "") + '" role="status"><i class="lv-ring">' + L.n + "</i><span><small>" +
+      (last && last.up ? T("Level up in BALL", "Een niveau hoger in BALL") : T("Level ", "Niveau ") + L.n + T(" in BALL", " in BALL")) + "</small><b>" + esc(L.title) + "</b>" +
+      '<span class="lv-bar" aria-hidden="true"><i style="--p:' + L.pct.toFixed(3) + '"></i></span>' +
+      "<em>" + (last && last.xp ? "+" + last.xp + " XP · " : "") + T("Tennis title: ", "Tennistitel: ") + esc(R.prog.get(0).name) + "</em></span></div>";
+  }
+  R.levelLine = levelLine;
+  /* a log's answer came (it can come later than the end screen): the line takes it */
+  R.onBallLevel = () => app.querySelectorAll(".bl-lv").forEach(x => { const h = levelLine(); if(h) x.outerHTML = h; });
+
+  /* BALL's summary of RACKET for its Me ("Your sports"): racket.summary { v, t, title, tiles }, on this phone only,
+     written inside BALL on open, after every finish (app/ball.js) and when the language changes, in the language of
+     the moment. The phone's first player */
+  R.summary = () => {
+    const p = 0, rc = R.prog.records(p), mw = wins(p), hl = R.hiloR ? R.hiloR.best(p).best : 0, none = T("Not played yet", "Nog niet gespeeld");
+    let deck = ""; try { deck = rc.quiz.deck ? R.qs.name(rc.quiz.deck) : ""; } catch(e){}
+    const tiles = [
+      { label: T("Matches won", "Partijen gewonnen"), value: mw.w, sub: mw.n ? T("of ", "van ") + mw.n + T(" played", " gespeeld") : none },
+      { label: T("Quiz, best", "Quiz, record"), value: rc.quiz.best || "–", sub: rc.quiz.best ? deck || T("of 1000", "van 1000") : none },
+      { label: T("Tiebreak of the day", "Tiebreak van de dag"), value: rc.tbRun || "–", sub: T("won in a row, best", "op rij gewonnen, record") },
+      { label: T("The Draw", "Het toernooi"), value: rc.titles ? rc.titles : rc.drawBest >= 0 ? R.L(R.drawR.ROUNDS[Math.min(6, rc.drawBest)]) : "–",
+        sub: rc.titles ? (rc.titles === 1 ? T("title", "titel") : T("titles", "titels")) : rc.drawBest >= 0 ? T("furthest round", "verste ronde") : none },
+      { label: T("Guess the player", "Raad de speler"), value: rc.guess || "–", sub: rc.guess ? T("fewest guesses", "minste pogingen") : none },
+      { label: T("Higher or Lower", "Hoger of lager"), value: hl || "–", sub: hl ? T("best run", "beste reeks") : none }
+    ];
+    const v = { v: 1, t: Date.now(), title: R.prog.get(p).name, tiles };
+    /* for BALL only: RACKET on its own writes nothing just by opening */
+    if(R.ball.on) try { localStorage.setItem("racket.summary", JSON.stringify(v)); } catch(e){}
+    return v;
+  };
+
+  /* BALL says its user() changed (the name, the language, the sound, the level), on every show of the frame and after
+     any change: a tab draws itself again; a game carries on as it is (its next screen speaks the new language); the
+     end screen's level line takes the new level */
+  window.addEventListener("ballsport:user", e => {
+    const d = e && e.detail;
+    if(!R.ball.refresh(d && typeof d === "object" && +d.v >= 2 ? d : undefined)) return;
+    labels(); try { R.summary(); } catch(err){}
+    if(!R.store.sound && R.sfx.hush) R.sfx.hush();
+    if(TABS.includes(last) || last === "hello"){ mine = location.hash; route(); }
+    else R.onBallLevel();
+  });
+
+  /* a guest BALL has no name for, who gave RACKET one before: BALL takes it, so BALL and DART don't ask */
+  if(R.ball.v2 && !R.ball.name && R.store.ownName) R.ball.setName(R.store.ownName);
   labels();
   route();
+  try { R.summary(); } catch(e){}
+  /* BALL's loader fades out once the first screen is painted */
+  const paintedReady = () => R.ball.ready();
+  if(typeof requestAnimationFrame === "function") requestAnimationFrame(() => requestAnimationFrame(paintedReady)); else setTimeout(paintedReady, 0);
 })(window.RACKET);

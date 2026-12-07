@@ -13,7 +13,16 @@
      R.ball.event(name, props)   becomes racket.<name> in BALL's telemetry; plain values only, never a player's name
      R.ball.share({ title, text, url, blob, file })   a promise: true shared, false not, null when there is no BALL to ask
      R.ball.user()           { name, signedIn }, or null
-     R.ball.open(target)     "home", "callit", "callit:<competition>" */
+     R.ball.open(target)     "home", "callit", "callit:<competition>", "settings" (v2)
+   BRIDGE v2 (the one-app round, 6 Dec 2026; BALL's oneapp contract bridge-v2.md). Everything is additive, and it only
+   counts when user() says v: 2:
+     R.ball.v2               BALL's user() of v2, cached (null standalone, on an older BALL, or when it threw):
+                             { v, name, signedIn, initial, crest, colours, lang, level: { n, title, xp, cur, next, pct },
+                               sound, vibrate, low }. Read it again with R.ball.refresh() (each route, BALL's
+                               "ballsport:user" event)
+     R.ball.setName(name)    hand a guest's name to BALL (true if it took it)
+     R.ball.ready()          once, when the first screen is painted (BALL's loader fades on it)
+     R.ball.last             the last log's answer from BALL { xp, level, up, t } (player 0's finishes) */
 window.RACKET = window.RACKET || {};
 (function(R){
   const SPORT = "racket";
@@ -67,6 +76,8 @@ window.RACKET = window.RACKET || {};
   };
   /* the levels as BALL's short words */
   const LEVEL = ["club", "county", "pro", "top20", "champion"];
+  /* v2: BALL's user(), read when first asked (undefined: not yet), and ready() said once */
+  let cur, readied = false;
 
   R.ball = {
     SPORT, XP, LEVEL,
@@ -87,7 +98,19 @@ window.RACKET = window.RACKET || {};
       ["mode", "level", "label", "id"].forEach(k => { if(r[k] != null) out[k] = r[k]; });
       /* a game against someone that isn't on BALL's list (tiebreak): its W or L counts */
       if(r.vs) out.vs = true;
-      return call("log", [SPORT, game, out]);
+      const res = call("log", [SPORT, game, out]);
+      /* v2: BALL answers its v1 record plus { ok, added (the XP it added), level } (level with up: true when it rose);
+         null for an id it has had already. Kept for the end screen's level line */
+      const take = v => {
+        if(!v || typeof v !== "object" || !v.level) return v;
+        let h = ""; try { h = String(location.hash || "").split("-")[0]; } catch(e){}
+        R.ball.last = { xp: n(v.added != null ? v.added : v.xp), level: lvl(v.level), up: !!(v.level && v.level.up), t: Date.now(), game, h };
+        R.ball.refresh();
+        try { if(R.onBallLevel) R.onBallLevel(); } catch(e){}
+        return v;
+      };
+      try { if(R.summary) setTimeout(() => { try { R.summary(); } catch(e){} }, 60); } catch(e){}
+      return res && typeof res.then === "function" ? res.then(take) : take(res);
     },
     report: row => call("report", [Object.assign({ sport: SPORT }, row)]),
     /* game_start and game_finish also tell R.prog a game is on, so a level-up card waits for its end screen */
@@ -102,6 +125,27 @@ window.RACKET = window.RACKET || {};
       try { return Promise.resolve(b.share(o)).then(v => v !== false, () => false); } catch(e){ return Promise.resolve(null); }
     },
     user(){ const u = call("user", []); return u && typeof u === "object" && typeof u.then !== "function" ? u : null; },
-    open: target => call("open", [target])
+    open: target => call("open", [target]),
+    /* ---------- v2 ---------- */
+    get v2(){ if(cur === undefined) this.refresh(); return cur; },
+    /* read user() again; true when what RACKET shows from it changed (the name, the language, the level, the sound) */
+    refresh(u){
+      const was = sig(cur);
+      if(u === undefined) u = this.user();
+      cur = u && typeof u === "object" && +u.v >= 2 ? u : null;
+      return sig(cur) !== was;
+    },
+    /* the name BALL knows this player by ("" for a guest without one) */
+    get name(){ const u = this.v2; return u && typeof u.name === "string" ? u.name.trim().slice(0, 20) : ""; },
+    /* BALL's level, when it gave a whole one */
+    get level(){ const u = this.v2; return u ? lvl(u.level) : null; },
+    setName(name){ const r = call("setName", [String(name || "").trim().slice(0, 20)]); this.refresh(); return r === true; },
+    ready(){ if(readied) return false; readied = true; call("ready", []); return true; },
+    last: null
   };
+  /* what of user() shows on RACKET's screens: a change in it re-draws a tab */
+  const sig = u => u ? JSON.stringify([u.name, u.lang, u.sound, u.vibrate, u.level && u.level.n, u.level && u.level.xp]) : "";
+  const lvl = L => L && typeof L === "object" && +L.n > 0 ? { n: Math.round(+L.n), title: String(L.title || ""), xp: n(L.xp), cur: n(L.cur), next: n(L.next),
+    pct: Math.max(0, Math.min(1, +L.pct || 0)), up: !!L.up } : null;
+  R.ball.lvl = lvl;
 })(window.RACKET);

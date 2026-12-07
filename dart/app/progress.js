@@ -483,6 +483,19 @@
     m180: [T.bind(null, "Most 180s in a match", "Meeste 180's in een match"), v => v], leg: [T.bind(null, "Fewest darts in a leg", "Minste pijlen in een leg"), v => v]
   };
   const lvBadge = n => '<span class="pg-lv"><small>LV</small><b>' + n + "</b></span>";
+  /* IN BALL (bridge v2): player 0 is BALL's player, and their level is BALL's. Their card shows BALL's level (the one log()
+     gave back, else user()'s) with DART's level name as a title under it, and no level-up of DART's own: BALL shows its
+     own moment over the frame. A friend on the phone keeps DART's level. null outside such a BALL */
+  const ballLv = i => +i === 0 && D.ball && D.ball.v2 && D.ball.lv ? D.ball.lv() : null;
+  const pct1 = v => (Math.max(0, Math.min(1, +v || 0)) * 100).toFixed(1) + "%";
+  const ballBarl = L => '<span class="pg-xpn">' + T("BALL level ", "BALL-level ") + L.n + "</span><span>" + (L.next > 0 ? L.cur + "/" + L.next + " XP" : esc(L.title || "")) + "</span>";
+  function ballCard(r, k, L, still){
+    return '<section class="pg-card d-ballcard" data-k="' + k + '" style="--d:' + k + '">' +
+      '<header>' + lvBadge(L.n) + '<div class="pg-who"><b>' + esc(r.name) + '</b><small class="pg-ttl">' + esc(title(r.lvAfter)) + " · " + T("darts", "darts") + '</small></div>' +
+      '<span class="pg-gain">+<b>' + (still ? r.xp : 0) + "</b> XP</span></header>" +
+      '<div class="pg-bar"><i style="width:' + (still ? pct1(L.pct) : pct1(L.from && L.from.n === L.n ? L.from.pct : 0)) + '"></i></div>' +
+      '<div class="pg-barl">' + ballBarl(L) + "</div>";
+  }
   /* o.party === false: no confetti (the computer won the match) */
   function render(el, res, wait, o){
     if(!el) return;
@@ -490,7 +503,12 @@
     const still = calm();
     el.classList.add("pg-end");
     el.innerHTML = res.players.map((r, k) => {
-      const f0 = frac(r.xpBefore);
+      const f0 = frac(r.xpBefore), L = ballLv(r.idx);
+      if(L) return ballCard(r, k, L, still) +
+        '<div class="pg-why">' + r.why.map(w => { const l = WHY[w[0]] || w[2] || [w[0], w[0]]; return "<span>" + esc(T(l[0], l[1])) + " <b>+" + w[1] + "</b></span>"; }).join("") + "</div>" +
+        (r.bests.length ? '<div class="pg-bests">' + r.bests.map(b => '<div class="pg-best"><span>' + T("New personal best", "Nieuw persoonlijk record") + " · " + BEST_L[b.k][0]() + "</span><b>" + BEST_L[b.k][1](b.old) + ' <i>›</i> <em>' + BEST_L[b.k][1](b.val) + "</em></b></div>").join("") + "</div>" : "") +
+        (r.ach.length ? '<div class="pg-new"><p class="lbl">' + T("Unlocked", "Ontgrendeld") + '</p><div class="pg-achs">' + r.ach.map((id, j) => { const a = byId(id); return '<div class="pg-ach t-' + a.tier + '" style="--j:' + j + '">' + badge(a) + "<div><b>" + esc(T(a.n[0], a.n[1])) + "</b><span>" + esc(T(a.d[0], a.d[1])) + "</span></div></div>"; }).join("") + "</div></div>" : "") +
+        "</section>";
       return '<section class="pg-card" data-k="' + k + '" style="--d:' + k + '">' +
         '<header>' + lvBadge(r.lvBefore) + '<div class="pg-who"><b>' + esc(r.name) + '</b><small class="pg-ttl">' + esc(title(r.lvBefore)) + '</small></div>' +
         '<span class="pg-gain">+<b>' + (still ? r.xp : 0) + "</b> XP</span></header>" +
@@ -504,8 +522,36 @@
     }).join("");
     res.players.forEach((r, k) => animate(el.querySelector('.pg-card[data-k="' + k + '"]'), r, still, k, wait, !(o && o.party === false)));
   }
+  /* BALL's level as it comes back from log() (perhaps a moment later): the card follows */
+  if(typeof window !== "undefined" && window.addEventListener) window.addEventListener("dart:balllevel", e => {
+    const L = e.detail; if(!L || !(L.n > 0) || typeof document === "undefined") return;
+    document.querySelectorAll(".pg-card.d-ballcard").forEach(card => {
+      const b = card.querySelector(".pg-lv b"), bar = card.querySelector(".pg-bar i"), bl = card.querySelector(".pg-barl");
+      if(b) b.textContent = L.n;
+      if(bl) bl.innerHTML = ballBarl(L);
+      if(bar && card.dataset.filled) bar.style.width = pct1(L.pct);
+    });
+  });
+  /* a BALL card: the XP counts up and BALL's bar fills to where it is now; no level-up here (BALL has its own) */
+  function animateBall(card, r, still, k, wait, party){
+    const bar = card.querySelector(".pg-bar i"), gain = card.querySelector(".pg-gain b"), achs = card.querySelectorAll(".pg-ach"), F = fx();
+    const L = () => ballLv(0) || { pct: 0 };
+    if(still){ card.dataset.filled = 1; bar.style.width = pct1(L().pct); achs.forEach(a => a.classList.add("in")); return; }
+    const at = (f, ms) => setTimeout(() => { if(card.isConnected) f(); }, ms);
+    let t = (wait || 0) + 450 + k * 650;
+    at(() => { if(F) F.count(gain, r.xp, { dur: 1100 }); else gain.textContent = r.xp; }, t);
+    at(() => { card.dataset.filled = 1; bar.style.transition = "width 900ms cubic-bezier(.3,.7,.3,1)"; bar.style.width = pct1(L().pct); }, t);
+    t += 1020;
+    achs.forEach((a, j) => at(() => {
+      a.classList.add("in");
+      if(F && j === 0 && (a.classList.contains("t-g") || a.classList.contains("t-l"))) F.sparks(a.querySelector(".pg-badge"));
+      if(D.sfx && D.sfx.tick) D.sfx.tick();
+    }, t + j * 260));
+    if(r.bests.length && F && party) at(() => F.party(), t + achs.length * 260 + 100);
+  }
   function animate(card, r, still, k, wait, party){
     if(!card) return;
+    if(card.classList.contains("d-ballcard")) return animateBall(card, r, still, k, wait, party);
     const bar = card.querySelector(".pg-bar i"), lv = card.querySelector(".pg-lv b"), ttl = card.querySelector(".pg-ttl"), up = card.querySelector(".pg-up");
     const xpn = card.querySelector(".pg-xpn"), nxt = card.querySelector(".pg-barl span:last-child");
     const setLv = n => {
@@ -636,7 +682,7 @@
     let i = +idx; if(!(i >= 0 && i < players.length)) i = D.store.me;
     const own = D.store.sportOf ? D.store.sportOf(i) : null;
     sport = !D.SNOOKER ? "darts" : sport === "snooker" || sport === "darts" ? sport : own === "snooker" ? "snooker" : "darts";
-    const p = peek(i), inf = info(i), sn = snPeek(i);
+    const p = peek(i), inf = info(i), sn = snPeek(i), BL = ballLv(i);
     const pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "–";
     const tile = (lbl, val, sub, cls) => '<div class="pg-tile' + (cls ? " " + cls : "") + '"><span>' + lbl + "</span><b>" + val + "</b>" + (sub ? "<small>" + sub + "</small>" : "") + "</div>";
     const mine = ACH.filter(a => a.sp === sport || a.sp === "all"), unlocked = mine.filter(a => p.ach[a.id]).length;
@@ -709,8 +755,11 @@
 
     el.innerHTML = D.top("Stats") +
       (players.length < 2 ? "" : '<div class="chips pg-sw" role="tablist">' + players.map((n, j) => '<button data-i="' + j + '" role="tab" aria-selected="' + (j === i) + '"' + (j === i ? ' class="on"' : "") + ">" + D.av(j) + "<span>" + esc(n) + "</span></button>").join("") + "</div>") +
+      /* in BALL (v2) player 0's level is BALL's, DART's level name a title under it */
+      (BL ? '<section class="pg-me d-balllv">' + lvBadge(BL.n) + '<div class="pg-who"><b>' + esc(players[i]) + '</b><small>' + esc(inf.title) + " · " + T("darts", "darts") + '</small><div class="pg-bar"><i style="width:' + pct1(BL.pct) + '"></i></div>' +
+        '<div class="pg-barl">' + ballBarl(BL) + "</div></div></section>" :
       '<section class="pg-me">' + lvBadge(inf.lv) + '<div class="pg-who"><b>' + esc(players[i]) + '</b><small>' + esc(inf.title) + '</small><div class="pg-bar"><i style="width:' + (inf.frac * 100).toFixed(1) + '%"></i></div>' +
-        '<div class="pg-barl"><span>' + inf.xp + " XP</span><span>" + (inf.next ? T("Level ", "Level ") + (inf.lv + 1) + T(" at ", " bij ") + inf.next : T("Top level", "Hoogste level")) + "</span></div></div></section>" +
+        '<div class="pg-barl"><span>' + inf.xp + " XP</span><span>" + (inf.next ? T("Level ", "Level ") + (inf.lv + 1) + T(" at ", " bij ") + inf.next : T("Top level", "Hoogste level")) + "</span></div></div></section>") +
       (!D.SNOOKER ? "" : '<div class="chips seg pg-sport' + (sport === "snooker" ? " r" : "") + '" id="pgsp"><button data-v="darts"' + (sport === "darts" ? ' class="on"' : "") + ">Darts</button><button data-v=\"snooker\"" + (sport === "snooker" ? ' class="on"' : "") + ">Snooker</button></div>") +
       body + trophies;
     const F = fx();

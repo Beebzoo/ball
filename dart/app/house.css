@@ -309,3 +309,39 @@ button, input, select, textarea{ font: inherit; color: inherit; }
   --f-head: var(--ui); --f-body: var(--ui); --f-cond: var(--ui); --f-chalk: var(--ui);
   --f-board: "Barlow", var(--ui);
 }
+
+/* ---------- ONE APP (bridge v2): DART inside BALL (app/one.js). Only on a page in BALL (html.in-ball) ---------- */
+/* the way back: BALL's ball, a 40 px circle at the left of every header and every game's title row */
+.d-toball{ flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
+  background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-press) var(--ease-out); }
+.d-toball:active{ transform: scale(.9); }
+.d-toball:focus-visible{ outline: 2px solid var(--focus); outline-offset: 2px; }
+.d-toball img{ width: 36px; height: 36px; display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,.45)); -webkit-user-drag: none; user-select: none; }
+.top.hs-head.d-hasball{ gap: 10px; }
+/* the name screen's header is the mark alone: the ball goes next to it */
+header.top.d-hasball:not(.hs-head){ display: flex; align-items: center; gap: 10px; }
+.top.hs-head.d-hasball .d-toball{ margin-left: -4px; }
+/* a game's row: the ball and the chevron share the left cell, the right cell as wide, so the title stays in the middle */
+.g-top.d-hasball{ grid-template-columns: 84px minmax(0, 1fr) 84px; }
+.g-top.d-hasball > .d-lead{ display: flex; align-items: center; gap: 2px; justify-self: start; min-width: 0; margin-left: -4px; }
+.g-top.d-hasball > .d-lead > .back.hs-back{ margin-left: 0; }
+.g-top.d-hasball > .d-lead > .back:not(.hs-back){ margin-left: 4px; }
+/* the match's row keeps its own three cells (the ball in its empty left one) */
+.g-top.d-mtop.d-hasball{ grid-template-columns: minmax(64px, 1fr) auto minmax(64px, 1fr); }
+@media (max-width: 359px){
+  .g-top.d-hasball{ grid-template-columns: 78px minmax(0, 1fr) 64px; }
+  .g-top.d-hasball > .d-lead > .back.hs-back{ width: 36px; }
+  .in-ball .hs-mark .d-logo{ display: none; }
+}
+@media (max-width: 440px){ .g-top.d-mtop.d-hasball{ grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 8px; } }
+/* Me: BALL's name (changed in BALL), and the line that says sound and vibration are BALL's */
+.names .d-bname{ padding: 10px 12px 10px 8px; }
+.d-bname > span{ display: grid; gap: 2px; min-width: 0; }
+.d-bname b{ font: 600 17px/1.2 var(--ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-bname small, .pg-mecard .pg-dt{ font: 400 13px/1.3 var(--ui); color: var(--th-dim); }
+.pg-mecard .pg-dt{ display: block; margin: 1px 0 6px; }
+.d-ballset{ display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--r-card); background: var(--th-card); }
+.d-ballset p{ margin: 0; font: 400 15px/1.35 var(--ui); color: var(--th-ink); }
+.d-ballsetb{ justify-self: start; min-height: 40px; padding: 0 16px; border: 1px solid var(--th-line); border-radius: 999px; background: var(--th-raised);
+  color: var(--th-ink); font: 600 15px/1 var(--ui); cursor: pointer; }
+.d-ballsetb:active{ transform: scale(.97); }

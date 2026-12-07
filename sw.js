@@ -1,6 +1,6 @@
 /* BALL quiz service worker: network-first so updates land instantly,
    cache fallback so the pub's dead wifi can't stop the game. */
-const CACHE = "ball-quiz-4-v105";
+const CACHE = "ball-quiz-4-v106";
 const NATFLAGS = "ad,ae,af,ag,al,am,ao,ar,at,au,az,ba,be,bf,bg,bi,bj,bm,bn,bo,br,by,ca,cd,cf,cg,ch,ci,cl,cm,cn,co,cr,cu,cv,cy,cz,de,dk,do,dz,ec,ee,eg,es,et,fi,fr,ga,gb,gd,ge,gh,gm,gn,gq,gr,gt,gw,gy,hn,hr,ht,hu,id,ie,il,in,iq,ir,is,it,jm,jo,jp,ke,kn,kr,kw,kz,lb,lc,li,lk,lr,lt,lu,lv,ly,ma,md,me,mg,mk,ml,mr,mt,mu,mw,mx,my,mz,na,ne,ng,nl,no,nz,pa,pe,ph,pk,pl,pt,py,qa,ro,rs,ru,rw,sa,sc,sd,se,si,sk,sl,sm,sn,so,sr,st,sv,sy,sz,td,tg,th,tl,tm,tn,tr,tt,tz,ua,ug,us,uy,uz,ve,vn,ws,xk,za,zm,zw".split(",");
 /* These two lists are generated, by _tools/build-stickers.py and by the
    Eredivisie build-ere.js, and they are declared HERE, above EXTRA_ASSETS,
@@ -172,7 +172,7 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== SPORTS_CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -196,9 +196,74 @@ const keep = (req, res) => {
 };
 const cached = req => caches.match(req, { ignoreSearch: true });
 
+/* THE SPORTS, DART and RACKET in their folders (bridge v2, one app). Their files live in a cache of their own,
+   SPORTS_CACHE, which a new BALL build does not wipe: the page asks for it to be filled ({ ball: "sports-fill" }) once
+   BALL itself has loaded and the phone is idle, and again when the menu opens or the sports come into view. Each sport's
+   files.json (written by _tools/build-sports.js: { v, files }) says what to fetch; a new v fetches them all afresh, and
+   what a sport no longer lists is let go. A sport's file is then served STALE-WHILE-REVALIDATE: from the cache at once
+   (a sport opens instantly and works with no signal) while the network copy, if any, replaces it for next time. The
+   sports' own Archivo is BALL's, byte for byte (_tests/sports-test.js checks), so it is served from BALL's file. */
+const SPORTS_CACHE = "ball-sports-v1";
+const SPORT_DIRS = Object.freeze(["dart", "racket"]);   // folder names, not a precache list (assets-test looks for those)
+const sportRel = url => {
+  const scope = self.registration.scope, u = new URL(url);
+  if (u.origin !== new URL(scope).origin || u.href.indexOf(scope) !== 0) return null;
+  const rel = u.href.slice(scope.length).split(/[?#]/)[0];
+  return SPORT_DIRS.some(k => rel.indexOf(k + "/") === 0) ? rel : null;
+};
+const sportKey = rel => new URL(rel, self.registration.scope).href;
+function sportServe(e, req, rel) {
+  const font = /^(?:dart|racket)\/app\/fonts\/archivo-(latin|latin-ext)\.woff2$/.exec(rel);
+  if (font) return caches.match("assets/fonts/archivo-" + font[1] + ".woff2").then(hit => hit || fetch(req));
+  return caches.open(SPORTS_CACHE).then(c => c.match(sportKey(rel)).then(hit => {
+    const net = fetch(req.mode === "navigate" ? req.url : req, req.mode === "navigate" ? { cache: "no-cache", credentials: "same-origin" } : { cache: "no-cache" })
+      .then(res => { if (res && res.ok && res.type === "basic") { const copy = res.clone(); c.put(sportKey(rel), copy).catch(() => {}); } return res; });
+    if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+    return net.catch(() => cached(req).then(h => h || Response.error()));
+  }));
+}
+let sportsFilling = null;
+function sportsFill(only) {
+  if (sportsFilling) return sportsFilling;
+  sportsFilling = (async () => {
+    const c = await caches.open(SPORTS_CACHE);
+    for (const k of SPORT_DIRS) {
+      if (only && only !== k) continue;
+      try {
+        const r = await fetch(k + "/files.json", { cache: "no-cache" });
+        if (!r.ok) continue;
+        const list = await r.clone().json();
+        const files = (Array.isArray(list.files) ? list.files : []).filter(x => typeof x === "string" && /^[A-Za-z0-9_][A-Za-z0-9_.\/-]*$/.test(x) && x.indexOf("..") < 0 && x.indexOf("//") < 0).map(x => k + "/" + x);
+        const was = await c.match(sportKey(k + "/files.json"));
+        let wasV = null; try { wasV = was ? (await was.json()).v : null; } catch (x) {}
+        const fresh = !list.v || wasV !== list.v;
+        for (let i = 0; i < files.length; i += 4) {
+          await Promise.all(files.slice(i, i + 4).map(async x => {
+            try {
+              if (!fresh && await c.match(sportKey(x))) return;
+              const res = await fetch(x, { cache: fresh ? "no-cache" : "default" });
+              if (res.ok) await c.put(sportKey(x), res);
+            } catch (y) {}
+          }));
+        }
+        const keep = new Set(files.map(sportKey)), dir = sportKey(k + "/");
+        for (const q of await c.keys()) if (q.url.indexOf(dir) === 0 && !keep.has(q.url) && q.url !== sportKey(k + "/files.json")) await c.delete(q);
+        await c.put(sportKey(k + "/files.json"), r);
+      } catch (x) {}
+    }
+  })().finally(() => { sportsFilling = null; });
+  return sportsFilling;
+}
+self.addEventListener("message", e => {
+  const d = e.data || {};
+  if (d.ball === "sports-fill") e.waitUntil(sportsFill(SPORT_DIRS.includes(d.only) ? d.only : null));
+});
+
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
+  const rel = sportRel(req.url);
+  if (rel) { e.respondWith(sportServe(e, req, rel)); return; }
   if (req.mode !== "navigate") {
     e.respondWith(fetch(req).then(res => keep(req, res))
       .catch(() => cached(req).then(hit => hit || Response.error())));

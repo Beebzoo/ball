@@ -7,6 +7,26 @@
 <title>DART</title>
 <link rel="icon" href="app/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="app/house.css">
+<script>
+/* BALL'S ARCHIVO (the one-app round, bridge v2): inside a BALL whose user() says v: 2, Archivo comes from BALL's own files
+   (../assets/fonts/, precached by BALL), so the whole app downloads it once. The same @font-face rules as house.css's,
+   declared after them (the last one wins), with DART's own file as the second address. Here in the head, before anything
+   is drawn, so DART's copy is never fetched. On its own, or in an older BALL, nothing happens. */
+(function(){ try {
+  var b = window.parent !== window && window.parent.ballSport, u = b && typeof b.user === "function" ? b.user() : null;
+  if(!u || !(u.v >= 2)) return;
+  var css = "";
+  [].forEach.call(document.styleSheets, function(sh){
+    if(!/app\/house\.css/.test(sh.href || "")) return;
+    [].forEach.call(sh.cssRules, function(r){
+      if(!window.CSSFontFaceRule || !(r instanceof CSSFontFaceRule) || !/Archivo/.test(r.style.getPropertyValue("font-family"))) return;
+      css += r.cssText.replace(/url\(["']?fonts\/(archivo-[a-z-]+\.woff2)["']?\)/g, function(m, f){ return 'url("../assets/fonts/' + f + '") format("woff2"), url("app/fonts/' + f + '")'; }) + "\n";
+    });
+  });
+  if(css.indexOf("../assets/fonts/") < 0) return;
+  var st = document.createElement("style"); st.id = "d-ballfont"; st.textContent = css; document.head.appendChild(st);
+} catch(e){} })();
+</script>
 <link rel="stylesheet" href="app/fonts/fonts.css">
 <link rel="stylesheet" href="app/style.css">
 <link rel="stylesheet" href="app/arena.css">
@@ -67,6 +87,7 @@
 <script src="app/poule.js"></script>
 <script src="app/fx.js"></script>
 <script src="app/card.js"></script>
+<script src="app/one.js"></script>
 <script src="app/app.js"></script>
 </body>
 </html>

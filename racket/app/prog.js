@@ -45,7 +45,9 @@
     all[p] = v;
     try { localStorage.setItem(KEY, JSON.stringify(all)); } catch(e){}
     const after = level(v.xp), up = after.lv > before.lv ? after : null;
-    if(up) toast(up, p);
+    /* inside BALL (bridge v2) the phone's first player levels up in BALL, which shows its own moment: no card here. A
+       friend's RACKET level is theirs alone, so their card stays */
+    if(up && !(p === 0 && R.ball && R.ball.v2)) toast(up, p);
     return { xp: v.xp, add, up };
   }
   const get = p => { const v = mine(read(), p == null ? R.store.me : p); return Object.assign(level(v.xp), { n: v.n }); };

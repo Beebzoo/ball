@@ -249,12 +249,16 @@
     h.p = Promise.resolve().then(make).then(b => (h.blob = b || null), () => null);
     return h;
   }
+  /* the link under a share in BALL: BALL opens DART (?go=dart), at the game when a friend can play the same one (&r=):
+     today's daily, Guess the darter, a Top 10, the Timeline, the duel, the Road to the Palace. A match: DART's home */
+  const ROUTE = { daily: "daily", guess: "guess", lists: "lists", timeline: "timeline", nleng: "nleng", palace: "palace" };
+  const shareUrl = file => { const g = (/^dart-([a-z]+)\.png$/.exec(file || "") || [])[1]; return "https://ballquiz.app/?go=dart" + (ROUTE[g] ? "&r=" + ROUTE[g] : ""); };
   /* resolves "ball", "picture", "text", "copied", "cancelled" or "none" (and says so on the button) */
   function share(pic, line, btn, title, file){
     const say = s => { if(btn) btn.textContent = s; };
     file = file || "dart.png";
     /* BALL: straight from the tap, no await before it. A picture still being drawn goes without it */
-    if(D.ball.has("share")) return D.ball.share({ title: title || "DART", text: line, url: "https://ballquiz.app/", blob: pic && pic.blob || null, file })
+    if(D.ball.has("share")) return D.ball.share({ title: title || "DART", text: line, url: shareUrl(file), blob: pic && pic.blob || null, file })
       .then(ok => (ok ? "ball" : "cancelled"));
     return (async () => {
       const blob = pic ? pic.blob || await pic.p : null;
@@ -268,5 +272,5 @@
     })();
   }
 
-  D.card = { daily, guess, match, palace, lists, timeline, nleng, friends, ready, share, W, H };
+  D.card = { daily, guess, match, palace, lists, timeline, nleng, friends, ready, share, shareUrl, W, H };
 })(window.DART);

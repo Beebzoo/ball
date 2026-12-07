@@ -7,6 +7,30 @@
 <title>RACKET</title>
 <link rel="icon" href="app/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="app/house.css">
+<script>
+/* Inside BALL (the one-app round): BALL's own Archivo, not RACKET's copy, so the phone loads the font once. BALL's
+   @font-face rules for Archivo are read from BALL's page (same origin) and declared again here, after house.css's,
+   with BALL's addresses: the later rule wins, so only BALL's file (already in its cache) is asked for. On its own, or
+   in a BALL without them, nothing happens and house.css's own copy stays */
+(function(){
+  try {
+    if(window.parent === window || !window.parent.ballSport) return;
+    var d = window.parent.document, out = [];
+    for(var i = 0; i < d.styleSheets.length; i++){
+      var sh = d.styleSheets[i], rules; try { rules = sh.cssRules; } catch(e){ continue; }
+      for(var j = 0; j < rules.length; j++){
+        var r = rules[j];
+        if(r.type !== 5 || !/archivo/i.test(r.style.getPropertyValue("font-family"))) continue;
+        var base = sh.href || d.baseURI;
+        out.push(r.cssText.replace(/url\(["']?([^"')]+)["']?\)/g, function(m, u){ return 'url("' + new URL(u, base).href + '")'; }));
+      }
+    }
+    if(!out.length) return;
+    var st = document.createElement("style"); st.id = "ball-font"; st.textContent = out.join("\n");
+    document.head.appendChild(st);
+  } catch(e){}
+})();
+</script>
 <link rel="stylesheet" href="app/fonts/fonts.css">
 <link rel="stylesheet" href="app/style.css">
 <link rel="stylesheet" href="app/match.css">
@@ -15,8 +39,10 @@
 <div class="shell">
   <main id="app" class="screen"><div class="launch" aria-hidden="true"><span class="hs-mark"><i class="ballico"></i><b class="hs-word">RACKET</b></span></div></main>
   <nav class="tabs hs-tabbar" id="tabs">
-    <a class="hs-tab" href="#play" data-tab="play"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.2 6.2a9 9 0 0 1 0 11.6M18.8 6.2a9 9 0 0 0 0 11.6"/></svg></i><span>Play</span></a>
-    <a class="hs-tab" href="#table" data-tab="table"><i><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"/></svg></i><span>Table</span></a>
+    <a class="hs-tab" href="#home" data-tab="play"><i><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z"/></svg></i><span>Home</span></a>
+    <a class="hs-tab" href="#table" data-tab="table"><i><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"/></svg></i><span>Rankings</span></a>
+    <a class="r-play" href="#tiebreak" data-tab="go" aria-label="Play"><i class="ballico" aria-hidden="true"></i></a>
+    <a class="hs-tab" href="#stats" data-tab="stats"><i><svg viewBox="0 0 24 24"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/></svg></i><span>Stats</span></a>
     <a class="hs-tab" href="#me" data-tab="me"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></i><span>Me</span></a>
     <i class="tab-line" aria-hidden="true"></i>
   </nav>

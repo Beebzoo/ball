@@ -131,7 +131,9 @@ const SYNC_KEYS = {
       rankUps: SYNC_MAX, detective: SYNC_MAX, bestStreak: SYNC_MAX, hardWins: SYNC_MAX, moments: SYNC_LOCAL, migrated: SYNC_OR,
       since: SYNC_MIN, scarves: syncK(SYNC_MIN), trophies: syncK({ r: "trophy" }), pennant: SYNC_LATEST, colours: SYNC_LATEST,
       wall: SYNC_LATEST, unrated: syncU(), pending: SYNC_LOCAL, ptsDay: syncP("day"), weekWins: syncU({ sort: true, cap: 10 }),
-      synced: SYNC_LOCAL, cupWon: SYNC_OR, snow: syncP("year"), "*": SYNC_LATEST },
+      synced: SYNC_LOCAL, cupWon: SYNC_OR, snow: syncP("year"),
+      /* bridge v2: the sport games already counted for the level, by id (both phones'), and the day's sport XP so far */
+      sportIds: syncU({ cap: 400 }), sportDay: syncP("day"), "*": SYNC_LATEST },
     [{ keys: ["rating", "rated", "shield", "shieldFloor"], rule: syncP("rated") }]) },
   /* the Daily Ball, its streak, the album, the Cup (MINE_BLANK) */
   "ball4-mine": { fit: "mine", rule: syncF({
@@ -215,6 +217,8 @@ const SYNC_KEYS = {
   "ball4-ai-level": { raw: true, rule: SYNC_LATEST },
   "ball4-ai-tempo": { raw: true, rule: SYNC_LATEST },
   "ball4-mp-name": { raw: true, rule: SYNC_LATEST },
+  /* the Language row (bridge v2): "en" or "nl", the newer pick */
+  "ball4-lang": { raw: true, rule: SYNC_LATEST },
   "ball4-crew": { raw: true, rule: SYNC_LATEST },
   "ball4-first-match": { raw: true, rule: SYNC_LATEST },
   "ball4-lg-seg": { raw: true, rule: SYNC_LATEST },
@@ -315,6 +319,10 @@ const SYNC_NEVER = {
   "dart.timing": "DART's throw timings, kept only behind a test switch, for the people building it",
   "dart.live.v1": "DART's match in play, kept a day so a reload can carry on, on the phone it was played on",
   "dart.poule.v1": "DART's parked predictor, one phone's on purpose (Call It is the shared one)",
+  /* bridge v2 */
+  "dart.summary": "DART's best records in a few tiles for BALL's Me (Your sports): written again by DART from its synced keys",
+  "racket.summary": "RACKET's best records in a few tiles for BALL's Me (Your sports): written again by RACKET from its synced keys",
+  "ball4-sport-on": "not on the phone: the sport open in this tab (sessionStorage), so a reload opens it again",
   "racket.qstats": "RACKET's answer counts per question, for the bank tool on the phone they were played on",
   "racket.quizrun": "a Quiz round left part-way, kept a day on the phone it was played on",
   "racket.reports": "RACKET's reports from before the bridge, kept on the phone; a new one goes to the server (report_question)",

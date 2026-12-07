@@ -41,7 +41,8 @@
     if(!el) return; cls = cls || "bump";
     el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
   }
-  const buzz = ms => { try { if(navigator.vibrate && R.store.sound) navigator.vibrate(ms || 12); } catch(e){} };
+  /* inside BALL (bridge v2) BALL's Vibration switch, else the sound switch as always (app/store.js) */
+  const buzz = ms => { try { if(navigator.vibrate && R.store.vibrate) navigator.vibrate(ms || 12); } catch(e){} };
 
   /* confetti in the house's colours: ball yellow, white, the three courts (house.css's --court-*) and the green of a
      right answer; read once from the page, with the same values written here for a page without them */

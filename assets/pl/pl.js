@@ -345,8 +345,16 @@ function clBlocked(){
   if(typeof navigator !== "undefined" && navigator.onLine === false) return "offline";
   return a.signedOut ? "signedout" : "guest";
 }
+/* the competition the player came for, when a door named one (a sport's "callit:darts", BALL's Worlds band: the bridge
+   puts it on LEAGUE_VIEW.want). With no card to open yet, the empty states speak of it, not of the football weekend */
+const clWant = () => { try{ return typeof LEAGUE_VIEW !== "undefined" && LEAGUE_VIEW && LEAGUE_VIEW.want ? clStr(LEAGUE_VIEW.want) : ""; }catch(e){ return ""; } };
+const clWantDarts = () => { const w = clWant(); return w === "darts" || clDarts(w) || w.indexOf("darts-") === 0; };
 function clGuestHTML(){
   const code = clStr(acctLocal().join);
+  if(!code && clWantDarts()) return '<div class="b4card dark cl-next cl-guest cl-gdarts"><span class="cl-kick">Call It · the World Darts Championship</span><h2>Call the sets</h2>' +
+    '<p class="cl-when">Every match at Alexandra Palace, 11 Dec to 3 Jan: call the sets of each one before its session starts, pick your champion and fill the last 32. Beat your mates.</p>' +
+    b4Btn(CL.starting ? "Starting…" : "Start calling ›", "clGuestStart()") + b4Btn("Join with a code", "clGuestStart('join')", "dark") +
+    '<p class="cl-guestnote">You play as a guest, no email needed. Found your club any time and your calls come with you.</p></div>';
   return '<div class="b4card dark cl-next cl-guest"><span class="cl-kick">Call It · the prediction league</span><h2>Call the scores</h2>' +
     '<p class="cl-when">' + (code ? "You've been invited to a league (code " + clE(clCode(code)) + "). Start calling and you're in."
       : "Ten matches every weekend from the Eredivisie and the Premier League. Call the scores, beat your mates, climb the table.") + '</p>' +
@@ -390,7 +398,8 @@ function clHome(){
   const why = clBlocked();
   if(why === "connecting") return clHub('<div class="lgskel"></div>');
   if(clFillShow(why)) return clHub(clFillHTML(LEAGUE_VIEW.fill, why));
-  if(why === "offline") return clHub('<div class="lgempty"><b>Predictions need the internet</b><span>The rounds and the tables live on the server, so they are not available right now.</span></div>');
+  if(why === "offline") return clHub(clWantDarts() ? '<div class="lgempty"><b>The Worlds’ calls need the internet</b><span>The darts matches, the sets you called and the tables live on the server, so they are not available right now. DART’s quiz and games work offline.</span></div>'
+    : '<div class="lgempty"><b>Predictions need the internet</b><span>The rounds and the tables live on the server, so they are not available right now.</span></div>');
   if(why === "signedout") return clHub(fycTrial() ? fycCardHTML("league") : acctSaveHTML(false));
   if(why === "guest") return clHub(clGuestHTML());
   if(!CL.cards){

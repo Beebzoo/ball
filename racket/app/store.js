@@ -22,12 +22,21 @@ window.RACKET.FEEDBACK = typeof location !== "undefined" && /[?&]feedback=1/.tes
   /* In BALL's frame its localStorage is ours too (same origin). */
   const ball = k => { if(!R.EMBED) return null; try { return localStorage.getItem(k); } catch(e){ return null; } };
 
+  /* BRIDGE v2 (app/ball.js): inside a BALL that gives v2, the phone's first player IS BALL's player: the name, the
+     language, the sound and the vibration are BALL's. players[0] stays here for RACKET on its own, untouched */
+  const v2 = () => { try { return R.ball ? R.ball.v2 : null; } catch(e){ return null; } };
+  const bname = () => { const u = v2(); return u && typeof u.name === "string" ? u.name.trim().slice(0, 20) : ""; };
+  const same = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
   R.store = {
-    get players(){ return s.players.slice(); },
+    get players(){ const p = s.players.slice(), b = bname(); if(b) p[0] = b; return p; },
     get me(){ return s.me; },
-    get name(){ return s.players[s.me] || R.T("Player", "Speler"); },
-    /* a new phone: the one name nobody has given yet */
-    get needsName(){ return s.players.length === 1 && !s.players[0]; },
+    get name(){ return this.players[s.me] || R.T("Player", "Speler"); },
+    /* a new phone: the one name nobody has given yet. Inside BALL (v2): only when BALL has none either */
+    get needsName(){ return s.players.length === 1 && !s.players[0] && !bname(); },
+    /* inside BALL (v2): the name comes from BALL */
+    get fromBall(){ return !!bname(); },
+    /* the name this phone gave player 0 itself, for BALL when BALL has none (v2): not the "Player" a skipped name leaves */
+    get ownName(){ const n = s.players[0] || ""; return same(n, "Player") || same(n, "Speler") ? "" : n; },
     /* the name BALL knows you by, to fill in: your club's username, else the name you gave for a room ("" outside BALL or if it has none) */
     get ballName(){
       /* BALL's bridge says it best (app/ball.js); else BALL's own storage, read the old way */
@@ -37,21 +46,29 @@ window.RACKET.FEEDBACK = typeof location !== "undefined" && /[?&]feedback=1/.tes
       return (n.charAt(0).toUpperCase() + n.slice(1)).slice(0, 14).trim();
     },
     /* nothing plays out of sight: BALL hid the frame (R.hidden), or the phone went to another app */
-    get sound(){ return s.sound && !R.hidden && !(typeof document !== "undefined" && document.hidden); },
+    get sound(){ const u = v2(); return (u ? !!u.sound : s.sound) && !R.hidden && !(typeof document !== "undefined" && document.hidden); },
+    /* a buzz on a tap: inside BALL (v2) BALL's Vibration switch; on its own it follows the sound, as it always has */
+    get vibrate(){ const u = v2(); return u ? !!u.vibrate : !!s.sound; },
+    /* the sound and the language are BALL's settings (v2): RACKET's own switches hide */
+    get ballSettings(){ return !!v2(); },
     setMe(i){ s.me = i; save(); },
     rename(i, n){ s.players[i] = String(n).trim().slice(0, 14) || s.players[i]; save(); },
     /* a friend on this phone: returns their index, or -1 (no name, or the list is full). A name that's already here is that player */
     MAX,
     addPlayer(n){
       n = String(n).trim().slice(0, 14); if(!n) return -1;
-      const k = s.players.findIndex(p => p.toLowerCase() === n.toLowerCase());
+      /* inside BALL (v2) player 0 is BALL's player: a friend typed with that name is refused, and player 0's old name
+         on this phone is a friend's name like any other, never player 0 */
+      const b = bname();
+      if(b && (same(n, b) || same(n, b.slice(0, 14)))) return -1;
+      const k = s.players.findIndex((p, i) => !(b && i === 0) && p.toLowerCase() === n.toLowerCase());
       if(k >= 0 || s.players.length >= MAX) return k;
       s.players.push(n); save(); return s.players.length - 1;
     },
     setSound(on){ s.sound = !!on; save(); },
     get voice(){ return !!s.voice; },
     setVoice(on){ s.voice = !!on; save(); },
-    get lang(){ return s.lang === "nl" ? "nl" : "en"; },
+    get lang(){ const u = v2(); if(u && (u.lang === "nl" || u.lang === "en")) return u.lang; return s.lang === "nl" ? "nl" : "en"; },
     setLang(l){ s.lang = l === "nl" ? "nl" : "en"; save(); },
     /* the colour of the app: hard (blue), clay (orange) or grass (green) */
     get court(){ return ["hard", "clay", "grass"].includes(s.court) ? s.court : "hard"; },

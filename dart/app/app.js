@@ -12,8 +12,10 @@
   D.esc = esc;
   const T = D.T, fx = D.fx;
   /* a whole address, not a bare #: a bare one is read against whichever page is running the script */
-  const stay = h => location.replace(location.href.split("#")[0] + h);
-  D.go = h => { if(location.hash === h) route(); else if(D.EMBED) stay(h); else location.hash = h; };
+  /* mine: the last address DART itself went to; anything else came from outside (BALL setting the frame's hash) */
+  let mine = null;
+  const stay = h => { mine = h; location.replace(location.href.split("#")[0] + h); };
+  D.go = h => { if(location.hash === h){ mine = h; route(); } else if(D.EMBED) stay(h); else location.hash = h; };
   /* In BALL's frame the hash adds no history: the phone's back belongs to BALL and goes straight back to it. */
   if(D.EMBED) document.addEventListener("click", e => {
     const a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
@@ -132,11 +134,12 @@
   const row = (cls, href, ic, b, s) => '<a class="hs-row ' + cls + '" href="' + href + '">' + ic + "<span><b>" + b + "</b>" + (s ? "<small>" + s + "</small>" : "") + "</span></a>";
   const line = d => '<svg class="d-ric" viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
   function menu(){
+    /* in BALL (v2) the ball button at the left of the header is the way back, so the BALL row goes */
     const s = openSheet(T("More from DART", "Meer van DART"),
-      '<div class="hs-rows">' +
+      (D.ball.v2 ? "" : '<div class="hs-rows">' +
         row("toball", "https://ballquiz.app/", '<i class="d-sport ball" aria-hidden="true">' + ICON.ball + "</i>", "BALL", T("The football quiz", "De voetbalquiz")) +
         (D.EMBED ? "" : row("d-racket", "https://ballquiz.app/racket/", '<i class="d-sport racket" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3.4 3.6 3.4 9.2 0 12.8M18.4 5.6c-3.4 3.6-3.4 9.2 0 12.8"/></svg></i>', "RACKET", T("The tennis quiz", "De tennisquiz"))) +
-      '</div><div class="hs-rows">' +
+      "</div>") + '<div class="hs-rows">' +
         row("", "#ik", line('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'), T("Settings", "Instellingen"), "") +
         '<button class="hs-row d-how" type="button">' + line('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.5"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>') + "<span><b>" + T("How to play", "Hoe speel je") + "</b></span></button>" +
       "</div>");
@@ -223,13 +226,20 @@
   /* ---------- first open: your name, asked once (BALL's is filled in when DART runs in its frame) ---------- */
   function hello(el){
     const ph = T("Your name", "Je naam");
-    el.innerHTML = '<header class="top">' + brand() + '</header><section class="welcome"><h1>' + T("What’s your name?", "Hoe heet je?") + '</h1><p class="tag">' + T("The caller says it when you’re up. It stays on this phone, and you can change it on Me.", "De caller noemt je naam als je aan de beurt bent. Hij blijft op deze telefoon, en je past hem aan op Ik.") + "</p></section>" +
-      '<form class="hello"><input id="nm" maxlength="14" value="' + esc(D.store.ballName) + '" placeholder="' + ph + '" aria-label="' + ph + '" autocomplete="off" autocapitalize="words"><button class="go">Game on</button></form>';
+    /* in BALL (v2) a guest's name goes to BALL too, so BALL and RACKET never ask again; BALL's user() is the word on the name
+       there (a guest has none), so nothing is filled in from BALL's storage */
+    const one = D.store.ballOne;
+    el.innerHTML = '<header class="top">' + brand() + '</header><section class="welcome"><h1>' + T("What’s your name?", "Hoe heet je?") + '</h1><p class="tag">' + (one
+      ? T("The caller says it when you’re up. BALL and its other sports use it too, so you’re asked once.", "De caller noemt je naam als je aan de beurt bent. BALL en zijn andere sporten gebruiken hem ook, dus je krijgt deze vraag één keer.")
+      : T("The caller says it when you’re up. It stays on this phone, and you can change it on Me.", "De caller noemt je naam als je aan de beurt bent. Hij blijft op deze telefoon, en je past hem aan op Ik.")) + "</p></section>" +
+      '<form class="hello"><input id="nm" maxlength="14" value="' + (one ? "" : esc(D.store.ballName)) + '" placeholder="' + ph + '" aria-label="' + ph + '" autocomplete="off" autocapitalize="words"><button class="go">Game on</button></form>';
     fx.stagger(el, ".welcome, .hello", 0);
     /* left empty it stays "Player": asked once, never again */
     el.querySelector(".hello").onsubmit = e => {
       e.preventDefault();
-      D.store.rename(0, el.querySelector("#nm").value.trim() || T("Player", "Speler"));
+      const nm = el.querySelector("#nm").value.trim();
+      D.store.rename(0, nm || T("Player", "Speler"));
+      if(one && nm) D.ball.setName(nm);
       D.sfx.good(); fx.buzz(10); route();
     };
   }
@@ -240,6 +250,7 @@
     box.querySelector("form").onsubmit = e => {
       e.preventDefault();
       const i = D.store.addPlayer(inp.value);
+      if(i === -2){ inp.value = ""; inp.placeholder = T("That’s you: another name", "Dat ben jij: een andere naam"); return inp.focus(); }
       if(i < 0) return inp.focus();
       D.sfx.good(); fx.buzz(10); done(i);
     };
@@ -273,9 +284,9 @@
     return room === "tafel" ? tafel(el, doors, poule) : oche(el, doors, poule);
   }
   /* THE WORLDS CARD (5 Dec 2026): the World Darts Championship is predicted in BALL's Call It, with leagues and push, not on
-     one phone. From 11 Dec to 3 Jan, by the phone's date, Home shows a card under Today that opens it: in BALL's frame
+     one phone. From 4 Dec (as BALL's own card, since the one-app round) to 3 Jan, by the phone's date, Home shows a card under Today that opens it: in BALL's frame
      through the bridge (open("callit:darts")), on its own a link to BALL */
-  const worldsOn = d => { d = d || new Date(); const m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 11) || (m === 1 && day <= 3); };
+  const worldsOn = d => { d = d || new Date(); const m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 4) || (m === 1 && day <= 3); };
   D.worlds = { on: worldsOn };
   function worlds(){
     if(!worldsOn()) return "";
@@ -385,6 +396,8 @@
     return () => timers.forEach(clearTimeout);
   }
 
+  /* a player's DART level on Scores. In BALL (v2) the level is BALL's, so DART's shows as its title only (short: the rivals) */
+  const lvTxt = (i, short) => { const lv = D.progress.info(i); return D.ball.v2 ? esc(lv.title) : short ? T("LV ", "LV ") + lv.lv : T("LV ", "LV ") + lv.lv + " · " + esc(lv.title); };
   /* head-to-head cards between the friends on this phone (from the match log) */
   function rivals(sport){
     const P = D.store.players, out = [];
@@ -395,7 +408,7 @@
       } else list = D.progress.h2h(a, b).list;
       wins = list.filter(e => e.w).length;
       const n = list.length, last = list[n - 1], score = e => sport === "snooker" ? e.f : e.l;
-      const side = (i, w, lead) => '<span class="pg-rv-p' + (lead ? " lead" : "") + '">' + D.av(i) + "<b>" + esc(P[i]) + '</b><small>' + T("LV ", "LV ") + D.progress.info(i).lv + '</small><em data-count="' + w + '">' + w + "</em></span>";
+      const side = (i, w, lead) => '<span class="pg-rv-p' + (lead ? " lead" : "") + '">' + D.av(i) + "<b>" + esc(P[i]) + '</b><small>' + lvTxt(i, true) + '</small><em data-count="' + w + '">' + w + "</em></span>";
       if(!n) foot = sport === "snooker" ? T("No frame yet. Pick “A friend” in Frame.", "Nog geen frame. Kies “Een vriend” in Frame.") : T("No match yet. Pick “A friend” in the 501 Match.", "Nog geen match. Kies “Een vriend” in de 501 Match.");
       else {
         const lw = last.w ? a : b, sc = score(last);
@@ -422,7 +435,7 @@
       const head = '<div class="std-row std-hd" aria-hidden="true"><span class="std-pin"></span>' + cols.map(c => '<span class="std-v">' + c[1] + "</span>").join("") + "</div>";
       const rows = P.map((p, i) => {
         const lv = D.progress.info(i);
-        return '<a class="std-row' + (i === me ? " me" : "") + '" href="#stats-' + i + '"><span class="std-pin">' + D.av(i) + '<span class="std-nm"><b class="std-t">' + esc(p) + '</b><small class="std-sub">' + T("LV ", "LV ") + lv.lv + " · " + esc(lv.title) + "</small></span></span>" +
+        return '<a class="std-row' + (i === me ? " me" : "") + '" href="#stats-' + i + '"><span class="std-pin">' + D.av(i) + '<span class="std-nm"><b class="std-t">' + esc(p) + '</b><small class="std-sub">' + lvTxt(i) + "</small></span></span>" +
           cols.map(([k, l]) => { const v = val(i, k); return '<span class="std-v' + (v && many && v === top(k) ? " top1" : "") + '" aria-label="' + esc(l) + '">' + (v ? '<span data-count="' + v + '"' + (v % 1 ? ' data-dec="1"' : "") + ">" + v + "</span>" : "–") + "</span>"; }).join("") + "</a>";
       }).join("");
       return '<h2 class="sub-h">' + title + '</h2><div class="std" style="--cols:' + cols.length + '"><div class="std-scroll"><div class="std-in">' + head + rows + '</div></div></div><p class="note">' + note + "</p>";
@@ -448,11 +461,14 @@
     if(!decks.length) D.qs.load().then(() => { if(location.hash.slice(1).split("-")[0] === "stand"){ el.classList.add("still"); stand(el); } }).catch(() => {});
   }
 
+  /* BALL's level for Me, in BALL (v2) and for player 0 only (BALL's player; a friend on this phone keeps DART's own) */
+  const ballLv = () => D.store.me === 0 && D.ball.v2 ? D.ball.lv() : null;
   /* Me's XP line: each game's XP, the most first; before any, what gives XP */
   function gxLine(){
-    const g = D.progress.byGame(D.store.me), lv = D.progress.info(D.store.me);
+    const g = D.progress.byGame(D.store.me), lv = D.progress.info(D.store.me), bl = ballLv();
     return '<p class="pg-gx">' + (g.length ? g.map(([n, v]) => "<span>" + esc(n) + " <b>" + v + "</b></span>").join("") : "<span>" + T("Every game gives XP: the matches, the Quiz, Checkout, the dailies, the Road to the Palace, the games with friends.", "Elk spel geeft XP: de matches, de Quiz, Checkout, de dagspellen, Op weg naar het Paleis, de spellen met vrienden.") + "</span>") +
-      (lv.next ? '<span class="pg-gx-n">' + T("Level " + (lv.lv + 1) + " in " + (lv.next - lv.xp) + " XP", "Level " + (lv.lv + 1) + " over " + (lv.next - lv.xp) + " XP") + "</span>" : "") + "</p>";
+      (bl ? (bl.next > bl.cur ? '<span class="pg-gx-n">' + T("BALL level " + (bl.n + 1) + " in " + (bl.next - bl.cur) + " XP", "BALL-level " + (bl.n + 1) + " over " + (bl.next - bl.cur) + " XP") + "</span>" : "") :
+        lv.next ? '<span class="pg-gx-n">' + T("Level " + (lv.lv + 1) + " in " + (lv.next - lv.xp) + " XP", "Level " + (lv.lv + 1) + " over " + (lv.next - lv.xp) + " XP") + "</span>" : "") + "</p>";
   }
   /* round 7: Me's records of the games that keep their own (Top 10s, the Timeline, the duel, the games with friends), the
      played ones, a row each; the whole set is on Stats */
@@ -462,9 +478,22 @@
   }
   function ik(el){
     const P = D.store.players, lang = D.store.lang, sp = D.store.sport, many = P.length > 1;
-    const lv = D.progress.info(D.store.me);
-    el.innerHTML = D.top(T("Me", "Ik")) +
-      '<a class="pg-mecard" href="#stats-' + D.store.me + '"><span class="pg-lv"><small>LV</small><b>' + lv.lv + '</b></span><span class="pg-who"><b>' + esc(lv.title) + '</b><span class="pg-bar"><i style="width:' + (lv.frac * 100).toFixed(1) + '%"></i></span><small>' + lv.xp + " XP · " + T("stats and trophies", "statistieken en bekers") + '</small></span><i class="pg-go">›</i></a>' +
+    const lv = D.progress.info(D.store.me), bl = ballLv(), one = D.store.ballOne, bn = D.store.ballUserName;
+    /* in BALL (v2): BALL's level, with DART's level name as a title under it */
+    const card = bl
+      ? '<a class="pg-mecard d-balllv" href="#stats-' + D.store.me + '"><span class="pg-lv"><small>LV</small><b>' + bl.n + '</b></span><span class="pg-who"><b>' + esc(bl.title || "BALL") + '</b><small class="pg-dt">' + esc(lv.title) + " · " + T("darts", "darts") + '</small><span class="pg-bar"><i style="width:' + (Math.max(0, Math.min(1, +bl.pct || 0)) * 100).toFixed(1) + '%"></i></span><small>' + T("BALL level", "BALL-level") + " · " + (bl.next > 0 ? bl.cur + "/" + bl.next + " XP · " : "") + T("stats and trophies", "statistieken en bekers") + '</small></span><i class="pg-go">›</i></a>'
+      : '<a class="pg-mecard" href="#stats-' + D.store.me + '"><span class="pg-lv"><small>LV</small><b>' + lv.lv + '</b></span><span class="pg-who"><b>' + esc(lv.title) + '</b><span class="pg-bar"><i style="width:' + (lv.frac * 100).toFixed(1) + '%"></i></span><small>' + lv.xp + " XP · " + T("stats and trophies", "statistieken en bekers") + '</small></span><i class="pg-go">›</i></a>';
+    /* player 0's name is BALL's in BALL (changed in BALL); a guest's can still be typed here (and goes to BALL) */
+    const nameRow = (p, i) => i === 0 && one && bn
+      ? '<label class="d-bname">' + D.av(0) + '<span><b>' + esc(bn) + "</b><small>" + T("Your name in BALL", "Je naam in BALL") + "</small></span></label>"
+      : '<label>' + D.av(i) + '<input data-i="' + i + '" value="' + esc(p) + '" maxlength="14" aria-label="' + T("Name player ", "Naam speler ") + (i + 1) + '"></label>';
+    /* sound and vibration: DART's own switch on its own; in BALL they are BALL's switches, and the caller is a darts setting */
+    const ballSound = one && D.ball.me() ? !!D.ball.me().sound : false;
+    const sound = one
+      ? '<div class="d-ballset"><p>' + (ballSound ? T("Sound and vibration follow BALL’s settings.", "Geluid en trillen volgen de instellingen van BALL.") : T("BALL’s sound is off, so DART is quiet too. Turn it on in BALL’s settings to hear the darts and the caller.", "Het geluid van BALL staat uit, dus DART is ook stil. Zet het aan in de instellingen van BALL om de pijlen en de caller te horen.")) +
+        '</p><button type="button" class="d-ballsetb" id="bset">' + T("BALL settings", "Instellingen van BALL") + "</button></div>"
+      : '<label class="toggle"><input type="checkbox" id="snd"' + (D.store.sound ? " checked" : "") + '><span>' + T("Sound and caller", "Geluid en caller") + '</span></label>';
+    el.innerHTML = D.top(T("Me", "Ik")) + card +
       /* round 4: where the XP came from, a line under the level (every game gives XP now) */
       gxLine() + recRows() +
       (!many ? "" : '<h2 class="sub-h">' + T("Who’s playing?", "Wie speelt er?") + '</h2><div class="players">' +
@@ -473,8 +502,8 @@
         [["darts", "Darts"], ["snooker", "Snooker"], ["both", T("Both", "Allebei")]].map(([v, n]) => '<button data-v="' + v + '"' + (sp === v ? ' class="on"' : "") + ">" + n + "</button>").join("") + "</div>") +
       (D.store.langFromBall ? "" : '<h2 class="sub-h">' + T("Language", "Taal") + '</h2><div class="chips seg' + (lang === "nl" ? " r" : "") + '" id="lang"><button data-v="en"' + (lang === "en" ? ' class="on"' : "") + '>English</button><button data-v="nl"' + (lang === "nl" ? ' class="on"' : "") + '>Nederlands</button></div>') +
       '<h2 class="sub-h">' + (many ? T("Names", "Namen") : T("Your name", "Je naam")) + '</h2><div class="names">' +
-      P.map((p, i) => '<label>' + D.av(i) + '<input data-i="' + i + '" value="' + esc(p) + '" maxlength="14" aria-label="' + T("Name player ", "Naam speler ") + (i + 1) + '"></label>').join("") +
-      '</div>' + (P.length < D.store.MAX ? '<div id="addp"></div>' : "") + '<h2 class="sub-h">' + T("Settings", "Instellingen") + '</h2><div class="hs-rows d-set"><label class="toggle"><input type="checkbox" id="snd"' + (D.store.sound ? " checked" : "") + '><span>' + T("Sound and caller", "Geluid en caller") + '</span></label>' +
+      P.map(nameRow).join("") +
+      '</div>' + (P.length < D.store.MAX ? '<div id="addp"></div>' : "") + '<h2 class="sub-h">' + T("Settings", "Instellingen") + '</h2><div class="hs-rows d-set">' + sound +
       '<label class="toggle"><input type="checkbox" id="vc"' + (D.store.voice ? " checked" : "") + '><span>' + T("The caller speaks out loud", "De caller spreekt hardop") + '</span></label>' +
       '<button class="pg-test" id="ctest"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5V15"/></svg>' + T("Test the caller", "Test de caller") + '<small>' + T("English, like on TV", "Engels, zoals op tv") + "</small></button></div>" +
       '<p class="note dim">DART</p>';
@@ -489,11 +518,19 @@
       D.store.setLang(b.dataset.v); D.sfx.tick(); el.querySelector("#lang").classList.toggle("r", b.dataset.v === "nl");
       setTimeout(() => { labels(); again(); }, fx.calm() ? 0 : 260);
     });
-    el.querySelectorAll(".names input").forEach(inp => inp.onchange = () => { D.store.rename(+inp.dataset.i, inp.value); again(); });
-    el.querySelector("#snd").onchange = e => { D.store.setSound(e.target.checked); if(e.target.checked){ D.sfx.good(); fx.buzz(10); } else D.caller.stop(); };
-    /* the voice needs the sound on: asking for it turns both on */
+    el.querySelectorAll(".names input").forEach(inp => inp.onchange = () => {
+      D.store.rename(+inp.dataset.i, inp.value);
+      /* a guest in BALL naming player 0 here: BALL gets it too */
+      if(+inp.dataset.i === 0 && one && !D.store.ballUserName && inp.value.trim()) D.ball.setName(inp.value.trim());
+      again();
+    });
+    const snd = el.querySelector("#snd");
+    if(snd) snd.onchange = e => { D.store.setSound(e.target.checked); if(e.target.checked){ D.sfx.good(); fx.buzz(10); } else D.caller.stop(); };
+    const bset = el.querySelector("#bset");
+    if(bset) bset.onclick = () => { D.ball.event("ball_settings", { from: "me" }); D.ball.open("settings"); };
+    /* the voice needs the sound on: asking for it turns both on (DART's own switch; in BALL it waits for BALL's) */
     const voiceOn = () => {
-      if(!D.store.sound){ D.store.setSound(true); el.querySelector("#snd").checked = true; }
+      if(snd && !D.store.sound){ D.store.setSound(true); snd.checked = true; }
       D.store.setVoice(true); el.querySelector("#vc").checked = true; D.caller.unlock();
     };
     el.querySelector("#vc").onchange = e => { if(e.target.checked){ voiceOn(); D.caller.line("Game on!", { pri: 2, rate: 0.9, pitch: 0.88 }); } else { D.store.setVoice(false); D.caller.stop(); } };
@@ -530,7 +567,8 @@
   }
 
   const arg = () => location.hash.split("-");
-  const SCREENS = { spelen, stand, ik, stats: el => D.progress.page(el, arg()[1], arg()[2]), quiz: el => D.quiz(el, "darts"), squiz: el => D.quiz(el, "snooker"),
+  /* #stats alone (BALL's route, bridge v2) is player 0's, BALL's player; #stats-N whoever N is */
+  const SCREENS = { spelen, stand, ik, stats: el => D.progress.page(el, arg()[1] == null || arg()[1] === "" ? 0 : arg()[1], arg()[2]), quiz: el => D.quiz(el, "darts"), squiz: el => D.quiz(el, "snooker"),
     checkout: el => D.checkout(el, arg()[1]), match: el => D.match(el, arg()[1]), frame: el => D.frame(el), poule: el => D.poule(el, arg()[1]) };
   if(!D.SNOOKER){ delete SCREENS.squiz; delete SCREENS.frame; }
   if(!D.POULE) delete SCREENS.poule;
@@ -547,9 +585,15 @@
   SCREENS.lists = el => D.lists(el); DEPTH.lists = 3; GAMES.lists = "oche";
   SCREENS.timeline = el => D.timeline(el); DEPTH.timeline = 3; GAMES.timeline = "oche";
   SCREENS.nleng = el => D.nleng(el); DEPTH.nleng = 3; GAMES.nleng = "oche";
+  /* BALL's routes (bridge v2): #home is Home */
+  const ALIAS = { home: "spelen" };
   let cleanup = null, last = null;
   function route(){
-    const raw = location.hash.slice(1).split("-")[0] || "spelen", name = D.store.needsName ? "hello" : SCREENS[raw] ? raw : "spelen", fn = name === "hello" ? hello : SCREENS[name];
+    /* BALL's routes (bridge v2) are BALL's player's: #daily and #guess opened by BALL while a friend has the phone go to player 0
+       (#stats alone already is player 0's) */
+    if(D.ball.v2 && location.hash !== mine && /^#(daily|guess)$/.test(location.hash) && D.store.me !== 0) D.store.setMe(0);
+    mine = null;
+    const raw = ALIAS[location.hash.slice(1).split("-")[0]] || location.hash.slice(1).split("-")[0] || "spelen", name = D.store.needsName ? "hello" : SCREENS[raw] ? raw : "spelen", fn = name === "hello" ? hello : SCREENS[name];
     if(cleanup){ try { cleanup(); } catch(e){} cleanup = null; }
     const game = !!GAMES[name] || name === "hello";
     document.body.classList.toggle("in-game", game);
@@ -574,6 +618,28 @@
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
+  /* BRIDGE V2: a guest in BALL who gave DART a name before BALL asked: BALL gets it, so nobody asks again. "Player" (a name
+     left empty) is not a name */
+  if(D.store.ballOne && !D.store.ballUserName && D.store.localName && !/^(player|speler)$/i.test(D.store.localName)) D.ball.setName(D.store.localName);
   labels();
   route();
+  /* BALL fades its loader out once the first screen is painted (two frames: the styles are in and it is drawn) */
+  requestAnimationFrame(() => requestAnimationFrame(() => D.ball.ready()));
+  /* BALL changed the name, the language, the sound or the level: the tabs follow at once, and a screen that isn't a game is
+     drawn again (a game in play keeps going; its next screen is in the new language) */
+  const userKey = u => JSON.stringify(u ? [D.store.lang, D.store.ballUserName, !!u.sound, !!u.vibrate, u.level && u.level.xp, u.level && u.level.n] : null);
+  let was = userKey(D.ball.me());
+  D.ball.onUser(u => {
+    if(!u) return;
+    const now = userKey(u); if(now === was) return; was = now;
+    labels();
+    const raw = location.hash.slice(1).split("-")[0] || "spelen", nm = SCREENS[ALIAS[raw] || raw] ? ALIAS[raw] || raw : "spelen";
+    if(last === "hello" || D.store.needsName) return route();
+    if(GAMES[nm] || sheetEl) return;
+    /* drawn again where it was, without the entrance */
+    const y = window.scrollY;
+    route();
+    app.classList.add("still"); app.querySelectorAll(".rise").forEach(x => x.classList.remove("rise"));
+    window.scrollTo(0, y);
+  });
 })(window.DART);

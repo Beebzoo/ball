@@ -62,4 +62,51 @@
     user(){ const u = call("user"); return u && typeof u === "object" && typeof u.then !== "function" ? u : null; },
     open: target => has("open") ? (call("open", target), true) : false
   };
+
+  /* BRIDGE V2 (the one-app round, 6 Dec 2026). BALL's user() says v: 2 and carries the player's name, language, level,
+     sound and vibration; BALL tells the frame when any of it changes (the "ballsport:user" event). Only then does DART act
+     as a part of BALL: its name, language, level, sound and vibration are BALL's, a ball button leads back, and the first
+     screen tells BALL it is painted (ready). A BALL with the old bridge (no v) or no bridge at all: DART as before.
+       D.ball.v2         BALL's user() is v2
+       D.ball.me()       that user ({ name, lang, level, sound, vibrate, ... }), asked at most every 400 ms (fresh after the event)
+       D.ball.onUser(f)  f(user) after BALL said something changed
+       D.ball.setName(n), D.ball.ready()   the v2 calls (ready once)
+       D.ball.lv()       BALL's level for an end screen: what the last log() gave back, else user()'s */
+  let cache = null, at = 0, readyDone = false;
+  const subs = [];
+  const fresh = () => { const u = D.ball.user(); cache = u && u.v >= 2 ? u : null; at = Date.now(); return cache; };
+  D.ball.me = () => (Date.now() - at < 400 ? cache : fresh());
+  Object.defineProperty(D.ball, "v2", { get: () => !!D.ball.me() });
+  D.ball.onUser = f => { subs.push(f); };
+  D.ball.setName = n => { if(!has("setName")) return false; const r = call("setName", String(n || "").trim()); fresh(); return r === true; };
+  D.ball.ready = () => { if(readyDone || !D.ball.v2) return false; readyDone = true; call("ready"); return true; };
+  D.ball.level = null;
+  /* log(): v2 also adds the XP to BALL's level and gives that level back (maybe in a promise). Kept for the end screen,
+     which hears it through the "dart:balllevel" event */
+  const keep = (r, from) => {
+    if(r && typeof r === "object" && r.level && typeof r.level === "object"){
+      D.ball.level = Object.assign({}, r.level, { t: Date.now(), from: from && typeof from === "object" ? { n: from.n, pct: from.pct } : null });
+      try { window.dispatchEvent(new CustomEvent("dart:balllevel", { detail: D.ball.level })); } catch(e){}
+    }
+    return r;
+  };
+  const log1 = D.ball.log;
+  D.ball.log = (game, r) => {
+    const u = D.ball.me(), from = u && u.level;
+    const out = log1(game, r);
+    if(D.ball.onLog) try { D.ball.onLog(game); } catch(e){}
+    if(out && typeof out.then === "function") return out.then(x => keep(x, from));
+    return keep(out, from);
+  };
+  D.ball.lv = () => {
+    const u = D.ball.me(); if(!u) return null;
+    const L = D.ball.level && Date.now() - D.ball.level.t < 60000 ? D.ball.level : u.level;
+    return L && typeof L === "object" && L.n > 0 ? L : null;
+  };
+  if(typeof window !== "undefined" && window.addEventListener) window.addEventListener("ballsport:user", e => {
+    const u = e && e.detail && typeof e.detail === "object" && e.detail.v >= 2 ? e.detail : null;
+    if(u){ cache = u; at = Date.now(); } else fresh();
+    if(D.ball.level && cache && cache.level && cache.level.xp >= D.ball.level.xp) D.ball.level = null;
+    subs.forEach(f => { try { f(cache); } catch(err){ console.warn("ballsport:user", err); } });
+  });
 })(window.DART);

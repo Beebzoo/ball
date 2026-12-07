@@ -43,7 +43,7 @@
     if(!el) return; cls = cls || "bump";
     el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
   }
-  const buzz = ms => { try { if(navigator.vibrate && D.store.sound) navigator.vibrate(ms || 12); } catch(e){} };
+  const buzz = ms => { try { if(navigator.vibrate && D.store.vibrate) navigator.vibrate(ms || 12); } catch(e){} };
 
   /* confetti: little paper bits in the house's colours (the board's red and green, the accent, BALL's gold, white), read
      once from the page's tokens, with the same values written here for a page without them */

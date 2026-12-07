@@ -225,7 +225,7 @@
   /* send it, straight from the tap (the share sheet needs the tap, so nothing is awaited before it): inside BALL through
      BALL's share, which says itself what happened; on its own the phone's share sheet with the file, else a download */
   function send(x){
-    const o = { title: x.title, text: x.text, url: "https://" + SITE + "/", blob: x.b, file: x.name + ".png" };
+    const o = { title: x.title, text: x.text, url: R.share.url(), blob: x.b, file: x.name + ".png" };
     if(R.ball.canShare) return R.ball.share(o).then(r => r === null ? native(x) : r ? "ball" : "closed");
     return native(x);
   }
@@ -299,8 +299,15 @@
     });
   }
 
+  /* the link that goes with a picture (the one-app round): BALL's deep link into RACKET, at the game it came from, so
+     a tap opens BALL and then this game ("?go=racket&r=tiebreak"); the game's own route when it is one RACKET has */
+  const ROUTES = /^(tiebreak|guess|grid-day|grid|daily|lists|hilo|draw|match|quiz|duel)$/;
+  function url(){
+    let r = ""; try { r = String(location.hash || "").slice(1); } catch(e){}
+    return "https://" + SITE + "/?go=racket" + (ROUTES.test(r) ? "&r=" + r : "");
+  }
   R.share = {
-    W, H, dailyCard, matchCard, tiebreakCard, guessCard, drawCard, gridCard, listsCard, hiloCard, send, button, wire,
+    url, W, H, dailyCard, matchCard, tiebreakCard, guessCard, drawCard, gridCard, listsCard, hiloCard, send, button, wire,
     grid: (v, date) => gridCard(v, date).then(c => ({ c, name: "racket-grid-" + date, title: T("Tennis grid", "Tennisraster"), text: R.gridR.text(v, date) })),
     lists: (list, res) => listsCard(list, res).then(c => ({ c, name: "racket-list-" + list.id, title: T("Top 10s", "Top 10’s"),
       text: "RACKET " + T("Top 10s", "Top 10’s") + ": " + R.L(list.t) + " · " + res.f + "/" + res.n + (res.medal ? " " + { gold: "\u{1F947}", silver: "\u{1F948}", bronze: "\u{1F949}" }[res.medal] : "") })),

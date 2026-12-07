@@ -296,3 +296,31 @@ button, input, select, textarea{ font: inherit; color: inherit; }
 }
 body[data-court="clay"]{ --glow-a: #7d4630; --glow-b: #503328; }
 body[data-court="grass"]{ --glow-a: #2e5b31; --glow-b: #243e29; }
+
+/* ---------- THE ONE-APP ROUND (bridge v2): back to BALL, inside BALL only (app/app.js R.backBall, decorate) ----------
+   BALL's white-gold ball as a 40 px round button at the LEFT of every header and every game's title row; a tap is
+   parent.ballSport.open("home"). In a game's row it stands before the game's own chevron (.bl-lead holds both) */
+.bl-back{ flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
+  background: color-mix(in srgb, var(--th-ink) 8%, transparent); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-press) var(--ease-out); }
+.bl-back img{ width: 30px; height: 30px; display: block; pointer-events: none; -webkit-user-drag: none; user-select: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+.bl-back:active{ transform: scale(.92); }
+.bl-back:focus-visible{ outline: 2px solid var(--focus); outline-offset: 2px; }
+.hs-head > .bl-back{ margin-left: -2px; }
+.hs-head > .bl-back + .hs-mark{ margin-left: -2px; }
+.bl-lead{ display: flex; align-items: center; gap: 2px; min-width: 0; justify-self: start; }
+.bl-lead > .hs-back{ margin-left: 0; }
+.g-top.hs-gbar.bl-on{ grid-template-columns: 84px minmax(0, 1fr) 84px; }
+@media (max-width: 359px){ .g-top.hs-gbar.bl-on{ grid-template-columns: 80px minmax(0, 1fr) 52px; } .bl-lead > .hs-back{ width: 38px; } }
+/* the match's own row (a Stop button, not a chevron). Stop's "Leave?" takes the title's room, as before the ball
+   (style.css's .back.sure + b, which the lead now stands between) */
+.g-top.m-top.bl-on{ grid-template-columns: auto minmax(0, 1fr) auto; }   /* the ball and Stop need more than a third of a 320 phone */
+.g-top.m-top.bl-on > b{ min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.g-top.m-top.bl-on .bl-lead{ gap: 8px; }
+.g-top.bl-on:has(.back.sure) > b{ display: none; }
+.g-top.m-top.bl-on:has(.back.sure){ grid-template-columns: auto 1fr; }
+
+/* BALL's level on an end screen and on Me, RACKET's level name as a title under it */
+.bl-lv{ margin: 14px 0 4px; }
+.bl-lv.up .lv-ring{ box-shadow: 0 0 0 3px color-mix(in srgb, var(--th-mark) 35%, transparent); }
+.lv-card .lv-title b{ font: inherit; font-weight: 700; color: var(--th-card-ink); }

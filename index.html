@@ -6726,12 +6726,92 @@
   .sportsw button:active{transform:scale(.92)}
   .b6.home-done .sportsw{top:calc(60px + env(safe-area-inset-top,0px))}   /* clear of the grade, whose longest word runs the full width */
   .b6.home-first .sportsw,.b6.step .sportsw,.sportsw:empty{display:none}
-  /* a sport over BALL: its own colour behind it, and inside the phone's safe area */
-  .sportframe{position:fixed;inset:0;z-index:400;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);animation:sportin .16s ease-out}
+  /* a sport over BALL: its own colour behind it, and inside the phone's safe area. ONE APP (bridge v2): it grows out of
+     what was tapped (--sx, --sy: 220 ms, transform and opacity only), never with reduced motion or Lighter effects */
+  .sportframe{position:fixed;inset:0;z-index:400;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);transform-origin:var(--sx,50%) var(--sy,50%)}
+  .sportframe.in{animation:sportin .22s cubic-bezier(.2,.8,.2,1)}
   .sportframe[hidden]{display:none}
   .sportframe iframe{display:block;width:100%;height:100%;border:0}
-  @keyframes sportin{from{opacity:0}to{opacity:1}}
-  @media (prefers-reduced-motion:reduce){ .sportframe{animation:none} }
+  @keyframes sportin{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){ .sportframe,.sportframe.in{animation:none} }
+  body.lowend .sportframe.in{animation:none}
+  /* BALL's loader over the frame until the sport is ready(): BALL's dark with the sport's two glows, its mark, its name in the
+     wide cut, and a bar in its colour. It fades as it goes; nothing behind it is ever a blank page */
+  .sportload{position:absolute;inset:0;z-index:2;display:grid;place-items:center;color:#fff;transition:opacity .18s ease-out;
+    background:radial-gradient(85% 55% at 0% 0%,var(--ga,#1f5a36),transparent 75%),radial-gradient(85% 55% at 100% 0%,var(--gb,#5a4410),transparent 75%),#191b1f}
+  .sportload.gone{opacity:0;pointer-events:none}
+  .spl-in{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:-8vh}
+  .spl-ic{width:72px;height:72px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45));animation:splpulse 1.4s ease-in-out infinite}
+  .spl-nm{margin-top:6px;font:800 34px/1 var(--ui);font-stretch:125%;letter-spacing:.01em}
+  .spl-ln{font:500 15px/1.3 var(--ui);color:#b9bec9}
+  .spl-bar{position:relative;width:132px;height:4px;margin-top:14px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+  .spl-bar i{position:absolute;inset:0;width:40%;border-radius:2px;background:var(--sp,#e9b84c);animation:splrun 1.1s cubic-bezier(.4,0,.2,1) infinite}
+  @keyframes splpulse{50%{transform:scale(.94)}}
+  @keyframes splrun{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+  @media (prefers-reduced-motion:reduce){ .spl-ic,.spl-bar i{animation:none} .spl-bar i{width:100%;opacity:.6} .sportload{transition:none} }
+  body.lowend .spl-ic,body.lowend .spl-bar i{animation:none}
+  /* BALL's level-up over a sport (a sport's XP is BALL's XP): above the frame */
+  .sportlvl{position:fixed;inset:0;z-index:460;display:grid;place-items:center;padding:20px;background:rgba(10,11,13,.72);opacity:0;transition:opacity .2s ease-out}
+  .sportlvl.on{opacity:1}
+  .spv-in{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(100%,340px);padding:26px 22px 20px;border-radius:16px;text-align:center;color:#fff;
+    background:radial-gradient(90% 60% at 50% 0%,rgba(233,184,76,.28),transparent 70%),#232428;box-shadow:0 20px 50px rgba(0,0,0,.5);transform:translateY(14px) scale(.96);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+  .sportlvl.on .spv-in{transform:none}
+  .spv-ball{width:64px;height:64px}
+  .spv-k{margin-top:6px;font:700 12px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:#e9b84c}
+  .spv-n{font:800 40px/1 var(--ui);font-stretch:125%}
+  .spv-r{font:600 16px/1.2 var(--ui);color:#d6d9e0}
+  .spv-bar{display:block;width:100%;height:6px;margin:12px 0 4px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+  .spv-bar i{display:block;height:100%;border-radius:3px;background:#e9b84c}
+  .spv-s{font:400 13.5px/1.35 var(--ui);color:#9ba1b0}
+  .spv-go{width:100%;margin-top:14px;height:52px}
+  @media (prefers-reduced-motion:reduce){ .sportlvl,.spv-in{transition:none} }
+  body.lowend .sportlvl,body.lowend .spv-in{transition:none}
+  /* THE SPORTS ON THE HOME (bridge v2): "Tonight at the Worlds" under today's three while the Worlds are on, and the sports'
+     dailies as a row of chips, More today. Not a shelf rail (no data-rail): it is today's, not a game list */
+  .spworlds{display:block;width:100%;margin-top:14px;padding:16px;border:0;border-radius:12px;text-align:left;color:#fff;font:inherit;
+    background:radial-gradient(90% 90% at 0% 0%,#791e28,transparent 70%),radial-gradient(90% 90% at 100% 0%,#174430,transparent 70%),#232428}
+  .spworlds .kick{color:#ffb3b9}
+  .spw-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .spw-live{flex:none;padding:5px 9px;border-radius:999px;background:#e84d58;color:#fff;font:800 11px/1 var(--ui);letter-spacing:.08em;text-transform:uppercase}
+  .spw-t{display:block;margin-top:8px;font:800 22px/1.1 var(--ui);font-stretch:112%}
+  .spw-s{display:block;margin-top:6px;font:400 14.5px/1.35 var(--ui);color:#d6d9e0}
+  .spw-row{display:flex;gap:8px;margin-top:14px}
+  .spw-go{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:999px;border:0;font:700 14.5px/1.1 var(--ui);cursor:pointer}
+  .spw-go.call{background:#fff;color:#111}
+  .spw-go.throw{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22)}
+  .spw-go.throw.done{color:#cfd3da}
+  .spmore{margin-top:16px}
+  .spmore-h{display:flex;align-items:baseline;justify-content:space-between;padding:0 2px 8px}
+  .spmore-h .kick{color:var(--th-dim)}
+  .spchips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:16px;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}
+  .spchips::-webkit-scrollbar{display:none}
+  .spchip{flex:none;display:flex;align-items:center;gap:9px;min-height:52px;padding:8px 14px 8px 9px;border-radius:12px;border:1px solid rgba(255,255,255,.1);
+    background:var(--th-card-2,#2b2c30);color:var(--th-row-ink,#fff);font:inherit;text-align:left;cursor:pointer;scroll-snap-align:start}
+  .spchip svg{flex:none;width:30px;height:30px}
+  .spchip b{display:block;font:700 14px/1.15 var(--ui);white-space:nowrap}
+  .spchip small{display:block;margin-top:2px;font:500 12.5px/1.2 var(--ui);color:var(--th-card-dim,#9ba1b0);white-space:nowrap}
+  .spchip.done small{color:#4cb86b}
+  .spchip:active{transform:scale(.98)}
+  /* Your sports on Me: a card a sport, its tiles from the sport's summary */
+  .mesports{display:grid;gap:10px}
+  .mesport{display:block;width:100%;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.08);text-align:left;color:var(--th-row-ink,#fff);font:inherit;cursor:pointer;
+    background:radial-gradient(80% 120% at 0% 0%,var(--ga),transparent 70%),var(--th-card-2,#2b2c30)}
+  .msp-h{display:flex;align-items:center;gap:10px}
+  .msp-h svg{flex:none;width:34px;height:34px}
+  .msp-h span{flex:1;min-width:0}
+  .msp-h b{display:block;font:800 17px/1.1 var(--ui);font-stretch:118%}
+  .msp-h small{display:block;margin-top:3px;font:500 13px/1.25 var(--ui);color:var(--th-card-dim,#9ba1b0);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .msp-h i{font-style:normal;font-size:22px;color:var(--th-card-dim,#9ba1b0)}
+  .msp-t{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin-top:12px}
+  .msp-t span{display:flex;flex-direction:column;gap:2px;min-width:0;padding:9px 10px;border-radius:10px;background:rgba(0,0,0,.22)}
+  .msp-t b{font:800 19px/1.1 var(--ui);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .msp-t em{font:500 12px/1.2 var(--ui);font-style:normal;color:var(--th-card-dim,#9ba1b0);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .msp-t small{font:400 11.5px/1.2 var(--ui);color:var(--th-card-dim,#9ba1b0);opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* the Language row in Settings */
+  .langrow{display:flex;gap:8px;margin:8px 0 4px}
+  .langbtn{flex:1;min-height:48px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:transparent;color:var(--th-ink);font:700 15px/1 var(--ui);cursor:pointer}
+  .langbtn[aria-checked="true"]{background:var(--th-pill,#fff);color:var(--th-acc-ink,#000);border-color:transparent}
+  .langnote{margin:6px 2px 0;font:400 13.5px/1.35 var(--ui);color:var(--th-dim)}
   .b6chip{flex:none;display:flex;align-items:center;gap:5px;height:32px;padding:0 11px;white-space:nowrap;border-radius:999px;cursor:pointer;
     background:rgba(6,20,12,.42);border:1px solid rgba(255,255,255,.28);color:var(--th-card-ink);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
     font:700 13px/1 var(--ui)}
@@ -14144,7 +14224,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 6 Dec 2026 · Every match of the darts Worlds, Fill the last 32, friends' games carry on";
+const BUILD = "BALL 4 · 7 Dec 2026 · One app: one name, one level, DART and RACKET at home in BALL";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five
@@ -16441,10 +16521,11 @@ function sndSet(on){
   FEEL.snd = !!on; FEEL.asked = true; FEEL.askDue = false; feelSave();
   try{ localStorage.setItem("ball4-mute", on ? "0" : "1"); }catch(e){}
   try{ h2Sound = !!on; if(on){ sndResume(); if(S && isPitch(S.play)) h2CrowdStart(); } else h2CrowdStop(); }catch(e){}
+  try{ sportTellAll(); }catch(e){}   // the sports follow BALL's Sound (bridge v2)
   if(ME_VIEW === "settings") render();
 }
 function hapOn(){ return typeof FEEL.hap === "boolean" ? FEEL.hap : true; }
-function hapSet(on){ FEEL.hap = !!on; feelSave(); if(on) haptic("select"); if(ME_VIEW === "settings") render(); }
+function hapSet(on){ FEEL.hap = !!on; feelSave(); if(on) haptic("select"); try{ sportTellAll(); }catch(e){} if(ME_VIEW === "settings") render(); }
 /* low-end mode: the setting, else this phone (four cores or fewer, or a frame budget missed after the home drew) */
 let FEEL_SLOW = false;
 function lowEnd(){
@@ -16452,7 +16533,7 @@ function lowEnd(){
   try{ if(typeof navigator !== "undefined" && navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) return true; }catch(e){}
   return FEEL_SLOW;
 }
-function lowSet(on){ FEEL.low = !!on; feelSave(); feelApply(); if(ME_VIEW === "settings") render(); }
+function lowSet(on){ FEEL.low = !!on; feelSave(); feelApply(); try{ sportTellAll(); }catch(e){} if(ME_VIEW === "settings") render(); }
 function feelApply(){ try{ document.body.classList.toggle("lowend", lowEnd()); }catch(e){} }
 /* the frame budget: two seconds of frames after the first draw; four over 50 ms and the phone is treated as low-end */
 function feelProbe(){
@@ -31141,7 +31222,7 @@ const FYC_STASH_KEYS = ["ball4-prog", "ball4-club", "ball4-best", "ball4-mine", 
   "ball4-record", "ball4-three", "ball4-daily-club", "ball4-gtp", "ball4-seen", "ball4-seen-games", "ball4-quiz-history-v1", "ball4-pl-seen", "ball4-pl-quiz", "ball4-feel",
   "ball4-tt", "ball4-gw", "ball4-dd", "ball4-lb", "ball4-yr", "ball4-cele", "ball4-hilo", "ball4-simple", "ball4-party", "ball4-names",
   "ball4-us", "ball4-mc-pins", "ball4-mc-club", "ball4-answer", "ball4-cup-ans", "ball4-mute", "ball4-tackle", "ball4-h2h-flat", "ball4-ai",
-  "ball4-ai-level", "ball4-ai-tempo", "ball4-mp-name", "ball4-crew", "ball4-first-match", "ball4-lg-seg", "ball4-h2-prefs",
+  "ball4-ai-level", "ball4-ai-tempo", "ball4-mp-name", "ball4-lang", "ball4-crew", "ball4-first-match", "ball4-lg-seg", "ball4-h2-prefs",
   /* Club Expert's passes and medals, Transfer Trail's best runs, Season mode's run and finished seasons */
   "ball4-expert", "ball4-trail", "ball4-season","ball4-derby",
   "ball4-expert", "ball4-trail",
@@ -32346,7 +32427,7 @@ function renderMe(st){
     rating) +
     '<div class="metwo">' + streakCard + league + '</div>' + (club ? fycMkyCardHTML() + meClubPanelHTML() : trial ? fycCardHTML("me") + fycSignInLineHTML("mesignin") : "") +
     (sc.length ? '<div class="b6hdr">Scarves</div><div class="merack"><i class="merail"></i><div>' + sc.map(t => scarfMiniSVG(t, 34)).join("") + '</div></div>' : "") +
-    expertMeHTML() +
+    expertMeHTML() + meSportsHTML() +
     (record.length ? '<div class="b6hdr">Your record</div><div class="pgstats">' + record.map(r => '<div>' + r[0] + '</div>').join("") + '</div>' : "") +
     (a.server && !a.linked && !FYC_ON ? acctSaveHTML(false) : "") +
     '<div class="memenu">' + (club ? "" : row(IC.pen, "Your pennant", "openPennant()")) + row(IC.star, "Titles", "openTitles()") + row(IC.cog, "Settings", "openSettings()") + row(IC.help, "How to play", "b4HowTo()") + '</div>' +
@@ -32607,7 +32688,8 @@ function acctTake(pr){
   try{
     const p = progLoad();
     if(outboxLoad().some(x => x.kind === "match" || x.kind === "daily" || x.kind === "import")) return;   // not caught up yet
-    if(Number.isFinite(+pr.xp)) p.xp = Math.max(p.xp, +pr.xp);
+    /* the sports' XP still on its way to the server (sportxp) is on top of the server's total: max(local, server) never drops it */
+    if(Number.isFinite(+pr.xp)) p.xp = Math.max(p.xp, +pr.xp + sportXpPending());
     if(Number.isFinite(+pr.rating)) p.rating = +pr.rating;
     if(Number.isFinite(+pr.rated_games)) p.rated = +pr.rated_games;
     if(Number.isFinite(+pr.shield)) p.shield = +pr.shield;
@@ -32672,8 +32754,9 @@ function acctImportOnce(){
   const q = outboxLoad();
   if(q.some(x => x.kind === "import")) return;
   const p = progLoad(), st = (mine().streak || {});
+  /* the sports' XP waiting in the outbox goes up as its own plays (sport_xp, once per play id), so the import leaves it out */
   q.unshift({ id: "import", kind: "import", ts: Date.now(), tries: 0, payload: {
-    xp: p.xp, rating: p.rating, rated: p.rated, shield: p.shield, shield_floor: p.shieldFloor,
+    xp: Math.max(0, p.xp - sportXpPending()), rating: p.rating, rated: p.rated, shield: p.shield, shield_floor: p.shieldFloor,
     wins: p.wins, daily_wins: p.dailyWins || 0, titles: p.titles, title: p.title,
     streak: { played: st.played || 0, last: st.last || null }, pennant: p.pennant || null } });
   outboxSave(q);
@@ -32733,6 +32816,7 @@ const TLM_EVENTS = {
   push_ask: "the one-time reminders ask shown (why: daily, lockin)",
   push_on: "reminders turned on (why: ask, settings)",
   push_off: "reminders turned off",
+  lang_set: "the Language row in Settings changed (lang: en or nl; DART and RACKET follow it)",
   sport_done: "a game of DART's or RACKET's finished, through the sports' bridge (sport, game, result, mode, level); the sports' own events come in as dart.<name> and racket.<name> (_plans/sports-bridge.md)",
 };
 function tlmTid(){
@@ -32956,10 +33040,14 @@ function qrepSend(){
    No network, or the SQL not installed yet: kept for next time. */
 const OUTBOX_RPC = { import: ["import_local", "payload"], match: ["submit_match", "p"], daily: ["submit_daily", "p"],
   answers: ["submit_answers", "rows"], pennant: ["set_pennant", "design"], club: ["set_club", "design"], local: ["submit_local", "p"],
-  plays: ["qt_report", "p_plays"], together: ["tg_report", "p_result"], roundquiz: ["rq_report", "p_play"] };
-/* the three that never hold up the rest: the Quiz table's games (023), a game played together for a league (024) and a
-   Round quiz score for the league's round table (025: assets/pl/pl-quiz.js queues it, once a round) */
-const outboxLater = k => k === "plays" || k === "together" || k === "roundquiz";
+  plays: ["qt_report", "p_plays"], together: ["tg_report", "p_result"], roundquiz: ["rq_report", "p_play"], sportxp: ["sport_xp", "p_plays"] };
+/* the four that never hold up the rest: the Quiz table's games (023), a game played together for a league (024), a
+   Round quiz score for the league's round table (025: assets/pl/pl-quiz.js queues it, once a round) and the sports' XP
+   for BALL's level (030, bridge v2: sportXpQueue) */
+const outboxLater = k => k === "plays" || k === "together" || k === "roundquiz" || k === "sportxp";
+/* the function isn't on the server (yet): 030 not run. Not the batch's fault, so it waits and costs no try */
+const outboxMissing = e => !!e && (e.code === "PGRST202" || e.code === "42883" || e.status === 404 || /could not find the function|does not exist|schema cache/i.test(String(e.message || "")));
+let OUTBOX_SENDING = null;   // the item on its way, which a new sport play must not join
 function outboxLoad(){ try{ const q = JSON.parse(localStorage.getItem(OUTBOX_KEY) || "[]"); return Array.isArray(q) ? q : []; }catch(e){ return []; } }
 function outboxSave(q){ try{ localStorage.setItem(OUTBOX_KEY, JSON.stringify(q.slice(-300))); }catch(e){} }
 function outboxPush(kind, payload, id){
@@ -32991,15 +33079,19 @@ async function outboxFlush(){
       if(!it) break;
       const map = OUTBOX_RPC[it.kind];
       if(!map){ outboxDrop(it, "unknown"); continue; }
+      /* a sport play older than SPORTXP_STALE the server calls stale: it leaves the queue here, and an empty batch with it */
+      if(it.kind === "sportxp" && !sportXpFresh(it)) continue;
       let r;
+      OUTBOX_SENDING = it.id;
       try{ r = await c.rpc(map[0], { [map[1]]: it.payload }); }
-      catch(e){ if(outboxLater(it.kind)){ playsWait = true; continue; } break; }   // offline: try later
+      catch(e){ OUTBOX_SENDING = null; if(outboxLater(it.kind)){ playsWait = true; continue; } break; }   // offline: try later
+      OUTBOX_SENDING = null;
       if(r.error){
         /* a missing function or a 5xx is the server not being ready, not the
            match being wrong: keep it, but give up on one that fails five
            times so a bad payload cannot block the queue for ever. A batch of
            plays sent with no network costs no try */
-        const off = outboxLater(it.kind) && typeof navigator !== "undefined" && navigator.onLine === false;
+        const off = (outboxLater(it.kind) && typeof navigator !== "undefined" && navigator.onLine === false) || (it.kind === "sportxp" && outboxMissing(r.error));
         if(!off) it.tries = (it.tries || 0) + 1;
         const q2 = outboxLoad(), k = q2.findIndex(x => x.id === it.id);
         if(k >= 0){ q2[k].tries = it.tries; outboxSave(q2); }
@@ -33011,6 +33103,8 @@ async function outboxFlush(){
       if(d.ok === false){
         if(d.code === "not_signed_in") break;
         if(d.code === "slow_down" && outboxLater(it.kind)){ playsWait = true; continue; }
+        /* sport_xp (030): a guest's anonymous account keeps its plays until it signs up (the same account id) */
+        if(d.code === "guest" && it.kind === "sportxp"){ playsWait = true; continue; }
         if(d.code === "already" && it.kind === "import"){ outboxDone(it, d); continue; }
         outboxDrop(it, d.code || "rejected"); continue;
       }
@@ -33033,6 +33127,8 @@ function outboxDone(it, d){
     if(it.kind === "match" && d.scarf) progScarf(d.scarf, true);
   }catch(e){}
   if(d.profile) acctTake(d.profile);
+  /* sport_xp's answer (030): the server's total, with the sport XP still queued on top, is the least the phone shows */
+  if(it.kind === "sportxp" && d && Number.isFinite(+d.xp)) try{ const p = progLoad(), x = +d.xp + sportXpPending(); if(x > p.xp){ p.xp = x; progSave(p); } }catch(e){}
   /* a result played together is on the server: a Together table on screen asks again */
   if(it.kind === "together") try{ document.dispatchEvent(new CustomEvent("ball:together", { detail: { league: it.payload && it.payload.league } })); }catch(e){}
   /* a Round quiz score is on the server: the round's table on screen asks again */
@@ -33583,7 +33679,7 @@ function renderSettings(st){
     (fycClubOn() ? '<div class="b6hdr">Your club</div><button class="b6dark pgsmall" onclick="settingsRename()">Rename your club</button>' +
       (a.ageOk ? '<label class="fyccheck acnews"><input type="checkbox"' + (acctLocal().marketing ? " checked" : "") + ' onchange="fycMarketing(this.checked)"><span><b>Tell me about new modes</b><small>An email now and then. Off unless you tick it.</small></span></label>' : "") : "") +
     pushSettingsRow() +
-    feelSettingsHTML() +
+    feelSettingsHTML() + langSettingsHTML() +
     (SUP_SHOW ? '<div class="b6hdr">BALL Supporter</div><button class="b6dark pgsmall" onclick="openSupporter()">' + (isSupporter() ? "You're a Supporter · manage" : "Become a Supporter") + '</button>' : "") +
     '<div class="b6hdr">Your data</div>' +
     '<button class="b6dark pgsmall" onclick="acctExport()">Export my data</button>' +
@@ -33601,6 +33697,22 @@ function renderSettings(st){
       (FYC_ON ? '<p><button class="fyclink" onclick="legalPage(\'terms\')">Terms</button> · <button class="fyclink" onclick="legalPage(\'privacy\')">Privacy</button> · <button class="fyclink" onclick="legalPage(\'support\')">Support</button></p>' : "") +
       '<p class="acbuild" onclick="freshen()" title="Tap to fetch the newest one">' + esc(BUILD) + '</p></details>' +
   '</div></div>';
+}
+/* LANGUAGE (bridge v2, decision 3): one row, English or Nederlands, English by default. DART and RACKET follow it now (user().lang
+   and ballsport:user); BALL's own screens stay English for now (_plans/dutch-ui.md). ball4-lang follows the player (sync.js) */
+function langSettingsHTML(){
+  const cur = sportLang(), b = (v, t) => '<button class="langbtn" role="radio" aria-checked="' + (cur === v) + '" onclick="langSet(\'' + v + '\')" lang="' + v + '">' + t + '</button>';
+  return '<div class="b6hdr" id="setlang">Language</div><div class="langrow" role="radiogroup" aria-label="Language">' + b("en", "English") + b("nl", "Nederlands") + '</div>' +
+    '<p class="langnote">' + (cur === "nl" ? "DART en RACKET spreken nu Nederlands. BALL zelf volgt later." : "DART and RACKET follow it now. BALL's own screens follow later.") + '</p>';
+}
+function langSet(v){
+  v = v === "nl" ? "nl" : "en";
+  try{ audio(); }catch(e){}
+  try{ localStorage.setItem(LANG_KEY, v); }catch(e){}
+  try{ haptic("select"); }catch(e){}
+  try{ sportTellAll(); }catch(e){}
+  try{ tlmEvent("lang_set", { lang: v }); }catch(e){}
+  if(ME_VIEW === "settings") render();
 }
 function openSettings(){ audio(); ME_VIEW = "settings"; ACCT_DEL = false; render(); try{ window.scrollTo(0, 0); }catch(e){} }
 async function acctExport(){
@@ -46321,7 +46433,7 @@ let HOME_V2 = true;
 try{ if(new URLSearchParams(location.search).get("home") === "0") HOME_V2 = false; }catch(e){}
 /* THE SHORTCUTS (manifest.webmanifest, the TWA's long-press menu; _store/): ?go=three is the home itself,
    ?go=callit opens Call It, ?go=quick starts the quick match. Read once the home is drawn, then dropped from the
-   address so a reload is just the home. */
+   address so a reload is just the home. ?go=dart and ?go=racket (with &r=route) are the sports' (sportBoot, bridge v2). */
 function goShortcut(){
   let go = null;
   try{ const u = new URL(location.href); go = u.searchParams.get("go"); if(go){ u.searchParams.delete("go"); history.replaceState(history.state, "", u.pathname + (u.search || "") + u.hash); } }catch(e){ return; }
@@ -47497,7 +47609,7 @@ function b6FrontDaily(saved){
   b6CountdownTick();
   const mc = b6McCard();
   return '<div class="t3band">' + hdHomePills(b6HomeParts(mc)) + hdRight("home") + '</div>' +
-    b6StatusHTML(T, S3) + (saved ? b6ContinueHTML(saved) : "") + b6ThreeCards(T, S3) + mc + b6MatchdayCard() + b6Shelf() + b6SportsRow() +
+    b6StatusHTML(T, S3) + (saved ? b6ContinueHTML(saved) : "") + b6ThreeCards(T, S3) + sportWorldsHTML() + sportMoreHTML() + mc + b6MatchdayCard() + b6Shelf() + b6SportsRow() +
     (isStandalone() || installHidden ? "" : '<div class="b6inst"><button class="b6instgo" onclick="installApp()">Add BALL to your home screen</button><button class="b6instx" onclick="b6InstallHide()" aria-label="Hide this">×</button></div>');
 }
 /* THE APP HEADER (Martijn, 3 Dec 2026, from MLS's: "can we also make our header look like this, and then the three dots
@@ -47568,7 +47680,7 @@ function b6FrontDone(saved){
   return '<div class="t3band done">' + hdHomePills(b6HomeParts(mc)) + hdRight("home") + '<div class="kick">Today’s three · done</div><div class="t3grade" style="--n:' + G.word.length + '">' + esc(G.word) + '</div>' +
       '<div class="t3lora">' + esc(G.line) + ' The scarf grows a row.</div></div>' +
     '<div class="t3card t3share"><div class="t3sharehd"><span class="t3h2">BALL · ' + t3Date(new Date()) + '</span><span class="kick">Streak ' + S3.n + '</span></div>' +
-      threeGridHTML(T) + '<button class="b6cta" onclick="threeShare()">Share the grid</button><div class="t3note">No spoilers in the grid.</div></div>' +
+      threeGridHTML(T) + '<button class="b6cta" onclick="threeShare()">Share the grid</button><div class="t3note">No spoilers in the grid.</div></div>' + sportWorldsHTML() + sportMoreHTML() +
     mc + threeStreakCard(S3, { hi: true }) + (saved ? b6ContinueHTML(saved) : "") +
     '<div class="t3next"><div class="kick">Next three in</div><div class="t3cd" id="t3cd">' + threeClock() + '</div></div>' +
     /* look/mls round 3: the two pills became the featured Matchday card, which leads the shelf here too */
@@ -47944,8 +48056,8 @@ function introSeen(){ try{ localStorage.setItem("ball4-intro", String(dayKey()))
    stays loaded when you go back, so a game isn't lost. The phone's back closes it: one history entry is ours, and a sport
    adds none of its own while it sits in the frame. A new sport is one line here and one in build-sports.js. */
 const SPORTS = {
-  dart: { name: "DART", live: true, bar: "#191b1f", bg: "#191b1f", ic: '<circle cx="12" cy="12" r="11" fill="#14110d"/><circle cx="12" cy="12" r="9.2" fill="#c8102e"/><circle cx="12" cy="12" r="7.4" fill="#efe3c6"/><circle cx="12" cy="12" r="5" fill="#1d7a3f"/><circle cx="12" cy="12" r="3.2" fill="#efe3c6"/><circle cx="12" cy="12" r="1.5" fill="#c8102e"/>' },
-  racket: { name: "RACKET", live: true, bar: "#191b1f", bg: "#191b1f", ic: '<circle cx="12" cy="12" r="10.5" fill="#e4f53c"/><path d="M4.6 4.6a10.5 10.5 0 0 1 0 14.8M19.4 4.6a10.5 10.5 0 0 0 0 14.8" fill="none" stroke="#fbfde8" stroke-width="2"/>' }
+  dart: { name: "DART", live: true, bar: "#191b1f", bg: "#191b1f", col: "#e84d58", ga: "#791e28", gb: "#174430", ic: '<circle cx="12" cy="12" r="11" fill="#14110d"/><circle cx="12" cy="12" r="9.2" fill="#c8102e"/><circle cx="12" cy="12" r="7.4" fill="#efe3c6"/><circle cx="12" cy="12" r="5" fill="#1d7a3f"/><circle cx="12" cy="12" r="3.2" fill="#efe3c6"/><circle cx="12" cy="12" r="1.5" fill="#c8102e"/>' },
+  racket: { name: "RACKET", live: true, bar: "#191b1f", bg: "#191b1f", col: "#e4f53c", ga: "#1f457c", gb: "#1c3252", ic: '<circle cx="12" cy="12" r="10.5" fill="#e4f53c"/><path d="M4.6 4.6a10.5 10.5 0 0 1 0 14.8M19.4 4.6a10.5 10.5 0 0 0 0 14.8" fill="none" stroke="#fbfde8" stroke-width="2"/>' }
 };
 /* a sport goes live with live: true here and its folder in publish-site.js's SHIP (and a line in the privacy page and the
    terms: _plans/sports-launch.md). Until then it shows everywhere but the public site, and isn't published. */
@@ -47953,22 +48065,77 @@ const sportSeen = k => SPORTS[k].live || typeof location === "undefined" || loca
 /* the sports open from the header's menu (hdMenu, 3 Dec 2026); the switch on the home is gone */
 const sportFrames = {};
 let sportOn = null, sportBar = null;
+/* ONE APP (bridge v2, 6 Dec 2026, _plans/sports-bridge.md): the frame opens with BALL's own loader over it (the sport's name,
+   its colour, BALL's dark) until the sport says ready() (4 s at most), and it grows out of the card or the row that was
+   tapped (220 ms, transform and opacity only; none with reduced motion or Lighter effects). The open sport is kept for
+   this tab (sessionStorage), so a reload puts the player back in it. A route is the frame's hash: openSport("dart", "stats")
+   opens dart/index.html#stats, and on a frame already loaded the hash is replaced (no history entry of the frame's own) */
+const SPORT_ROUTE_RE = /^[a-z0-9][a-z0-9_:-]{0,39}$/;
+const SPORT_READY_MAX = 4000, SPORT_TAB_KEY = "ball4-sport-on";
+const sportRoute = r => { const s = String(r == null ? "" : r).trim().toLowerCase(); return SPORT_ROUTE_RE.test(s) ? s : ""; };
+let sportTap = null;   // where the last tap was, so the frame grows from it
+try{ if(typeof document !== "undefined" && document.addEventListener) document.addEventListener("pointerdown", e => { sportTap = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true); }catch(e){}
+const sportCalm = () => { try{ return reducedMotion() || lowEnd(); }catch(e){ return false; } };
+function sportLoaderHTML(k){
+  const S0 = SPORTS[k];
+  return '<div class="sportload" role="status" aria-label="Opening ' + S0.name + '"><span class="spl-in"><svg class="spl-ic" viewBox="0 0 24 24" aria-hidden="true">' + S0.ic + '</svg>' +
+    '<b class="spl-nm">' + S0.name + '</b><span class="spl-ln">' + esc((typeof SPORT_LINE !== "undefined" && SPORT_LINE[k]) || "") + '</span>' +
+    '<span class="spl-bar" aria-hidden="true"><i></i></span></span></div>';
+}
+/* the loader goes: the sport said ready(), or the fallback ran out */
+function sportLoaded(k){
+  try{
+    const f = sportFrames[k], L = f && f.querySelector ? f.querySelector(".sportload") : null;
+    if(!f || !L || f._ready) return false;
+    f._ready = true; clearTimeout(f._readyT);
+    L.classList.add("gone");
+    setTimeout(() => { try{ L.remove(); }catch(e){} }, sportCalm() ? 0 : 200);
+    return true;
+  }catch(e){ return false; }
+}
 function sportShow(k, on){
-  sportOn = on ? k : null; sportFrames[k].hidden = !on;
-  try{ sportFrames[k].firstChild.contentWindow.postMessage({ ball: on ? "show" : "hide" }, location.origin); }catch(e){}
+  sportOn = on ? k : null;
+  const f = sportFrames[k];
+  f.hidden = !on;
+  try{ f.firstChild.contentWindow.postMessage({ ball: on ? "show" : "hide" }, location.origin); }catch(e){}
   const m = document.querySelector('meta[name="theme-color"]');   /* the phone's bar goes with the room */
   if(m){ if(on){ sportBar = m.content; m.content = SPORTS[k].bar; } else if(sportBar) m.content = sportBar; }
+  try{ if(on) sessionStorage.setItem(SPORT_TAB_KEY, k); else sessionStorage.removeItem(SPORT_TAB_KEY); }catch(e){}
+  if(on){
+    /* grows from the tap (a tap in the last second and a half), else from the middle */
+    try{
+      f.classList.remove("in");
+      if(!sportCalm()){
+        const t = sportTap && Date.now() - sportTap.t < 1500 ? sportTap : null, W = window.innerWidth || 390, H = window.innerHeight || 844;
+        f.style.setProperty("--sx", t ? Math.round(t.x / W * 100) + "%" : "50%");
+        f.style.setProperty("--sy", t ? Math.round(t.y / H * 100) + "%" : "50%");
+        void f.offsetWidth;
+        f.classList.add("in");
+      }
+    }catch(e){}
+    sportTell(k);   // ballsport:user on every show
+  }
 }
-function openSport(k){
+function openSport(k, route){
   if(sportOn || !SPORTS[k]) return;
+  const r = sportRoute(route);
+  /* a phone with little memory keeps one sport's frame at most (bridge v2): the other is let go before this one opens */
+  if(sportLowMem()) for(const s of Object.keys(sportFrames)) if(s !== k) sportDrop(s);
   if(!sportFrames[k]){
     const f = sportFrames[k] = document.createElement("div");
     f.className = "sportframe"; f.style.background = SPORTS[k].bg;
-    f.innerHTML = '<iframe src="' + k + '/index.html" title="' + SPORTS[k].name + '" allow="web-share; clipboard-write"></iframe>';
+    try{ f.style.setProperty("--sp", SPORTS[k].col); f.style.setProperty("--ga", SPORTS[k].ga); f.style.setProperty("--gb", SPORTS[k].gb); }catch(e){}
+    const hash = r ? "#" + r : "";
+    f.innerHTML = '<iframe src="' + k + '/index.html' + hash + '" title="' + SPORTS[k].name + '" allow="web-share; clipboard-write"></iframe>' + sportLoaderHTML(k);
     document.body.appendChild(f);
+    f._readyT = setTimeout(() => sportLoaded(k), SPORT_READY_MAX);
+    try{ f.firstChild.addEventListener("load", () => sportTell(k)); }catch(e){}
+  } else if(r){
+    /* the frame is loaded: its hash is replaced, so the sport's hashchange moves it and the frame adds no history entry */
+    try{ const L = sportFrames[k].firstChild.contentWindow.location; L.replace(L.pathname + L.search + "#" + r); }catch(e){}
   }
   sportShow(k, true);
-  try{ b4Hist().pushState({ sport: k }, ""); }catch(e){}
+  try{ const H = b4Hist(); if(H.state && H.state.sport) H.replaceState({ sport: k }, ""); else H.pushState({ sport: k }, ""); }catch(e){}
 }
 function sportClose(){
   if(!sportOn) return;
@@ -47988,10 +48155,16 @@ function sportDrop(k){
     for(const s of k ? [k] : Object.keys(sportFrames)){
       const f = sportFrames[s];
       if(!f || sportOn === s) continue;
+      clearTimeout(f._readyT);
       if(f.parentNode) f.parentNode.removeChild(f);
       delete sportFrames[s];
     }
   }catch(e){}
+}
+/* little memory: the setting Lighter effects (ball4-feel.low), or a phone with 4 GB or less */
+function sportLowMem(){
+  try{ if(FEEL.low === true) return true; }catch(e){}
+  try{ const m = typeof navigator !== "undefined" ? navigator.deviceMemory : null; return typeof m === "number" && m > 0 && m <= 4; }catch(e){ return false; }
 }
 
 /* ---------- THE SPORTS' BRIDGE: DART and RACKET inside BALL (round 1, "plug into BALL"; _plans/sports-bridge.md) ----------
@@ -48082,10 +48255,105 @@ function sportLog(sport, game, r){
         : score + (max != null && max > 0 ? " of " + max : score === 1 ? " point" : " points");   // the game's name is on the line under it
     }
     const rec = playLog({ id: pid, game: id, xp, score, of: max != null && max > 0 ? max : null, result, label: label.slice(0, 80) });
-    if(rec) tlmEvent("sport_done", { s: sport, g, won: result === "W" ? 1 : 0, res: result, mode: r.mode == null ? null : String(r.mode).slice(0, 20),
+    if(!rec) return null;
+    tlmEvent("sport_done", { s: sport, g, won: result === "W" ? 1 : 0, res: result, mode: r.mode == null ? null : String(r.mode).slice(0, 20),
       level: r.level == null ? null : String(r.level).slice(0, 20) });
-    return rec ? Object.assign({}, rec) : null;
+    /* bridge v2: the XP raises BALL's level too, once per record (sportXpAdd); the answer carries the record as v1's did,
+       and ok, the XP the level took (added: under the day's 1,500 it is the record's xp) and the level after it */
+    const lv = sportXpAdd(rec);
+    return Object.assign({}, rec, { ok: true, added: lv.added, level: Object.assign(sportLevelNow(), { up: lv.up }) });
   }catch(e){ return null; }
+}
+/* ---------- BRIDGE v2: SPORT XP IS BALL'S XP (_plans/sports-bridge.md, decision 1) ----------
+   A sport's finish adds its XP (cut to the game's cap, as Your games shows it) to ball4-prog, the level on Me and in
+   every corner of BALL, so the Locker's "+72 XP" and Me's level say the same thing. Once per record id: the ids are kept
+   in the progression itself (p.sportIds, the newest SPORT_IDS_CAP; they sync as a union), so neither a second call, nor a
+   second phone, nor a restored save can count a game twice. A day gives at most SPORT_XP_DAY (030's daily cap, the same
+   number). A signed-in player's plays go to the server as outbox kind "sportxp" (sport_xp, 030), batched; a guest's XP
+   is in the guest's shadow save and reaches the server with everything else at founding (guestReplay, then the import). */
+const SPORT_XP_DAY = 1500, SPORT_IDS_CAP = 400, SPORTXP_BATCH = 25;
+function sportLevelNow(){
+  try{
+    const p = progLoad(), xp = Math.max(0, Math.floor(+p.xp || 0)), L = levelOf(xp);
+    return { n: L.level, title: rankOf(L.level).name, xp, cur: L.into, next: L.need, pct: L.need ? Math.round(Math.min(1, L.into / L.need) * 1000) / 1000 : 0 };
+  }catch(e){ return { n: 1, title: "Rookie", xp: 0, cur: 0, next: 100, pct: 0 }; }
+}
+function sportXpAdd(rec){
+  const out = { added: 0, up: false };
+  try{
+    if(!rec || !rec.id) return out;
+    const p = progLoad(), ids = Array.isArray(p.sportIds) ? p.sportIds.slice() : [];
+    if(ids.includes(rec.id)) return out;
+    const today = String(dayKey()), d = p.sportDay && String(p.sportDay.day) === today ? p.sportDay : { day: today, n: 0 };
+    const add = Math.max(0, Math.min(Math.round(+rec.xp || 0), SPORT_XP_DAY - (d.n | 0)));
+    const before = levelOf(p.xp).level;
+    ids.push(rec.id);
+    p.sportIds = ids.slice(-SPORT_IDS_CAP);
+    p.sportDay = { day: today, n: (d.n | 0) + add };
+    p.xp = (+p.xp || 0) + add;
+    const after = levelOf(p.xp).level;
+    if(rankOf(after).i > rankOf(before).i) p.rankUps = (p.rankUps || 0) + 1;
+    progSave(p);
+    out.added = add; out.up = after > before;
+    if(add) sportXpQueue({ id: rec.id, game: rec.game, xp: add, t: +rec.at || Date.now() });
+    if(out.up) setTimeout(() => sportLevelUp(before, after, String(rec.game).split(".")[0]), 650);
+    sportTellAll();
+  }catch(e){}
+  return out;
+}
+/* into the outbox: a play joins the waiting batch (one not yet tried and not on its way), else starts one. A guest's too
+   (030: an anonymous account keeps its plays until it signs up; a guest with no account yet sends them once it has one,
+   and the import leaves them out of its XP, acctImportOnce). Plays the server would call stale leave the queue */
+const SPORTXP_STALE = 29 * 864e5;
+function sportXpQueue(play){
+  try{
+    const q = outboxLoad();
+    const it = q.find(x => x.kind === "sportxp" && !x.tries && x.id !== OUTBOX_SENDING && Array.isArray(x.payload) && x.payload.length < SPORTXP_BATCH);
+    if(it){ if(!it.payload.some(x => x && x.id === play.id)) it.payload.push(play); }
+    else q.push({ id: "sx:" + play.id, kind: "sportxp", payload: [play], ts: Date.now(), tries: 0 });
+    outboxSave(q);
+    setTimeout(outboxFlush, 0);
+    return true;
+  }catch(e){ return false; }
+}
+/* a sportxp batch keeps its plays of the last SPORTXP_STALE; false (and gone from the queue) when none is left */
+function sportXpFresh(it){
+  try{
+    const old = Date.now() - SPORTXP_STALE, keep = (Array.isArray(it.payload) ? it.payload : []).filter(y => y && +y.t > old).slice(0, 100);
+    const q = outboxLoad(), k = q.findIndex(x => x.id === it.id);
+    if(!keep.length){ if(k >= 0){ q.splice(k, 1); outboxSave(q); } return false; }
+    if(keep.length !== (it.payload || []).length){ it.payload = keep; if(k >= 0){ q[k].payload = keep; outboxSave(q); } }
+    return true;
+  }catch(e){ return true; }
+}
+/* the sport XP the server hasn't confirmed yet: the server's total plus this is the least the phone may show */
+function sportXpPending(){
+  try{ return outboxLoad().filter(x => x.kind === "sportxp" && Array.isArray(x.payload)).reduce((n, x) => n + x.payload.reduce((a, y) => a + Math.max(0, +(y && y.xp) || 0), 0), 0); }
+  catch(e){ return 0; }
+}
+/* THE LEVEL-UP MOMENT over the sport (z above .sportframe): BALL's ball, the new level and rank, Continue. The sports show
+   no level-up of their own inside BALL. On screen only while the sport is: the level is on Me either way */
+function sportLevelUp(from, to, sport){
+  try{
+    if(!sportOn || typeof document === "undefined" || !document.body) return false;
+    const old = document.querySelector(".sportlvl"); if(old) old.remove();
+    const L = sportLevelNow(), rk = rankOf(to), rankUp = rk.i > rankOf(from).i;
+    const o = document.createElement("div");
+    o.className = "sportlvl";
+    o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Level up: level " + to);
+    o.innerHTML = '<div class="spv-in"><img class="spv-ball" src="' + LOGO.ball + '" alt="" width="64" height="64" decoding="async" draggable="false">' +
+      '<span class="spv-k">' + (rankUp ? "New rank" : "Level up") + '</span><b class="spv-n">Level ' + to + '</b>' +
+      '<span class="spv-r">' + esc(rk.name) + '</span>' +
+      '<span class="spv-bar" aria-hidden="true"><i style="width:' + Math.round(L.pct * 100) + '%"></i></span>' +
+      '<small class="spv-s">' + esc((SPORTS[sport] ? SPORTS[sport].name + "'s" : "Every sport's") + " XP counts for your BALL level.") + '</small>' +
+      '<button class="b6cta spv-go">Continue</button></div>';
+    const close = () => { try{ o.classList.remove("on"); setTimeout(() => o.remove(), sportCalm() ? 0 : 200); }catch(e){} };
+    o.addEventListener("click", e => { if(e.target === o || (e.target.closest && e.target.closest(".spv-go"))) close(); });
+    document.body.appendChild(o);
+    requestAnimationFrame(() => { o.classList.add("on"); try{ o.querySelector(".spv-go").focus({ preventScroll: true }); }catch(e){} });
+    try{ haptic("lockIn"); }catch(e){}
+    return true;
+  }catch(e){ return false; }
 }
 /* the sports' report reasons, as 008 takes them: the server's five, and any other (RACKET's "the options don't work")
    as Something else, with the sport's own word at the front of the note */
@@ -48162,23 +48430,79 @@ function sportShare(o){
     return Promise.resolve(false);
   }catch(e){ return Promise.resolve(false); }
 }
-/* who is playing: the club's username, else the sign-up draft's, else the name given for a room; signed in is an
-   account with a way back in (not a guest's anonymous one). Nothing else of the account goes to the frame */
+/* who is playing (v2): the club's username, else the sign-up draft's, else the name given for a room or handed over by a
+   sport (setName); signed in is an account with a way back in (not a guest's anonymous one). And what a sport inside
+   BALL shows of BALL: the club's crest and colours (a founded club only), the language (Settings, ball4-lang), BALL's
+   level, and the Sound, Vibration and Lighter effects switches. Nothing else of the account goes to the frame */
+const LANG_KEY = "ball4-lang";
+const sportLang = () => { try{ return localStorage.getItem(LANG_KEY) === "nl" ? "nl" : "en"; }catch(e){ return "en"; } };
+function sportName(){
+  let name = "";
+  try{ name = acct().username || ""; }catch(e){}
+  if(!name) try{ name = ((JSON.parse(localStorage.getItem("ball4-fyc") || "null") || {}).draft || {}).username || ""; }catch(e){}
+  if(!name) try{ name = localStorage.getItem("ball4-mp-name") || ""; }catch(e){}
+  return String(name).trim().slice(0, 30);
+}
 function sportUser(){
   try{
-    let name = "", a = null;
-    try{ a = acct(); name = a.username || ""; }catch(e){}
-    if(!name) try{ name = ((JSON.parse(localStorage.getItem("ball4-fyc") || "null") || {}).draft || {}).username || ""; }catch(e){}
-    if(!name) try{ name = localStorage.getItem("ball4-mp-name") || ""; }catch(e){}
-    return { name: String(name).slice(0, 30), signedIn: !!(a && a.linked) };
-  }catch(e){ return { name: "", signedIn: false }; }
+    let a = null; try{ a = acct(); }catch(e){}
+    const name = sportName(), first = Array.from(name)[0] || "";
+    let crest = null, colours = null;
+    try{
+      if(fycClubOn()){
+        const d = clubMine();
+        crest = clubCrestSVG(d, 64, { year: false }) || null;
+        const c = d && Array.isArray(d.colours) ? d.colours : null;
+        if(c && c[0] && c[1]) colours = [String(c[0]), String(c[1])];
+      }
+    }catch(e){ crest = null; colours = null; }
+    let sound = false, vibrate = true, low = false;
+    try{ sound = !!sndOn(); }catch(e){}
+    try{ vibrate = !!hapOn(); }catch(e){}
+    try{ low = !!lowEnd(); }catch(e){}
+    return { v: 2, name, signedIn: !!(a && a.linked), initial: first.toUpperCase(), crest, colours, lang: sportLang(), level: sportLevelNow(), sound, vibrate, low };
+  }catch(e){ return { v: 2, name: "", signedIn: false, initial: "", crest: null, colours: null, lang: "en", level: sportLevelNow(), sound: false, vibrate: true, low: false }; }
 }
+/* a guest's name, handed over by the first sport that asked for it (decision 4): taken only when BALL has none for this
+   player yet, 1 to 20 characters once trimmed; kept where BALL keeps a guest's name (ball4-mp-name, the rooms' own) */
+function sportSetName(name){
+  try{
+    if(sportName()) return false;
+    const n = String(typeof name === "string" ? name : "").replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim();
+    const len = Array.from(n).length;
+    if(len < 1 || len > 20) return false;
+    localStorage.setItem("ball4-mp-name", n);
+    sportTellAll();
+    return true;
+  }catch(e){ return false; }
+}
+/* the sport's first screen is painted: BALL's loader over it goes (the frame on screen, or the sport it names) */
+function sportReady(s){
+  try{
+    const ks = sportOk(s) ? [s] : sportOn ? [sportOn] : Object.keys(sportFrames);
+    let any = false;
+    for(const k of ks) if(sportFrames[k]){ sportLoaded(k); any = true; }
+    return any;
+  }catch(e){ return false; }
+}
+/* "ballsport:user" into a sport's window, on every show of its frame, when it has loaded, and after any change (name,
+   language, sound, vibration, lighter effects, level). The detail is user(), made again in the frame's own realm */
+function sportTell(k){
+  try{
+    const f = sportFrames[k], W = f && f.firstChild ? f.firstChild.contentWindow : null;
+    if(!W || typeof W.dispatchEvent !== "function") return false;
+    const u = JSON.stringify(sportUser()), C = W.CustomEvent || CustomEvent;
+    W.dispatchEvent(new C("ballsport:user", { detail: (W.JSON || JSON).parse(u) }));
+    return true;
+  }catch(e){ return false; }
+}
+function sportTellAll(){ try{ for(const k of Object.keys(sportFrames)) sportTell(k); }catch(e){} }
 /* a door into BALL: "callit" (Call It's list), "callit:<competition>" (its card once the cards are in, else the list),
    "home" (back to BALL's home). The sport's frame steps aside first; true when the target is one BALL knows */
 function sportOpen(target){
   try{
     const t = String(target || "").trim().toLowerCase(), m = /^callit(?::([a-z0-9_-]{1,40}))?$/.exec(t);
-    if(t !== "home" && !m) return false;
+    if(t !== "home" && t !== "settings" && !m) return false;
     const was = !!sportOn;
     if(was) sportClose();
     let n = 0;
@@ -48187,9 +48511,13 @@ function sportOpen(target){
     const go = () => {
       if(typeof b4HistSkip !== "undefined" && b4HistSkip > 0 && n++ < 40) return setTimeout(go, 25);
       if(t === "home"){ try{ goHome(); }catch(e){} return; }
+      if(t === "settings"){ try{ openSettings(); }catch(e){} return; }
       try{ openLeague("callit"); }catch(e){ return; }
       const comp = m[1] || null;
       if(!comp) return;
+      /* Call It knows which door this was: with no card to open (a guest, offline, the cards not in), its empty state speaks
+         of that competition (the darts' Worlds), not of the football weekend (assets/pl/pl.js clWant) */
+      try{ if(LEAGUE_VIEW){ LEAGUE_VIEW.want = comp; render(); } }catch(e){}
       let k = 0;
       const look = () => {
         try{
@@ -48213,8 +48541,149 @@ function sportOpen(target){
     return true;
   }catch(e){ return false; }
 }
-const ballSport = Object.freeze({ v: 1, log: sportLog, report: sportReport, event: sportEvent, share: sportShare, user: sportUser, open: sportOpen });
+const ballSport = Object.freeze({ v: 2, log: sportLog, report: sportReport, event: sportEvent, share: sportShare, user: sportUser, open: sportOpen,
+  setName: sportSetName, ready: sportReady });
 try{ if(typeof window !== "undefined") window.ballSport = ballSport; }catch(e){}
+/* ---------- ONE APP: THE SPORTS WHERE THEY ARE FOUND (bridge v2, 6 Dec 2026) ----------
+   On the home, right under today's three (the streak stays theirs, decision 2): while the darts' Worlds are on, "Tonight
+   at the Worlds" (the next Call It session when the cards are in, and today's Daily throw from Your games), then "More
+   today", the sports' dailies as chips, each opening its sport at its route. On Me, "Your sports": a card a sport from
+   the summary each sport writes (dart.summary, racket.summary) and Your games. A deep link (?go=dart&r=stats), the
+   manifest's shortcuts and a reload open a sport straight away. And the sports' files are fetched ahead (sw.js,
+   ball-sports-v1) once BALL itself has loaded, when the menu opens and when the home's sports come into view */
+/* [sport, game id on Your games, the route the sport opens at, the name]: the dailies of DART's and RACKET's */
+const SPORT_DAILIES = [["dart", "daily", "daily", "Daily throw"], ["dart", "guess", "guess", "Guess the darter"],
+  ["racket", "tiebreak", "tiebreak", "Tiebreak of the day"], ["racket", "guess", "guess", "Guess the player"], ["racket", "grid", "grid", "Tennis grid of the day"]];
+const sportIcon = (k, cls) => '<svg' + (cls ? ' class="' + cls + '"' : "") + ' viewBox="0 0 24 24" aria-hidden="true">' + SPORTS[k].ic + '</svg>';
+/* today's finish of a sport's daily from Your games, or null. The grid's of the day is the one with no result (a grid
+   match against someone has one) */
+function sportDailyToday(k, g){
+  try{
+    const day = dayKey(), id = k + "." + g;
+    return playsAll().find(r => r.game === id && +r.day === +day && (id !== "racket.grid" || !r.result)) || null;
+  }catch(e){ return null; }
+}
+/* the next darts session that is still to lock, from Call It's cards (when they are in), else null */
+function sportDartsNext(){
+  try{
+    if(typeof CL === "undefined" || !CL || !Array.isArray(CL.cards) || typeof clDartsCard !== "function") return null;
+    const now = Date.now(), t = CL.cards.filter(c => clDartsCard(c)).map(c => Date.parse(c.next_lock || "")).filter(x => x > now).sort((a, b) => a - b);
+    return t.length ? t[0] : null;
+  }catch(e){ return null; }
+}
+function sportWhen(ms){
+  const d = new Date(ms), now = sportToday(), day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const hm = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), n = sportDays(now, day);
+  return n <= 0 ? (d.getHours() >= 17 ? "tonight " : "today ") + hm : n === 1 ? "tomorrow " + hm : sportDate(day, true) + " " + hm;
+}
+function sportWorldsHTML(){
+  try{
+    const E = sportSeasonsNow().find(x => x.live && x.sport === "dart");
+    if(!E) return "";
+    const next = sportDartsNext(), D = sportDailyToday("dart", "daily");
+    const sub = next ? "Next session " + sportWhen(next) + ". Call the sets before it starts." : "Call the sets of every match before its session starts, and pick your champion.";
+    return '<section class="spworlds" data-season="' + esc(E.id) + '" aria-label="Tonight at the Worlds"><span class="spw-h"><span class="kick">Tonight at the Worlds</span><span class="spw-live">Live</span></span>' +
+      '<b class="spw-t">' + esc(E.name) + '</b><span class="spw-s">' + esc(sub) + '</span>' +
+      '<span class="spw-row"><button class="spw-go call" onclick="sportGo(\'callit:darts\')">Call the sets ›</button>' +
+      '<button class="spw-go throw' + (D ? " done" : "") + '" onclick="sportGoAt(\'dart\', \'daily\')" aria-label="' + esc("Daily throw: " + (D ? "done, " + (D.label || "") : "not thrown yet")) + '">' +
+        esc(D ? "Daily throw ✓ " + (D.label || "") : "Daily throw ›") + '</button></span></section>';
+  }catch(e){ return ""; }
+}
+function sportMoreHTML(){
+  try{
+    const worlds = sportSeasonsNow().some(x => x.live && x.sport === "dart");
+    const rows = SPORT_DAILIES.filter(([k, g]) => SPORTS[k] && sportSeen(k) && !(worlds && k === "dart" && g === "daily"))
+      .map(x => ({ x, R: sportDailyToday(x[0], x[1]) })).sort((a, b) => !!a.R - !!b.R);
+    if(!rows.length) return "";
+    return '<section class="spmore" aria-label="More today"><div class="spmore-h"><span class="kick">More today</span></div><div class="spchips">' + rows.map(({ x: [k, g, route, name], R }) =>
+      '<button class="spchip' + (R ? " done" : "") + '" data-sport="' + k + '" data-route="' + route + '" onclick="sportGoAt(\'' + k + '\', \'' + route + '\')" aria-label="' +
+        esc(SPORTS[k].name + ", " + name + ": " + (R ? "done, " + (R.label || "") : "today's")) + '">' + sportIcon(k) +
+        '<span><b>' + esc(name) + '</b><small>' + esc(R ? "Done · " + (R.label || "") : SPORTS[k].name + " · today's") + '</small></span></button>').join("") + '</div></section>';
+  }catch(e){ return ""; }
+}
+/* a sport at a route, from a tap on BALL's page */
+function sportGoAt(k, route){
+  try{ audio(); }catch(e){}
+  try{ tlmEvent("game_open", { g: "sport:" + String(k).slice(0, 8) + ":" + String(route || "").slice(0, 10) }); }catch(e){}
+  if(SPORTS[k]) openSport(k, route);
+}
+/* YOUR SPORTS on Me: the sport's own tiles (its summary, in its language), else what Your games knows; a tap opens its Stats */
+function sportSummary(k){
+  try{
+    const o = JSON.parse(localStorage.getItem(k + ".summary") || "null");
+    if(!o || typeof o !== "object" || o.v !== 1 || !Array.isArray(o.tiles)) return null;
+    const tiles = o.tiles.filter(t => t && typeof t === "object" && t.value != null && t.label != null).slice(0, 6)
+      .map(t => ({ label: String(t.label).slice(0, 30), value: String(t.value).slice(0, 14), sub: t.sub == null ? "" : String(t.sub).slice(0, 30) }));
+    return { title: typeof o.title === "string" ? o.title.slice(0, 40) : "", tiles, t: +o.t || 0 };
+  }catch(e){ return null; }
+}
+function meSportsHTML(){
+  try{
+    const ks = Object.keys(SPORTS).filter(sportSeen);
+    if(!ks.length) return "";
+    const all = playsAll();
+    return '<div class="b6hdr">Your sports</div><div class="mesports">' + ks.map(k => {
+      const P = all.filter(r => String(r.game).indexOf(k + ".") === 0), Sm = sportSummary(k), n = P.length;
+      const tiles = Sm && Sm.tiles.length ? Sm.tiles : n ? [{ label: "Games", value: nf(n) }, { label: "XP", value: nf(P.reduce((a, r) => a + (+r.xp || 0), 0)) },
+        { label: "Won", value: nf(P.filter(r => r.result === "W").length) }] : [];
+      const sub = (Sm && Sm.title ? Sm.title + " · " : "") + (n ? n + (n === 1 ? " game" : " games") : (typeof SPORT_LINE !== "undefined" && SPORT_LINE[k]) || "") + (n ? "" : " · play your first");
+      return '<button class="mesport" data-sport="' + k + '" style="--ga:' + SPORTS[k].ga + '" onclick="sportGoAt(\'' + k + '\', \'stats\')" aria-label="' + esc(SPORTS[k].name + ": " + sub + ". Open its stats") + '">' +
+        '<span class="msp-h">' + sportIcon(k) + '<span><b>' + SPORTS[k].name + '</b><small>' + esc(sub) + '</small></span><i aria-hidden="true">›</i></span>' +
+        (tiles.length ? '<span class="msp-t">' + tiles.map(t => '<span><b>' + esc(t.value) + '</b><em>' + esc(t.label) + '</em>' + (t.sub ? '<small>' + esc(t.sub) + '</small>' : "") + '</span>').join("") + '</span>' : "") + '</button>';
+    }).join("") + '</div>';
+  }catch(e){ return ""; }
+}
+/* PRELOAD: the service worker fills ball-sports-v1 from each sport's files.json. Asked once BALL itself has loaded and the
+   phone is idle (never competing with BALL's own first load), when the ≡ menu opens and when the home's sports scroll
+   into view; not on Data Saver. Without a service worker in control yet (the very first visit) nothing is asked */
+const SPORT_PF = {};
+function sportPrefetch(k){
+  try{
+    if(typeof navigator === "undefined" || !navigator.serviceWorker || !navigator.serviceWorker.controller) return false;
+    if(navigator.connection && navigator.connection.saveData) return false;
+    const key = k && SPORTS[k] ? k : "*";
+    if(SPORT_PF[key] && Date.now() - SPORT_PF[key] < 10 * 6e4) return false;
+    SPORT_PF[key] = Date.now();
+    navigator.serviceWorker.controller.postMessage({ ball: "sports-fill", only: key === "*" ? null : key });
+    return true;
+  }catch(e){ return false; }
+}
+function sportPrefetchWire(){
+  try{
+    const idle = typeof requestIdleCallback === "function" ? requestIdleCallback : f => setTimeout(f, 1);
+    const first = () => setTimeout(() => idle(() => sportPrefetch(), { timeout: 10000 }), 3000);
+    if(document.readyState === "complete") first(); else window.addEventListener("load", first, { once: true });
+    document.addEventListener("click", e => { try{ if(e.target && e.target.closest && e.target.closest(".hdmenu")) sportPrefetch(); }catch(x){} }, true);
+    let t = 0;
+    const seen = () => {
+      if(t) return;
+      t = setTimeout(() => { t = 0;
+        try{ const el = document.querySelector("#stage .shsports, #stage .spmore, #stage .spworlds");
+          if(el && el.getBoundingClientRect().top < (window.innerHeight || 800) * 1.4) sportPrefetch(); }catch(x){} }, 250);
+    };
+    window.addEventListener("scroll", seen, { passive: true });
+  }catch(e){}
+}
+/* THE WAY IN FROM OUTSIDE: ?go=dart or ?go=racket&r=stats (a shared link, the manifest's shortcuts) opens BALL and then the
+   sport at that route; the two words leave the address at once, so a reload doesn't open it twice. Else the sport that
+   was open in this tab before a reload opens again */
+function sportBoot(){
+  if(typeof location === "undefined" || typeof window === "undefined" || typeof document === "undefined") return;
+  let k = null, r = "";
+  try{
+    const u = new URL(location.href), go = u.searchParams.get("go");
+    /* only a sport's: ?go=three, callit and quick are the shortcuts' own (goShortcut) */
+    if(go && Object.prototype.hasOwnProperty.call(SPORTS, go)){
+      r = sportRoute(u.searchParams.get("r"));
+      if(sportSeen(go)) k = go;
+      u.searchParams.delete("go"); u.searchParams.delete("r");
+      const H = b4Hist(); if(H) H.replaceState(H.state, "", u.pathname + u.search + u.hash);
+    }
+  }catch(e){}
+  if(!k){ r = ""; try{ const t = sessionStorage.getItem(SPORT_TAB_KEY); if(t && SPORTS[t] && sportSeen(t)) k = t; }catch(e){} }
+  if(k) setTimeout(() => { try{ openSport(k, r); }catch(e){} }, 0);
+  sportPrefetchWire();
+}
 /* ---------- HOW EACH GAME IS PLAYED, ON ITS OWN FIRST SCREEN ----------
    The front page explains nothing. The first tap on a game used to show one
    card saying what it is; since 3 Dec 2026 (Martijn: "it'd be better if that's
@@ -50205,6 +50674,7 @@ function launchOff(){
 /* ============================== BOOT ============================== */
 render();
 launchOff();
+try{ sportBoot(); }catch(e){}   /* a deep link into a sport, or the sport open before a reload (bridge v2) */
 if("serviceWorker" in navigator && location.protocol==="https:"){
   navigator.serviceWorker.register("sw.js").then(reg => {
     /* a home-screen app can stay open in the background for days; ask for a

@@ -8148,7 +8148,7 @@
   .tthd i{color:var(--th-card-dim);font-style:normal}
   .tthd img{border-radius:2px}
   .ttwho{margin:0;font:400 15px/1.35 var(--ui);color:var(--th-card-dim);opacity:1}
-  #ttq{width:100%;box-sizing:border-box;height:52px;border-radius:12px;border:1px solid var(--th-line);background:var(--th-field);color:var(--th-field-ink);padding:0 14px;font:500 17px/1 var(--ui)}
+  #ttq,#tfq{width:100%;box-sizing:border-box;height:52px;border-radius:12px;border:1px solid var(--th-line);background:var(--th-field);color:var(--th-field-ink);padding:0 14px;font:500 17px/1 var(--ui)}
   .ttsug{display:flex;flex-direction:column;gap:0;min-height:20px}
   .ttopt{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 4px;border-radius:0;border:0;border-bottom:1px solid var(--th-line);background:none;color:inherit;text-align:left;cursor:pointer}
   .ttopt img{border-radius:2px;flex:0 0 auto}
@@ -8228,6 +8228,87 @@
   .ttcover .goon .b4btn{animation:ttArm .3s steps(1,end) both}
   @media (max-height:700px){ .ttcoverart{padding:8px 0 12px;gap:4px} .ttcoverart svg{width:60px} .ttcoverart b{font-size:22px} }
   @keyframes ttArm{from{pointer-events:none}to{pointer-events:auto}}
+  /* ---------- TURF, the honeycomb (game/turf, 9 Dec 2026): you orange, them blue, gold counts double ---------- */
+  .tfpage .b6band{height:150px}
+  .tfsb{position:relative;z-index:1;display:flex;align-items:center;padding:8px 12px;margin:-2px 0 8px;border-radius:16px;background:var(--th-card);color:var(--th-card-ink)}
+  .tfsb .sd{flex:1;display:flex;align-items:center;gap:7px;min-width:0}
+  .tfsb .sd.r{justify-content:flex-end}
+  .tfsb .sw{flex:none;width:14px;height:14px;border-radius:4px}
+  .tfsb .sd.on .sw{box-shadow:0 0 0 2px var(--th-card),0 0 0 4px #ffffff}
+  .tfsb .nm{min-width:0;font:700 14px/1.05 var(--ui);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+  .tfsb .sd.r .nm{text-align:right}
+  .tfsb .pt{font:800 28px/1 var(--ui);font-variant-numeric:tabular-nums}
+  .tfsb .mid{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0 6px}
+  .tfsb .mid small{font:700 12px/1 var(--ui);color:var(--th-card-dim);white-space:nowrap}
+  .tfdots{display:flex;gap:3px}
+  .tfdots i{width:6px;height:6px;border-radius:3px;background:var(--th-raised,#2a3566)}
+  .tfdots i.now{background:none;box-shadow:inset 0 0 0 1.5px var(--c)}
+  .tfline{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:0 0 4px;border-radius:12px;background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);font:400 13px/1.35 var(--ui);color:#dfe4f5;text-wrap:pretty}
+  .tfline b{color:#ffffff;font-weight:700}
+  .tfline .gn{flex:none;min-width:30px;height:24px;padding:0 8px;box-sizing:border-box;border-radius:12px;background:var(--c);color:#0e1430;font:800 13px/24px var(--ui);text-align:center}
+  .tfline .gn.none{background:var(--th-raised,#2a3566);color:var(--th-card-dim)}
+  .tftip{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:0 0 8px;border-radius:12px;background:#f4efe1;color:#0e1430}
+  .tftip .no{flex:none;padding:2px 7px;border-radius:8px;background:#0e1430;color:#ffffff;font:800 11px/1.4 var(--ui)}
+  .tftip p{margin:0;font:400 14px/1.4 var(--ui);text-wrap:pretty}
+  .tftip b{font-weight:700}
+  /* the board: 352 by 382 at the canvas's size, every hex placed in % so it scales down on a small phone; the names in cqw */
+  .tfboard{position:relative;width:min(352px,100%);aspect-ratio:352/382;margin:12px auto 0;container-type:inline-size}
+  .tfcell{position:absolute}
+  .tfhex{--clip:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);position:absolute;inset:0;margin:0;padding:0;border:0;border-radius:0;background:var(--edge);clip-path:var(--clip);color:var(--ink);font:inherit;cursor:default;-webkit-tap-highlight-color:transparent}
+  .tfhex.open{cursor:pointer;animation:tfpulse 1.6s ease-in-out infinite}
+  .tfhex.open:active{transform:scale(.96)}
+  .tfhex .tffill,.tfhex .tfflag{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);clip-path:var(--clip);background:var(--fill)}
+  .tfhex.thick .tffill,.tfhex.thick .tfflag{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
+  .tfhex .tfflag{object-fit:cover}
+  .tfct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 6%}
+  .tfct.club{padding-bottom:9%}
+  .tflb{position:relative;max-width:100%;text-align:center;font-weight:800;letter-spacing:.02em;line-height:1.05;text-transform:uppercase;color:var(--ink);overflow-wrap:normal}
+  .tflb.plate{letter-spacing:0}
+  .tflb.plate{padding:.8cqw 1.4cqw;border-radius:1.7cqw;background:rgba(14,20,48,.82);color:#ffffff}
+  .tfsub{margin-bottom:.6cqw;font:800 2.15cqw/1 var(--ui);letter-spacing:.08em;color:rgba(233,184,76,.85)}
+  .tfhex.own .tfsub{color:rgba(14,20,48,.7)}
+  .tfchip{display:block;margin-top:1.1cqw;width:6.25cqw;height:1.7cqw;border-radius:2px;box-shadow:0 0 0 1px rgba(14,20,48,.45)}
+  .tfchipf{display:block;margin-top:1.1cqw;width:6.25cqw;height:4cqw;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(14,20,48,.45)}
+  .tfhome{margin-top:1.1cqw;padding:.3cqw 1.4cqw;border-radius:1.4cqw;background:#0e1430;color:#ffffff;font:800 2.15cqw/1.3 var(--ui);font-style:normal;letter-spacing:.08em}
+  .tfgold{position:absolute;top:-2cqw;left:50%;transform:translateX(-50%);width:8.5cqw;height:5.1cqw;border-radius:2.6cqw;background:#e9b84c;color:#0e1430;font:800 3.1cqw/5.1cqw var(--ui);text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.4);pointer-events:none}
+  .tflock{position:absolute;bottom:-1.7cqw;left:50%;transform:translateX(-50%);width:7.4cqw;height:5.7cqw;border-radius:2cqw;background:#e9b84c;color:#0e1430;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:none}
+  .tflock svg{width:3.7cqw;height:3.7cqw}
+  .tfcell.pop{animation:tfpop .5s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:var(--d,0s);z-index:2}
+  @keyframes tfpop{0%{transform:scale(.55);opacity:.2}60%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:1}}
+  @keyframes tfpulse{0%,100%{background:#ffffff}50%{background:rgba(255,255,255,.35)}}
+  @media (prefers-reduced-motion:reduce){.tfcell.pop,.tfhex.open{animation:none}}
+  .tflegend{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:14px 0 6px;font:600 12px/1.2 var(--ui);color:var(--th-dim)}
+  .tflegend span{display:flex;align-items:center;gap:5px}
+  .tflegend .ed{width:12px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 2px #ffffff}
+  .tflegend .x2{padding:0 5px;border-radius:6px;background:#e9b84c;color:#0e1430;font:800 10px/1.5 var(--ui);font-style:normal}
+  .tflegend svg{width:13px;height:13px;color:#e9b84c}
+  .tfwait{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:6px 6px 6px 16px;box-sizing:border-box;border-radius:16px;background:var(--th-card);font:500 15px/1.3 var(--ui);color:var(--th-card-ink)}
+  .tfwait .b4btn{width:auto;margin:0;min-height:44px;padding:0 16px}
+  .tfwait.you{padding-right:16px;border:1.5px solid var(--c)}
+  .tfwait b{font-weight:700}
+  .tfsearch .tthd .tfsw{width:26px;height:18px;border-radius:3px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+  .tfx2{padding:1px 7px;border-radius:8px;background:#e9b84c;color:#0e1430;font:800 12px/1.5 var(--ui)}
+  .tfnote{margin:-4px 0 0;font:400 13px/1.4 var(--ui);color:var(--th-card-dim);text-wrap:pretty}
+  .tfopt small{font-size:14px}
+  .tfhow{display:flex;flex-direction:column;gap:10px;margin:0 0 18px;padding:14px;border-radius:16px;background:var(--th-card);color:var(--th-card-ink)}
+  .tfhow div{display:flex;align-items:center;gap:12px;font:400 14px/1.35 var(--ui)}
+  .tfhow b{font-weight:700}
+  .tfhow i{--clip:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);flex:none;width:30px;height:26px;clip-path:var(--clip);font:800 11px/26px var(--ui);font-style:normal;text-align:center;color:#0e1430}
+  .tfhow .h1{background:#ff6a1a}
+  .tfhow .h2{background:linear-gradient(90deg,#ff6a1a 0 50%,#2aa8e0 50%)}
+  .tfhow .h3{background:#e9b84c}
+  .tfnames{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+  .tfnames label{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+  .tfnames .sw{flex:none;width:14px;height:14px;border-radius:4px}
+  .tfnames .ttname{max-width:none}
+  .tfnames .vs{font:800 13px/1 var(--ui);color:var(--th-dim)}
+  .tfft .tfboard{margin-bottom:14px}
+  .tfrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--th-line);font:400 14px/1.3 var(--ui)}
+  .tfrow:last-child{border-bottom:0}
+  .tfrow .sw{flex:none;width:10px;height:10px;border-radius:3px}
+  .tfrow .tx{flex:1;min-width:0}
+  .tfrow .tx b{font-weight:700}
+  .tfrow .g{font:800 14px/1 var(--ui);font-variant-numeric:tabular-nums}
   .ttnote{margin:0 2px 14px;font:400 14px/1.4 var(--ui);color:var(--th-dim);text-wrap:pretty}
   .ttnote.ttgaf{margin-bottom:10px;color:var(--th-ink)}
   .ttwait{display:flex;align-items:center;justify-content:center;min-height:52px;margin:0 2px;text-align:center;font:500 15px/1.3 var(--ui);color:var(--th-dim)}
@@ -14270,7 +14351,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 9 Dec 2026 · Today's cards without the colour bars";
+const BUILD = "BALL 4 · 9 Dec 2026 · Turf, the honeycomb";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five
@@ -31266,7 +31347,7 @@ const FYC_STASH_KEYS = ["ball4-prog", "ball4-club", "ball4-best", "ball4-mine", 
      the two together): today's Guess the player, the scarf, every game's progress and settings stayed on the phone for the
      next account (Martijn, 3 Nov 2026: "I signed out ... and made a new one, but it still says I already completed it") */
   "ball4-record", "ball4-three", "ball4-daily-club", "ball4-gtp", "ball4-seen", "ball4-seen-games", "ball4-quiz-history-v1", "ball4-pl-seen", "ball4-pl-quiz", "ball4-feel",
-  "ball4-tt", "ball4-gw", "ball4-dd", "ball4-lb", "ball4-yr", "ball4-cele", "ball4-hilo", "ball4-simple", "ball4-party", "ball4-names",
+  "ball4-tt", "ball4-turf", "ball4-gw", "ball4-dd", "ball4-lb", "ball4-yr", "ball4-cele", "ball4-hilo", "ball4-simple", "ball4-party", "ball4-names",
   "ball4-us", "ball4-mc-pins", "ball4-mc-club", "ball4-answer", "ball4-cup-ans", "ball4-mute", "ball4-tackle", "ball4-h2h-flat", "ball4-ai",
   "ball4-ai-level", "ball4-ai-tempo", "ball4-mp-name", "ball4-lang", "ball4-crew", "ball4-first-match", "ball4-lg-seg", "ball4-h2-prefs",
   /* Club Expert's passes and medals, Transfer Trail's best runs, Season mode's run and finished seasons */
@@ -32577,7 +32658,7 @@ function b6ScreenKey(){
   const grp = !S ? "home" : ph === "results" ? "res" : /^ds_/.test(ph) ? "daily" : /^(c_|cp_)/.test(ph) ? "solo" : isPitch(S.play) ? (ph === "h_teams" || ph === "h_toss" ? ph : "match") : ph;
   /* the games with a page of their own open and close like any other screen */
   let own = "";
-  try{ own = [TT_VIEW ? "tt" : "", GW_VIEW ? "gw" : "", DD_VIEW ? "dd" : "", LB_VIEW ? "lb" : "", YR_VIEW ? "yr" : "", GTP_VIEW ? "gtp" : "", LISTS_VIEW ? "lists" : "",
+  try{ own = [TF_VIEW ? "turf" : "", TT_VIEW ? "tt" : "", GW_VIEW ? "gw" : "", DD_VIEW ? "dd" : "", LB_VIEW ? "lb" : "", YR_VIEW ? "yr" : "", GTP_VIEW ? "gtp" : "", LISTS_VIEW ? "lists" : "",
     FYC_VIEW ? "fyc" : "", CLUB_VIEW && !CLUB_VIEW.quiet ? "club" : "", LEGAL_VIEW ? "legal" : "", showBoard ? "board" : "", EXP_VIEW ? "expert" : "", TRL_VIEW ? "trail" : "", typeof CP_VIEW !== "undefined" && CP_VIEW ? "career" : "", SSN_VIEW ? "season" : "", DBY_VIEW ? "derby" : "", PUB_VIEW ? "pub" : "", TM_VIEW ? "tm" : "", FAN_VIEW ? "fanbase" : "", TOUR_VIEW ? "tour" : "", EZ_VIEW ? "euregio" : ""].join(""); }catch(e){}
   return [ME_VIEW || "", LEAGUE_VIEW ? "league" + (LEAGUE_VIEW.sub || "") : "", LOCKER_VIEW ? "locker" + (typeof LOCKER_VIEW === "string" ? LOCKER_VIEW : "") : "", ALBUM_VIEW ? "album" : "", CUP_VIEW ? "cup" : "", DREAM_VIEW ? "dream" : "", b4Step || "", own, grp].join("|");
 }
@@ -35797,6 +35878,7 @@ const THEME_KEY = "ball4-theme";
 function themeEquipped(){ try{ const t = JSON.parse(localStorage.getItem(THEME_KEY) || "null"); return t && t.equipped ? String(t.equipped) : "classic"; }catch(e){ return "classic"; } }
 function themeInScope(){
   if(TT_VIEW === "play" && TT) return false;
+  if(TF_VIEW === "play" && TF) return false;
   if(GTP_VIEW) return false;
   if(LISTS_VIEW && !["shelf", "clubs", "club", "women", "fam"].includes(LISTS_VIEW.screen)) return false;
   /* the four newer games keep their own state, not S: their set-up is dressed, a game under way is Classic */
@@ -35984,7 +36066,7 @@ function feelScreenKey(){
     if(LEGAL_VIEW) return "legal"; if(FYC_RENAME || FYC_VIEW) return "fyc"; if(CLUB_VIEW && !CLUB_VIEW.quiet) return "club";
     const setup = !S || S.phase === "setup";
     if(ME_VIEW && setup) return "me:" + ME_VIEW; if(LEAGUE_VIEW && setup) return "league"; if(LOCKER_VIEW && setup) return "locker:" + LOCKER_VIEW;
-    if(ALBUM_VIEW) return "album"; if(CUP_VIEW) return "cup"; if(EXP_VIEW) return "expert:" + EXP_VIEW; if(TRL_VIEW) return "trail:" + TRL_VIEW; if(CP_VIEW) return "career:" + CP_VIEW; if(SSN_VIEW) return "season:" + SSN_VIEW; if(DBY_VIEW) return "derby:" + DBY_VIEW; if(PUB_VIEW) return "pub:" + PUB_VIEW; if(TM_VIEW) return "tm:" + TM_VIEW; if(FAN_VIEW) return "fanbase:" + FAN_VIEW; if(TOUR_VIEW) return "tour:" + TOUR_VIEW; if(EZ_VIEW) return "euregio:" + EZ_VIEW; if(TT_VIEW) return "tt"; if(GW_VIEW) return "gw"; if(DD_VIEW) return "dd"; if(LB_VIEW) return "lb";
+    if(ALBUM_VIEW) return "album"; if(CUP_VIEW) return "cup"; if(EXP_VIEW) return "expert:" + EXP_VIEW; if(TRL_VIEW) return "trail:" + TRL_VIEW; if(CP_VIEW) return "career:" + CP_VIEW; if(SSN_VIEW) return "season:" + SSN_VIEW; if(DBY_VIEW) return "derby:" + DBY_VIEW; if(PUB_VIEW) return "pub:" + PUB_VIEW; if(TM_VIEW) return "tm:" + TM_VIEW; if(FAN_VIEW) return "fanbase:" + FAN_VIEW; if(TOUR_VIEW) return "tour:" + TOUR_VIEW; if(EZ_VIEW) return "euregio:" + EZ_VIEW; if(TF_VIEW) return "turf"; if(TT_VIEW) return "tt"; if(GW_VIEW) return "gw"; if(DD_VIEW) return "dd"; if(LB_VIEW) return "lb";
     if(YR_VIEW) return "yr"; if(GTP_VIEW) return "gtp"; if(LISTS_VIEW) return "lists"; if(DREAM_VIEW) return "dream";
     if(setup) return showBoard ? "board" : b4Step ? "step:" + b4Step : "home";
     return "game:" + S.play + ":" + S.mode + (S.phase === "results" ? ":results" : "");
@@ -36108,6 +36190,7 @@ function renderMain(){
   if(FAN_VIEW) return fanbaseDraw(st);
   if(TOUR_VIEW) return tourDraw(st);
   if(EZ_VIEW) return ezDraw(st);
+  if(TF_VIEW) return tfRender(st);
   if(TT_VIEW) return ttRender(st);
   if(GW_VIEW) return gwRender(st);
   if(DD_VIEW) return ddRender(st);
@@ -37095,7 +37178,7 @@ function setPlay(v){
   render();
 }
 function setMc(v){ snapshotNames(); setupMc=v; render(); }
-function goHome(){ snapshotNames(); FYC_VIEW=false; FYC_EDIT=null; CLUB_VIEW=null; LEGAL_VIEW=null; if(TT_VIEW) stopTimer(); TT_VIEW=null; GTP_VIEW=false; if(LISTS_VIEW){ try{ if(LISTS_TIMER){ clearInterval(LISTS_TIMER); LISTS_TIMER=null; } listsKeep(); }catch(e){} LSG=null; } LISTS_VIEW=null; b4Step=null; b4Open=null; ME_VIEW=null; LEAGUE_VIEW=null; LOCKER_VIEW=null; setupMode=null; modesOpen=false; extraOpen=false; render(); feelScrollBack("home"); }   /* Found your club: asked by popsMaybe on the calm home */
+function goHome(){ snapshotNames(); FYC_VIEW=false; FYC_EDIT=null; CLUB_VIEW=null; LEGAL_VIEW=null; if(TT_VIEW) stopTimer(); TT_VIEW=null; if(TF_VIEW){ tfCpuStop(); TF=null; } TF_VIEW=null; GTP_VIEW=false; if(LISTS_VIEW){ try{ if(LISTS_TIMER){ clearInterval(LISTS_TIMER); LISTS_TIMER=null; } listsKeep(); }catch(e){} LSG=null; } LISTS_VIEW=null; b4Step=null; b4Open=null; ME_VIEW=null; LEAGUE_VIEW=null; LOCKER_VIEW=null; setupMode=null; modesOpen=false; extraOpen=false; render(); feelScrollBack("home"); }   /* Found your club: asked by popsMaybe on the calm home */
 function toggleModes(){
   snapshotNames();
   modesOpen=!modesOpen;
@@ -40708,6 +40791,479 @@ function ttFullScreen(st){
 /* the front page tile's picture: a 3x3 on grass, two kits */
 /* its art on the front page: the game's line icon (look/mls-art) */
 const ttArt = () => artLine(T3_GAME_IC["Tiki-Taka-Toe"], 32);
+
+/* ---------- TURF, the honeycomb (game/turf, 9 Dec 2026; _plans/turf-research.md, the canvas "Turf" round 3) ----------
+   Nineteen hexes, each a club, a country or a tournament. Your home is the bottom-left corner, theirs the top-right.
+   On your go, tap a free hex touching your ground and name a player who fits it: he takes it, and every free hex in
+   the ring around it that he fits too (not on your first move). One steal a move: a hex of theirs in that ring that
+   he fits comes over and locks (homes never; no steals on the last move). Gold hexes count double. Six moves each,
+   every player once a game; most points wins, and a tie goes to the side that moved second.
+   The boards are built backwards from the answers by _tools/build-turf.js (assets/turf/turf.json): each hex has
+   15 or more well-known players, touching hexes share 3 or more, and the first side can't win more than 70% of the
+   build's own simulated games. Names, search and flags are Tiki-Taka-Toe's (assets/grids). */
+let TF = null;
+let TF_VIEW = null;            // "setup" while the kick-off screen is up, "play" once a game exists
+const TF_DATA = { turf: null, sets: {}, nb: null };
+const TF_PREF = "ball4-turf";
+const TF_SAVE = "ball4-turf-match";
+const TF_MOVES = 12;
+const TF_COL = ["#ff6a1a", "#2aa8e0"];
+const TF_EDGE = ["#d9531b", "#1f86b8"];
+/* the computer: who he knows (names.json fame, 0 to 100) and how he picks among what he could play */
+const TF_LEVELS = {
+  sunday: { n: "Sunday league", sub: "knows the stars", fame: 60, miss: .12, say: "Knows the famous names and takes what comes first. A good first game." },
+  pro: { n: "Pro", sub: "knows the regulars", fame: 30, miss: .04, say: "Knows most players who mattered, and usually sees a good chain." },
+  legend: { n: "Legend", sub: "knows everyone", fame: 15, miss: 0, say: "Knows the squad players too, and always takes the biggest move on the board." } };
+const TF_CPU_MS = 1500;
+const TF_RECENT = 40;          // boards not dealt again until this many others were played
+
+function tfPrefs(){
+  let p = null;
+  try{ p = JSON.parse(localStorage.getItem(TF_PREF) || "null"); }catch(e){}
+  p = p && typeof p === "object" ? p : {};
+  return { played: p.played | 0, won: p.won | 0, level: TF_LEVELS[p.level] ? p.level : "sunday", vs: p.vs === "two" ? "two" : "cpu",
+    names: Array.isArray(p.names) ? p.names.slice(0, 2) : ["Player 1", "Player 2"], tut: !!p.tut, recent: Array.isArray(p.recent) ? p.recent.slice(-TF_RECENT) : [] };
+}
+function tfSavePrefs(p){ try{ localStorage.setItem(TF_PREF, JSON.stringify(p)); }catch(e){} }
+function tfMeName(){ try{ return ttMeName(ttPrefs()); }catch(e){ return "You"; } }
+
+/* ---------- the data ---------- */
+function tfNeighbours(pos){
+  return pos.map(([q, r]) => pos.map(([q2, r2], j) => { const dq = q2 - q, dr = r2 - r; return (dq || dr) && Math.abs(dq) <= 1 && Math.abs(dr) <= 1 && Math.abs(dq + dr) <= 1 ? j : -1; }).filter(j => j >= 0));
+}
+function tfLoad(){
+  const get = f => fetch(f).then(r => { if(!r.ok) throw new Error(f); return r.json(); });
+  const need = [];
+  if(!TF_DATA.turf) need.push(get("assets/turf/turf.json").then(x => { TF_DATA.turf = x; TF_DATA.sets = {}; TF_DATA.nb = tfNeighbours(x.pos); }));
+  if(!TT_DATA.names) need.push(get("assets/grids/names.json").then(x => { TT_DATA.names = x; TT_DATA.capsBy = null; }));
+  if(!TT_DATA.search) need.push(get("assets/grids/search.json").then(x => { TT_DATA.search = x; TT_DATA.words = null; }));
+  return Promise.all(need);
+}
+const tfSet = c => TF_DATA.sets[c] || (TF_DATA.sets[c] = new Set((TF_DATA.turf.members || {})[c] || []));
+const tfKind = c => String(c || "").charAt(0);            // c club, n country, t tournament
+const tfLabel = c => (TF_DATA.turf && TF_DATA.turf.labels[c]) || String(c || "").slice(2);
+const tfFits = (hex, id) => tfSet(TF.h[hex]).has(id);
+const tfVal = i => TF.gold.includes(i) ? 2 : 1;
+function tfPoints(own){ const p = [0, 0]; (own || TF.own).forEach((o, i) => { if(o >= 0) p[o] += tfVal(i); }); return p; }
+/* the free hexes touching a side's ground */
+function tfLegal(who){
+  const t = TF, nb = TF_DATA.nb, out = [];
+  for(let i = 0; i < t.own.length; i++) if(t.own[i] === -1 && nb[i].some(j => t.own[j] === who)) out.push(i);
+  return out;
+}
+/* what naming a player on a hex would do, without doing it: the hexes he takes, and the one he steals (or -1) */
+function tfOutcome(hex, id, who){
+  const t = TF, take = [hex];
+  let steal = -1;
+  if(!t.first[who]){
+    const last = t.moves === TF_MOVES - 1;
+    for(const j of TF_DATA.nb[hex]){
+      if(!tfFits(j, id)) continue;
+      if(t.own[j] === -1) take.push(j);
+      else if(t.own[j] === 1 - who && !t.lock[j] && !last && !t.home.includes(j) && (steal < 0 || tfVal(j) > tfVal(steal))) steal = j;
+    }
+  }
+  return { take, steal };
+}
+
+/* ---------- the engine ---------- */
+/* o: { vs, level, players: [{ name }], board (an index, the tests), tut } */
+function tfNew(o){
+  const T = TF_DATA.turf, p = tfPrefs();
+  let bi = o.board;
+  if(bi == null){
+    const fresh = T.boards.map((b, i) => i).filter(i => !p.recent.includes(T.boards[i].id));
+    const from = fresh.length ? fresh : T.boards.map((b, i) => i);
+    bi = from[Math.floor(Math.random() * from.length)];
+  }
+  const B = T.boards[bi], own = B.h.map(() => -1);
+  own[T.home[0]] = 0; own[T.home[1]] = 1;
+  TF = { bid: B.id, h: B.h.slice(), gold: B.gold.slice(), home: T.home.slice(), own, lock: B.h.map(() => false),
+    turn: 0, moves: 0, first: [true, true], used: [], log: [], phase: "play", vs: o.vs || "cpu", level: o.level || "sunday",
+    players: o.players, tut: !!o.tut, tip: 0, fresh: null, sel: null, xp: null, cpuMove: null };
+  p.recent = p.recent.filter(x => x !== B.id).concat(B.id).slice(-TF_RECENT);
+  tfSavePrefs(p);
+  return TF;
+}
+/* a move: { ok, why: "illegal" | "used" | "wrong" | "over", take, steal, gain, retry } */
+function tfMove(hex, id){
+  const t = TF;
+  if(!t || t.phase !== "play") return { ok: false, why: "over" };
+  const who = t.turn;
+  if(!tfLegal(who).includes(hex)) return { ok: false, why: "illegal" };
+  if(t.used.includes(id)) return { ok: false, why: "used" };
+  if(!tfFits(hex, id)){
+    /* the guided first game: a wrong name is a lesson, not a lost move */
+    if(t.tut && who === 0 && t.vs === "cpu") return { ok: false, why: "wrong", retry: true };
+    t.log.push({ who, id, hex, wrong: true, take: [], steal: -1, gain: 0 });
+    t.fresh = null;
+    tfAdvance();
+    return { ok: false, why: "wrong" };
+  }
+  const o = tfOutcome(hex, id, who);
+  t.used.push(id);
+  o.take.forEach(j => { t.own[j] = who; });
+  if(o.steal >= 0){ t.own[o.steal] = who; t.lock[o.steal] = true; }
+  t.first[who] = false;
+  const gain = o.take.reduce((a, j) => a + tfVal(j), 0) + (o.steal >= 0 ? tfVal(o.steal) : 0);
+  const e = { who, id, hex, take: o.take, steal: o.steal, gain };
+  t.log.push(e);
+  t.fresh = e; t.freshDrawn = false;
+  if(who === 0) t.tip++;
+  tfAdvance();
+  return { ok: true, take: o.take, steal: o.steal, gain };
+}
+/* the computer couldn't think of anyone: the move goes */
+function tfPass(why){ const t = TF; t.log.push({ who: t.turn, pass: true, why: why || "" }); t.fresh = null; tfAdvance(); }
+function tfAdvance(){
+  const t = TF;
+  t.moves++; t.sel = null; t.cpuMove = null;
+  if(t.moves >= TF_MOVES || !t.own.includes(-1)) return tfFull();
+  t.turn = 1 - t.turn;
+  /* boxed in, with no free hex touching your ground: the move passes */
+  for(let k = 0; k < 2 && !tfLegal(t.turn).length; k++){
+    t.log.push({ who: t.turn, pass: true, why: "boxed" });
+    t.moves++;
+    if(t.moves >= TF_MOVES) return tfFull();
+    t.turn = 1 - t.turn;
+  }
+  if(!tfLegal(t.turn).length) return tfFull();
+}
+/* a tie goes to the side that moved second */
+function tfWinner(){ const p = tfPoints(); return p[0] > p[1] ? 0 : 1; }
+function tfFull(){
+  const t = TF;
+  t.phase = "full"; t.sel = null;
+  if(t.xp) return;
+  const pts = tfPoints(), win = tfWinner(), cpu = t.vs === "cpu";
+  const hexes = t.own.filter(o => o === 0).length;
+  t.xp = progExtra("turf", [{ label: "Game", xp: 20 }, { label: hexes + " hexes", xp: 2 * hexes }].concat(win === 0 ? [{ label: "Win", xp: cpu ? ({ sunday: 10, pro: 20, legend: 40 })[t.level] || 10 : 15 }] : [])) || { xp: 0 };
+  const p = tfPrefs(); p.played++; if(win === 0) p.won++; if(cpu) p.tut = true; tfSavePrefs(p);
+  tfDrop();
+  try{ const res = win === 0 ? "W" : "L";
+    playLog({ game: "turf", xp: t.xp.xp, score: pts[0], result: res, label: (res === "W" ? "Won " : "Lost ") + pts[0] + "–" + pts[1] + " v " + String(t.players[1].name) }); }catch(e){}
+}
+
+/* ---------- the computer ---------- */
+function tfCpuOptions(fame){
+  const t = TF, who = t.turn, N = TT_DATA.names || [], used = new Set(t.used), out = [];
+  for(const hex of tfLegal(who)){
+    for(const id of TF_DATA.turf.members[t.h[hex]] || []){
+      if(used.has(id) || !N[id] || (N[id][4] | 0) < fame) continue;
+      const o = tfOutcome(hex, id, who);
+      out.push({ hex, id, g: o.take.reduce((a, j) => a + tfVal(j), 0) + (o.steal >= 0 ? 2 * tfVal(o.steal) : 0) });
+    }
+  }
+  return out;
+}
+/* his move: { hex, id }, { miss: true }, or null when nobody he knows fits anything */
+function tfCpuMove(rnd){
+  const t = TF, L = TF_LEVELS[t.level] || TF_LEVELS.sunday, R = rnd || Math.random;
+  if(L.miss && R() < L.miss) return { miss: true };
+  let opts = tfCpuOptions(L.fame);
+  if(!opts.length) opts = tfCpuOptions(0);
+  if(!opts.length) return null;
+  opts.forEach(o => { o.s = o.g + R() * .9; });
+  opts.sort((a, b) => b.s - a.s);
+  if(t.level === "legend") return opts[0];
+  if(t.level === "pro") return opts[Math.floor(R() * Math.min(4, opts.length))];
+  return opts[Math.floor(R() * opts.length)];   // Sunday league: whatever comes to mind
+}
+let TF_CPU_T = null;
+function tfCpuStop(){ if(TF_CPU_T){ clearTimeout(TF_CPU_T); TF_CPU_T = null; } }
+const tfCpuTurn = () => !!TF && TF.vs === "cpu" && TF.phase === "play" && TF.turn === 1;
+function tfCpuSchedule(wait){
+  if(!tfCpuTurn() || TF_CPU_T) return;
+  TF_CPU_T = setTimeout(function step(){
+    TF_CPU_T = null;
+    if(!tfCpuTurn() || TF_VIEW !== "play") return;
+    if(ttSheetOpen()){ TF_CPU_T = setTimeout(step, 400); return; }
+    tfCpuDo();
+  }, TF_CPU_MS + (wait | 0));
+}
+/* the move itself; with draw false (the tests) it doesn't draw the screen */
+function tfCpuDo(draw){
+  if(!tfCpuTurn()) return null;
+  const m = tfCpuMove();
+  let res;
+  if(!m || m.miss){ tfPass(m ? "miss" : "none"); res = { ok: false, why: "pass" }; }
+  else res = tfMove(m.hex, m.id);
+  if(draw === false) return res;
+  render();
+  tfFx(res);
+  return res;
+}
+function tfCpuHurry(){ audio(); tfCpuStop(); tfCpuDo(); }
+
+/* ---------- a game kept on the phone ---------- */
+function tfKeep(){
+  const t = TF; if(!t || t.phase === "full") return;
+  try{ localStorage.setItem(TF_SAVE, JSON.stringify(Object.assign({}, t, { fresh: null, sel: null, cpuMove: null, at: Date.now() }))); }catch(e){}
+}
+function tfDrop(){ try{ localStorage.removeItem(TF_SAVE); }catch(e){} }
+function tfSaved(){
+  try{ const s = JSON.parse(localStorage.getItem(TF_SAVE) || "null");
+    return s && s.phase === "play" && Array.isArray(s.own) && s.own.length === 19 && Date.now() - (s.at || 0) < 7 * 864e5 ? s : null; }catch(e){ return null; }
+}
+function tfCarryOn(){
+  audio();
+  const s = tfSaved(); if(!s){ render(); return; }
+  toast("One moment…");
+  tfLoad().then(() => { TF = s; TF_VIEW = "play"; try{ $("#toast").classList.remove("show"); }catch(e){} render(); })
+    .catch(() => toast("Turf didn't load. Check the connection and try again.", true));
+}
+function tfStartFresh(){ audio(); tfDrop(); render(); }
+
+/* ---------- the screens ---------- */
+function openTurf(){ audio(); TF_VIEW = "setup"; render(); try{ window.scrollTo({ top: 0 }); }catch(e){} }
+function tfSet_(k, v){ audio(); const p = tfPrefs(); p[k] = v; tfSavePrefs(p); render(); }
+function tfSetName(i, v){ const p = tfPrefs(); p.names[i] = String(v || "").trim().slice(0, 16) || (i ? "Player 2" : "Player 1"); tfSavePrefs(p); }
+function tfKickOff(){
+  audio();
+  tfCpuStop();
+  const p = tfPrefs(), cpu = p.vs === "cpu";
+  toast("Laying the turf…");
+  tfLoad().then(() => {
+    if(!TF_DATA.turf || !TF_DATA.turf.boards.length) throw new Error("empty");
+    const names = cpu ? [tfMeName(), TF_LEVELS[p.level].n] : p.names;
+    tfNew({ vs: p.vs, level: p.level, players: names.map(n => ({ name: n })), tut: cpu && !p.tut });
+    TF_VIEW = "play";
+    try{ $("#toast").classList.remove("show"); }catch(e){}
+    render(); try{ window.scrollTo({ top: 0 }); }catch(e){}
+  }).catch(() => toast("Turf didn't load. Check the connection and try again.", true));
+}
+function tfAskLeave(){
+  audio();
+  sheet('<h2>Leave the game?</h2><p>' + (TF && TF.vs === "cpu" ? "It's kept: open Turf again to carry on." : "It's kept on this phone: open Turf again to carry on.") + '</p>' +
+    '<button class="b4btn gold" onclick="closeSheet()">Keep going</button><button class="b4btn quiet" onclick="closeSheet();tfLeave()">Leave</button>');
+}
+function tfLeave(){ tfCpuStop(); TF = null; TF_VIEW = null; goHome(); }
+
+function tfRender(st){
+  if(!TF || TF_VIEW === "setup"){ tfCpuStop(); return tfSetupScreen(st); }
+  if(TF.phase === "full"){ tfCpuStop(); return tfFullScreen(st); }
+  tfKeep();
+  tfPlayScreen(st);
+  const t = TF, e = t.fresh;
+  tfCpuSchedule(e && !t.freshDrawn ? 260 * (e.take.length + (e.steal >= 0 ? 1 : 0)) : 0);
+  if(e) t.freshDrawn = true;
+}
+
+/* a hex: the cell (not clipped, so the ×2 and the lock can sit over its edge), the button (the edge, clipped), the
+   fill inside it, the flag for a country nobody holds, and the name */
+const TF_S = 44, TF_H = Math.sqrt(3) * TF_S, TF_W = 352, TF_HT = 382;
+function tfHex(i, o){
+  const t = TF, c = t.h[i], k = tfKind(c), own = t.own[i], [q, r] = TF_DATA.turf.pos[i];
+  const x = TF_W / 2 + 1.5 * TF_S * q, y = TF_HT / 2 + TF_H * (r + q / 2), w = 2 * TF_S - 4, h = TF_H - 4;
+  const gold = t.gold.includes(i), lock = t.lock[i], home = t.home.includes(i), open = !!(o.open && o.open.includes(i));
+  let edge = "#dfe4f5", fill = "var(--th-card)", ink = "#ffffff", extra = "", chip = "", sub = "";
+  if(k === "c"){
+    const C = (typeof clubOf === "function" && clubOf(c.slice(2))) || {};
+    const a = C.c1 || "#2a3566", b = C.c2 || "#1a2450";
+    edge = /^#fff(fff)?$/i.test(a) ? "#c9d0ea" : a;
+    fill = "linear-gradient(180deg," + a + " 0 74%," + b + " 74% 100%)";
+    ink = dressLum(a) > 150 ? "#0e1430" : "#ffffff";
+    chip = '<i class="tfchip" style="background:linear-gradient(90deg,' + a + ' 0 50%,' + b + ' 50%)"></i>';
+  } else if(k === "t"){
+    edge = "#e9b84c"; ink = "#e9b84c"; sub = "PLAYED AT";
+    chip = '<i class="tfchip" style="background:#e9b84c"></i>';
+  } else if(k === "n" && own < 0){
+    extra = '<img class="tfflag" src="assets/natflags/' + esc(c.slice(2)) + '.png" alt="" onerror="this.style.display=\'none\'">';
+  } else if(k === "n"){
+    chip = '<img class="tfchipf" src="assets/natflags/' + esc(c.slice(2)) + '.png" alt="" onerror="this.style.display=\'none\'">';
+  }
+  if(own >= 0){ edge = TF_EDGE[own]; fill = TF_COL[own]; ink = "#0e1430"; }
+  if(gold) edge = "#e9b84c";
+  const fresh = o.fresh && o.fresh.has(i), sel = o.sel === i;
+  if(open || sel || fresh) edge = "#ffffff";
+  if(lock) edge = "#e9b84c";
+  const thick = gold || lock || open || sel || fresh;
+  /* World Cup 2006 reads "WORLD CUP" over "2006"; one long word steps the size down */
+  let label = tfLabel(c);
+  const m = /^(.*) (\d{4})$/.exec(label);
+  const words = m ? [m[1], m[2]] : [label];
+  const longest = Math.max(...label.split(" ").map(s => s.length));
+  /* a country's name sits on a plate over its flag, so it steps down sooner (AUSTRALIA broke in two at 11) */
+  const fs = (longest <= 6 ? 13 : longest <= 8 ? 12 : longest <= 9 ? 11 : 10) - (k === "n" && own < 0 ? (longest > 8 ? 2 : longest > 6 ? 1 : 0) : 0);
+  const pct = (v, of) => (100 * v / of).toFixed(3) + "%";
+  const style = "left:" + pct(x - w / 2, TF_W) + ";top:" + pct(y - h / 2, TF_HT) + ";width:" + pct(w, TF_W) + ";height:" + pct(h, TF_HT) +
+    (fresh ? ";--d:" + (o.fresh.get(i) * .26).toFixed(2) + "s" : "");
+  const who = own >= 0 ? (t.players[own] || {}).name || "" : "";
+  const aria = label + (k === "t" ? " (played at)" : "") + (gold ? ", counts double" : "") + (own >= 0 ? ", " + who + "'s" : ", free") + (lock ? ", locked" : "") + (home ? ", home" : "");
+  return '<div class="tfcell' + (fresh ? " pop" : "") + (o.dim && !open && !fresh ? " dim" : "") + '" style="' + style + '">' +
+    '<button class="tfhex k' + k + (own >= 0 ? " own" : "") + (open ? " open" : "") + (sel ? " sel" : "") + (thick ? " thick" : "") + '" style="--edge:' + edge + ';--fill:' + fill + ';--ink:' + ink + '"' +
+      (open ? ' onclick="tfTap(' + i + ')"' : ' tabindex="-1"') + ' aria-label="' + esc(aria) + '"' + (open ? "" : ' aria-disabled="true"') + '>' +
+      '<i class="tffill"></i>' + extra +
+      '<span class="tfct' + (k === "c" && own < 0 ? " club" : "") + '">' +
+        (sub ? '<small class="tfsub">' + sub + '</small>' : "") +
+        '<b class="tflb' + (k === "n" && own < 0 ? " plate" : "") + '" style="font-size:' + (fs / 3.52).toFixed(2) + 'cqw">' + words.map(esc).join("<br>") + '</b>' +
+        (own >= 0 || k === "t" ? chip : "") +
+        (home ? '<em class="tfhome">HOME</em>' : "") +
+      '</span></button>' +
+    (gold ? '<span class="tfgold" aria-hidden="true">×2</span>' : "") +
+    (lock ? '<span class="tflock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>' : "") +
+  '</div>';
+}
+function tfBoardHTML(o){
+  o = o || {};
+  return '<div class="tfboard" role="group" aria-label="The board">' + TF.h.map((c, i) => tfHex(i, o)).join("") + '</div>';
+}
+function tfScoreHTML(){
+  const t = TF, p = tfPoints(), live = t.phase === "play";
+  const dots = Array.from({ length: TF_MOVES }, (_, k) => {
+    const e = k < t.moves ? (k % 2) : -1;
+    return '<i' + (k < t.moves ? ' style="background:' + TF_COL[e] + '"' : k === t.moves && live ? ' class="now" style="--c:' + TF_COL[t.turn] + '"' : "") + '></i>';
+  }).join("");
+  const side = i => '<div class="sd' + (i ? " r" : "") + (live && t.turn === i ? " on" : "") + '">' + (i ? "" : '<span class="sw" style="background:' + TF_COL[0] + '"></span>') +
+    (i ? '<b class="pt">' + p[1] + '</b>' : "") + '<span class="nm">' + esc(t.players[i].name) + '</span>' + (i ? '<span class="sw" style="background:' + TF_COL[1] + '"></span>' : '<b class="pt">' + p[0] + '</b>') + '</div>';
+  return '<div class="tfsb">' + side(0) + '<div class="mid"><small>' + (live ? "Move " + Math.min(TF_MOVES, t.moves + 1) + " of " + TF_MOVES : "Full time") + '</small><span class="tfdots">' + dots + '</span></div>' + side(1) + '</div>';
+}
+/* the last move in words: "+3 · Pro named Kaká on AC Milan: Brazil came with him." */
+function tfMoveText(e, full){
+  const t = TF, nm = esc(t.players[e.who].name);
+  if(e.pass) return e.why === "boxed" ? nm + " had no free hex to move to." : nm + " couldn't think of anyone. The move goes.";
+  const pl = esc(ttName(e.id)), at = esc(tfLabel(t.h[e.hex]));
+  if(e.wrong) return nm + " named " + pl + " on " + at + ", but he doesn't fit. The move goes.";
+  const more = e.take.slice(1).map(j => esc(tfLabel(t.h[j])));
+  const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+  let s = "<b>" + nm + " named " + pl + "</b> on " + at + ".";
+  if(more.length) s += " " + list(more) + " came with him.";
+  if(e.steal >= 0) s += " He stole " + esc(tfLabel(t.h[e.steal])) + ", and it's locked.";
+  if(!more.length && e.steal < 0 && full !== false) s += t.log.filter(x => x.who === e.who && !x.pass && !x.wrong).length === 1 ? " A first move takes one hex." : " Nothing around it fits him.";
+  return s;
+}
+function tfLastHTML(){
+  const t = TF, e = t.log[t.log.length - 1];
+  if(!e) return "";
+  const c = TF_COL[e.who];
+  return '<div class="tfline" style="--c:' + c + '">' + (e.gain ? '<span class="gn">+' + e.gain + '</span>' : '<span class="gn none">0</span>') + '<span>' + tfMoveText(e) + '</span></div>';
+}
+/* THE GUIDED FIRST GAME: a tip over the board for your first four moves against the computer */
+function tfTipHTML(){
+  const t = TF;
+  if(!t.tut || t.turn !== 0 || t.phase !== "play") return "";
+  const home = esc(tfLabel(t.h[t.home[0]])), them = esc(t.players[1].name);
+  const tips = [
+    "Your home is <b>" + home + "</b>. Tap a hex with a white edge, next to your ground, and name a player who fits it: he played for that club, comes from that country, or was in that squad.",
+    "<b>The chain.</b> From now on he also takes every free hex around the one you tap that he fits. A man who played for three clubs around it takes all three.",
+    "<b>The steal.</b> If he fits one of " + them + "'s hexes around it too, it comes over to you and locks. One a move, never a home.",
+    "<b>Gold counts double.</b> Six moves each, every player once a game. Most points at full time wins." ];
+  const k = Math.min(t.tip, tips.length);
+  return k < tips.length ? '<div class="tftip"><span class="no">' + (k + 1) + '/4</span><p>' + tips[k] + '</p></div>' : "";
+}
+function tfPlayScreen(st){
+  const t = TF, me = t.turn, cpuGo = t.vs === "cpu" && me === 1;
+  const fresh = new Map();
+  if(t.fresh && !t.freshDrawn){ t.fresh.take.forEach((j, k) => fresh.set(j, k)); if(t.fresh.steal >= 0) fresh.set(t.fresh.steal, t.fresh.take.length); }
+  const open = cpuGo ? [] : tfLegal(me);
+  const legend = '<div class="tflegend">' + (cpuGo ? "" : '<span><i class="ed"></i>You can play here</span>') + '<span><i class="x2">×2</i>Counts double</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Locked</span></div>';
+  const acts = cpuGo
+    ? goOn('<div class="tfwait"><span>' + esc(t.players[1].name) + ' is thinking…</span>' + b4Btn("Hurry up", "tfCpuHurry()", "quiet") + '</div>', "tfgo")
+    : goOn('<div class="tfwait you" style="--c:' + TF_COL[me] + '"><span><b>' + esc(t.players[me].name) + '</b>, tap a white-edged hex' + (t.first[me] ? "" : ": the chain counts from there") + '</span></div>', "tfgo");
+  st.innerHTML = b4Page({ title: "Turf", ctx: t.vs === "cpu" ? "Against " + esc(t.players[1].name) : "Two on one phone", leave: "tfAskLeave()", cls: "tfpage",
+    score: tfScoreHTML(),
+    body: tfTipHTML() + tfLastHTML() + tfBoardHTML({ open, fresh: fresh.size ? fresh : null }) + legend + acts });
+}
+function tfTap(i){
+  const t = TF;
+  if(!t || t.phase !== "play" || (t.vs === "cpu" && t.turn === 1) || !tfLegal(t.turn).includes(i)) return;
+  audio(); try{ haptic("tap"); }catch(e){}
+  t.sel = i;
+  tfOpenSearch(i);
+}
+function tfAsk(c){
+  const k = tfKind(c), n = esc(tfLabel(c));
+  return k === "c" ? "Name a player who played for " + n : k === "n" ? "Name a player from " + n : "Name a player who was in a squad at " + n;
+}
+function tfOpenSearch(hex){
+  const t = TF, c = t.h[hex], k = tfKind(c);
+  const icon = k === "n" ? ttFlag(c.slice(2), 26) : k === "c" ? (() => { const C = clubOf(c.slice(2)) || {}; return '<i class="tfsw" style="background:linear-gradient(90deg,' + (C.c1 || "#2a3566") + ' 0 50%,' + (C.c2 || "#1a2450") + ' 50%)"></i>'; })() : '<i class="tfsw" style="background:#e9b84c"></i>';
+  const ring = TF_DATA.nb[hex].filter(j => t.own[j] === -1 || (t.own[j] === 1 - t.turn && !t.lock[j] && !t.home.includes(j))).map(j => esc(tfLabel(t.h[j])));
+  const note = t.first[t.turn] ? "Your first move takes this hex only." : ring.length ? "He also takes what he fits around it: " + ring.join(", ") + "." : "Nothing free around it, so this hex only.";
+  sheet('<div class="ttsearch tfsearch"><div class="tthd">' + icon + '<b>' + esc(tfLabel(c)) + '</b>' + (t.gold.includes(hex) ? '<span class="tfx2">×2</span>' : "") + '</div>' +
+    '<p class="ttwho">' + esc(t.players[t.turn].name) + ': ' + tfAsk(c).replace(/^Name/, "name") + '</p><p class="tfnote">' + note + '</p>' +
+    '<input id="tfq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Start typing a name" aria-label="Player name" oninput="tfSuggest(this.value)">' +
+    '<div id="tfsug" class="ttsug" role="listbox"></div>' +
+    '<button class="bigbtn ghost" onclick="closeSheet();if(TF){TF.sel=null;render()}">Cancel</button></div>');
+  setTimeout(() => { const i = document.getElementById("tfq"); if(i) i.focus(); }, 60);
+}
+/* the suggestions: every player in the list, the name and the year he was born, nothing that gives the answer away */
+function tfSuggest(v){
+  const box = document.getElementById("tfsug");
+  if(!box || !TF) return;
+  const ids = ttSearch(v, 6), N = TT_DATA.names;
+  box.innerHTML = ids.map(id => {
+    const n = N[id], used = TF.used.includes(id);
+    return '<button class="ttopt tfopt" role="option"' + (used ? " disabled" : "") + ' onclick="tfPick(' + id + ')"><b>' + (used ? "<s>" + esc(n[0]) + "</s>" : esc(n[0])) + '</b><small>' + (used ? "played already" : (n[1] || "")) + '</small></button>';
+  }).join("") || (ttFold(v) ? '<p class="ttnone">No player by that name in the list.</p>' : "");
+}
+function tfPick(id){
+  const t = TF;
+  if(!t || t.sel == null) return;
+  closeSheet();
+  const hex = t.sel, res = tfMove(hex, id);
+  if(res.retry){
+    fb.wrong(null);
+    toast(ttName(id) + " doesn't fit " + tfLabel(t.h[hex]) + ". Try another: in a real game a wrong name loses the move.", true);
+    t.sel = null; render();
+    return;
+  }
+  if(!res.ok && res.why === "wrong"){ fb.wrong(null); toast(fb.word() + " " + ttName(id) + " doesn't fit " + tfLabel(t.h[hex]) + ". The move goes.", true); }
+  render();
+  tfFx(res);
+}
+/* the chain: a rising note and a buzz for each hex as it pops, a thud and the slam for a steal */
+function tfFx(res){
+  if(!res || !res.ok) return;
+  const mine = !TF || TF.vs !== "cpu" || (TF.log[TF.log.length - 1] || {}).who === 0;
+  res.take.forEach((j, k) => setTimeout(() => { try{ if(mine){ snd.chime(k + 1); haptic(k ? "select" : "correct"); } else snd.tick(); }catch(e){} }, 120 + k * 260));
+  if(res.steal >= 0) setTimeout(() => { try{ if(mine){ slamfx(); haptic("goal"); } else { snd.thud(); haptic("warn"); } }catch(e){} }, 120 + res.take.length * 260);
+}
+function tfSetupScreen(st){
+  const sv = tfSaved();
+  if(sv){
+    const P = sv.players, own = sv.own, gold = sv.gold, pts = [0, 0];
+    own.forEach((o, i) => { if(o >= 0) pts[o] += gold.includes(i) ? 2 : 1; });
+    st.innerHTML = b4Page({ title: "Turf", ctx: "Your game is still on", back: "tfLeave()", cls: "tfpage tfsetup",
+      body: b4Q("Carry on where you left off?", esc(P[0].name + " " + pts[0] + "–" + pts[1] + " " + P[1].name + " · move " + Math.min(TF_MOVES, sv.moves + 1) + " of " + TF_MOVES)) +
+        b4Btn("Carry on " + ico("play"), "tfCarryOn()", "gold") + b4Btn("Start a new game", "tfStartFresh()", "quiet") });
+    return;
+  }
+  const p = tfPrefs(), cpu = p.vs === "cpu";
+  const seg = (label, items) => '<div class="ttopt2"><span class="lbl">' + label + '</span><div class="ttseg">' + items.join("") + '</div></div>';
+  const btn = (on, onclick, title, sub) => '<button class="' + (on ? "on" : "") + '" aria-pressed="' + !!on + '" onclick="' + onclick + '">' + title + '<small>' + sub + '</small></button>';
+  const how = '<div class="tfhow">' +
+    '<div><i class="h1"></i><span><b>Name a player</b> for a free hex touching your ground.</span></div>' +
+    '<div><i class="h2"></i><span><b>He takes the ring:</b> every free hex around it that he fits, and steals one of theirs.</span></div>' +
+    '<div><i class="h3">×2</i><span><b>Six moves each.</b> Gold counts double; most points wins.</span></div></div>';
+  st.innerHTML = b4Page({ title: "Turf", ctx: "Claim the board, player by player", back: "tfLeave()", cls: "tfpage tfsetup",
+    body: b4RulesTopHTML("turf") + how +
+      seg("Who's playing", [btn(cpu, "tfSet_('vs','cpu')", "Me", "vs the computer"), btn(!cpu, "tfSet_('vs','two')", "Two of us", "one phone")]) +
+      (cpu ? seg("The computer", Object.keys(TF_LEVELS).map(k => btn(p.level === k, "tfSet_('level','" + k + "')", TF_LEVELS[k].n, TF_LEVELS[k].sub))) +
+          '<p class="ttnote">' + esc(TF_LEVELS[p.level].say) + (p.tut ? "" : " Your first game comes with tips, and a wrong name gets a second try.") + '</p>'
+        : '<div class="tfnames">' + [0, 1].map(i => '<label><span class="sw" style="background:' + TF_COL[i] + '"></span><input class="ttname" value="' + esc(p.names[i] || "") + '" maxlength="16" aria-label="Player ' + (i + 1) + '" onchange="tfSetName(' + i + ',this.value)"></label>').join('<span class="vs">VS</span>') + '</div>' +
+          '<p class="ttnote">Pass the phone after each move. ' + esc(p.names[0] || "Player 1") + ' starts; a tie goes to ' + esc(p.names[1] || "Player 2") + '.</p>') +
+      goOn(b4Btn("Kick off " + ico("play"), "tfKickOff()", "gold")), rules: "turf" });
+}
+function tfFullScreen(st){
+  const t = TF, cpu = t.vs === "cpu", pts = tfPoints(), win = tfWinner(), tie = pts[0] === pts[1];
+  const head = cpu ? (win === 0 ? "You win the turf" : esc(t.players[1].name) + " wins the turf") : esc(t.players[win].name) + " wins the turf";
+  const moves = t.log.filter(e => !e.pass && !e.wrong);
+  const best = moves.slice().sort((a, b) => b.gain - a.gain)[0];
+  const rows = t.log.map(e => '<div class="tfrow"><span class="sw" style="background:' + TF_COL[e.who] + '"></span><span class="tx">' +
+    (e.pass ? esc(t.players[e.who].name) + " passed" : e.wrong ? '<s>' + esc(ttName(e.id)) + '</s> on ' + esc(tfLabel(t.h[e.hex])) : '<b>' + esc(ttName(e.id)) + '</b> on ' + esc(tfLabel(t.h[e.hex])) + (e.steal >= 0 ? " · stole " + esc(tfLabel(t.h[e.steal])) : "")) +
+    '</span><b class="g">' + (e.gain ? "+" + e.gain : "0") + '</b></div>').join("");
+  st.innerHTML = b4Page({ title: "Full time", ctx: "Turf · " + (cpu ? TF_LEVELS[t.level].n : "two on one phone"), back: "tfLeave()", cls: "tfpage tfft",
+    score: tfScoreHTML(),
+    body: b4Q(head, pts[0] + "–" + pts[1] + (tie ? ", level on points: a tie goes to the side that moved second" : "") + " · " + t.own.filter(o => o === 0).length + " hexes to " + t.own.filter(o => o === 1).length) +
+      (t.xp && t.xp.xp ? xpLineHTML(t.xp.xp, cpu ? "" : t.players[0].name) : "") +
+      tfBoardHTML({}) +
+      (best ? b4Card('<div class="ttrare"><span>Move of the game</span><b>' + esc(ttName(best.id)) + ' · +' + best.gain + '</b><small>' + tfMoveText(best, false).replace(/<\/?b>/g, "") + '</small></div>', { gold: true }) : "") +
+      (rows ? b4Card(rows) : "") +
+      b4Btn("Play again", "tfKickOff()", "gold") + b4Btn("Home", "tfLeave()", "dark") });
+  if(!t.ftDone){ t.ftDone = true; try{ if(cpu ? win === 0 : true) celebrate(3, { type: "turf" }); else snd.fall(); }catch(e){} }
+}
+const tfArt = () => artLine(T3_GAME_IC["Turf"], 32);
 
 /* XP for a game outside the match flow (one-phone Tiki-Taka-Toe): no rating,
    no league points, a count on the topic */
@@ -46445,7 +47001,7 @@ function b6Steps(){
    and the word meant nothing. Now a game is NEW only when it arrived after you
    started playing, for its first 30 days, and only until you open it. A game
    you have not tried yet just says PLAY. */
-const B6_ADDED = { tt: "2026-10-21", gw: "2026-10-22", dd: "2026-10-22", lb: "2026-10-22", yr: "2026-10-24", expert: "2026-11-04", trail: "2026-11-05" };
+const B6_ADDED = { turf: "2026-12-09", tt: "2026-10-21", gw: "2026-10-22", dd: "2026-10-22", lb: "2026-10-22", yr: "2026-10-24", expert: "2026-11-04", trail: "2026-11-05" };
 const B6_SEEN_KEY = "ball4-seen-games";
 function b6Seen(){ try{ const s = JSON.parse(localStorage.getItem(B6_SEEN_KEY) || "[]"); return Array.isArray(s) ? s : []; }catch(e){ return []; } }
 function b6MarkSeen(k){ tlmEvent("game_open", { g: k }); const s = b6Seen(); if(s.includes(k)) return; s.push(k); try{ localStorage.setItem(B6_SEEN_KEY, JSON.stringify(s)); }catch(e){} }
@@ -46659,6 +47215,7 @@ const T3_GAME_IC = {
   "Career Path": '<path d="M4 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M16 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0M8 18h5a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5"/>',
   "The Cup": '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3.4M16 6h2.5a2.5 2.5 0 0 1-2.6 3.4M12 13v4M9 20h6M10 17h4v3h-4z"/>',
   "Tiki-Taka-Toe": '<path d="M9 4v16M15 4v16M4 9h16M4 15h16"/>',
+  "Turf": '<path stroke-linejoin="round" d="M4.00 7.60L5.80 4.48L9.40 4.48L11.20 7.60L9.40 10.72L5.80 10.72zM4.00 14.74L5.80 11.62L9.40 11.62L11.20 14.74L9.40 17.85L5.80 17.85zM10.20 11.17L12.00 8.05L15.60 8.05L17.40 11.17L15.60 14.29L12.00 14.29z"/>',
   "Who is he?": '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.6M12 17v.01"/>',
   "Deadline Day": '<path d="M4 13a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 9v4l2.5 2.5M9 2.5h6"/>',
   "Letter Box": '<path d="M3 8h5v8H3zM9.5 8h5v8h-5zM16 8h5v8h-5z"/>',
@@ -46927,6 +47484,7 @@ const SHELF_GAME = {
   dd: ["Deadline Day", "fog-goal", "Find who signed, where and when"], euregio: ["Euregio Zone", "hills-pitch", "Win twelve away days and a final"],
   pub: ["Pub Night", "pub-night", "You read, they shout"], derby: ["Derby Duel", "roof-glow", "Answer on your rival’s club"],
   simple: ["Simple Ball", "ball-grass", "Pick a level, answer, score"], tt: ["Tiki-Taka-Toe", "top-tier", "Name players, get three in a row"],
+  turf: ["Turf", "aerial-bowl", "Name players, claim the hexes"],
   lb: ["Letter Box", "aerial-pitch", "Fill five boxes from one letter"], yr: ["Timeline", "night-floodlight", "Put football in order"],
   expert: ["Club Expert", "top-tier", "Ten hard questions on one club"], season: ["Season", "blue-crowd", "Play a club’s whole season"],
   clublists: ["Club Lists", "golden-stands", "Your club’s lists, name by name"] };
@@ -46943,7 +47501,7 @@ const SHELF_WAYS = {
   daily: { s: 1, f: "2–4" }, gtp: { s: 1, f: "2–4" }, list: { s: 1 }, lbd: { s: 1 }, matchday: { c: 1, f: "2" },
   career: { s: 1, c: 1, f: "2–6" }, tm: { s: 1, f: "2–4" }, tour: { s: 1, f: "2" }, hilo: { s: 1, c: 1, f: "2–6" }, trail: { s: 1, f: "2–6" }, lists: { s: 1, f: "2–6" },
   cup: { c: 1, f: "2–4" }, gw: { c: 1, f: "2" }, dd: { c: 1, f: "2–4" }, euregio: { s: 1, c: 1, f: "2–4", club: 1 },
-  pub: { f: "2–8", say: "Quizmaster · 2–8 teams" }, derby: { c: 1, f: "2", club: 1 }, simple: { s: 1, c: 1, f: "2–6" }, tt: { c: 1, f: "2" }, lb: { c: 1, f: "2–6" }, yr: { s: 1, c: 1, f: "2–6" },
+  pub: { f: "2–8", say: "Quizmaster · 2–8 teams" }, derby: { c: 1, f: "2", club: 1 }, simple: { s: 1, c: 1, f: "2–6" }, tt: { c: 1, f: "2" }, turf: { c: 1, f: "2" }, lb: { c: 1, f: "2–6" }, yr: { s: 1, c: 1, f: "2–6" },
   expert: { s: 1, f: "2", club: 1 }, season: { s: 1, f: "2", club: 1 }, clublists: { s: 1, f: "2–6", club: 1 } };
 const shelfWaysSay = id => { const w = SHELF_WAYS[id]; if(!w) return ""; if(w.say) return w.say; if(w.s && !w.c && !w.f) return "1 player";
   return [w.s ? "1" : "", w.c ? "vs computer" : "", w.f ? w.f + " on one phone" : ""].filter(Boolean).join(" · "); };
@@ -46957,7 +47515,7 @@ const SHELF_GROUPS = [
   /* Guess the player leads On your own since it left today's three for Letter Box (5 Dec 2026, _plans/today-lb.md):
      still one player a day, and Head to head under With friends in All › */
   ["solo", "On your own", ["gtp", "career", "tm", "tour", "hilo", "trail", "lists"]],
-  ["cpu", "Against the computer", ["cup", "gw", "dd", "euregio"]],
+  ["cpu", "Against the computer", ["turf", "cup", "gw", "dd", "euregio"]],
   ["friends", "With friends", ["pub", "derby", "simple", "tt", "lb", "yr"]],
   ["club", "Your club", ["expert", "season", "clublists"]] ];
 /* the All › sheet: every game once, in this order (the Daily Ball first, as on the home; Today's list is The Lists',
@@ -46997,6 +47555,7 @@ function b6ShelfRows(){
     ["The Cup", cups ? "Won " + cups : shelfLine("cup"), "openCup()"],
     ["Simple Ball", shelfLine("simple"), "b6SimpleOpen()"],
     ["Tiki-Taka-Toe", sub("tt", ttPrefs().played, "Played"), "b6MarkSeen('tt');openTT()"],
+    ["Turf", sub("turf", tfPrefs().played, "Played"), "b6MarkSeen('turf');openTurf()"],
     ["Who is he?", sub("gw", gwPrefs().played, "Played"), "b6MarkSeen('gw');openGW()"],
     ["Deadline Day", sub("dd", ddPrefs().played, "Played"), "b6MarkSeen('dd');openDD()"],
     ["Letter Box", (() => { const p = lbPrefs(); return b6IsNew("lb") ? "New" : p.best ? "Best " + p.best : p.played ? "Played " + p.played : shelfLine("lb"); })(), "b6MarkSeen('lb');openLB()"],
@@ -47235,7 +47794,7 @@ function shelfKeyId(k){
   k = String(k || "");
   const m = /^(expert|trail|season|derby|pub|tm|fanbase|tour|euregio|career):/.exec(k);
   if(m) return m[1];
-  if(/^(tt|gw|dd|lb|yr|gtp|cup|lists)$/.test(k)) return k;
+  if(/^(tt|turf|gw|dd|lb|yr|gtp|cup|lists)$/.test(k)) return k;
   if(/^step:/.test(k)) return k === "step:simple" ? "simple" : k === "step:hilo" ? "hilo" : "matchday";
   const g = /^game:([^:]*):([^:]*)/.exec(k);
   if(g) return g[1] === "daily" ? "daily" : /^(caps|goals|apps|wcaps)$/.test(g[2]) ? "hilo" : g[2] === "career" ? "career" : isPitch(g[1]) ? "matchday" : null;
@@ -48757,6 +49316,7 @@ const B4_HOW = {
   derby: ["Derby Duel", "Two clubs, five questions each, twelve seconds a go, and every question is about the other one's club, climbing from easy to hard. After each answer you see the right one. Level after ten is sudden death, one question each, up to three pairs. Play a friend on one phone (the phone goes across between turns so nobody sees what's next) or the computer: the Tourist, the Regular or the Know-it-all. The record between you is kept."],
   simple: ["Simple Ball", "Just questions, no pitch. Pick a quiz, or keep Everything. Take turns: pick a level, answer, and score what that level pays; the harder the level, the more it's worth. Tap one of four options, or, with two or more of you, Say it: answer out loud, show the answer and the group marks it. Think someone's wrong? Tap your name to steal it before the answer shows, and you have five seconds. First to the target wins, and the round is played out so everyone has had as many turns. On your own it's a run of ten questions, fifteen seconds each, with two skips: beat your best. Play the computer too: Anorak takes a turn after you and picks its own level."],
   tt: ["Tiki-Taka-Toe", "Noughts and crosses with footballers, for two captains on one phone or you against the computer. Every row and column is a club or a country. On your go, name a player who fits both to take the square: a club takes anyone who played there, a country a player from it (his own, not a second passport) or a man with 25 caps for it. A wrong name, or the clock, and your turn is over. Three in a row is a goal, and the first to two wins. A Very rare pick locks its square. Once a match you can tackle a square the other side holds with a rarer name, and once a match you can ask the gaffer about an empty square. The computer is The Rookie, The Pundit or The Scout."],
+  turf: ["Turf", "A honeycomb of 19 hexes: clubs, countries and tournaments. Your home is the bottom-left corner, the other side's the top-right. On your go, tap a free hex touching your ground and name a player who fits it: he played for that club, comes from that country, or was in that squad. He takes the hex, and every free hex around it that he fits too (your first move takes one hex only). He also steals one of their hexes around it that he fits: it comes over to you and locks, so it can't go back. Homes can't be stolen, and there are no steals on the last move. Gold hexes count double. Six moves each, and every player can be named once a game. A wrong name loses the move. Most points at full time wins; a tie goes to the side that moved second. Play the computer (Sunday league, Pro or Legend) or a friend on one phone. Your first game against the computer comes with tips."],
   lb: ["Letter Box", "A letter comes out of the draw. Fill all five boxes with something that starts with it before the clock runs out. Players go under their surname, or the one name they go by (Pelé). The less obvious your answer, the more it scores: a classic +1, a good one +2, a deep cut +3. The same answer as someone else scores nothing for either of you, and all five right is a full house, +3. VAR checks every box and says why. Think it should count? Appeal: two a game against the computer, and with friends the group decides. Play the computer, or two to six of you on one phone, in turns behind a cover or all at once on paper."],
   yr: ["Timeline", "A card comes up without its year. Put it in your row where it belongs: before, between or after the years you already have. Right, and it's yours. When someone reaches the target the round is played out, so everyone has as many goes; most cards wins. Call the exact year too and get it right for a token. Spend tokens to skip a card, to steal (claim another gap in someone else's row: if they're wrong and you're right, the card is yours) or to buy one outright. Play the computer, friends on one phone, or solo with three lives."],
   /* your club */

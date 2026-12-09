@@ -167,6 +167,8 @@ const SYNC_KEYS = {
   "ball4-theme": { rule: syncF({ seen: syncU(), unlocked: syncU(), "*": SYNC_LATEST }) },
   "ball4-feel": { rule: syncF({ low: SYNC_LOCAL, n: SYNC_MAX, asked: SYNC_OR, "*": SYNC_LATEST }) },
   "ball4-tt": { rule: SYNC_GAME() },
+  /* Turf: played and won, the guided first game done on any phone, the boards dealt lately */
+  "ball4-turf": { rule: SYNC_GAME({ tut: SYNC_OR }) },
   "ball4-gw": { rule: SYNC_GAME({ matches: SYNC_MAX, mwon: SYNC_MAX }) },
   /* the cases seen lately, per level, are a recency list the game trims to 60: the newer list (a union would undo the trim) */
   "ball4-dd": { rule: SYNC_GAME({ seen: syncK(SYNC_LATEST) }) },
@@ -285,6 +287,7 @@ const syncLocal = w => Object.prototype.hasOwnProperty.call(SYNC_FROM_WIRE, w) ?
    of the two lists, so a new key has to be decided on) */
 const SYNC_NEVER = {
   "ball4-quiz-v1": "the match in progress",
+  "ball4-turf-match": "a Turf game under way on this phone: it carries on here after a reload, never on another phone",
   "ball4-tt-match": "a Tiki-Taka-Toe match under way on this phone (two captains passing it, or one against the computer): it carries on here after a reload, never on another phone",
   "ball4-quiz-history-v1-bak": "the record book's second copy on this phone",
   "ball4-outbox": "the queue of matches and dailies on their way to the server",

@@ -11039,9 +11039,19 @@
   /* the level badge and the Play button: a ring of the five */
   .t3badge{border:3px solid transparent!important;background:linear-gradient(#1A2450,#1A2450) padding-box,var(--stripes-ring) border-box!important;box-sizing:border-box}
   .b6play{background:var(--stripes-ring)!important}
-  /* the logo: one picture (LOGO.onDark / onLight), a little taller than the old word so the tile reads */
+  /* the logo: one picture (LOGO.onDark / onLight), cut to the artwork (no margin of its own), a little taller than
+     the old word so the tile reads */
   .mdp .word.tilew{width:auto}
-  .mdp .word.tilew img{width:auto;height:1.2em}
+  .mdp .word.tilew img{width:auto;height:1.07em}
+  /* the day and done homes: the logo on the page's 16 px edge (the pills and cards start there) and on the same line as
+     the account and menu buttons (their middle is --acct-y), 42 px tall, so it clears the pills under it by 12 */
+  .b6:is(.home-daily,.home-done) .mdp-slot{--logo-h:42px;padding:calc(env(safe-area-inset-top,0px) + var(--logo-y,41px) - var(--logo-h) / 2) 0 0 16px!important}
+  .b6:is(.home-daily,.home-done) .mdp .word.tilew img{height:var(--logo-h)}
+  .b6.home-done .mdp-slot{--logo-y:36px}
+  @media (max-width:359px){ .b6.home-daily .mdp-slot{--logo-y:37px} .b6:is(.home-daily,.home-done) .mdp-slot{--logo-h:38px;padding-left:14px!important} }
+  /* a small phone (320): the day's line keeps "0 of 3" on its line next to the streak badge, and a card's players line
+     ("1 · 2–4 on one phone") wraps inside its words, so "1 ·" is never left on a line of its own */
+  @media (max-width:359px){ .t3status .kick{letter-spacing:0;font-size:11.5px;white-space:nowrap} .shtoday .shpls{white-space:normal} }
   .mdp.light .tagbar{color:#B4400F}
   .mdp .tagbar{font-stretch:100%}
   /* the header's home button is the tile: rounded square, not a circle */
@@ -14261,7 +14271,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 9 Dec 2026 · The tile: navy, the five stripes, Jost";
+const BUILD = "BALL 4 · 9 Dec 2026 · The tile, spaced: the logo on the edge and in line";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five
@@ -39511,12 +39521,12 @@ function mdpBlock(c){
    speed stripes, BALL beside it (white on the dark, navy on a light page). LOGO.tile is the tile alone (the header's
    home button), LOGO.ball the ball alone (inside the Play ring); drawn in tools/ball-render/stripes */
 const LOGO = { tile: "assets/brand/tile-icon.svg", ball: "assets/brand/ball-only.svg", onDark: "assets/brand/tile-dark.svg", onLight: "assets/brand/tile-light.svg",
-  ar: 240.7 / 112, em: 1.2 };
+  ar: 228.7 / 100, em: 1.07 };   /* the artwork itself, no margin */
 function matchdayPro(o){
   o = o || {};
   const tag = o.tagline === false ? "" : '<span class="tagbar"><span>Football quiz</span></span>';
   return '<div class="mdp' + (o.intro ? ' intro' : '') + (o.light ? ' light' : '') + '"><div class="logo">' +
-    '<span class="word tilew"><img src="' + (o.light ? LOGO.onLight : LOGO.onDark) + '" alt="" width="722" height="336" decoding="async" draggable="false">' + tag + '</span>' +
+    '<span class="word tilew"><img src="' + (o.light ? LOGO.onLight : LOGO.onDark) + '" alt="" width="686" height="300" decoding="async" draggable="false">' + tag + '</span>' +
     '</div>' + (o.intro ? '<span class="flash"></span>' : '') + '</div>';
 }
 /* THE LOGO ON A CANVAS (the share pictures): matchdayPro's logo at a font size of em px, the ball and the white word as
@@ -39683,7 +39693,7 @@ function shareFrame(x, W, H, P, glow){
 function shareHeadReady(){ return Promise.all([shareImgReady(LOGO.onDark)]); }
 /* the top row: the logo on the left, the day (or the game's word) on the right in the grey */
 function shareHead(x, W, P, right){
-  mdpCanvas(x, 70, 104, 84);
+  mdpCanvas(x, 60, 104, 84);   /* look/tile: 60 in, as the day is 60 from the right */
   if(right){ x.textAlign = "right"; x.fillStyle = P.dim; shareFit(x, right, 400, 500, 34, false, 24); x.fillText(right, W - 60, 116); }
 }
 /* the title, centred, in the wide face; the meta line under it in the grey */

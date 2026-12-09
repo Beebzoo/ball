@@ -11031,8 +11031,7 @@
   /* a section's title starts with the stripes, fading out to the right like the logo's */
   .t3h::before,.b6hdr.shhd h2::before{content:"";display:inline-block;width:18px;height:16px;margin:0 9px 0 0;vertical-align:-1px;background:var(--speed);
     -webkit-mask:linear-gradient(90deg,#000 55%,transparent);mask:linear-gradient(90deg,#000 55%,transparent);border-radius:1px}
-  /* today's cards: each its own stripe colour, as a bar along the top of the picture (the text sits on its foot) and on its button */
-  .shtoday .shc .shph::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;z-index:2;background:var(--cc,var(--s4))}
+  /* today's cards: each its own stripe colour on its Play button (no bar on the picture: Martijn, 9 Dec 2026) */
   .shtoday .shc:nth-child(5n+1){--cc:var(--s1)} .shtoday .shc:nth-child(5n+2){--cc:var(--s2)} .shtoday .shc:nth-child(5n+3){--cc:var(--s3)}
   .shtoday .shc:nth-child(5n+4){--cc:var(--s4)} .shtoday .shc:nth-child(5n){--cc:var(--s5)}
   .shtoday .shc .t3cgo{background:var(--cc)!important;color:#0E1430!important}
@@ -14271,7 +14270,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 9 Dec 2026 · The tile, spaced: the logo on the edge and in line";
+const BUILD = "BALL 4 · 9 Dec 2026 · Today's cards without the colour bars";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five

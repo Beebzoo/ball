@@ -29,7 +29,7 @@
        bank's fact is worth reading: it's most of what this game is for.
 
    THE FIX ROUND (Dec 2026, _plans/fix-club.md)
-     - A stamp's lines are sized from Archivo's real letter widths (TOUR_EM) against each outline's inner rule (tourLayout), so no name
+     - A stamp's lines are sized from Jost's real letter widths (TOUR_EM) against each outline's inner rule (tourLayout), so no name
        runs over: a long one gets smaller, or goes on two lines (Trinidad and Tobago); the box stamp's date sits beside its flag.
      - The tier shows on every question and the tenth says it's the last and the hardest. A miss says the answer and the bank's fact.
      - The clock stops under the Leave sheet (tourHold). Every result has Home.
@@ -276,8 +276,8 @@ const TOUR_MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP",
 function tourDate(t){ const d = new Date(t); return String(d.getDate()).padStart(2, "0") + " " + TOUR_MON[d.getMonth()] + " " + d.getFullYear(); }
 const tourDateLong = t => { try{ return new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); }catch(e){ return tourDate(t); } };
 const tourTxt = (x, y, size, t, cls, more) => '<text x="' + x + '" y="' + y + '" font-size="' + size + '" class="' + (cls || "") + '"' + (more || "") + '>' + esc(String(t)) + '</text>';
-/* THE LETTERS' REAL WIDTHS (the fix round). A stamp's lines were sized as if a letter were .56 of the size wide; Archivo's capitals are
-   nearer .8, so names ran over the rules and off the round stamp's arc. These are Archivo's own advance widths, in ems, read from
+/* THE LETTERS' REAL WIDTHS (the fix round). A stamp's lines were sized as if a letter were .56 of the size wide; Jost's capitals are
+   nearer .8, so names ran over the rules and off the round stamp's arc. These are Jost's own advance widths, in ems, read from
    assets/fonts/archivo-latin.woff2 with fontTools at wdth 100, for the stamp's three weights: 900 the name, 800 the date and an empty
    slot's name, 700 BALL. An accent counts as its letter; anything else not here counts as the widest there is */
 const TOUR_EM = (() => {
@@ -294,7 +294,7 @@ const TOUR_EM = (() => {
   for(const w of Object.keys(W)){ out[w] = {}; for(const k of Object.keys(W[w])) for(const ch of k) out[w][ch] = W[w][k]; }
   return out;
 })();
-const TOUR_CAP = .686;   // Archivo's capital height, in ems
+const TOUR_CAP = .686;   // Jost's capital height, in ems
 /* a line's width in ems at a weight, with the CSS letter-spacing (.tourst .n .02em, .d .06em, .k .17em in tour.css) */
 function tourEm(t, w, ls){
   const m = TOUR_EM[w] || TOUR_EM[900], s = String(t).normalize("NFD").replace(/[̀-ͯ]/g, "");

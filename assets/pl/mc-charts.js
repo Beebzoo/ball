@@ -66,7 +66,7 @@
     if(w.length > 1){ const t = w.slice(0, -1).join(" ") + " " + w[w.length - 1][0] + "."; if(t.length <= 15) return t; }
     return s.slice(0, 13) + "…";
   }
-  /* about how wide a label is (no DOM to measure with). The MLS look (look/mls, phase 3): in Archivo at normal width,
+  /* about how wide a label is (no DOM to measure with). The MLS look (look/mls, phase 3): in Jost at normal width,
      the charts' face now (var(--ui)), its advances read from the font: wider than Barlow Semi Condensed, the caps most
      of all, which is how the zones' key came to run one name into the next */
   function tw(s, px, bold){
@@ -274,7 +274,7 @@
 
       const x0 = 26, x1 = W - 52, y0 = 12, y1 = 176;
       /* the zones' key under the chart, wrapped when it doesn't fit on one line. The MLS look (look/mls, phase 3): in
-         sentence case, each name measured in Archivo (tw) with room after it, so "Champions League" no longer runs into
+         sentence case, each name measured in Jost (tw) with room after it, so "Champions League" no longer runs into
          "CL qualifying" at 390 px; a name that would cross the right edge starts the next line */
       let lx = x0 - 20, ly = y1 + 40, legend = "";
       for(const z of zs){

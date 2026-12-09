@@ -1,4 +1,4 @@
-/* BALL 4 · CLUB EXPERT (expert.js). The MLS look (look/mls, phase 2, stream nov-a; ball-look-mls/plan.md): flat dark cards, Archivo in
+/* BALL 4 · CLUB EXPERT (expert.js). The MLS look (look/mls, phase 2, stream nov-a; ball-look-mls/plan.md): flat dark cards, Jost in
    sentence case, and the club being tested lights the page (b4Page's glow, clubColours). The test is the shared question card and
    answer rows (.h2opt) under a bar of ten and MLS's thin clock. Tokens, not hex; the medal's metal is art and lives in the SVG. */
 .cxpage .b6body{gap:10px}
@@ -135,7 +135,7 @@
 .cxmoment .b6cta,.cxmoment .b6dark{width:100%}
 .cxstrike{position:relative;display:grid;place-items:center;width:248px;height:248px;margin:0 0 8px}
 .cxstrike .cxmedal{position:relative;z-index:1;animation:cxStrike .62s var(--ease-pop) .12s both}
-.cxrays{position:absolute;inset:-70px;border-radius:50%;background:repeating-conic-gradient(from 8deg,rgba(243,205,107,.22) 0 9deg,transparent 9deg 30deg);
+.cxrays{position:absolute;inset:-70px;border-radius:50%;background:repeating-conic-gradient(from 8deg,rgba(255,154,102,.22) 0 9deg,transparent 9deg 30deg);
   -webkit-mask:radial-gradient(closest-side,#000 42%,transparent 100%);mask:radial-gradient(closest-side,#000 42%,transparent 100%);animation:cxRays .7s var(--ease-out) .3s both,cxTurn 26s linear .3s infinite}
 .cxshine{position:absolute;z-index:2;inset:0;border-radius:50%;overflow:hidden;pointer-events:none;
   background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.62) 49%,transparent 60%) no-repeat;background-size:280% 100%;background-position:130% 0;animation:cxShine .9s var(--ease-out) .82s both}

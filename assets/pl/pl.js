@@ -2038,7 +2038,7 @@ async function clFontsReady(){
   }catch(e){}
 }
 const clBlob = c => new Promise(r => { try{ c.toBlob(b => r(b || null), "image/png"); }catch(e){ r(null); } });
-/* text that fits: the size comes down until it does (Archivo; wide for a title or a number) */
+/* text that fits: the size comes down until it does (Jost; wide for a title or a number) */
 function clFitText(x, text, maxW, w, px, wide, min){ return shareFit(x, text, maxW, w, px, wide, min); }
 /* a club's patch for a picture (crestURL, as clPatch draws it on the page), or null */
 function clPatchSrc(t, px){

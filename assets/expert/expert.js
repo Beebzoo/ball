@@ -200,15 +200,15 @@ function expKit(L, col){
   return "";
 }
 const expStarD = (cx, cy, r) => { let d = ""; for(let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; d += (i ? "L" : "M") + (cx + q * Math.cos(a)).toFixed(2) + " " + (cy + q * Math.sin(a)).toFixed(2); } return d + "z"; };
-/* the name on the plate: Archivo wide runs about .74 em a letter */
+/* the name on the plate: Jost wide runs about .74 em a letter */
 const expFit = name => Math.min(26, 176 / (String(name).length * .74));
 /* THE MEDAL, flat (look/mls; ball-look-mls/brief-identity-art.md §4.8): the competition badges' family. A one-tone
-   gold rim, the ring in the club's colour with its words upright in Archivo, a flat disc (the kit faint, the
+   gold rim, the ring in the club's colour with its words upright in Jost, a flat disc (the kit faint, the
    pitch's centre circle), BALL's printed patch, the name in white on the dark plate, three gold stars. Not won yet:
    the same in steel.
    o: stars (how many of the three are lit, default all), mute (not won yet: the medal in steel, its stars still lit),
    year (round the bottom of the ring), art (for the share picture: without the text and the patch, the canvas draws those) */
-const EXP_RIM = "#e9b84c", EXP_PLATE = "#111216", EXP_FACE = "Archivo, system-ui, sans-serif";
+const EXP_RIM = "#e9b84c", EXP_PLATE = "#111216", EXP_FACE = "Jost, system-ui, sans-serif";
 function expMedalSVG(slug, px, o){
   o = o || {};
   const L = expLook(slug), T = expTones(L), C = 128, small = !o.art && px < 96, disc = small ? 112 : 89, id = "cx" + (++EXP_UID) + "-";
@@ -777,7 +777,7 @@ function expShareText(slug){
 /* the medal for the picture: the SVG's rim, ring and disc, then the patch, the plate and the lettering on the canvas, since
    text in an SVG image can't use the page's fonts */
 function expArc(x, str, cx, cy, r, top, size, track, ink){
-  x.font = "700 " + size + "px Archivo, sans-serif"; x.fillStyle = ink; x.textAlign = "center"; x.textBaseline = "alphabetic";
+  x.font = "700 " + size + "px Jost, sans-serif"; x.fillStyle = ink; x.textAlign = "center"; x.textBaseline = "alphabetic";
   const ch = [...str], ws = ch.map(k => x.measureText(k).width + track), total = ws.reduce((a, b) => a + b, 0) - track;
   let a = top ? -Math.PI / 2 - total / 2 / r : Math.PI / 2 + total / 2 / r;
   ch.forEach((k, i) => { const w = (ws[i] - track) / 2 / r, m = top ? a + w : a - w;
@@ -786,7 +786,7 @@ function expArc(x, str, cx, cy, r, top, size, track, ink){
 }
 function expImage(src){ return new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; }); }
 /* THE SHARE PICTURE, in the MLS look (look/mls, phase 3): the share frame of index.html (shareFrame and its friends:
-   the page's dark, the logo, Archivo, sharePal's colours) with the club's own two colours glowing in the top corners,
+   the page's dark, the logo, Jost, sharePal's colours) with the club's own two colours glowing in the top corners,
    the way its page glows; the medal as it is, its arcs and its name bar included (that is the medal's art); then the
    line and its reason under it. The fonts and the logo's ball are asked for first, so the picture is right the first
    time it is drawn (it is drawn ahead of the tap: expPic) */
@@ -806,7 +806,7 @@ async function expCanvas(slug){
   const im = await expImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
   x.save(); x.shadowColor = "rgba(0,0,0,.5)"; x.shadowBlur = 46; x.shadowOffsetY = 20; if(im) x.drawImage(im, mx, my, size, size); x.restore();
   x.save(); x.translate(mx, my); x.scale(k, k);
-  /* the medal's own words, plate and name, as expMedalSVG draws them (look/mls: flat, Archivo) */
+  /* the medal's own words, plate and name, as expMedalSVG draws them (look/mls: flat, Jost) */
   const ink = T.ink === EXP_INK ? EXP_INK : "#ffffff";
   expArc(x, "Club Expert", C, C, 100.2, true, 13, .3, ink); expArc(x, year, C, C, 109.6, false, 13, .3, ink);
   /* the club's shirt, its patch (look/crest-shirt), an SVG drawn in at the medal's size */
@@ -815,7 +815,7 @@ async function expCanvas(slug){
   const up = L.name.toUpperCase(), cy = 174;
   x.beginPath(); if(x.roundRect) x.roundRect(34, cy - 17, 188, 34, 8); else x.rect(34, cy - 17, 188, 34);
   x.fillStyle = EXP_PLATE; x.fill();
-  const fs = expFit(up), base = cy + fs * .36; x.textAlign = "center"; x.font = "800 " + fs + "px Archivo, sans-serif";
+  const fs = expFit(up), base = cy + fs * .36; x.textAlign = "center"; x.font = "800 " + fs + "px Jost, sans-serif";
   try{ x.fontStretch = "semi-expanded"; }catch(e){}
   const wide = Math.min(1, 176 / x.measureText(up).width);
   x.save(); x.translate(C, 0); x.scale(wide, 1); x.fillStyle = "#ffffff"; x.fillText(up, 0, base); x.restore();

@@ -1,5 +1,5 @@
 /* BALL 4 · SEASON MODE (season.js). The MLS look (look/mls, phase 2, stream nov-a; ball-look-mls/plan.md): flat dark cards on the
-   page, Archivo in sentence case, the club's glow where a club is the subject. The matchday is a match: MLS's match header (b4Score)
+   page, Jost in sentence case, the club's glow where a club is the subject. The matchday is a match: MLS's match header (b4Score)
    over the question card and the shared answer rows (.h2opt); the hub's next match is MLS's next-match card in the two clubs' colours;
    the tables are MLS's standings. Tokens, not hex. */
 .snpage .b6body{gap:10px}

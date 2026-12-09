@@ -492,7 +492,7 @@ function ezMapAfter(st){
   const map = el.querySelector(".ezmap");
   if(map){
     ezPlace(map);
-    /* the names are measured: once Archivo is in, again */
+    /* the names are measured: once Jost is in, again */
     try{ if(document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => { if(map.isConnected){ ezPlace(map); if(EZ_PAN == null) ezEdges(el); } }); }catch(e){}
   }
   if(EZ_PAN == null) ezEdges(el);

@@ -2,31 +2,31 @@
 /* house:shared start */
 /* Written by _tools/house-sync.js from BALL's index.html. Do not edit by hand: change BALL, then run the script.
    The same block is in every sport that lives in BALL; _tests/house-test.js fails when it drifts from BALL. */
-@font-face{ font-family:'Archivo';font-style:normal;font-weight:400 900;font-stretch:100% 125%;font-display:swap;src:url(fonts/archivo-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF }
-@font-face{ font-family:'Archivo';font-style:normal;font-weight:400 900;font-stretch:100% 125%;font-display:swap;src:url(fonts/archivo-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD }
+@font-face{ font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/jost-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF }
+@font-face{ font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/jost-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD }
 :root{
   /* the page, the cards and the words on them */
-  --th-page: #191b1f;
+  --th-page: #0e1430;
   --th-ink: #ffffff;
-  --th-dim: #9ba1b0;
-  --th-text3: #9ba1b0;
-  --th-card: #2b2c30;
+  --th-dim: #a3adcf;
+  --th-text3: #a3adcf;
+  --th-card: #1a2450;
   --th-card-ink: #ffffff;
-  --th-card-dim: #9ba1b0;
-  --th-quiet: #232428;
-  --th-raised: #3c3e40;
+  --th-card-dim: #a3adcf;
+  --th-quiet: #141c42;
+  --th-raised: #2a3566;
   --th-raised-dim: #afb4c0;
-  --th-sheet: #2e2f38;
-  --th-line: #393a3e;
+  --th-sheet: #1c2654;
+  --th-line: #27315e;
   --th-outline: rgba(255,255,255,.2);
-  --th-row: #232428;
+  --th-row: #141c42;
   --th-row-ink: #ffffff;
-  --th-field: #232428;
+  --th-field: #141c42;
   --th-field-ink: #ffffff;
   /* the question card (BALL's board is MLS's card) */
-  --board: #2b2c30;
+  --board: #1a2450;
   --board-ink: #ffffff;
-  --board-dim: #9ba1b0;
+  --board-dim: #a3adcf;
   /* the primary button is white with black words; the band's words are white */
   --th-pill: #ffffff;
   --th-acc-ink: #000000;
@@ -36,12 +36,12 @@
   --th-round: 1;
   --r-cta: 16px;
   /* the tab bar */
-  --th-tab: #09090c;
+  --th-tab: #080c22;
   --th-tab-ink: #9598a6;
   --th-tab-on: #ffffff;
-  /* the one accent and the focus ring (BALL's gold: a sport sets its own in its block) */
-  --th-mark: #e9b84c;
-  --focus: #e9b84c;
+  /* the one accent and the focus ring (BALL's orange: a sport sets its own in its block) */
+  --th-mark: #ff6a26;
+  --focus: #ff6a26;
   /* right, wrong and live */
   --pos: #4cb86b;
   --pos-ink: #0c1f12;
@@ -59,12 +59,12 @@
   --scrim: rgba(0,0,0,.55);
   --press: color-mix(in srgb,var(--th-ink) 8%,transparent);
   /* the standings (MLS's blue-slate rows) */
-  --std-slate: #1c2430;
+  --std-slate: #16204a;
   --std-fig: #c8d2de;
   --std-dim: #b3bac6;
   --std-sheen: linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 70%);
   /* type: the faces, the wide cut and the scale */
-  --ui: "Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --ui: "Jost",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --wide: 115%;
   --track-display: -.022em;
   --track-num: -.02em;
@@ -106,7 +106,7 @@
 @media (prefers-reduced-motion: reduce){
   :root{ --dur-pop: 120ms; --dur-sheet: 160ms; --dur-screen: 160ms; --stagger: 0ms; --motion: 0; --ease-pop: cubic-bezier(.23,1,.32,1); --ease-celebrate: cubic-bezier(.23,1,.32,1); }
 }
-/* the ground: the page's dark under everything and up to the phone's bars; Archivo everywhere, nothing italic */
+/* the ground: the page's navy under everything and up to the phone's bars; Jost everywhere, nothing italic */
 html{ background: var(--th-page); color-scheme: dark; }
 body{ margin: 0; background: var(--th-page); color: var(--th-ink); font: 400 var(--fs-body)/1.4 var(--ui); -webkit-font-smoothing: antialiased; }
 button, input, select, textarea{ font: inherit; color: inherit; }
@@ -277,33 +277,34 @@ button, input, select, textarea{ font: inherit; color: inherit; }
 /* house:shared end */
 
 /* ---------- THE SPORT'S OWN: its tokens on top of the house's ---------- */
-/* RACKET in the house style (_plans/look-mls.md). The base is BALL's neutral dark; the court you pick on Me lights the
-   glow at the top of a screen the way BALL lights it with your club; ball yellow is the one accent, in the slot where
-   BALL has its gold (the open tab's line, the focus ring, the clock, the word ACE). Buttons are the house white. */
+/* RACKET in the house style (_plans/look-mls.md; the tile look since 9 Dec 2026). The base is BALL's navy; the court you
+   pick on Me lights the glow at the top of a screen the way BALL lights it with your club; ball yellow is the one accent,
+   in the slot where BALL has its orange (the open tab's line, the focus ring, the clock, the word ACE). Buttons are the
+   house white. */
 :root{
   /* the accent: ball yellow, and its ink */
   --th-mark: #e4f53c; --mark-ink: #10140a; --focus: #e4f53c;
   /* the three courts as data colours (pure: the flat court, swatches, score dots) */
   --court-hard: #2467c8; --court-clay: #cf6a3e; --court-grass: #3f8f3f;
-  /* the glow: the court mixed into the page the way BALL mixes a club, 55% and 30% (hard court by default) */
-  --glow-a: #1f457c; --glow-b: #1c3252;
+  /* the glow: the court mixed into the page (#0e1430) the way BALL mixes a club, 55% and 30% (hard court by default) */
+  --glow-a: #1a4284; --glow-b: #152d5e;
   /* "just wide": the nearly-right answer, tennis's own third state (BALL has none). 7.6:1 on a card */
   --close: #e0a640; --close-ink: #1d1404; --close-line: color-mix(in srgb, var(--close) 55%, transparent);
-  /* RACKET's two-tone glow where no court leads (the launch, a guest): hard court and ball yellow */
-  --brand-a: #1f457c; --brand-b: #6a722b;
+  /* RACKET's two-tone glow where no court leads (the launch, a guest): hard court and ball yellow (40% into the page) */
+  --brand-a: #1a4284; --brand-b: #646e35;
   /* a big number on its own: the condensed face, upright, as BALL keeps Barlow Semi Condensed */
   --num: "Barlow Condensed", var(--ui);
 }
-body[data-court="clay"]{ --glow-a: #7d4630; --glow-b: #503328; }
-body[data-court="grass"]{ --glow-a: #2e5b31; --glow-b: #243e29; }
+body[data-court="clay"]{ --glow-a: #784338; --glow-b: #482e34; }
+body[data-court="grass"]{ --glow-a: #295838; --glow-b: #1d3934; }
 
 /* ---------- THE ONE-APP ROUND (bridge v2): back to BALL, inside BALL only (app/app.js R.backBall, decorate) ----------
-   BALL's white-gold ball as a 40 px round button at the LEFT of every header and every game's title row; a tap is
+   BALL's tile (its header's home button) as a 40 px rounded button at the LEFT of every header and every game's title row; a tap is
    parent.ballSport.open("home"). In a game's row it stands before the game's own chevron (.bl-lead holds both) */
-.bl-back{ flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
-  background: color-mix(in srgb, var(--th-ink) 8%, transparent); cursor: pointer; -webkit-tap-highlight-color: transparent;
+.bl-back{ flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px;
+  background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur-press) var(--ease-out); }
-.bl-back img{ width: 30px; height: 30px; display: block; pointer-events: none; -webkit-user-drag: none; user-select: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+.bl-back img{ width: 100%; height: 100%; display: block; border-radius: 10px; pointer-events: none; -webkit-user-drag: none; user-select: none; }
 .bl-back:active{ transform: scale(.92); }
 .bl-back:focus-visible{ outline: 2px solid var(--focus); outline-offset: 2px; }
 .hs-head > .bl-back{ margin-left: -2px; }

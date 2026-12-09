@@ -53,7 +53,7 @@
 .m-fin i{ font-style: normal; color: var(--dim); }
 
 /* the pressure question (a visit that starts on a finish) */
-.sheet.pressure{ border-top: 2px solid var(--gold); box-shadow: 0 -20px 60px #000c, 0 -2px 30px #f2c14e33; }
+.sheet.pressure{ border-top: 2px solid var(--gold); box-shadow: 0 -20px 60px #000c, 0 -2px 30px #ff6a2633; }
 .pq{ display: flex; align-items: baseline; gap: 10px; margin: 2px 0 6px; flex-wrap: wrap; }
 .pq span{ font: 800 11px var(--f-body); letter-spacing: .14em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--red); color: #fff; align-self: center; }
 .pq b{ font: 700 29px/1 var(--ui); font-variant-numeric: tabular-nums; color: var(--chalk); }
@@ -128,12 +128,12 @@
 .sheet .tier{ display: grid; gap: 4px; padding: 14px 6px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); text-align: center; color: var(--cream); }
 .sheet .tier b{ font: 800 16px/1 var(--ui); font-stretch: var(--wide); letter-spacing: -.01em; }
 .sheet .tier small{ font: 600 11.5px/1.25 var(--f-body); color: var(--dim); }
-.sheet .tier.t-easy b{ color: var(--gold); } .sheet .tier.t-medium b{ color: #8fe0b4; } .sheet .tier.t-hard b{ color: #9fdcff; }
-.sheet .tier.last{ border-color: var(--gold); box-shadow: 0 0 0 2px #f2c14e55; }
+.sheet .tier.t-easy b{ color: var(--medal); } .sheet .tier.t-medium b{ color: #8fe0b4; } .sheet .tier.t-hard b{ color: #9fdcff; }
+.sheet .tier.last{ border-color: var(--gold); box-shadow: 0 0 0 2px #ff6a2655; }
 .sheet .tier:active{ transform: scale(.96); }
 .sheet .lbl.tq{ margin-top: 14px; }
 .sheet .lbl .tb{ display: inline-block; margin-right: 8px; padding: 1px 7px; border-radius: 3px; font: 800 10.5px/1.4 var(--f-body); font-style: normal; letter-spacing: .12em; text-transform: uppercase; background: #ffffff1c; vertical-align: 1px; }
-.sheet .lbl .tb.t-easy{ color: var(--gold); } .sheet .lbl .tb.t-medium{ color: #8fe0b4; } .sheet .lbl .tb.t-hard{ color: #9fdcff; background: #4da3ff2a; }
+.sheet .lbl .tb.t-easy{ color: var(--medal); } .sheet .lbl .tb.t-medium{ color: #8fe0b4; } .sheet .lbl .tb.t-hard{ color: #9fdcff; background: #4da3ff2a; }
 /* the question clock freezes where it was: green for right, red for wrong */
 .clock.ok i{ background: linear-gradient(90deg, #19985a, #8fe0b4); box-shadow: 0 0 10px #19985a88; }
 .clock.no i{ background: linear-gradient(90deg, #d22a37, #ff8a93); box-shadow: none; }

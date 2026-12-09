@@ -89,6 +89,7 @@ const clF = id => ((CL.card[id] && CL.card[id].fixtures) || []).filter(f => f.in
 /* how long until ms: [the figure, its label]. "3h 05m", never "3:05 hrs left", which reads as a time of day
    (_plans/look-and-feel.md §3, the countdown: a kicker label over a 900i tabular figure) */
 function clLeft(ms, darts){
+  if(!isFinite(+ms) || ms === null || ms === "") return ["—", darts ? "Session starts in" : "Kick-off in"];   /* no time from the server (offline): a dash, never NaN */
   const s = Math.max(0, Math.floor((ms - clNow()) / 1000)), lab = darts ? "Session starts in" : "Kick-off in";
   if(s >= 48 * 3600) return [Math.floor(s / 86400) + " days", lab];
   if(s >= 3600) return [Math.floor(s / 3600) + "h " + clPad(Math.floor(s % 3600 / 60)) + "m", lab];
@@ -1996,7 +1997,6 @@ function clTickOn(){
    share sheet gets the PNG with the words when it takes files; otherwise the PNG is saved and the
    words copied. Glory only, never a gambling word (pl-share-test.js). */
 const CL_C = { paper: "#efe4c8", cream: "#F8F1DD", grass: "#123D24", deep: "#0a1f13", card: "#14422A", edge: "#0b2416",
-  gold: "#e9b84c", gold1: "#f3cd6b", gold2: "#f6d57c", goldDeep: "#c99a2e", goldSh: "#7a5a10", goldInk: "#241B08",
   dim: "#4f6b56", sage: "#8FB79E", red: "#b8261c", up: "#2f8f52", white: "#ffffff" };
 const CL_W = 1080, CL_H = 1350;
 /* the site the links point at: where the app runs, without index.html (the fallback is the published site) */
@@ -2025,7 +2025,8 @@ function clJoinLine(id){
    the title, sharePal's colours read from the tokens; see THE SHARE PICTURES there): the page's dark with your club's
    glow, the round or the league as the title, the matches as MLS's match rows (each club's patch through crestURL, or
    its two colours where there is no patch), the table as MLS's standings rows, and the way in on a white slab, MLS's
-   primary button, its words as they were. CL_C is the old paper palette, kept for mc.js's fallback kit */
+   primary button, its words as they were. CL_C is the old paper palette (its golds went with look/palette: mc.js's
+   leader of a club nobody knows wears clKit's neutral grey now, not a gold shirt) */
 function clCanvas(){
   try{ const c = document.createElement("canvas"); c.width = CL_W; c.height = CL_H; const x = c.getContext("2d"); return x ? { c, x } : null; }catch(e){ return null; }
 }
@@ -2789,7 +2790,7 @@ function clChampPage(v){
 }
 function clChampBodyHTML(v, q){
   const me = q.mine ? clChampP(q.mine.key) : null, d = new Date(q.lock);
-  const when = CL_DAYS[d.getDay()] + " " + d.getDate() + " " + CL_MONTHS[d.getMonth()] + " at " + clTime(q.lock);
+  const when = isNaN(d) ? "" : CL_DAYS[d.getDay()] + " " + d.getDate() + " " + CL_MONTHS[d.getMonth()] + " at " + clTime(q.lock);
   let h = '<div class="b4card dark cl-champ cl-champbig">' + (me ? '<span class="cl-kick">Your pick</span><div class="cl-champpick big">' + clFlag(me, 34) + '<span><b>' + clE(me.name) + '</b><small>' +
       (me.out ? "Knocked out" : me.seed ? "Seed " + (me.seed | 0) : "Unseeded") + '</small></span></div>'
     : '<span class="cl-kick">No pick yet</span><h2>Who wins the Worlds?</h2>') +
@@ -2956,7 +2957,7 @@ async function clBrSave(){
   if(clV().s === "brk") render(); else clRedraw();
 }
 function clBrGo(){ clGo("brk", { from: clV() }); clBrLoad(true); }
-const clBrWhen = ms => { const d = new Date(ms); return CL_DAYS[d.getDay()] + " " + d.getDate() + " " + CL_MONTHS[d.getMonth()] + " " + clTime(ms); };
+const clBrWhen = ms => { const d = new Date(ms); if(isNaN(d)) return ""; return CL_DAYS[d.getDay()] + " " + d.getDate() + " " + CL_MONTHS[d.getMonth()] + " " + clTime(ms); };
 /* on Call It's front, while the Worlds are on: a row until it opens, a card while it is open, a row with the points after */
 function clBrHTML(){
   const B = CL.br;

@@ -112,7 +112,7 @@
         setTimeout(() => { v.className = "visit"; }, 900);
         good ? D.sfx.good() : D.sfx.bad();
         D.fx.buzz(good ? 14 : [30, 40, 30]);
-        if(good && pts === 3) D.fx.sparks($("#num"), n >= 100 ? null : [D.fx.tok("--pos", "#4cb86b"), "#ffffff", D.fx.tok("--gold", "#e9b84c")]);
+        if(good && pts === 3) D.fx.sparks($("#num"), n >= 100 ? null : [D.fx.tok("--pos", "#4cb86b"), "#ffffff", D.fx.tok("--gold", "#ff6a26")]);
         if(good && n === 170) D.sfx.call("Game shot! The big fish!");
         $("#pad").classList.add("off"); show();
         if(klok){ setTimeout(() => alive && left > 0 && deal(), good ? 700 : 1500); return; }

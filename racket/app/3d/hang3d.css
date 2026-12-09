@@ -1,6 +1,6 @@
 /* Match point in 3D: the court fills the screen, and the scoreboard, banners and question sit over it.
    Loaded with the game, so the rest of RACKET never pays for it.
-   In the house style (look/mls): the tokens and Archivo only, the layout as it was. Nothing is blurred over the
+   In the house style (look/mls, look/tile): the tokens and Jost only, the layout as it was. Nothing is blurred over the
    picture (a phone can't afford it): the dark is a plain see-through shade. All sizes stay in container units. */
 .m3d{ position: fixed; inset: 0; z-index: 20; overflow: hidden; background: var(--th-tab); color: var(--th-ink); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .m3d .c3d{ position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100vw, calc(100dvh * 0.62)); overflow: hidden; container-type: inline-size; }
@@ -24,7 +24,7 @@
 .m3d-wait::before{ content: ""; position: absolute; inset: 0; z-index: 0; background: color-mix(in srgb, var(--th-page) 55%, transparent); }
 .m3d-wait > .hs-art, .m3d-wait > img{ z-index: -1; }
 .m3d-wait .hs-mark{ display: inline-flex; align-items: center; gap: 8px; }
-.m3d-wait .hs-mark .hs-word{ font-size: 28px; }
+.m3d-wait .hs-mark .r-lock{ height: 44px; }
 .m3d-wait p{ margin: 0; font: 400 15px/1.35 var(--ui); color: var(--th-ink); }
 .m3w-bar{ display: block; width: 120px; height: 3px; border-radius: 2px; background: var(--th-line); overflow: hidden; }
 .m3w-bar::before{ content: ""; display: block; width: 40%; height: 100%; border-radius: 2px; background: var(--th-ink); animation: m3w 1.3s ease-in-out infinite; }

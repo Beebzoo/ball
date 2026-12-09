@@ -746,7 +746,7 @@ function mcLeadersHTML(C, m, v){
   if(!kinds.length) return '<div class="lgempty"><b>No leaders yet</b><span>Leaders arrive with the next sync.</span></div>';
   const kind = kinds.includes(v.lk) ? v.lk : kinds[0], K = MC_LEAD[kind], list = L[kind].rows.slice(0, 10), fk = clFollowKey(m);
   const one = list[0], T1 = clTeam({ key: one.t, name: one.tn }), n1 = one[K.f] | 0;
-  const kit = T1.own ? clKit(T1) : (typeof CL_C !== "undefined" ? CL_C.gold1 : "#f3cd6b"), ink = clInk(kit);
+  const kit = clKit(T1), ink = clInk(kit);   /* a club nobody knows: clKit's neutral grey (was a gold shirt: look/palette) */
   const joint = list.filter(p => (p[K.f] | 0) === n1).length > 1;
   const go = i => 'mcPlayer(\'' + C.id + '\',\'' + kind + '\',' + i + ')';
   const card = '<button class="b4card dark mc-lead1" onclick="' + go(0) + '">' +

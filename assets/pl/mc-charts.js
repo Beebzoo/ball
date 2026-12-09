@@ -7,7 +7,7 @@
  * No server calls, no libraries. The table after each matchday comes from MCStats.tableAt (mc-stats.js), so this
  * file loads after it, with mc.js. Pages call it through the contract: typeof mcCharts !== "undefined" ? … : "".
  *
- * The look (§1.2): inline SVG, 2 px lines, the followed club in gold, the leader in the ink, the rest in sage,
+ * The look (§1.2): inline SVG, 2 px lines, the followed club in the accent (--mcc-mine; gold until look/palette), the leader in the ink, the rest in sage,
  * gridlines 1 px at 12% of the ink, axis labels 11 px caps in Barlow, tabular figures. The ink is currentColor,
  * so a chart reads on the cream card, the paper and a dark card alike; every other colour is a CSS variable with
  * its light value as the fallback, and mc-charts.css picks the dark ones (both sets run through the skill's
@@ -30,11 +30,11 @@
   const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   /* the colours that aren't the ink: the light value is the fallback, mc-charts.css has the dark ones */
-  const COL = { gold: "var(--mcc-gold,#c99a2e)", rest: "var(--mcc-rest,#8FB79E)", win: "var(--mcc-win,#2c7a48)",
+  const COL = { mine: "var(--mcc-mine,#d9531b)", rest: "var(--mcc-rest,#8FB79E)", win: "var(--mcc-win,#2c7a48)",
     winInk: "var(--mcc-win-ink,#fff)", surf: "var(--mcc-surface,#F8F1DD)", ink: "currentColor" };
   /* look/mls (phase 1B): the followed club, or the club whose page it is, in its own colour where the caller gives one
-     (o.fc: clubColours' data colour, lifted to read on a dark card), else the house gold as before */
-  const FC = o => o && typeof o.fc === "string" && /^#[0-9a-f]{6}$/i.test(o.fc) ? "var(--mcc-club," + o.fc + ")" : COL.gold;
+     (o.fc: clubColours' data colour, lifted to read on a dark card), else the house accent (gold until look/palette: gold is for metal now, the accent is the tile orange) */
+  const FC = o => o && typeof o.fc === "string" && /^#[0-9a-f]{6}$/i.test(o.fc) ? "var(--mcc-club," + o.fc + ")" : COL.mine;
   /* the axis labels: 11 px, the ink at 78% (5.8:1 on the cream card, 5.4:1 on the paper). The MLS look (look/mls,
      phase 3): in sentence case and not tracked, as MLS's column heads are; the abbreviations (MD, GD) stay as they are */
   const AX = ' font-size="11" font-weight="600" fill="currentColor" fill-opacity=".78"';
@@ -233,10 +233,10 @@
     up: ["Promotion", "top", "top"], promo: ["Promotion", "top", "top"], top: ["Last 16", "top", "top"], r16: ["Last 16", "top", "top"], direct: ["Last 16", "top", "top"], l16: ["Last 16", "top", "top"],
     ko: ["Knockout play-off", "mid", "po"], kpo: ["Knockout play-off", "mid", "po"], po: ["Play-off", "low", "po"], playoff: ["Play-off", "low", "po"], pr: ["Play-off round", "mid", "po"],
     down: ["Relegation", "down", "down"], rel: ["Relegation", "down", "down"], out: ["Out", "down", "down"] };
-  /* a zone's shading: gold for the top, sage for the next, the ink for the bottom (never red). In the MLS look
+  /* a zone's shading: the accent for the top, sage for the next, the ink for the bottom (never red). In the MLS look
      (mc-charts.css) each kind is the standings' zone colour instead, --mcc-z<kind>, and every band the same strength
      (--mcc-za; the key's square --mcc-zk), so the old shading is only the fallback the earned themes keep */
-  const TONE = { top: [COL.gold, .2], top2: [COL.gold, .1], mid: [COL.rest, .3], low: [COL.ink, .06], down: [COL.ink, .1] };
+  const TONE = { top: [COL.mine, .2], top2: [COL.mine, .1], mid: [COL.rest, .3], low: [COL.ink, .06], down: [COL.ink, .1] };
   const ztone = (kind, mls) => { const t = TONE[kind] || TONE.low, z = mls || "down";
     return ["var(--mcc-z" + z + "," + t[0] + ")", t[1], "fill-opacity:var(--mcc-za," + t[1] + ")", "fill-opacity:var(--mcc-zk," + Math.min(1, t[1] * 2.2) + ")"]; };
   function zonesOf(z, N){
@@ -302,7 +302,7 @@
       for(const p of ticks){ g += hline(x0, x1, Y(p), .12); ax += txt(x0 - 6, Y(p) + 4, String(p), ' text-anchor="end"'); }
       mdTicks(lo, last, X).forEach((md, i) => { ax += txt(X(md), y1 + 18, (i ? "" : "MD ") + md, ' text-anchor="middle"'); });
       g += '<g' + AX + ">" + ax + "</g>";
-      const c = o.fc ? FC(o) : o.follow != null && o.follow === key ? COL.gold : COL.ink;
+      const c = o.fc ? FC(o) : o.follow != null && o.follow === key ? COL.mine : COL.ink;
       g += '<path class="mcc-ln" pathLength="1" d="' + ps.map((p, i) => (i ? "L" : "M") + n1(X(p.md)) + " " + n1(Y(p.pos))).join("") +
         '" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="stroke:' + c + '"/>';
       const ex = X(now.md), ey = Y(now.pos);
@@ -461,7 +461,7 @@
     }catch(e){ return ""; }
   }
 
-  /* ---------- the sparkline: a club's place by matchday in 80 × 20, no axes, now a gold dot ---------- */
+  /* ---------- the sparkline: a club's place by matchday in 80 × 20, no axes, now a dot in the accent ---------- */
   function sparkline(m, key, o){
     try{
       o = opts(o);
@@ -483,7 +483,7 @@
       const X = i => 3 + i * 72 / Math.max(1, ps.length - 1), Y = p => 3 + (p - lo) / Math.max(1, hi - lo) * 14;
       const g = '<path class="mcc-ln" pathLength="1" d="' + ps.map((p, i) => (i ? "L" : "M") + n1(X(i)) + " " + n1(Y(p.pos))).join("") +
         '" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
-        dot(X(ps.length - 1), Y(z.pos), 3, COL.gold, "mcc-dot", 1.5);
+        dot(X(ps.length - 1), Y(z.pos), 3, COL.mine, "mcc-dot", 1.5);
       o.anim = animate(o, sigOf("spark", rows, mds, key));
       return shell("spark", 80, 20, label, desc, g, o, ' width="80" height="20"');
     }catch(e){ return ""; }

@@ -1,5 +1,5 @@
 /* SHARE PICTURES (round 1, 5 Dec 2026): what a share sends besides its line of text. Drawn on a canvas in the house look
-   (the page's dark, the two glows, Archivo), 1080 × 1350, the shape a chat shows best.
+   (the page's navy, the two glows, Jost, the tile logo on top), 1080 × 1350, the shape a chat shows best.
      D.card.daily(o)  the daily throw: the board with your darts where they landed (nine numbered by visit, more as dots),
                       and the score. o = { title, n, how, out, darts, left, right, asked, hits: [[x, y, label], …] (board mm), day, streak }
      D.card.guess(o)  Guess the darter: the grid of tiles, no names. o = { day, rows: [["g","y","m",…],…], won, n, max, streak }
@@ -15,11 +15,13 @@
                       On its own: the phone's share with the picture, else the text, else the clipboard. */
 (function(D){
   const T = D.T, W = 1080, H = 1350;
-  const COL = { page: "#191b1f", card: "#2b2c30", ink: "#ffffff", dim: "#a7a9b0", gold: "#e9b84c", glowA: "#791e28", glowB: "#174430",
+  /* the tile look: gold is the house's orange (an accent: a score, a winner, a label), medal the gold that stays gold (a cup,
+     a medal, the darts on the board, Guess's close tile) */
+  const COL = { page: "#0e1430", card: "#1a2450", ink: "#ffffff", dim: "#a3adcf", gold: "#ff6a26", medal: "#e9b84c", glowA: "#741b2f", glowB: "#10403a",
     black: "#16130f", cream: "#eadfc4", red: "#c8202f", green: "#14824a", wire: "#b9b3a6" };
-  const UI = '"Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  const UI = '"Jost", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   const font = (w, px) => w + " " + px + "px " + UI;
-  /* visit 1, 2, 3: white, gold, red */
+  /* visit 1, 2, 3: white, gold, red (on the board: the throw's own colours) */
   const VISIT = ["#ffffff", "#e9b84c", "#ff5a66"];
 
   function canvas(){
@@ -30,13 +32,20 @@
     glow(W, 0, 900, COL.glowA); glow(0, H, 900, COL.glowB);
     return { c, x };
   }
-  const fontsIn = () => (document.fonts && document.fonts.load ? Promise.all([document.fonts.load(font(800, 60)), document.fonts.load(font(400, 30))]).catch(() => {}) : Promise.resolve());
+  /* the logo, the lockup cut to its artwork (the tile and the word, 246.08 × 100): a picture, loaded once */
+  const LOCKUP = "app/logo/dart-dark.svg", LOCKUP_AR = 246.08 / 100;
+  let logoP = null, logoImg = null;
+  const logoIn = () => logoP || (logoP = new Promise(res => {
+    const im = new Image(); im.onload = () => { logoImg = im; res(); }; im.onerror = () => res(); im.src = LOCKUP;
+  }));
+  const fontsIn = () => Promise.all([document.fonts && document.fonts.load ? Promise.all([document.fonts.load(font(800, 60)), document.fonts.load(font(400, 30))]).catch(() => {}) : null, logoIn()]);
   const blob = c => new Promise(res => { try { c.toBlob(b => res(b), "image/png"); } catch(e){ res(null); } });
   function text(x, s, px, w, col, at, align){ x.font = font(w, px); x.fillStyle = col; x.textAlign = align || "left"; x.textBaseline = "alphabetic"; x.fillText(s, at[0], at[1]); }
-  /* the top: the DART word, and what this is */
+  /* the top: the logo (the DART word until the picture is in), and what this is */
   function head(x, label){
-    text(x, "DART", 54, 800, COL.ink, [72, 120]);
-    text(x, label.toUpperCase(), 28, 600, COL.gold, [72, 172]);
+    if(logoImg) x.drawImage(logoImg, 72, 60, 72 * LOCKUP_AR, 72);
+    else text(x, "DART", 54, 800, COL.ink, [72, 120]);
+    text(x, label.toUpperCase(), 28, 600, COL.gold, [72, 180]);
   }
   function foot(x, line){
     x.fillStyle = "rgba(255,255,255,.08)"; x.fillRect(72, H - 150, W - 144, 2);
@@ -79,7 +88,7 @@
     const many = (o.hits || []).length > 9;
     (o.hits || []).slice(0, many ? 63 : 9).forEach((h, i) => {
       if(!Array.isArray(h) || h[2] === "BO") return;
-      if(many){ const px = cx + h[0] * s, py = cy + h[1] * s; x.beginPath(); x.arc(px, py, 11, 0, 7); x.fillStyle = "rgba(0,0,0,.55)"; x.fill(); x.beginPath(); x.arc(px, py, 8, 0, 7); x.fillStyle = COL.gold; x.fill(); return; }
+      if(many){ const px = cx + h[0] * s, py = cy + h[1] * s; x.beginPath(); x.arc(px, py, 11, 0, 7); x.fillStyle = "rgba(0,0,0,.55)"; x.fill(); x.beginPath(); x.arc(px, py, 8, 0, 7); x.fillStyle = COL.medal; x.fill(); return; }
       const px = cx + h[0] * s, py = cy + h[1] * s, v = Math.min(2, Math.floor(i / 3));
       x.beginPath(); x.arc(px, py, 19, 0, 7); x.fillStyle = "rgba(0,0,0,.55)"; x.fill();
       x.beginPath(); x.arc(px, py, 15, 0, 7); x.fillStyle = VISIT[v]; x.fill();
@@ -101,7 +110,7 @@
     head(x, T("Guess the darter", "Raad de darter") + (o.day ? " · " + o.day : ""));
     text(x, o.won ? T("Found in " + o.n + "/" + o.max, "Gevonden in " + o.n + "/" + o.max) : "X/" + o.max, 110, 800, o.won ? COL.gold : COL.ink, [72, 330]);
     /* the tiles, one row a guess: green a match, gold close, dark a miss */
-    const COLS = { g: "#2f9e5b", y: "#e9b84c", m: "#3a3c42" }, rows = o.rows || [], cols = (rows[0] || []).length || 5, gap = 18;
+    const COLS = { g: "#2f9e5b", y: COL.medal, m: "#2a3566" }, rows = o.rows || [], cols = (rows[0] || []).length || 5, gap = 18;
     const size = Math.min(130, Math.floor((W - 144 - gap * (cols - 1)) / cols)), left = (W - (size * cols + gap * (cols - 1))) / 2;
     for(let r = 0; r < o.max; r++) for(let k = 0; k < cols; k++){
       const b = rows[r] && rows[r][k];
@@ -139,7 +148,7 @@
   function cup(x, cx, y, w){
     const s = w / 24;
     x.save(); x.translate(cx - 12 * s, y); x.scale(s, s);
-    x.strokeStyle = COL.gold; x.lineWidth = 1.7; x.lineCap = "round"; x.lineJoin = "round";
+    x.strokeStyle = COL.medal; x.lineWidth = 1.7; x.lineCap = "round"; x.lineJoin = "round";
     x.shadowColor = "rgba(233,184,76,.55)"; x.shadowBlur = 30 / s;
     /* the same cup as the page's (palace.js), as a path */
     if(typeof Path2D === "function") x.stroke(new Path2D("M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4.5v1.5A3.5 3.5 0 0 0 8 11M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11"));
@@ -165,7 +174,7 @@
     return blob(c);
   }
   /* ---------- round 6: Top 10s, the Timeline, Netherlands v England, and the games with friends ---------- */
-  const MEDAL = { gold: "#e9b84c", silver: "#c9ccd3", bronze: "#c98a4b" };
+  const MEDAL = { gold: COL.medal, silver: "#c9ccd3", bronze: "#c98a4b" };
   /* a Top 10s list: the score and a bar a place, gold where you named it (no names: a friend can still play it) */
   async function lists(o){
     await fontsIn();

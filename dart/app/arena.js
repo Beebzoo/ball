@@ -153,9 +153,9 @@
       const { W, H, bx, by, R, x0, x1, floorY, frontY } = g, c = sx;
       c.setTransform(g.dpr, 0, 0, g.dpr, 0, 0);
       c.clearRect(0, 0, W, H);
-      /* the arena: dark blue-black with coloured washes */
+      /* the arena: the house's navy, darker to the floor, with coloured washes */
       let gr = c.createLinearGradient(0, 0, 0, H);
-      gr.addColorStop(0, "#191b1f"); gr.addColorStop(0.45, "#141519"); gr.addColorStop(1, "#0d0e10");
+      gr.addColorStop(0, "#0e1430"); gr.addColorStop(0.45, "#0b1029"); gr.addColorStop(1, "#080c22");
       c.fillStyle = gr; c.fillRect(0, 0, W, H);
       const wash = (x, y, r, col) => { const q = c.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, col); q.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = q; c.fillRect(x - r, y - r, r * 2, r * 2); };
       wash(W * 0.06, H * 0.45, Math.max(W, H) * 0.55, "rgba(121,30,40,0.42)");
@@ -165,7 +165,7 @@
       /* the backdrop: a dark LED wall behind the board */
       const bot = floorY;
       gr = c.createLinearGradient(0, 0, 0, bot);
-      gr.addColorStop(0, "#121316"); gr.addColorStop(0.6, "#1b1c20"); gr.addColorStop(1, "#111214");
+      gr.addColorStop(0, "#0c122e"); gr.addColorStop(0.6, "#141c42"); gr.addColorStop(1, "#0b1029");
       c.fillStyle = gr; c.fillRect(x0, 0, x1 - x0, bot);
       const p = document.createElement("canvas"); p.width = p.height = 6;
       const pc = p.getContext("2d"); pc.fillStyle = "rgba(255,255,255,0.07)"; pc.fillRect(2, 2, 1.5, 1.5);
@@ -186,7 +186,7 @@
 
       /* the truss with its lamps */
       const ty = 6;
-      c.strokeStyle = "#2c2e33"; c.lineWidth = 2;
+      c.strokeStyle = "#27315e"; c.lineWidth = 2;
       c.beginPath(); c.moveTo(0, ty); c.lineTo(W, ty); c.moveTo(0, ty + 12); c.lineTo(W, ty + 12); c.stroke();
       c.lineWidth = 1; c.beginPath();
       for(let x = 0; x < W; x += 12){ c.moveTo(x, ty); c.lineTo(x + 6, ty + 12); c.lineTo(x + 12, ty); }
@@ -194,7 +194,7 @@
       const lamps = Math.max(5, Math.round(W / 70));
       for(let i = 0; i < lamps; i++){
         const x = (i + 0.5) * W / lamps, y = ty + 20;
-        c.fillStyle = "#1f2125"; c.fillRect(x - 7, ty + 10, 14, 12);
+        c.fillStyle = "#1c2654"; c.fillRect(x - 7, ty + 10, 14, 12);
         const q = c.createRadialGradient(x, y, 0, x, y, 24); q.addColorStop(0, "rgba(255,246,225,0.95)"); q.addColorStop(0.15, "rgba(255,230,190,0.5)"); q.addColorStop(1, "rgba(255,230,190,0)");
         c.fillStyle = q; c.fillRect(x - 24, y - 24, 48, 48);
       }
@@ -202,7 +202,7 @@
       /* the stage floor: dark gloss, the board's light on it, the oche */
       const sw0 = Math.min(g.bw, W * 1.2), sw1 = g.sw1;
       c.beginPath(); c.moveTo(bx - sw0 / 2, floorY); c.lineTo(bx + sw0 / 2, floorY); c.lineTo(bx + sw1 / 2, frontY); c.lineTo(bx - sw1 / 2, frontY); c.closePath();
-      gr = c.createLinearGradient(0, floorY, 0, frontY); gr.addColorStop(0, "#1c1d21"); gr.addColorStop(1, "#0d0e10");
+      gr = c.createLinearGradient(0, floorY, 0, frontY); gr.addColorStop(0, "#141c42"); gr.addColorStop(1, "#080c22");
       c.fillStyle = gr; c.fill();
       c.save(); c.clip();
       c.translate(bx, floorY); c.scale(1, 0.22);
@@ -244,7 +244,7 @@
       if(card){
         const cw = s * 1.75, ch = s * 0.95, cy = yb - s * (up ? 2.6 : 2.2);
         c.fillStyle = card.bg; c.fillRect(x - cw / 2, cy, cw, ch);
-        if(card.t){ c.fillStyle = card.fg; c.font = "900 " + (ch * 0.62).toFixed(1) + "px Archivo, system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(card.t, x, cy + ch * 0.55); }
+        if(card.t){ c.fillStyle = card.fg; c.font = "900 " + (ch * 0.62).toFixed(1) + "px Jost, system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(card.t, x, cy + ch * 0.55); }
       }
     }
     function makeCrowd(g){
@@ -491,7 +491,7 @@
     observeRoot(rootEl);
     layout(true);
     kick();
-    if(document.fonts && document.fonts.check && !document.fonts.check("900 20px Archivo")) document.fonts.load("900 20px Archivo").then(() => { if(st.alive) layout(true); }).catch(() => {});
+    if(document.fonts && document.fonts.check && !document.fonts.check("900 20px Jost")) document.fonts.load("900 20px Jost").then(() => { if(st.alive) layout(true); }).catch(() => {});
     return st;
   }
 
@@ -523,7 +523,7 @@
     let cv = fx.querySelector("canvas.ar-conf");
     const W = innerWidth, H = innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     if(!cv){ cv = document.createElement("canvas"); cv.className = "ar-conf"; cv.width = W * dpr | 0; cv.height = H * dpr | 0; fx.prepend(cv); }
-    const cols = D.fxCols ? D.fxCols() : ["#e84d58", "#14824a", "#e9b84c", "#ffffff", "#4cb86b"];
+    const cols = D.fxCols ? D.fxCols() : ["#e84d58", "#14824a", "#ff6a26", "#ffffff", "#4cb86b"];
     for(let i = 0; i < n; i++) st.confetti.push({ x: Math.random() * W, y: -10 - Math.random() * H * 0.6, vx: (Math.random() - 0.5) * 60, vy: 90 + Math.random() * 130, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 12, w: 5 + Math.random() * 5, h: 3 + Math.random() * 3, c: cols[i % cols.length] });
     if(st.confRaf) return;
     const c = cv.getContext("2d");

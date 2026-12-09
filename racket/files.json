@@ -1,5 +1,5 @@
 {
- "v": "97e0179e89ba",
+ "v": "655d69a4efbf",
  "files": [
   "_bank/questions/bijnamen.jsonl",
   "_bank/questions/cultuur.jsonl",
@@ -26,7 +26,9 @@
   "app/3d/three.min.js",
   "app/app.js",
   "app/ball.js",
-  "app/brand/ball.webp",
+  "app/brand/ball-tile.svg",
+  "app/brand/racket-dark.svg",
+  "app/brand/tile.svg",
   "app/court.js",
   "app/daily.js",
   "app/data/grids.json",

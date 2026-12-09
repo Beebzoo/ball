@@ -1,4 +1,4 @@
-/* RACKET in BALL's house style (look/mls). app/house.css comes first: BALL's tokens, Archivo and the house components
+/* RACKET in BALL's house style (look/mls, look/tile). app/house.css comes first: BALL's tokens, Jost and the house components
    (.hs-*), with RACKET's own tokens in its sport block (ball yellow as the one accent, the court glow). This sheet maps
    RACKET's older names onto those tokens, so the screens not yet restyled read dark and flat too, and draws RACKET's
    own screens. Phone first; on a big screen the column stays phone-wide. Motion helpers live in app/fx.js. */
@@ -77,7 +77,7 @@ body::before{ content: ""; position: fixed; left: 0; right: 0; top: 0; z-index: 
   background: linear-gradient(var(--th-page) calc(var(--safe-t) + 2px), transparent); opacity: 0; transition: opacity var(--dur-press); }
 body.scrolled::before{ opacity: 1; }
 body.in-game::before{ display: none; }
-/* the first view, before the app has drawn: the mark on the page's dark */
+/* the first view, before the app has drawn: the logo on the page's navy */
 .launch{ min-height: 80vh; display: grid; place-content: center; }
 .launch .hs-mark{ display: inline-flex; align-items: center; gap: 10px; }
 /* sheets: the scrim fades in with the sheet rising (house.css), and both go the way they came */
@@ -129,7 +129,7 @@ body.lowend .sk::after{ animation: none; opacity: 0; }
 .tabs a.on svg{ stroke-width: 2.3; }
 .tabs a:active i{ transform: scale(.9); }
 
-/* ---------- the header: RACKET's mark on the left (R.mark(): a placeholder until the logo is picked), the player and
+/* ---------- the header: RACKET's logo on the left (R.mark(): the tile and the word, BALL's family), the player and
    the way back to BALL on the right ---------- */
 .top{ padding-top: 8px; margin-bottom: 4px; }
 .ballico{
@@ -138,11 +138,13 @@ body.lowend .sk::after{ animation: none; opacity: 0; }
 }
 .ballico::before, .ballico::after{ content: ""; position: absolute; width: 100%; height: 100%; border-radius: 50%; border: 2.5px solid #fffde8; top: 0; box-sizing: border-box; }
 .ballico::before{ left: -66%; } .ballico::after{ right: -66%; }
-.hs-mark .ballico{ width: 36px; height: 36px; margin: 2px; }
-.hs-mark .hs-word{ font-size: clamp(21px, 7.2vw, 28px); }   /* the word, the player and BALL fit a 320 phone */
+/* the logo 42 tall as BALL's on its homes, on the page's 16 px edge, on the line of the header's buttons; 38 on a 320
+   phone, so the logo, the player and BALL fit */
+.hs-mark > .r-lock{ display: block; flex: none; width: auto; height: 42px; -webkit-user-drag: none; user-select: none; }
+@media (max-width: 359px){ .hs-mark > .r-lock{ height: 38px; } }
 /* the player's initial in their colour; the name is the link's label */
 .who .av{ width: 34px; height: 34px; font-size: 16px; }
-.toball img{ width: 30px; height: 30px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
+.toball img{ width: 32px; height: 32px; border-radius: 8px; }   /* BALL's tile, rounded as BALL's header has it */
 .av{
   --pc: var(--p0); flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 16px/1 var(--ui); font-style: normal; color: #fff;
   background: color-mix(in srgb, var(--pc) 78%, #000);

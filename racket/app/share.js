@@ -1,5 +1,5 @@
-/* Share pictures: a card drawn on a canvas, 1080 x 1350 (a phone's portrait post), in the house look: the page dark,
-   the court's glow at the top, RACKET's ball and word, ball yellow as the one accent. Two of them:
+/* Share pictures: a card drawn on a canvas, 1080 x 1350 (a phone's portrait post), in the house look: the page's navy,
+   the court's glow at the top, RACKET's logo (the tile and the word), ball yellow as the one accent. Two of them:
      R.share.daily(v, date)   Match point of the day: won or saved, the seconds, the streak, the last 14 days.
                               Never the question or its answer, so it spoils nothing.
      R.share.match(m)         a match: both players, the score line, three stats, the level beaten.
@@ -9,15 +9,24 @@
    else the picture is saved as a download. */
 (function(R){
   const T = R.T, W = 1080, H = 1350;
-  const C = { page: "#191b1f", card: "#2b2c30", ink: "#ffffff", dim: "#a7abb4", mark: "#e4f53c", pos: "#4cb86b", neg: "#e8776c", line: "rgba(255,255,255,.14)" };
-  const GLOW = { hard: ["#1f457c", "#1c3252", "#2467c8"], clay: ["#7d4630", "#503328", "#cf6a3e"], grass: ["#2e5b31", "#243e29", "#3f8f3f"] };
-  const UI = '"Archivo", system-ui, sans-serif', NUM = '"Barlow Condensed", "Archivo", sans-serif';
+  const C = { page: "#0e1430", card: "#1a2450", ink: "#ffffff", dim: "#a3adcf", mark: "#e4f53c", pos: "#4cb86b", neg: "#e8776c", line: "rgba(255,255,255,.14)" };
+  /* the glows as house.css mixes them into the page (55% and 30%), and the court's own colour */
+  const GLOW = { hard: ["#1a4284", "#152d5e", "#2467c8"], clay: ["#784338", "#482e34", "#cf6a3e"], grass: ["#295838", "#1d3934", "#3f8f3f"] };
+  const UI = '"Jost", system-ui, sans-serif', NUM = '"Barlow Condensed", "Jost", sans-serif';
+  /* the logo, cut to its artwork (311.24 x 100): a picture, loaded with the fonts */
+  const LOCKUP_AR = 311.24 / 100;
+  let logoP = null, logoImg = null;
+  const logoIn = () => logoP || (logoP = new Promise(res => {
+    if(typeof Image === "undefined") return res();
+    const im = new Image(); im.onload = () => { logoImg = im; res(); }; im.onerror = () => res(); im.src = (R.LOCKUP || "app/brand/racket-dark.svg");
+  }));
   /* the site the card points to */
   const SITE = "ballquiz.app";
 
   async function fonts(){
-    if(typeof document === "undefined" || !document.fonts) return;
-    try { await Promise.all(["900 60px Archivo", "800 60px Archivo", "700 60px Archivo", "700 60px \"Barlow Condensed\""].map(f => document.fonts.load(f))); } catch(e){}
+    const logo = logoIn();
+    if(typeof document === "undefined" || !document.fonts) return logo;
+    try { await Promise.all(["900 60px Jost", "800 60px Jost", "700 60px Jost", "700 60px \"Barlow Condensed\""].map(f => document.fonts.load(f)).concat(logo)); } catch(e){}
   }
   function canvas(){ const c = document.createElement("canvas"); c.width = W; c.height = H; return c; }
   function font(g, weight, size, fam, wide){ g.font = weight + " " + size + "px " + (fam || UI); try { g.fontStretch = wide ? "semi-expanded" : "normal"; } catch(e){} }
@@ -43,8 +52,8 @@
   function base(g, surf, label, top){
     const S = GLOW[surf] || GLOW.hard;
     g.fillStyle = C.page; g.fillRect(0, 0, W, H);
-    let r = g.createRadialGradient(0, 0, 0, 0, 0, W * 0.95); r.addColorStop(0, S[0]); r.addColorStop(1, "rgba(25,27,31,0)"); g.fillStyle = r; g.fillRect(0, 0, W, H * 0.75);
-    r = g.createRadialGradient(W, 0, 0, W, 0, W * 0.9); r.addColorStop(0, S[1]); r.addColorStop(1, "rgba(25,27,31,0)"); g.fillStyle = r; g.fillRect(0, 0, W, H * 0.75);
+    let r = g.createRadialGradient(0, 0, 0, 0, 0, W * 0.95); r.addColorStop(0, S[0]); r.addColorStop(1, "rgba(14,20,48,0)"); g.fillStyle = r; g.fillRect(0, 0, W, H * 0.75);
+    r = g.createRadialGradient(W, 0, 0, W, 0, W * 0.9); r.addColorStop(0, S[1]); r.addColorStop(1, "rgba(14,20,48,0)"); g.fillStyle = r; g.fillRect(0, 0, W, H * 0.75);
     /* the court from behind the baseline: a trapezoid, its service line and centre line */
     g.save(); g.globalAlpha = 0.5; g.strokeStyle = C.line; g.lineWidth = 4;
     const bot = H + 40, P = (u, v) => [W / 2 + u * (380 + v * 360), top + v * (bot - top)];
@@ -52,14 +61,15 @@
     ln(P(-1, 0), P(1, 0)); ln(P(-1, 0), P(-1, 1)); ln(P(1, 0), P(1, 1)); ln(P(-0.78, 0), P(-0.78, 1)); ln(P(0.78, 0), P(0.78, 1));
     ln(P(-0.78, 0.45), P(0.78, 0.45)); ln(P(0, 0.45), P(0, 1));
     g.restore();
-    ball(g, 100, 112, 34);
-    g.fillStyle = C.ink; font(g, 900, 54, UI, true); g.textBaseline = "middle"; g.textAlign = "left"; g.fillText("RACKET", 150, 114);
+    if(logoImg) g.drawImage(logoImg, 64, 114 - 32, 64 * LOCKUP_AR, 64);
+    else { ball(g, 100, 112, 34); g.fillStyle = C.ink; font(g, 900, 54, UI, true); g.textBaseline = "middle"; g.textAlign = "left"; g.fillText("RACKET", 150, 114); }
+    g.textBaseline = "middle";
     g.fillStyle = C.dim; font(g, 700, 30, UI); g.textAlign = "right"; g.fillText(SITE, W - 64, 114);
     g.textAlign = "left"; g.fillStyle = C.mark; fit(g, label.toUpperCase(), 800, 34, W - 128, UI, true); g.fillText(label.toUpperCase(), 64, 230);
   }
   /* a stat tile: the number big, the words under it */
   function tile(g, x, y, w, h, num, words, col){
-    g.fillStyle = "rgba(43,44,48,.92)"; round(g, x, y, w, h, 22); g.fill();
+    g.fillStyle = "rgba(26,36,80,.92)"; round(g, x, y, w, h, 22); g.fill();
     g.fillStyle = col || C.ink; g.textAlign = "center"; g.textBaseline = "alphabetic"; font(g, 700, 104, NUM); g.fillText(String(num), x + w / 2, y + h * 0.6);
     g.fillStyle = C.dim; fit(g, words, 700, 30, w - 30); g.fillText(words, x + w / 2, y + h * 0.84);
   }

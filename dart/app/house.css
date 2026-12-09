@@ -2,31 +2,31 @@
 /* house:shared start */
 /* Written by _tools/house-sync.js from BALL's index.html. Do not edit by hand: change BALL, then run the script.
    The same block is in every sport that lives in BALL; _tests/house-test.js fails when it drifts from BALL. */
-@font-face{ font-family:'Archivo';font-style:normal;font-weight:400 900;font-stretch:100% 125%;font-display:swap;src:url(fonts/archivo-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF }
-@font-face{ font-family:'Archivo';font-style:normal;font-weight:400 900;font-stretch:100% 125%;font-display:swap;src:url(fonts/archivo-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD }
+@font-face{ font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/jost-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF }
+@font-face{ font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/jost-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD }
 :root{
   /* the page, the cards and the words on them */
-  --th-page: #191b1f;
+  --th-page: #0e1430;
   --th-ink: #ffffff;
-  --th-dim: #9ba1b0;
-  --th-text3: #9ba1b0;
-  --th-card: #2b2c30;
+  --th-dim: #a3adcf;
+  --th-text3: #a3adcf;
+  --th-card: #1a2450;
   --th-card-ink: #ffffff;
-  --th-card-dim: #9ba1b0;
-  --th-quiet: #232428;
-  --th-raised: #3c3e40;
+  --th-card-dim: #a3adcf;
+  --th-quiet: #141c42;
+  --th-raised: #2a3566;
   --th-raised-dim: #afb4c0;
-  --th-sheet: #2e2f38;
-  --th-line: #393a3e;
+  --th-sheet: #1c2654;
+  --th-line: #27315e;
   --th-outline: rgba(255,255,255,.2);
-  --th-row: #232428;
+  --th-row: #141c42;
   --th-row-ink: #ffffff;
-  --th-field: #232428;
+  --th-field: #141c42;
   --th-field-ink: #ffffff;
   /* the question card (BALL's board is MLS's card) */
-  --board: #2b2c30;
+  --board: #1a2450;
   --board-ink: #ffffff;
-  --board-dim: #9ba1b0;
+  --board-dim: #a3adcf;
   /* the primary button is white with black words; the band's words are white */
   --th-pill: #ffffff;
   --th-acc-ink: #000000;
@@ -36,12 +36,12 @@
   --th-round: 1;
   --r-cta: 16px;
   /* the tab bar */
-  --th-tab: #09090c;
+  --th-tab: #080c22;
   --th-tab-ink: #9598a6;
   --th-tab-on: #ffffff;
-  /* the one accent and the focus ring (BALL's gold: a sport sets its own in its block) */
-  --th-mark: #e9b84c;
-  --focus: #e9b84c;
+  /* the one accent and the focus ring (BALL's orange: a sport sets its own in its block) */
+  --th-mark: #ff6a26;
+  --focus: #ff6a26;
   /* right, wrong and live */
   --pos: #4cb86b;
   --pos-ink: #0c1f12;
@@ -59,12 +59,12 @@
   --scrim: rgba(0,0,0,.55);
   --press: color-mix(in srgb,var(--th-ink) 8%,transparent);
   /* the standings (MLS's blue-slate rows) */
-  --std-slate: #1c2430;
+  --std-slate: #16204a;
   --std-fig: #c8d2de;
   --std-dim: #b3bac6;
   --std-sheen: linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 70%);
   /* type: the faces, the wide cut and the scale */
-  --ui: "Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --ui: "Jost",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --wide: 115%;
   --track-display: -.022em;
   --track-num: -.02em;
@@ -106,7 +106,7 @@
 @media (prefers-reduced-motion: reduce){
   :root{ --dur-pop: 120ms; --dur-sheet: 160ms; --dur-screen: 160ms; --stagger: 0ms; --motion: 0; --ease-pop: cubic-bezier(.23,1,.32,1); --ease-celebrate: cubic-bezier(.23,1,.32,1); }
 }
-/* the ground: the page's dark under everything and up to the phone's bars; Archivo everywhere, nothing italic */
+/* the ground: the page's navy under everything and up to the phone's bars; Jost everywhere, nothing italic */
 html{ background: var(--th-page); color-scheme: dark; }
 body{ margin: 0; background: var(--th-page); color: var(--th-ink); font: 400 var(--fs-body)/1.4 var(--ui); -webkit-font-smoothing: antialiased; }
 button, input, select, textarea{ font: inherit; color: inherit; }
@@ -278,18 +278,23 @@ button, input, select, textarea{ font: inherit; color: inherit; }
 
 /* ---------- THE SPORT'S OWN: its tokens on top of the house's ---------- */
 /* DART: the board is DART's club. Its red and green glow at the top of every screen, on BALL's neutral dark base, and its
-   red is the one accent (the raised Play, the line under the open tab, the focus ring), where BALL has its gold. Red is
+   red is the one accent (the raised Play, the line under the open tab, the focus ring), where BALL has its orange. Red is
    never "wrong": wrong is the house's coral (--neg). Nothing see-through between your eye and the board.
    _plans/look-mls.md has the choices; the values are checked there (contrast). */
 :root{
   /* the board's own colours, as board.js draws them: data and small marks only */
   --dart-red: #c8202f; --dart-green: #14824a;
-  /* the header glow, the recipe of BALL's --brand-a/b: the red at 55% and the green at 40% into the page (#191b1f) */
-  --glow-a: #791e28; --glow-b: #174430;
+  /* the header glow, the recipe of BALL's --brand-a/b: the red at 55% and the green at 40% into the page (#0e1430) */
+  --glow-a: #741b2f; --glow-b: #10403a;
   /* the accent: the board red lifted to 4.6:1 on the page, black words on it (5.6:1) */
   --th-mark: #e84d58; --focus: #e84d58;
-  /* BALL's gold, where DART has a gold of its own (a record, a medal, a checkout route): the house's, not DART's old #ffc94a */
-  --gold: #e9b84c;
+  /* the house's second colour, where DART had BALL's gold (a record, an XP gain, a checkout route, the share pictures):
+     BALL's gold became the tile's orange (look/tile), so this is the orange too. The name stays, so the screens don't move */
+  --gold: #ff6a26;
+  /* the gold that stays gold (BALL's metal: a gold thing is still a gold thing): a medal, a trophy, the level badge, and
+     the scales where gold is a step (the tiers easy / medium / hard, the hand's h0-h3, the nearly-right answer g1 next to
+     g2's orange, Guess the darter's "close" tile) */
+  --medal: #e9b84c;
   /* the throw's "let go now" ring: a game signal, not decoration, so it keeps today's gold (match.css and the loupe read it) */
   --ring-gold: #ffc94a;
   /* the players' colours (an avatar, a score bug's glow, a rival's bar): a red, a green and a blue on the dark base */
@@ -304,19 +309,19 @@ button, input, select, textarea{ font: inherit; color: inherit; }
   --glass-b: var(--glass-line);
   --sh-1: none; --sh-2: none;
   --ease-spring: var(--ease-pop);
-  /* one family: Archivo (the arena's crowd cards too, since phase 3). The board's numbers keep Barlow (the board doesn't
-     change) */
+  /* one family: Jost, BALL's (the arena's crowd cards too). The board's numbers keep Barlow (the board doesn't change) */
   --f-head: var(--ui); --f-body: var(--ui); --f-cond: var(--ui); --f-chalk: var(--ui);
   --f-board: "Barlow", var(--ui);
 }
 
 /* ---------- ONE APP (bridge v2): DART inside BALL (app/one.js). Only on a page in BALL (html.in-ball) ---------- */
-/* the way back: BALL's ball, a 40 px circle at the left of every header and every game's title row */
-.d-toball{ flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
+/* the way back: BALL's tile (its header's home button), 40 px, rounded like BALL's, at the left of every header and every
+   game's title row */
+.d-toball{ flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px;
   background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-press) var(--ease-out); }
 .d-toball:active{ transform: scale(.9); }
 .d-toball:focus-visible{ outline: 2px solid var(--focus); outline-offset: 2px; }
-.d-toball img{ width: 36px; height: 36px; display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,.45)); -webkit-user-drag: none; user-select: none; }
+.d-toball img{ width: 100%; height: 100%; display: block; border-radius: 10px; -webkit-user-drag: none; user-select: none; }
 .top.hs-head.d-hasball{ gap: 10px; }
 /* the name screen's header is the mark alone: the ball goes next to it */
 header.top.d-hasball:not(.hs-head){ display: flex; align-items: center; gap: 10px; }

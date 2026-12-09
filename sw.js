@@ -72,9 +72,9 @@ const EXTRA_ASSETS = ["assets/vendor/ball3d.js", "assets/club-cities.json", "ass
   /* the photos of today's three, the first cards the home shows (look/mls round 3, the games shelf); every other game's
      photo is kept as it is first shown, like the portraits */
   "assets/photos/ball-grass-card.webp", "assets/photos/aerial-pitch-card.webp", "assets/photos/pitch-lines-card.webp",
-  /* Archivo, the MLS look's face (look/mls): one variable file per subset, every weight and width in it */
+  /* Archivo, the MLS look's face (look/mls): since look/tile only the club crests' codes wear it (assets/vendor/crests.js, the wide cut), offline too */
   ...["latin", "latin-ext"].map(s => `assets/fonts/archivo-${s}.woff2`),
-  /* Jost, BALL's face since the tile look (look/tile); DART and RACKET keep Archivo, above */
+  /* Jost, the face of BALL, DART and RACKET since the tile look (look/tile): the sports' copies are served from these, below */
   ...["latin", "latin-ext"].map(s => `assets/fonts/jost-${s}.woff2`),
   /* the pixel face for the sixteen-bit pitch. Latin only on purpose: a pixel
      font has one size it was drawn for and no accents worth having, and on the
@@ -87,7 +87,7 @@ const EXTRA_ASSETS = ["assets/vendor/ball3d.js", "assets/club-cities.json", "ass
 const MANAGER_LOGOS = [];   // BALL 4 ships no crests or cutouts
 /* Tiki-Taka-Toe: the grid packs and the one name list they share, built by
    _tools/build-grids.js. About 0.85 MB gzipped, so a match works offline. */
-const GRID_FILES = ["assets/grids/names.json", "assets/grids/search.json", "assets/grids/cats.json", "assets/turf/turf.json",
+const GRID_FILES = ["assets/grids/names.json", "assets/grids/search.json", "assets/grids/cats.json",
   "assets/grids/mixed.json", "assets/grids/eredivisie.json", "assets/grids/worldcup.json",
   /* Who is he? (the yes-or-no board): one pack, 51 KB gzipped */
   "assets/guesswho/pack.json",
@@ -207,7 +207,7 @@ const cached = req => caches.match(req, { ignoreSearch: true });
    files.json (written by _tools/build-sports.js: { v, files }) says what to fetch; a new v fetches them all afresh, and
    what a sport no longer lists is let go. A sport's file is then served STALE-WHILE-REVALIDATE: from the cache at once
    (a sport opens instantly and works with no signal) while the network copy, if any, replaces it for next time. The
-   sports' own Archivo is BALL's, byte for byte (_tests/sports-test.js checks), so it is served from BALL's file. */
+   sports' own Jost is BALL's, byte for byte (_tests/sports-test.js checks), so it is served from BALL's file (look/tile; it was Archivo). */
 const SPORTS_CACHE = "ball-sports-v1";
 const SPORT_DIRS = Object.freeze(["dart", "racket"]);   // folder names, not a precache list (assets-test looks for those)
 const sportRel = url => {
@@ -218,8 +218,8 @@ const sportRel = url => {
 };
 const sportKey = rel => new URL(rel, self.registration.scope).href;
 function sportServe(e, req, rel) {
-  const font = /^(?:dart|racket)\/app\/fonts\/archivo-(latin|latin-ext)\.woff2$/.exec(rel);
-  if (font) return caches.match("assets/fonts/archivo-" + font[1] + ".woff2").then(hit => hit || fetch(req));
+  const font = /^(?:dart|racket)\/app\/fonts\/jost-(latin|latin-ext)\.woff2$/.exec(rel);
+  if (font) return caches.match("assets/fonts/jost-" + font[1] + ".woff2").then(hit => hit || fetch(req));
   return caches.open(SPORTS_CACHE).then(c => c.match(sportKey(rel)).then(hit => {
     const net = fetch(req.mode === "navigate" ? req.url : req, req.mode === "navigate" ? { cache: "no-cache", credentials: "same-origin" } : { cache: "no-cache" })
       .then(res => { if (res && res.ok && res.type === "basic") { const copy = res.clone(); c.put(sportKey(rel), copy).catch(() => {}); } return res; });

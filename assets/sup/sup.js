@@ -20,7 +20,7 @@ const supE = s => esc(String(s == null ? "" : s));
 
 /* ---------- what a Supporter gets, and what everyone has ---------- */
 const SUP_BENEFITS = [
-  { ico: "star", title: "Your mark", sub: "A small gold S after your name in every Call It table." },
+  { ico: "star", title: "Your mark", sub: "A small S after your name in every Call It table." },
   { ico: "stripes", title: "A scarf stripe and a pennant edge", sub: "Gold on your rack and your pennant.", soon: true },
   { ico: "rainbow", title: "Themes early", sub: "Wear any theme now. The way to earn it stays, and earned is yours for good.", soon: true },
   { ico: "shield", title: "More for your club", sub: "Extra crest shapes, a pennant shape and a scarf end for the editor.", soon: true },

@@ -1,16 +1,16 @@
 /* ONE APP (bridge v2, 6 Dec 2026): what DART does to feel like a part of BALL when it runs in a BALL whose user() says v: 2
    (D.ball.v2, ball.js). On its own, or in a BALL with the old bridge, nothing here runs and DART is as it was.
-     - the way back: BALL's ball at the left of every header and every game's title row, a button that opens BALL's home
+     - the way back: BALL's tile (its header's home button) at the left of every header and every game's title row, a button that opens BALL's home
        (open("home")). Put in by watching #app, so every screen and every game gets it without touching the games (and the
        throw, pinned by _tests/throw-pin.js, is not touched at all)
      - dart.summary: the player's best records for BALL's Me ("Your sports"), written on open and after a finished game,
        in DART's language: { v: 1, t, title, tiles: [{ label, value, sub }] }. Phone only, never synced
-     - BALL's Archivo: in BALL the font comes from BALL's own copy (one download for the whole app): a small script in
+     - BALL's Jost: in BALL the font comes from BALL's own copy (one download for the whole app): a small script in
        index.html's head, as it has to run before anything is drawn */
 (function(D){
   const T = (en, nl) => D.T(en, nl);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const BALL_ICON = "app/logo/ball.svg";
+  const BALL_ICON = "app/logo/ball-tile.svg";
   const ONE = D.one = {};
 
   /* ---------- the way back: the ball button ---------- */

@@ -49,7 +49,7 @@
      once from the page's tokens, with the same values written here for a page without them */
   const tok = (k, v) => { try { return getComputedStyle(document.documentElement).getPropertyValue(k).trim() || v; } catch(e){ return v; } };
   let COLS = null;
-  const cols = () => COLS || (COLS = [tok("--th-mark", "#e84d58"), tok("--dart-green", "#14824a"), tok("--gold", "#e9b84c"), "#ffffff", tok("--pos", "#4cb86b")]);
+  const cols = () => COLS || (COLS = [tok("--th-mark", "#e84d58"), tok("--dart-green", "#14824a"), tok("--gold", "#ff6a26"), "#ffffff", tok("--pos", "#4cb86b")]);
   D.fxCols = cols;
   let cv = null, ctx = null, parts = [], raf = 0;
   function canvas(){
@@ -104,7 +104,7 @@
   function sparks(el, cols){
     if(!el) return;
     const r = el.getBoundingClientRect();
-    burst({ x: r.left + r.width / 2, y: r.top + r.height / 2, n: 46, speed: 7, spark: true, cols: cols || [tok("--gold", "#e9b84c"), "#fff3c4", "#ffffff"] });
+    burst({ x: r.left + r.width / 2, y: r.top + r.height / 2, n: 46, speed: 7, spark: true, cols: cols || [tok("--gold", "#ff6a26"), "#ffd2bd", "#ffffff"] });
   }
 
   D.fx = { tok, calm, count, counts, stagger, bump, buzz, burst, party, sparks };

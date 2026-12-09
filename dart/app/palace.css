@@ -43,7 +43,7 @@
 .pal-shelf{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 6px; }
 .pal-cup{ display: grid; justify-items: center; gap: 4px; padding: 12px 6px; border-radius: var(--r-card); background: var(--th-card); text-align: center; min-width: 0; }
 .pal-cup svg{ width: 34px; height: 34px; color: var(--th-raised-dim); opacity: .5; }
-.pal-cup.won svg{ color: var(--gold); opacity: 1; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--gold) 45%, transparent)); }
+.pal-cup.won svg{ color: var(--medal); opacity: 1; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--medal) 45%, transparent)); }
 /* a long field name at 320 ("Wereldklasse") breaks where the language allows (html lang is set), not at any letter */
 .pal-cup b{ font: 700 clamp(12.5px, 4vw, 14px)/1.15 var(--ui); hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; max-width: 100%; }
 .pal-cup small{ color: var(--th-dim); font: 400 12px/1.25 var(--ui); text-wrap: balance; }
@@ -52,7 +52,7 @@
 .pal-end .lead{ text-align: center; text-wrap: balance; }
 .pal-sets{ margin: -4px 0 6px; text-align: center; color: var(--th-dim); font: 500 14px/1.2 var(--ui); }
 .pal-trophy{ display: grid; place-items: center; margin: 4px auto 0; }
-.pal-trophy svg{ width: 96px; height: 96px; color: var(--gold); filter: drop-shadow(0 0 24px color-mix(in srgb, var(--gold) 50%, transparent)); }
+.pal-trophy svg{ width: 96px; height: 96px; color: var(--medal); filter: drop-shadow(0 0 24px color-mix(in srgb, var(--medal) 50%, transparent)); }
 @media (prefers-reduced-motion: no-preference){ body:not(.lowend) .pal-trophy svg{ animation: pal-lift .9s var(--ease-out, ease-out) both; } }
 @keyframes pal-lift{ from{ transform: translateY(18px) scale(.8); opacity: 0; } to{ transform: none; opacity: 1; } }
 .pal-end .stats{ margin: 6px 0 4px; }

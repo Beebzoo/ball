@@ -21,12 +21,17 @@ body.room-tafel #app.screen::before{ display: none; }
 /* ---------- THE HEADER (D.top): the mark and the title, Me and the ≡ menu ---------- */
 .top.hs-head{ margin: 0 0 8px; padding: 4px 0 0; }
 .hs-mark{ gap: 12px; }
-.hs-mark .d-logo{ width: 40px; height: 40px; display: block; flex: none; border-radius: 50%; filter: drop-shadow(0 3px 6px rgba(0,0,0,.45)); -webkit-user-drag: none; user-select: none; }
+/* the tile beside a title: BALL's header home button (.apphd .hdball), a rounded square, flat */
+.hs-mark .d-logo{ width: 40px; height: 40px; display: block; flex: none; border-radius: 10px; -webkit-user-drag: none; user-select: none; }
+/* Home: the logo alone (the tile and the word, cut to the artwork), 42 tall as BALL's on its homes, on the page's 16 px edge
+   and on the line of Me and the menu (the header centres them) */
+.hs-mark.d-home{ flex: none; }
+.hs-mark .d-lock{ display: block; width: auto; height: 42px; -webkit-user-drag: none; user-select: none; }
 .hs-mark .d-title{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 28px/1.1 var(--ui); font-stretch: var(--wide); letter-spacing: var(--track-display); }
 .hs-mark .hs-word{ font-size: 30px; }
 .top .hs-hbtn:last-child{ margin-right: -8px; }
 .who.hs-hbtn .av{ width: 32px; height: 32px; font-size: 15px; box-shadow: 0 0 0 2px var(--th-band-ink); }
-@media (max-width: 359px){ .hs-mark .d-title{ font-size: 24px; } }
+@media (max-width: 359px){ .hs-mark .d-title{ font-size: 24px; } .hs-mark .d-lock{ height: 38px; } }
 
 /* the ≡ menu and How to play: the house sheet, rows with an icon */
 .d-sheet{ animation: d-fade var(--dur-pop) var(--ease-out); }
@@ -39,12 +44,8 @@ body.room-tafel #app.screen::before{ display: none; }
 .d-sheet .hs-row b{ display: block; font: 800 18px/1.2 var(--ui); font-stretch: var(--wide); letter-spacing: -.01em; }
 .d-sheet .hs-row small{ font-size: 15px; }
 .d-sheet .d-ric{ flex: none; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.d-sport{ flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; }
-.d-sport svg{ width: 30px; height: 30px; }
-.d-sport.ball{ background: #fff; color: #000; }
-.d-sport.ball svg{ width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
-.d-sport.racket{ background: #d7ea3a; color: #fff; }
-.d-sport.racket svg{ fill: none; stroke: currentColor; stroke-width: 1.8; }
+/* the other apps by their tiles, BALL's family */
+.d-sport{ flex: none; width: 30px; height: 30px; display: block; border-radius: 7px; }
 .d-sheet .d-howrow{ cursor: default; min-height: 0; padding-top: 14px; padding-bottom: 14px; }
 .d-sheet .d-howrow::after{ display: none; }
 .d-sheet .d-howrow small{ margin-top: 4px; line-height: 1.4; }
@@ -64,7 +65,7 @@ button.hs-row{ font-family: var(--ui); }
 .d-play.on{ box-shadow: 0 0 0 2px var(--th-tab), 0 0 0 4px var(--th-mark), 0 6px 16px rgba(0,0,0,.4); }
 @media (max-width: 359px){ .hs-tab{ font-size: 10px; } .d-play{ flex-basis: 52px; width: 52px; height: 52px; } .d-play img{ width: 40px; height: 40px; } }
 
-/* ---------- TYPE: titles wide at 800 in sentence case, text Archivo, the quiet grey under it ---------- */
+/* ---------- TYPE: titles at 800 in sentence case, text Jost, the quiet grey under it ---------- */
 .pt, .g-h{ margin: 6px 0 8px; font: 800 var(--fs-title)/1.1 var(--ui); font-stretch: var(--wide); letter-spacing: var(--track-display); text-transform: none;
   background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--th-ink); filter: none; }
 .sub-h{ display: block; margin: 28px 0 12px; font: 700 var(--fs-section)/1.2 var(--ui); font-stretch: var(--wide); letter-spacing: -.01em; text-transform: none; color: var(--th-ink); }
@@ -289,8 +290,8 @@ button.hs-row{ font-family: var(--ui); }
 .answers .wrong{ border-color: var(--neg); background: var(--res-off-dark); color: var(--th-dim); box-shadow: none; animation: none; text-decoration: line-through; text-decoration-thickness: 1.5px; }
 .answers .wrong i{ background: transparent; color: var(--neg); box-shadow: inset 0 0 0 1.5px var(--neg); }
 /* the match grades a wrong answer by how near it was: nearly is the gold, further the coral, the rest plain wrong */
-.answers .wrong.g1{ border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--board)); text-decoration: none; color: var(--board-ink); }
-.answers .wrong.g1 i{ background: var(--gold); color: #1a1405; box-shadow: none; }
+.answers .wrong.g1{ border-color: var(--medal); background: color-mix(in srgb, var(--medal) 12%, var(--board)); text-decoration: none; color: var(--board-ink); }
+.answers .wrong.g1 i{ background: var(--medal); color: #1a1405; box-shadow: none; }
 .answers .wrong.g2{ border-color: var(--neg); background: color-mix(in srgb, var(--neg) 10%, var(--board)); text-decoration: none; color: var(--board-ink); }
 .answers .wrong.g2 i{ background: var(--neg); color: #2a0d0a; box-shadow: none; }
 .answers button:disabled:not(.right):not(.wrong){ opacity: .45; }
@@ -332,7 +333,7 @@ button.hs-row{ font-family: var(--ui); }
 .arena-on #app.s-match .g-top{ background: linear-gradient(color-mix(in srgb, var(--th-page) 94%, transparent) 55%, transparent); }
 #app.s-match .g-top:has(+ .g-body.m) > span::after{ content: "Live"; gap: 6px; padding: 0 10px; height: 26px; border-radius: 999px; font: 600 13px/1 var(--ui); letter-spacing: 0;
   color: var(--live-ink); background: var(--live); box-shadow: none; }
-/* the score bug: BALL's match header. A row a player, their colour glowing in from the left, the name in Archivo, the
+/* the score bug: BALL's match header. A row a player, their colour glowing in from the left, the name in Jost, the
    score wide and tabular; the one throwing lit white with the accent at its edge */
 #app.s-match .sb{ border-radius: var(--r-card); padding-top: 0; box-shadow: 0 10px 30px rgba(0,0,0,.45); background: var(--th-card); }
 #app.s-match .sbp{ position: relative; background: radial-gradient(60% 140% at 0% 50%, color-mix(in srgb, var(--pc, var(--p0)) 32%, transparent), transparent 75%); }
@@ -370,7 +371,7 @@ button.hs-row{ font-family: var(--ui); }
 .sheet.pressure{ border-top: 0; box-shadow: inset 0 3px 0 var(--gold), 0 -12px 40px rgba(0,0,0,.5); }
 .sheet .tier{ border: 0; border-radius: 12px; background: var(--th-raised); color: var(--th-ink); }
 .sheet .tier b{ font-size: 17px; }
-.sheet .tier.t-easy b{ color: var(--gold); } .sheet .tier.t-medium b{ color: var(--pos-text); } .sheet .tier.t-hard b{ color: #9fc3f5; }
+.sheet .tier.t-easy b{ color: var(--medal); } .sheet .tier.t-medium b{ color: var(--pos-text); } .sheet .tier.t-hard b{ color: #9fc3f5; }
 .sheet .tier small{ font: 400 12px/1.3 var(--ui); color: var(--th-raised-dim); }
 /* three tiers side by side fit a 320 phone in Dutch too ("Makkelijk", "Gemiddeld", "Moeilijk"): seen in round 5's shots */
 .sheet.choose .tiers{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -387,7 +388,7 @@ button.hs-row{ font-family: var(--ui); }
 #app.s-match .banner.walk .vs{ font: 700 16px/1 var(--ui); }
 .w-voice{ border-color: var(--glass-line); background: color-mix(in srgb, var(--th-sheet) 92%, transparent); color: var(--th-ink); font: 600 14px var(--ui); }
 .w-voice.on{ border-color: var(--gold); color: var(--gold); }
-/* the visit pop-up and the TV stings: upright Archivo that fits the screen (the arena itself is phase 3) */
+/* the visit pop-up and the TV stings: upright Jost that fits the screen (the arena itself is phase 3) */
 .visit b{ font-size: 80px; text-shadow: 0 0 30px #000, 0 3px 0 #000; }
 .visit.max b{ font-size: 104px; }
 .visit span{ font: 700 17px var(--ui); letter-spacing: 0; text-transform: none; }
@@ -580,7 +581,7 @@ body.snooker-on .room b{ font-size: 15px; }
 .pg-tr{ border: 0; border-radius: var(--r-card); background: var(--th-card); box-shadow: none; }
 .pg-tr b{ font: 700 13px/1.2 var(--ui); font-stretch: 100%; letter-spacing: 0; }
 .pg-tr small, .pg-tr span{ font: 400 12px/1.25 var(--ui); color: var(--th-dim); }
-.pg-badge.lock{ --tc: #5d6170; --tc2: #2f3138; }
+.pg-badge.lock{ --tc: #5a6590; --tc2: #27315e; }
 
 /* ---------- the end of a game: the XP card, trophies won, the match's table ---------- */
 .pg-card{ border: 0; border-radius: var(--r-card); background: var(--th-card); box-shadow: none; }
@@ -590,7 +591,7 @@ body.snooker-on .room b{ font-size: 15px; }
 .pg-up b{ font: 800 15px/1.05 var(--ui); }
 .pg-gain{ font: 600 14px/1.2 var(--ui); color: var(--th-dim); }
 .pg-ach{ border: 0; border-radius: var(--r-card); background: var(--th-card); box-shadow: none; }
-.pg-ach.t-g, .pg-ach.t-l{ border: 0; background: color-mix(in srgb, var(--gold) 14%, var(--th-card)); }
+.pg-ach.t-g, .pg-ach.t-l{ border: 0; background: color-mix(in srgb, var(--medal) 14%, var(--th-card)); }
 .pg-ach b{ font: 700 15px/1.2 var(--ui); font-stretch: 100%; }
 .pg-ach span{ font: 400 13px/1.3 var(--ui); color: var(--th-dim); }
 .m-end .verdict{ font: 800 24px/1.2 var(--ui); font-stretch: var(--wide); }
@@ -652,7 +653,7 @@ body.snooker-on .room b{ font-size: 15px; }
 .dy-line{ border: 0; border-radius: 12px; background: var(--th-card); font: 600 14px/1.35 var(--ui); color: var(--th-ink); }
 
 /* ---------- the launch screen: the logo while the app's scripts come down (an empty #app) ---------- */
-#app:empty{ min-height: 100dvh; background: url("logo/mark.svg") center 42% / 72px no-repeat; }
+#app:empty{ min-height: 100dvh; background: url("logo/tile.svg") center 42% / 72px no-repeat; }
 .sheet .pq span{ padding: 0; border-radius: 0; background: none; box-shadow: none; }
 .pg-tr b{ color: var(--th-ink); }
 /* Checkout's result rows: "No out" stays on one line beside a three-dart route at 320 */
@@ -671,17 +672,17 @@ body.snooker-on .room b{ font-size: 15px; }
    PHASE 3: the arena on the house base, the stings on a plate, and BALL's feel layer (research/hightech-gaps.md)
    ===================================================================================================================== */
 
-/* ---------- the arena: the same hall, its navy and purple turned to the house's neutral dark with the board's red and
-   green in the lights (arena.js draws the hall; these are its CSS layers) ---------- */
-body.arena-on{ background: #0d0e10; }
+/* ---------- the arena: the same hall on the house's navy (look/tile; it was the MLS look's neutral dark) with the board's
+   red and green in the lights (arena.js draws the hall; these are its CSS layers) ---------- */
+body.arena-on{ background: #080c22; }
 .ar-beams i{ background: linear-gradient(rgba(236,236,242,.24), rgba(236,236,242,.06) 55%, transparent 85%); }
 .ar-beams i:nth-child(2){ background: linear-gradient(rgba(232,77,88,.26), rgba(232,77,88,.06) 55%, transparent 85%); }
 .ar-beams i:nth-child(5){ background: linear-gradient(rgba(47,165,95,.26), rgba(47,165,95,.06) 55%, transparent 85%); }
 .ar-haze i:nth-child(1){ background: radial-gradient(closest-side, rgba(121,30,40,.26), transparent); }
 .ar-haze i:nth-child(2){ background: radial-gradient(closest-side, rgba(23,68,48,.30), transparent); }
 .arena.bust .ar-wash{ background: radial-gradient(ellipse at 50% 60%, transparent 30%, color-mix(in srgb, var(--neg) 30%, transparent)); }
-/* the board's surround: the same ring and LED, on the house's greys instead of navy */
-#app.s-match .m-board::before{ background: radial-gradient(circle, #141518 0 90%, #2c2e33 91%, #0f1012 93%, #1e2024 97%, #0b0c0e 100%); }
+/* the board's surround: the same ring and LED, on the house's navy */
+#app.s-match .m-board::before{ background: radial-gradient(circle, #0c1230 0 90%, #27315e 91%, #0a0f27 93%, #1a2450 97%, #080c22 100%); }
 /* the low-end mode: the lights stand still */
 body.lowend .ar-beams i, body.lowend .ar-haze i{ animation: none !important; }
 

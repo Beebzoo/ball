@@ -229,7 +229,7 @@
         st = P.map(() => ({ pts: 0, srv: 0, srvWon: 0, first: 0, firstIn: 0, aces: 0, dfs: 0, win: 0, ue: 0, bpF: 0, bpS: 0, bpC: 0, bpW: 0, q: 0, qr: 0, fast: 0, long: 0 }));
         return;
       }
-      if(pref.mode === "cpu"){ const o = D && D.soft ? RA.soften(RA.opp(pref.opp), D.soft) : RA.opp(pref.opp); b = { human: false, o, name: o.name, nick: R.L(o.nick), flag: o.flag, col: COL[o.id] || o.col || "#9ba1b0", hand: o.hand, run: 0 }; }
+      if(pref.mode === "cpu"){ const o = D && D.soft ? RA.soften(RA.opp(pref.opp), D.soft) : RA.opp(pref.opp); b = { human: false, o, name: o.name, nick: R.L(o.nick), flag: o.flag, col: COL[o.id] || o.col || "#a3adcf", hand: o.hand, run: 0 }; }
       else b = { human: true, idx: pref.friend, name: R.store.players[pref.friend], col: PCOL[pref.friend % 3], hand: "R", tier: null, tierKey: null, run: 0 };
       P = [a, b]; asked = [];
       st = P.map(() => ({ pts: 0, srv: 0, srvWon: 0, first: 0, firstIn: 0, aces: 0, dfs: 0, win: 0, ue: 0, bpF: 0, bpS: 0, bpC: 0, bpW: 0, q: 0, qr: 0, fast: 0, long: 0 }));
@@ -248,7 +248,7 @@
        in the glow and the report's bars only */
     const hue = c => { const n = parseInt(c.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255, mx = Math.max(r, g, b), d = mx - Math.min(r, g, b);
       return !d ? -1 : (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60; };
-    const colB = () => { const a = hue(P[0].col), b = hue(P[1].col), d = Math.abs(a - b); return a >= 0 && b >= 0 && Math.min(d, 360 - d) < 40 ? "#9ba1b0" : P[1].col; };
+    const colB = () => { const a = hue(P[0].col), b = hue(P[1].col), d = Math.abs(a - b); return a >= 0 && b >= 0 && Math.min(d, 360 - d) < 40 ? "#a3adcf" : P[1].col; };
     const first = n => esc(String(n).split(" ")[0]);
     /* a side's short name: a first name, or a team's two */
     const short = i => P[i].team ? esc(P[i].name) : first(P[i].name);

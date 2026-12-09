@@ -111,7 +111,7 @@
             if(pts) D.sfx.thud(); else D.sfx.bad();
             if(pts === 180){ setTimeout(() => D.sfx.call("One hundred and eighty!"), 120); setTimeout(() => alive && D.fx.sparks(res.querySelector(".v-chip")), 60); }
           }
-          if(sn && pts === 8) D.fx.sparks(v, ["#fff3c4", "#f2f2f2", "#ffc94a"]);
+          if(sn && pts === 8) D.fx.sparks(v, ["#ffd2bd", "#f2f2f2", "#ff6a26"]);
           if(sn) setTimeout(() => { v.className = "visit sn"; }, 1300);
           $("#sub").innerHTML = (right ? "" : T("Right answer: <b>", "Goed antwoord: <b>") + D.esc(q.a) + "</b>. ") + D.esc(q.sub || "");
           $("#after").hidden = false;

@@ -58,9 +58,10 @@
 
   /* a player's round badge: the first letter in their colour */
   R.av = i => '<i class="av p' + (i % 3) + '">' + esc((R.store.players[i] || "?").trim().charAt(0).toUpperCase() || "?") + "</i>";
-  /* RACKET's mark: every place the logo appears goes through here, so the pick (round 2 of the logo canvas) goes in
-     with one change. Until then: the flat tennis ball beside the word in Archivo wide, upright */
-  R.mark = () => '<i class="ballico" aria-hidden="true"></i><b class="hs-word">RACKET</b>';
+  /* RACKET's mark: every place the logo appears goes through here. The tile look (BALL's family of tiles, 9 Dec 2026):
+     the ball breaking out of a navy tile with RACKET's stripes, and the word, cut to the artwork (311.24 × 100) */
+  R.LOCKUP = "app/brand/racket-dark.svg";
+  R.mark = () => '<img class="r-lock" src="' + R.LOCKUP + '" alt="RACKET" width="934" height="300" draggable="false">';
   /* the court glow at the top of a screen (house.css .hs-glow): the court picked on Me, or the surface being played */
   R.glow = () => '<div class="hs-glow" aria-hidden="true"></div>';
   /* THE PHOTO SLOTS. Every picture in the house style has one named slot here; until a file is put in, the slot shows
@@ -83,13 +84,13 @@
      home's three come first, the rest when their screen opens */
   R.photo = (slot, art) => '<span class="hs-art art ' + (art || "") + '" data-photo="' + slot + '"></span>' + (R.PHOTOS[slot] ?
     '<img class="hs-art" data-photo="' + slot + '" src="app/photos/' + R.PHOTOS[slot] + '" alt="" loading="' + (slot.startsWith("home-") ? "eager" : "lazy") + '" decoding="async">' : "");
-  /* the way back to BALL. On its own (or a BALL without the bridge): BALL's own rendered ball on the right of the
-     header, as before. Inside BALL (the one-app round, bridge v2): the same ball as a 40 px button on the LEFT of every
+  /* the way back to BALL. On its own (or a BALL without the bridge): BALL's tile (its header's home button) on the right
+     of the header. Inside BALL (the one-app round, bridge v2): the same tile as a 40 px button on the LEFT of every
      header and every game's title row (decorate() below puts it in the games' rows), and a tap is
      parent.ballSport.open("home") */
-  R.backBall = () => '<button class="bl-back" type="button" aria-label="' + T("Back to BALL", "Terug naar BALL") + '"><img src="app/brand/ball.webp" alt="" draggable="false"></button>';
+  R.backBall = () => '<button class="bl-back" type="button" aria-label="' + T("Back to BALL", "Terug naar BALL") + '"><img src="app/brand/ball-tile.svg" alt="" draggable="false"></button>';
   const brand = () => '<a class="mark hs-mark" href="#play" aria-label="RACKET">' + R.mark() + '</a>';
-  const toBallBtn = () => '<a class="toball hs-hbtn" href="https://ballquiz.app/" aria-label="' + T("Switch to BALL", "Naar BALL") + '"><img src="app/brand/ball.webp" alt=""></a>';
+  const toBallBtn = () => '<a class="toball hs-hbtn" href="https://ballquiz.app/" aria-label="' + T("Switch to BALL", "Naar BALL") + '"><img src="app/brand/ball-tile.svg" alt=""></a>';
   /* the top bar of a tab: the mark, then who is playing (their initial, to Me) and BALL */
   R.top = () => R.glow() + '<header class="top hs-head">' + (R.ball.on ? R.backBall() : "") + brand() +
     '<a class="who hs-hbtn" href="#me" aria-label="' + T("On court: ", "Op de baan: ") + esc(R.store.name) + '">' + R.av(R.store.me) + "</a>" + (R.ball.on ? "" : toBallBtn()) + "</header>";
@@ -516,7 +517,7 @@
   R.nextPlay = nextPlay;
   /* the court colour; a match paints its own surface while it runs */
   /* the phone's bar is the page's dark on every court: the glow under it does the colour */
-  const THEME = { hard: "#191b1f", clay: "#191b1f", grass: "#191b1f" };
+  const THEME = { hard: "#0e1430", clay: "#0e1430", grass: "#0e1430" };
   function paint(surf){
     const c = surf || R.store.court;
     document.body.dataset.court = c;

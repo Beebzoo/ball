@@ -61,12 +61,16 @@
   /* a player's round badge: the first letter in their colour */
   D.av = i => '<i class="av p' + (i % 3) + '">' + esc((D.store.players[i] || "?").trim().charAt(0).toUpperCase() || "?") + "</i>";
 
-  /* THE LOGO SLOT: one picture feeds the header's mark and the raised Play (and, in phase 2, the launch screen). Until a
-     logo is picked it is today's small board; a pick is a swap of app/logo/mark.svg, not a restyle */
-  D.LOGO = "app/logo/mark.svg";
-  D.logo = cls => '<img class="d-logo' + (cls ? " " + cls : "") + '" src="' + D.LOGO + '" alt="" draggable="false">';
-  /* the mark, with the page's title (or the DART word on Home) */
-  const brand = title => '<a class="mark hs-mark" href="#spelen" aria-label="DART">' + D.logo() + (title ? '<b class="d-title">' + esc(title) + "</b>" : '<b class="hs-word">DART</b>') + "</a>";
+  /* THE LOGO (look/tile, BALL's family of tiles, 9 Dec 2026): the tile (the board breaking out of a navy tile with DART's
+     stripes) beside a page's title, as BALL's header has its tile; on Home the whole logo, the tile and the word, cut to
+     its artwork (app/logo/dart-dark.svg, 246.08 × 100). The raised Play keeps today's small board (app/logo/mark.svg), as
+     BALL's Play has the ball alone */
+  D.LOGO = "app/logo/tile.svg";
+  D.LOCKUP = "app/logo/dart-dark.svg";
+  D.logo = cls => '<img class="d-logo' + (cls ? " " + cls : "") + '" src="' + D.LOGO + '" alt="" width="40" height="40" draggable="false">';
+  /* the mark, with the page's title; on Home the logo alone */
+  const brand = title => '<a class="mark hs-mark' + (title ? "" : " d-home") + '" href="#spelen" aria-label="DART">' + (title ? D.logo() + '<b class="d-title">' + esc(title) + "</b>"
+    : '<img class="d-lock" src="' + D.LOCKUP + '" alt="DART" width="738" height="300" draggable="false">') + "</a>";
   /* the header of a tab, BALL's: the mark and the title on the left; who is playing (to Me) and the ≡ menu on the right.
      The way back to BALL is the menu's first row (and the phone's back, in BALL's frame) */
   D.top = title => '<header class="top hs-head">' + brand(title) +
@@ -137,8 +141,8 @@
     /* in BALL (v2) the ball button at the left of the header is the way back, so the BALL row goes */
     const s = openSheet(T("More from DART", "Meer van DART"),
       (D.ball.v2 ? "" : '<div class="hs-rows">' +
-        row("toball", "https://ballquiz.app/", '<i class="d-sport ball" aria-hidden="true">' + ICON.ball + "</i>", "BALL", T("The football quiz", "De voetbalquiz")) +
-        (D.EMBED ? "" : row("d-racket", "https://ballquiz.app/racket/", '<i class="d-sport racket" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3.4 3.6 3.4 9.2 0 12.8M18.4 5.6c-3.4 3.6-3.4 9.2 0 12.8"/></svg></i>', "RACKET", T("The tennis quiz", "De tennisquiz"))) +
+        row("toball", "https://ballquiz.app/", '<img class="d-sport" src="app/logo/ball-tile.svg" alt="" aria-hidden="true">', "BALL", T("The football quiz", "De voetbalquiz")) +
+        (D.EMBED ? "" : row("d-racket", "https://ballquiz.app/racket/", '<img class="d-sport" src="app/logo/racket-tile.svg" alt="" aria-hidden="true">', "RACKET", T("The tennis quiz", "De tennisquiz"))) +
       "</div>") + '<div class="hs-rows">' +
         row("", "#ik", line('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'), T("Settings", "Instellingen"), "") +
         '<button class="hs-row d-how" type="button">' + line('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.5"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>') + "<span><b>" + T("How to play", "Hoe speel je") + "</b></span></button>" +
@@ -388,7 +392,7 @@
         const from = brk; brk += D.rules.value(id);
         fx.count(num, brk, { from, dur: 240 }); fx.bump(num);
         if(i === bd.order.length - 1) later(() => {
-          num.classList.add("out"); fx.bump(num); fx.sparks(num, ["#fff3c4", "#f2f2f2", "#ffc94a"]); D.sfx.clap(0.8);
+          num.classList.add("out"); fx.bump(num); fx.sparks(num, ["#ffd2bd", "#f2f2f2", "#ff6a26"]); D.sfx.clap(0.8);
           b.querySelector(".cod-txt").insertAdjacentHTML("beforeend", '<span class="cod-gs">' + T("Clearance!", "Tafel leeg!") + "</span>");
         }, 520);
       }, fx.calm() ? 0 : i * 300 + 120));

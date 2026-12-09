@@ -1,5 +1,5 @@
 {
- "v": "f6b806420e92",
+ "v": "10ff8c517729",
  "files": [
   "_bank/questions/bijnamen.jsonl",
   "_bank/questions/decks.json",
@@ -50,8 +50,11 @@
   "app/house.css",
   "app/icon.svg",
   "app/lists.js",
-  "app/logo/ball.svg",
+  "app/logo/ball-tile.svg",
+  "app/logo/dart-dark.svg",
   "app/logo/mark.svg",
+  "app/logo/racket-tile.svg",
+  "app/logo/tile.svg",
   "app/look.css",
   "app/match.css",
   "app/match.js",

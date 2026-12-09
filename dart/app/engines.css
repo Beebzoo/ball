@@ -10,7 +10,7 @@
 .ls-rows .hs-row b{ display: block; font: 600 16px/1.25 var(--ui); }
 .ls-best{ display: inline-flex; align-items: center; gap: 5px; flex: none; font: 700 14px/1 var(--ui); font-style: normal; color: var(--th-ink); font-variant-numeric: tabular-nums; }
 .ls-medal{ display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; box-shadow: inset 0 -2px 0 #0003; }
-.ls-medal.gold{ background: var(--gold); } .ls-medal.silver{ background: #c9ccd3; } .ls-medal.bronze{ background: #c98a4b; }
+.ls-medal.gold{ background: var(--medal); } .ls-medal.silver{ background: #c9ccd3; } .ls-medal.bronze{ background: #c98a4b; }
 .verdict .ls-medal{ width: 20px; height: 20px; margin-right: 8px; vertical-align: -1px; }
 .ls-card{ margin: 4px 0 14px; padding: 18px; border-radius: var(--r-card); background: var(--th-card); }
 .ls-card h1{ margin: 6px 0; font: 800 24px/1.15 var(--ui); font-stretch: var(--wide); color: var(--th-ink); text-wrap: balance; }

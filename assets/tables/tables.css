@@ -112,3 +112,22 @@
   .tbpos{min-height:46px}
   .tbrow{min-height:56px}
 }
+/* ---------- the fun round (html.mo-on only: with reduced motion or Lighter effects, all of it is just there) ---------- */
+/* Where did they finish? the strip of the table, your place ticked, theirs sliding over from it */
+.wftrack{position:relative;height:34px;margin:10px 12px 2px}
+.wftrack .line{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--th-line)}
+.wftrack .you{position:absolute;top:6px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:var(--th-dim);left:calc((var(--from) - 1) / (var(--n) - 1) * 100%)}
+.wftrack .go{position:absolute;left:0;right:0;top:0;height:28px}
+.wftrack .real{position:absolute;top:4px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--s2);box-shadow:0 0 0 3px var(--th-page);left:calc((var(--to) - 1) / (var(--n) - 1) * 100%)}
+html.mo-on .wftrack .go{animation:wfSlide .55s cubic-bezier(.77,0,.175,1) .18s both}
+@keyframes wfSlide{from{transform:translateX(calc((var(--from) - var(--to)) / (var(--n) - 1) * 100%))}}
+.wftrack small{position:absolute;top:22px;font:500 11px/1 var(--ui);color:var(--th-dim)}
+.wftrack .lo{left:0}.wftrack .hi{right:0}
+.wfrun{display:inline-block;margin-top:2px;padding:3px 10px;border-radius:999px;background:var(--s3);color:var(--res-exact-ink);font:700 13px/1.2 var(--ui);font-style:normal}
+html.mo-on .wfrun{animation:tbPop .34s var(--ease-pop) .2s both}
+/* Guess the table: a swap slides; the verdicts top to bottom; then the rows into the real order */
+html.mo-on .tbrow.sw{animation:gtSw .26s cubic-bezier(.23,1,.32,1) both}
+@keyframes gtSw{from{transform:translateY(calc(var(--dy) * (100% + 8px)))}}
+html.mo-on .tbrow.tru .tbreal{animation:tbPop .34s var(--ease-pop) calc(var(--k) * 80ms + var(--k) * var(--k) * -6ms) both}
+html.mo-on .tbrow.tru{animation:gtTrue .45s cubic-bezier(.77,0,.175,1) .78s both}
+@keyframes gtTrue{to{transform:translateY(calc(var(--to) * (100% + 8px)))}}

@@ -190,6 +190,9 @@ function fanRowHTML(r, mine, scope){
 function fanTableHTML(rows, scope){
   const slug = fanClub(), landOk = slug && (!FAN.land || bankClub(slug)[2] === FAN.land), off = landOk && rows.length && !rows.some(r => r.slug === slug);
   const T = rows.map(r => fanRowHTML(r, r.slug === slug, scope));
+  /* the fun round: your club's climb since you last looked at this table, this visit (fanClimb), as the standings' arrow */
+  const was = fanWas(rows), mi = rows.findIndex(r => r.slug === slug);
+  if(was && mi >= 0 && was[slug] != null && was[slug] !== mi) T[mi].move = was[slug] - mi;
   if(off) T.push(fanRowHTML({ slug, n: 0, fans: fanZeroFans(slug), medals: 0, all: 0 }, true, scope));
   return stdHTML({ label: "Clubs by Club Expert passes", cls: "fantable", head: "Club", nameW: 150, fit: true, stick: true,
     zones: { lead: { label: "Top of the table", c: "lead", s: 1 } },
@@ -198,10 +201,36 @@ function fanTableHTML(rows, scope){
 /* your club's row when it has no pass in this view: its fans are still its fans (this week's empty, all time isn't) */
 function fanZeroFans(slug){ const c = ((FAN.data && FAN.data.clubs) || []).find(x => x.slug === slug); return c ? +c.fans || 0 : 0; }
 /* the fix round: the wall of 112 unlabelled shirts is gone (the audit: it was all an empty table had). An empty table says what to do */
+/* the fun round: warmer, and the first step is a button (your club's test, or pick one), not a line to go and find it */
 function fanEmptyHTML(){
-  const scope = FAN.scope, land = FAN.land && EXP_LANDS.find(l => l[0] === FAN.land)[1];
-  if(land) return '<p class="fanempty"><b>No club from ' + esc(land) + ' has a pass' + (scope === "all" ? " yet" : " this week") + '.</b>The first pass puts its club top of ' + esc(land) + '.</p>';
-  return '<p class="fanempty"><b>No passes yet' + (scope === "all" ? "" : " this week") + '.</b>Pass a test and your club goes top.</p>';
+  const scope = FAN.scope, land = FAN.land && EXP_LANDS.find(l => l[0] === FAN.land)[1], slug = fanClub(), name = slug ? expLook(slug).name : "";
+  const go = slug ? b4Btn("Pass a test for " + esc(name), "fanTest('" + slug + "')", "gold") : b4Btn("Pick your club", "fanChoose()", "gold");
+  if(land) return '<div class="fanempty"><b>' + esc(land) + '’s table is waiting for its first pass.</b><span>One Club Expert test passed puts its club straight to the top' + (scope === "all" ? "." : " for the week.") + '</span></div>' + go;
+  return '<div class="fanempty"><b>' + (scope === "all" ? "The table is waiting for its first pass." : "A fresh week: every club starts level.") + '</b><span>' +
+    (slug ? "Pass one Club Expert test for " + esc(name) + " and they go straight to the top. Ten questions about your club." : "Pick your club, pass one Club Expert test, and it goes straight to the top.") + '</span></div>' + go;
+}
+/* YOUR CLUB CLIMBS (the fun round): the table as it stood the last time you looked at it this visit, by scope and league; when
+   your club's place has changed, every row slides from where it was (fxSlideRows, index.html) and your row lights */
+const fanSeenKey = () => FAN.scope + ":" + (FAN.land || "");
+const fanOrder = rows => { const o = {}; rows.forEach((r, i) => { o[r.slug] = i; }); return o; };
+const fanSame = (a, b) => !!a && !!b && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => a[k] === b[k]);
+/* the order to measure a move from: the last look's, or while this order stands (a redraw), the one before it */
+function fanWas(rows){ const e = (FAN.seen || {})[fanSeenKey()]; if(!e) return null; return e.d === FAN.data ? e.was : e.now; }
+function fanClimb(st){
+  try{
+    const D = FAN.data; if(!D || !st) return;
+    const rows = FAN.land ? fanRows(D.clubs, FAN.scope, FAN.land) : fanRows(D.clubs, FAN.scope), slug = fanClub(), k = fanSeenKey(), now = fanOrder(rows);
+    FAN.seen = FAN.seen || {};
+    const e = FAN.seen[k];
+    if(e && e.d === D) return;   // a redraw of the same read: as it was
+    FAN.seen[k] = { now, was: e && !fanSame(e.now, now) ? e.now : null, d: D };
+    const was = e && e.now;
+    if(!was || !slug || was[slug] == null || now[slug] == null || was[slug] === now[slug]) return;
+    const els = Array.from(st.querySelectorAll(".fantable .std-row.fan-row")).slice(0, rows.length);
+    if(typeof fxSlideRows === "function") fxSlideRows(els, rows.map(r => r.slug), was, { delay: 150 });
+    const me = els[now[slug]];
+    if(me && typeof ptyGlow === "function") ptyGlow(me, 600);
+  }catch(e){}
 }
 const fanHowHTML = () => '<div class="fanhow"><p><b>A pass</b> is a Club Expert test passed: one a club a day, three from each fan, because the third earns the medal.</p><p><b>A fan</b> is an account with at least one pass for that club. No names here, only totals.</p><p><b>Big clubs start ahead</b>, they have more fans. On All time, “a fan” shows how far a club’s fans go.</p></div>';
 function fanCopyHTML(){
@@ -226,6 +255,7 @@ function fanRender(st){
   st.innerHTML = b4Page({ title: "Club Expert", ctx, back: "fanBack()", cls: "fanpage cxpage", rules: "fanbase", body: (typeof expTabsHTML === "function" ? expTabsHTML("table") : "") + body });
   expFill();
   fanChipInView();
+  fanClimb(st);
   if(!CLUBID) setTimeout(() => { if(FAN_VIEW) render(); }, 600);
 }
 /* the leagues run off the side of a phone, and the page was just redrawn: the one you chose stays where you can see it */

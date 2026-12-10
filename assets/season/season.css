@@ -115,6 +115,15 @@
 .snabout{font:500 14px/1.3 var(--ui);letter-spacing:0;text-transform:none;color:var(--board-dim)}
 .snq .qtext{flex:1;display:flex;align-items:center;font-size:clamp(19px,2.7vh,23px);line-height:1.28}
 .snsay{min-height:20px;text-align:center;font:500 15px/1.3 var(--ui);color:var(--th-ink)}
+/* fun round: a goal is the line that matters: bold, in the logo's gold, stamped in (transform and opacity, no height change) */
+.snsay.goal{font-weight:800;color:var(--s3,#F5B800)}
+html.mo-on .snsay.goal{animation:snGoal .36s cubic-bezier(.23,1,.32,1) both}
+@keyframes snGoal{from{opacity:0;transform:scale(1.35)}to{opacity:1;transform:none}}
+/* a milestone on the full time: going top, a run of wins */
+.snmile{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 4px;padding:10px 12px;border-radius:14px;background:var(--th-card);text-align:center}
+.snmile b{font:800 18px/1.2 var(--ui);color:var(--s3,#F5B800)}
+.snmile span{font:500 13px/1.3 var(--ui);color:var(--th-dim)}
+html.mo-on .snmile{animation:snGoal .42s cubic-bezier(.23,1,.32,1) .12s both}
 @keyframes snPop{0%{transform:scale(.5)}60%{transform:scale(1.28)}100%{transform:none}}
 @media (max-height:740px){
   .sn-play .b6body{gap:6px}
@@ -168,6 +177,7 @@
 .snswap p{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:baseline;gap:10px;margin:0;padding:13px 0;font:400 15px/1.3 var(--ui);color:var(--th-card-ink)}
 .snswap p+p{border-top:1px solid var(--th-line)}
 .snswap b{margin:0;font:400 15px/1.3 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-card-dim)}
+.snmoment.mid{background:radial-gradient(80% 55% at 50% 30%,var(--th-raised),var(--th-page) 78%)}
 .snmoment.down{background:radial-gradient(80% 55% at 50% 30%,var(--th-raised),var(--th-page) 78%)}
 .snstrike{position:relative;display:grid;place-items:center;width:200px;height:190px;margin:0 auto 6px}
 .snstrike .snp{position:relative;animation:snStrike .62s var(--ease-pop) both}

@@ -235,6 +235,10 @@ function trlAnswer(i){
   try{ if(ok) fb.correct(null); else fb.wrong(null); }catch(e){}
   TR.say = ok ? "Right. " + TR.right + (TR.right === 1 ? " move." : " moves.") : "He went to " + TR.opts.find(x => x.right).name + ".";
   try{ a11ySay(TR.say); }catch(e){}
+  /* the fun round: the next stop's big patch is fetched now, so on Next its crest and its name land together (for a
+     moment the old crest stood over the new club's name while the bigger picture loaded) */
+  if(ok) try{ const nx = TR.M.stops[TR.M.walk[TR.k + 1]], dpr = (typeof devicePixelRatio === "number" && devicePixelRatio) || 1, u = nx && crestURL(nx.slug, "patch", Math.round(44 * Math.min(dpr, 3)));
+    if(u){ const im = new Image(); im.src = u; } }catch(e){}
   render();
   trlTimer(ok ? trlAdvance : trlFinish, ok ? TRL_RIGHT_MS : TRL_WRONG_MS);
 }
@@ -315,9 +319,9 @@ function trlFinish(){
   try{ progSave(progLoad()); }catch(e){}
   try{ tlmEvent("trail_done", { level, right, careers }); }catch(e){}
   TRD = { level, right, careers, M, fell: TR.whole ? null : M.walk[k + 1], best: R.best, before: R.before, xp: TR.xp | 0 };
-  TR = null; TRL_VIEW = "done";
-  render();
-  try{ window.scrollTo(0, 0); }catch(e){}
+  /* the fun round: into full time through the wipe (it was a ghosting crossfade, the old question behind the new page) */
+  if(typeof soloWipe === "function") soloWipe(() => { TR = null; TRL_VIEW = "done"; });
+  else { TR = null; TRL_VIEW = "done"; render(); try{ window.scrollTo(0, 0); }catch(e){} }
   if(R.best && right >= 5) try{ celebrate(3, { type: "trailBest", n: 60 }); ching(); }catch(e){}
 }
 function trlAskLeave(){
@@ -384,7 +388,7 @@ function trlDoneHTML(){
   if(D.party) return trlPartyDoneHTML();
   const sub = D.fell == null ? "You stopped there." : "He went to " + D.M.stops[D.fell].name + ".";
   return b4Page({ title: "Transfer Trail", ctx: lvl, back: "trlBack()", cls: "trlpage trl-done", body:
-    '<div class="trlscore"><span><b>' + D.right + '</b>' + (D.right === 1 ? "move" : "moves") + '</span><span><b>' + D.careers + '</b>' + (D.careers === 1 ? "whole career" : "whole careers") + '</span><span class="g"><b>' + best + '</b>' + (D.best ? "new best" : "best") + '</span></div>' +
+    '<div class="trlscore"><span><b>' + D.right + '</b>' + (D.right === 1 ? "move" : "moves") + '</span><span><b>' + D.careers + '</b>' + (D.careers === 1 ? "whole career" : "whole careers") + '</span>' + (D.best ? '<span class="g nb"><b>New</b>best</span>' : '<span class="g"><b>' + best + '</b>best</span>') + '</div>' +
     trlXpLine(D.xp) + trlBestsHTML(s, D.level) + b4Q(esc(D.M.n), esc(sub)) + trlRoute(D.M, D.fell) +
     '<div class="trlacts">' + b4Btn("Go again", "trlStart('" + D.level + "')", "gold") + b4Btn("Share", "trlShare()", "dark") + '</div>' +
     '<div class="trlacts">' + b4Btn("Change level", "trlBack()", "quiet") + b4Btn("Home", "trlClose()", "quiet") + '</div>' });

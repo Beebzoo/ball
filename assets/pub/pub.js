@@ -41,6 +41,9 @@ const PB_CLOCK_S = 30;
 const PB_KEEP_FINAL_MS = 12 * 36e5;   // the podium outlives a reload, not the week
 
 let PB = null, PBS = null, PBK = null, PBK_BUSY = false, PB_TICK = null, PB_LEFT = 0, PB_POP = -1, PB_AGAIN = false, PB_TAP = 0, PB_SETTLE = 350;
+/* THE FUN ROUND (10 Dec 2026, assets/fx through index.html's fxk): what the next draw should play once (pbFx): the answer's reveal, a team
+   ticked on (its ×2 when it holds the joker), the round's table counting up, and the podium. PB_FX_TBL is the table last counted */
+let PB_FX = null, PB_FX_TBL = "";
 
 /* ---------- the rules ---------- */
 const pbNorm = a => String(a).toLowerCase().replace(/^(the|a|an)\s+/, "").replace(/[^a-z0-9à-ÿ]+/g, " ").trim();
@@ -165,7 +168,7 @@ function pbBuild(pack, cfg, store, rnd, clubName){
   const n = Math.max(2, Math.min(8, cfg.n | 0 || 4));
   const teams = Array.from({ length: n }, (_, i) => ({ n: pbTeamName(cfg.names, i), j: -1 }));
   return { rounds, mode: pbModeOf(cfg), paper: false, level: cfg.level, teams, got: rounds.map(R => R.rows.map(() => 0)), sc: rounds.map(() => teams.map(() => null)),
-    r: 0, q: 0, shown: false, asked: false, view: "break", at: Date.now() };
+    r: 0, q: 0, shown: false, asked: false, view: "break", at: Date.now(), t0: Date.now() };
 }
 const pbTeamName = (names, i) => String((names || [])[i] || "").trim() || PB_NAMES[i % PB_NAMES.length];
 /* on the used list as it's read out for good, newest last, capped */
@@ -548,6 +551,7 @@ function pbBack(){
     return pbTo("break");
   }
   if(N.view === "break"){
+    if(pbTwoPages(N) && N.seen === N.r){ N.seen = -1; pbKeep(); render(); try{ window.scrollTo(0, 0); }catch(e){} return; }
     if(N.r > 0){ N.r--; N.q = N.rounds[N.r].rows.length - 1; N.shown = !pbEnd(N); return pbTo("play"); }
     if(N.asked) return pbAskLeave();
     pbForget();
@@ -591,7 +595,7 @@ function pbJoker(t){
 }
 function pbJokersHTML(N){
   const btn = (T, t) => { const spent = T.j >= 0 && T.j < N.r, on = T.j === N.r;
-    return '<button class="pbteam' + (on ? " on" : "") + (t === PB_POP ? " pop" : "") + '" aria-pressed="' + on + '"' + (spent ? " disabled" : "") + ' onclick="pbJoker(' + t + ')"><span>' + esc(T.n) + '</span><i>' + (spent ? "Played" : on ? "Doubled" : "Joker") + '</i></button>'; };
+    return '<button class="pbteam pbjk' + (on ? " on" : "") + (t === PB_POP ? " pop" : "") + '" aria-pressed="' + on + '"' + (spent ? " disabled" : "") + ' onclick="pbJoker(' + t + ')"><span>' + esc(T.n) + '</span><i>' + (spent ? "Played" : on ? "Doubled ×2" : "Joker") + '</i></button>'; };
   return b4Sec("Joker on this round?") + '<div class="pbwho">' + N.teams.map(btn).join("") + '</div><p class="pbhint">One each, one round, double points.</p>';
 }
 const pbAnswersHTML = R => '<details class="pbagain"' + (PB_AGAIN ? " open" : "") + ' ontoggle="PB_AGAIN=this.open"><summary>All the answers again</summary><ol>' +
@@ -599,8 +603,10 @@ const pbAnswersHTML = R => '<details class="pbagain"' + (PB_AGAIN ? " open" : ""
 /* answers at the end: the round's answers, big, for the host to read out one by one */
 const pbAnswersListHTML = R => '<ol class="pbans">' + R.rows.map((r, i) => '<li><small>' + (i + 1) + '. ' + esc(r[1]) + '</small><b>' + esc(r[2]) + '</b><em>' + esc(r[3]) + '</em></li>').join("") + '</ol>';
 function pbScoresHTML(N){
-  const r = N.r - 1, B = pbBoard(N, N.r, true);
-  return b4Table(["", "Team", "Round", "Total"], B.map(x => ({ cells: [x.rank, esc(x.n) + (x.j === r ? '<i class="pbj" title="Joker">J</i>' : ""), pbRoundPts(N, r, x.t), '<b>' + x.pts + '</b>'] })), { w: 76 });
+  const r = N.r - 1, B = pbBoard(N, N.r, true), was = {};
+  pbBoard(N, r, true).forEach(x => { was[x.t] = x.pts; });
+  return b4Table(["", "Team", "Round", "Total"], B.map(x => ({ cls: "pbt" + x.t + (x.rank === 1 && x.pts > 0 ? " ptylead" : ""),
+    cells: [x.rank, esc(x.n) + (x.j === r ? '<i class="pbj" title="Joker">J</i>' : ""), pbRoundPts(N, r, x.t), '<b class="pbtot" data-a="' + (was[x.t] | 0) + '">' + x.pts + '</b>'] })), { w: 76 });
 }
 /* answers at the end: each team's score for the round, minus and plus; a joker doubles it by itself */
 function pbStep(t, d){
@@ -621,11 +627,20 @@ function pbStepsHTML(N, r){
       '<button class="pbpm" onclick="pbStep(' + t + ',1)"' + (v >= most ? " disabled" : "") + ' aria-label="' + esc("One more for " + T.n) + '">+</button></div>'; };
   return b4Sec("Round " + (r + 1) + " scores") + '<div class="pbsteps">' + N.teams.map(row).join("") + '</div><p class="pbhint">How many each team got right, out of ' + most + '. A joker doubles it.</p>';
 }
+/* THE BREAK, IN TWO (the fun round): the round just done (its answers, the scores to put in, how it stands) has a page of its own,
+   then the round ahead (its name, the jokers, Start); they were one long page, the table and the next round's intro stacked.
+   N.seen is the break whose first page has been passed. The last break and a night with nobody to score keep one page */
+/* a night's own name for the moments played once: its first question's id and when it began */
+const pbNightKey = N => { try{ return N.rounds[0].rows[0][0] + "@" + (N.t0 || 0); }catch(e){ return ""; } };
+const pbTwoPages = N => N.r > 0 && N.r < N.rounds.length && (pbEnd(N) || N.teams.length > 0);
+const pbOnTable = N => pbTwoPages(N) && N.seen !== N.r;
 function pbBreakHTML(){
   const N = PB, done = N.r >= N.rounds.length, R = N.rounds[N.r], pr = N.r - 1, prev = N.rounds[pr], scoring = N.teams.length > 0, end = pbEnd(N);
   const cta = done ? (scoring ? "The final scores" : "That’s the night") : "Start round " + (N.r + 1);
+  if(pbOnTable(N)) return pbBreakTableHTML();
   let top = "";
-  if(prev && end) top = '<div class="pbswap"><b>The answers</b><small>' + esc(pbDoneLine(prev)) + ' Read the answers out, then the teams swap papers and mark each other’s.</small></div>' +
+  if(prev && pbTwoPages(N)) top = "";
+  else if(prev && end) top = '<div class="pbswap"><b>The answers</b><small>' + esc(pbDoneLine(prev)) + ' Read the answers out, then the teams swap papers and mark each other’s.</small></div>' +
     pbAnswersListHTML(prev) + (scoring ? pbStepsHTML(N, pr) : "") + (scoring && !done ? b4Sec("The table") + pbScoresHTML(N) : "");
   else if(prev) top = '<div class="pbswap"><b>Round ' + (pr + 1) + ' done</b><small>' + esc(pbDoneLine(prev)) + (scoring && !done ? " Here’s how it stands." : "") + '</small></div>' +
     (scoring && !done ? pbScoresHTML(N) : "") + pbAnswersHTML(prev);
@@ -637,11 +652,34 @@ function pbBreakHTML(){
     (R && scoring ? pbJokersHTML(N) : "") +
     b4Btn(cta, "pbBreakGo()", "gold") });
 }
+/* the first page of a break: the round done, then Next: Round 3 */
+function pbBreakTableHTML(){
+  const N = PB, pr = N.r - 1, prev = N.rounds[pr], scoring = N.teams.length > 0, end = pbEnd(N), lead = pbLeadLine(N);
+  const top = end
+    ? '<div class="pbswap"><b>The answers</b><small>' + esc(pbDoneLine(prev)) + ' Read the answers out, then the teams swap papers and mark each other’s.</small></div>' +
+      pbAnswersListHTML(prev) + (scoring ? pbStepsHTML(N, pr) + b4Sec("The table") + pbScoresHTML(N) : "")
+    : '<div class="pbswap"><b>Round ' + (pr + 1) + ' done</b><small>' + esc(pbDoneLine(prev)) + ' Here’s how it stands.' + (lead ? " " + esc(lead) : "") + '</small></div>' +
+      pbScoresHTML(N) + pbAnswersHTML(prev);
+  return b4Page({ title: "Pub Night", ctx: "Round " + (pr + 1) + " of " + N.rounds.length + " done", back: "pbBack()", leave: "pbAskLeave()", cls: "pbpage pb-break pb-table" + (end ? " pb-end" : ""), body:
+    top + b4Btn("Next: round " + (N.r + 1), "pbBreakOn()", "gold") });
+}
+/* on to the round ahead: the wipe between rounds */
+function pbBreakOn(){
+  audio();
+  const N = PB;
+  if(!N || !pbOnTable(N)) return;
+  N.seen = N.r; PB_AGAIN = false;
+  pbKeep();
+  const go = () => { render(); try{ window.scrollTo(0, 0); }catch(e){} };
+  const f = typeof fxk === "function" ? fxk() : null;
+  if(f) f.wipe(go); else go();
+}
 function pbBreakGo(){
   audio();
   const N = PB;
   if(!N) return;
   if(N.r >= N.rounds.length) return pbToFinal();
+  N.seen = N.r;
   N.q = 0; N.shown = false;
   pbScreenOn();
   pbTo("play");
@@ -654,8 +692,9 @@ const pbFit = (t, a, b) => /\S{12,}/.test(t) ? " long" : t.length <= a ? " big" 
 function pbPlayHTML(){
   const N = PB, R = N.rounds[N.r], row = R.rows[N.q], last = N.q + 1 >= R.rows.length, scoring = N.teams.length > 0, end = pbEnd(N);
   const tag = row[5] ? '<span class="pbtag">' + esc(row[5]) + '</span>' : "";
-  const who = (T, t) => { const on = !!(N.got[N.r][N.q] & (1 << t));
-    return '<button class="pbteam' + (on ? " on" : "") + (t === PB_POP ? " pop" : "") + '" aria-pressed="' + on + '" onclick="pbGot(' + t + ')"><span>' + esc(T.n) + '</span><i>' + (on ? "Got it" : "") + '</i></button>'; };
+  const who = (T, t) => { const on = !!(N.got[N.r][N.q] & (1 << t)), j = T.j === N.r;
+    return '<button class="pbteam pbgot' + (on ? " on" : "") + (t === PB_POP ? " pop" : "") + '" aria-pressed="' + on + '" onclick="pbGot(' + t + ')"><span>' + esc(T.n) + (j ? '<em class="pbx2" title="Joker: doubled">×2</em>' : "") + '</span>' +
+      '<i class="pbtick"' + (on ? ' role="img" aria-label="Got it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ' aria-hidden="true">') + '</i></button>'; };
   const clock = '<button id="pbclockgo" class="pbquiet" onclick="pbClock()">Give them ' + PB_CLOCK_S + ' seconds</button>';
   const card = end
     ? '<div class="pbcard ask">' + tag + '<div class="pbq' + pbFit(row[1], 62, 92) + '">' + esc(row[1]) + '</div></div><div id="pbclock" class="pbclock" hidden></div>' +
@@ -676,7 +715,7 @@ function pbShow(){
   const N = PB;
   if(!N || N.shown || pbEnd(N) || !pbSettled()) return;
   pbClockStop();
-  N.shown = true; N.asked = true; PB_POP = -1;
+  N.shown = true; N.asked = true; PB_POP = -1; PB_FX = { reveal: true };
   const row = N.rounds[N.r].rows[N.q], s = pubStore();
   pbUse(s, row[0]); s.night = N; pubSave(s);
   try{ haptic("select"); a11ySay(row[2] + ". " + row[3]); }catch(e){}
@@ -685,8 +724,9 @@ function pbShow(){
 function pbGot(t){
   audio();
   if(!PB || !PB.shown) return;
-  if(pbToggle(PB, PB.r, PB.q, t)) try{ haptic("select"); }catch(e){}
-  PB_POP = t;
+  const on = pbToggle(PB, PB.r, PB.q, t);
+  if(on) try{ haptic("select"); }catch(e){}
+  PB_POP = t; PB_FX = on ? { got: t, x2: PB.teams[t] && PB.teams[t].j === PB.r } : null;
   pbKeep(); render();
 }
 function pbNext(){
@@ -739,11 +779,17 @@ function pbFinal(){
   if(!PB.paper && PB.teams.length && typeof tgSend === "function") try{ const B = pbBoard(PB), sc = PB.teams.map((T, t) => (B.find(x => x.t === t) || {}).pts || 0);
     tgSend(PB, "pub", sc, sc.map((v, t) => v * 10 + ((B.find(x => x.t === t) || {}).tb ? 1 : 0))); }catch(e){}
   pbTo("final");
-  if(PB.teams.length) try{ celebrate(3, { type: "pubWin", n: 80 }); ching(); }catch(e){}
+  if(PB.teams.length){
+    const won = () => { try{ if(PUB_VIEW === "final"){ celebrate(3, { type: "pubWin", n: 80 }); ching(); } }catch(e){} };
+    let still = true; try{ still = typeof moOK === "function" ? !moOK() : true; }catch(e){}
+    if(still) won(); else setTimeout(won, 700);
+  }
 }
+/* the podium rises 3, then 2, then 1, a stripe burst off the winner's step as it lands (pbFx), then the table under it; once a night */
 function pbPodiumHTML(B){
-  const step = x => x ? '<div class="pbstep s' + Math.min(x.rank, 3) + '"><span class="n">' + esc(x.n) + '</span><span class="p">' + x.pts + '</span><div class="blk">' + x.rank + '</div></div>' : "";
-  return '<div class="pbpodium' + (B.length < 3 ? " two" : "") + '" aria-hidden="true">' + step(B[1]) + step(B[0]) + step(B[2]) + '</div>';
+  const k = "pb:" + pbNightKey(PB) + ":" + B.map(x => x.t + "." + x.pts).join(","), seen = PB_FX_TBL === k;
+  const step = (x, d) => x ? '<div class="pbstep s' + Math.min(x.rank, 3) + '" style="--d:' + d + 'ms"><span class="n">' + esc(x.n) + '</span><span class="p">' + x.pts + '</span><div class="blk">' + x.rank + '</div></div>' : "";
+  return '<div class="pbpodium' + (B.length < 3 ? " two" : "") + (seen ? " still" : "") + '" data-k="' + esc(k) + '" aria-hidden="true">' + step(B[1], 140) + step(B[0], 300) + step(B[2], 0) + '</div>';
 }
 function pbFinalHTML(){
   const N = PB, head = { title: "Pub Night", ctx: "Full time", back: "pbBack()", cls: "pbpage pb-final" };
@@ -753,8 +799,8 @@ function pbFinalHTML(){
   const B = pbBoard(N), top = B.filter(x => x.rank === 1), one = top.length === 1;
   return b4Page(Object.assign(head, { body:
     b4Q(one ? esc(top[0].n) : "A tie at the top", one ? (top[0].tb ? "won on the tie-breaker, with " + top[0].pts + " of " + top[0].max : "won with " + top[0].pts + " of " + top[0].max) : esc(pbList(top.map(x => x.n))) + ", on " + top[0].pts) +
-    pbPodiumHTML(B) +
-    b4Table(["", "Team", "Score"], B.map(x => ({ cells: [x.rank, esc(x.n) + (x.j >= 0 ? '<i class="pbj" title="Joker played">J</i>' : ""), '<b>' + x.pts + '</b><small> of ' + x.max + '</small>'] })), { w: 84 }) + btns }));
+    pbPodiumHTML(B) + '<div class="pbafter">' +
+    b4Table(["", "Team", "Score"], B.map(x => ({ cells: [x.rank, esc(x.n) + (x.j >= 0 ? '<i class="pbj" title="Joker played">J</i>' : ""), '<b>' + x.pts + '</b><small> of ' + x.max + '</small>'] })), { w: 84 }) + btns + '</div>' }));
 }
 function pbShare(){
   audio();
@@ -784,4 +830,40 @@ function pbRender(st){
   /* Together: play for a league, above the teams (index.html). Both ways of scoring keep a score now, so PBS.paper is never set;
      the test is kept because _tests/together-test.js reads this line */
   if(PUB_VIEW === "setup" && PBS && !PBS.paper && typeof tgPlace === "function") tgPlace(st, ".pbnames", "pub");
+  pbFx(st);
+}
+/* THE FUN KIT ON PUB NIGHT (the fun round, assets/fx/README.md), after the draw and once per moment; nothing without the kit, and with
+   reduced motion or Lighter effects the end frame only (the counts land on their number at once):
+   - the answer's reveal: the card turns over (pub.css) and the five stripes sweep the answer as it lands, no sound (the host reads it)
+   - a team ticked on: the stripes across its chip; the joker team's ×2 pops off it
+   - the round's table, the first time it is seen: the totals count up from the last round's, the rows slide from where they stood
+     into the new order, the leader lights in gold
+   - the podium: a stripe burst off the winner's step as it lands (the steps rise in pub.css) */
+function pbFx(st){
+  const f = typeof fxk === "function" ? fxk() : null, m = PB_FX; PB_FX = null;
+  if(!f || !PB) return;
+  try{
+    if(PUB_VIEW === "play" && m && m.reveal){ const a = st.querySelector(".pba"); if(a) f.right(a, { sound: false, delay: 140 }); }
+    if(PUB_VIEW === "play" && m && m.got != null){
+      const b = st.querySelectorAll(".pbwho .pbteam")[m.got];
+      if(b){ f.right(b, { sound: false }); if(m.x2 && typeof ptyFloat === "function") ptyFloat(b, "×2", { y: 8 }); }
+    }
+    if(PUB_VIEW === "break" && pbOnTable(PB)){
+      const k = pbNightKey(PB) + ":" + PB.r;
+      if(PB_FX_TBL === k) return;
+      PB_FX_TBL = k;
+      const rows = Array.from(st.querySelectorAll(".std-row[class*='pbt']")), ids = rows.map(el => (/\bpbt(\d+)\b/.exec(el.className) || [])[1]);
+      const prev = {}; pbBoard(PB, PB.r - 1, true).forEach((x, i) => { prev[x.t] = i; });
+      const moved = typeof fxSlideRows === "function" ? fxSlideRows(rows, ids, prev, { delay: 120 }) : 0;
+      rows.forEach(el => { const b = el.querySelector(".pbtot"); if(b) f.count(b, +b.dataset.a || 0, +b.textContent || 0, { delay: 120, duration: 620 }); });
+      rows.filter(el => el.classList.contains("ptylead")).forEach(el => { if(typeof ptyGlow === "function") ptyGlow(el, moved ? 640 : 520); });
+    }
+    if(PUB_VIEW === "final"){
+      const pod = st.querySelector(".pbpodium[data-k]");
+      if(!pod || pod.dataset.k === PB_FX_TBL) return;
+      PB_FX_TBL = pod.dataset.k;
+      if(!f.ok()) return;
+      setTimeout(() => { const one = pod.querySelector(".pbstep.s1 .blk"); if(!one || !one.isConnected) return; const r = one.getBoundingClientRect(); f.burst(r.left + r.width / 2, r.top + 6, { size: "m" }); }, 680);
+    }
+  }catch(e){}
 }

@@ -474,7 +474,17 @@ function ssnPlay(){
   audio();
   const s = seasonStore(), run = s.run;
   if(!run || !SSN_DATA) return;
-  if(!ssnDecksIn(run)){ ssnAskDecks(run); return toast("Those questions are still loading, give it a second", true); }
+  /* fun round fix: the questions still on their way took a second tap ("Play matchday N" twice); now the tap waits for them,
+     four seconds at most, and goes on by itself */
+  if(!ssnDecksIn(run)){
+    ssnAskDecks(run);
+    const n = (ssnPlay._n = (ssnPlay._n || 0) + 1);
+    if(n === 1) toast("The questions are on their way…");
+    if(n <= 20) return void setTimeout(() => { if(SSN_VIEW && SSN_VIEW !== "play" && seasonStore().run) ssnPlay(); else ssnPlay._n = 0; }, 200);
+    ssnPlay._n = 0;
+    return toast("Those questions didn't load. Check the connection and try again.", true);
+  }
+  ssnPlay._n = 0;
   const ctx = ssnCtx(run), m = ctx.mine[run.res.length];
   if(!m) return render();
   run.live = run.live || { k: 0, p: 0, open: 0, asked: [] };
@@ -525,7 +535,7 @@ function ssnPlayHTML(){
       (shown ? '<div class="clock snclock stop"><div class="bar"><i style="width:' + Math.round(100 * Math.max(0, SN.left) / SSN_SECS) + '%"></i></div><div class="digits">' + Math.max(0, SN.left).toFixed(1) + '</div></div>'
         : '<div class="clock snclock" id="clock" role="timer"><div class="bar"><i style="width:100%"></i></div><div class="digits">' + SSN_SECS + '.0</div></div>') + '</div>' +
     '<div class="qcard snq' + (shown ? "" : " qin") + '"><div class="snabout">' + (SN.about ? "About " + esc(SN.about) : "Question " + (SN.i + 1) + " of " + SSN_Q) + '</div><div class="qtext">' + esc(String(Q.q)) + '</div><div class="h2mc snopts">' + opts + '</div></div>' +
-    '<div class="snsay" role="status">' + esc(SN.say) + '</div>' + (shown && !SN.ok ? ssnFactHTML(Q) + goOn(b4Btn(SN.i < SSN_Q - 1 ? "Next question" : "Full time", "ssnAdvance()", "gold")) : "") });
+    '<div class="snsay' + (shown && SN.ok ? " goal" : "") + '" role="status">' + esc(SN.say) + '</div>' + (shown && !SN.ok ? ssnFactHTML(Q) + goOn(b4Btn(SN.i < SSN_Q - 1 ? "Next question" : "Full time", "ssnAdvance()", "gold")) : "") });
 }
 /* a wrong answer waits for a tap (the fix round: 1.9 seconds was too quick to read), with the answer and what the bank knows about it */
 const ssnFactHTML = Q => '<div class="snfact"><b>It was ' + esc(String(Q.o[Q.k])) + '.</b>' + (Q.sub ? '<span>' + esc(String(Q.sub)) + '</span>' : "") + '</div>';
@@ -559,9 +569,37 @@ function ssnReveal(i){
   SN.say = ssnSayThird(ok, i < 0, them, m.opp, ssnEvents(ctx, m, run.live.p, third + 1).filter(e => e.third === third));
   try{ if(ok) fb.correct(null); else if(i >= 0) fb.wrong(null); else fb.run = 0; }catch(e){}
   render();
+  if(ok) ssnGoalFx();
   try{ a11ySay(ok ? SN.say : SN.say + " It was " + Q.o[Q.k] + "."); }catch(e){}   // after the redraw: b4Score tells a screen reader the score as it draws, and the goal comes after it
   clearTimeout(SSN_TIMER); SSN_TIMER = null;
   if(ok) SSN_TIMER = setTimeout(ssnAdvance, SSN_RIGHT_MS);
+}
+/* FUN ROUND: A GOAL. The scorer's line stamps in gold (CSS .snsay.goal), your number in the header pops (data-pop) and a
+   small burst of the logo's stripes comes off it */
+function ssnGoalFx(){
+  try{
+    const f = typeof fxk === "function" && fxk(); if(!f || !f.ok()) return;
+    const me = document.querySelector("#stage .snsb"), side = me && me.getAttribute("data-me") === "1" ? "last" : "first";
+    const el = me && me.querySelector(".sb-mid b:" + side + "-child");
+    setTimeout(() => { try{ const p = el && el.isConnected && f.at(el); if(p) f.burst(p.x, p.y, { size: "s" }); }catch(e){} }, 160);
+  }catch(e){}
+}
+/* THE MILESTONES ON THE WAY (fun round): going top, and five wins in a row (then ten) */
+function ssnMile(ctx, run, before, after, k){
+  let wins = 0;
+  for(let i = run.res.length - 1; i >= 0; i--){ const y = ssnYours(ctx, ctx.mine[i], +run.res[i]); if(y.gf > y.ga) wins++; else break; }
+  if(wins === 5 || wins === 10) return { kind: "run", say: wins + " wins in a row", sub: "Nobody can stop " + run.club + " right now." };
+  if(k >= 2 && after === 1 && before !== 1) return { kind: "top", say: "Top of the table", sub: run.club + " go top after matchday " + (ctx.mine[k].round + 1) + "." };
+  return null;
+}
+/* after the full time draws: the table slides into its new order and the points count up; a milestone gets its moment */
+function ssnFullFx(){
+  try{
+    const run = seasonStore().run; if(!run || !SND) return;
+    if(typeof fxTableMove === "function") fxTableMove("#stage .sn-full .sntable", "ssn:" + run.id + ":" + run.y);
+    const f = typeof fxk === "function" && fxk();
+    if(f && SND.mile && !SND.mileShown){ SND.mileShown = true; setTimeout(() => { try{ f.celebrate("record", { at: "#stage .sn-full .snmile" }); }catch(e){} }, 300); }
+  }catch(e){}
 }
 function ssnAdvance(){
   clearTimeout(SSN_TIMER); SSN_TIMER = null;
@@ -622,7 +660,7 @@ function ssnWhistle(){
   seasonSave(s);
   /* the table straight after this round, whatever comes next */
   const after = ssnRank(ssnTable(ctx, run.res, m.round + 1), run.club), y = ssnYours(ctx, m, pat);
-  SND = { k, m, pat, y, before, after, over, rec, gap: ssnGap(ctx, k), xp };
+  SND = { k, m, pat, y, before, after, over, rec, gap: ssnGap(ctx, k), xp, mile: over ? null : ssnMile(ctx, run, before, after, k) };
   /* Your games (index.html, playLog): a matchday, once (its id is the run's, the season's and the match's) */
   try{ const r = ssnRights(pat), res = y.gf > y.ga ? "W" : y.gf < y.ga ? "L" : "D";
     playLog({ id: "ssn-" + run.id + "-" + run.y + "-" + k, game: "season", xp, score: r, of: SSN_Q, result: res,
@@ -630,6 +668,7 @@ function ssnWhistle(){
   SN = null; SSN_VIEW = "full";
   render();
   ssnTop();
+  ssnFullFx();
   if(y.gf > y.ga) try{ if(ssnRights(pat) === SSN_Q) ching(); haptic("goal"); }catch(e){}
 }
 /* the rounds you sit out after this match, in a division with a bye */
@@ -654,6 +693,7 @@ function ssnFullHTML(){
   const mv = !D.before || !moved ? "" : '<em class="' + (moved > 0 ? "up" : "dn") + '">' + (moved > 0 ? "Up " : "Down ") + Math.abs(moved) + '</em>';
   const gold = goOn(D.over ? b4Btn("See the final table", "ssnEnd()", "gold") : b4Btn("Play matchday " + (next.round + 1), "ssnPlay()", "gold"));
   return b4Page({ title: "Matchday " + (m.round + 1), ctx: ssnDivName(ctx.div) + " " + ssnYear(run.y), back: "ssnBackFull()", score, cls: "snpage sn-full", body:
+    (D.mile ? '<div class="snmile ' + D.mile.kind + '"><b>' + esc(D.mile.say) + '</b><span>' + esc(D.mile.sub) + '</span></div>' : "") +
     '<p class="snverdict">' + esc(ssnVerdict(y, ssnRights(D.pat), m.opp)) + '</p>' + ssnXpLine(D.xp) +
     (ev.length ? '<div class="sngoals">' + ev.map(line).join("") + '</div>' : "") + gold +
     (D.gap > 0 && !D.over ? '<p class="snsmall">You sit out matchday ' + (m.round + 2) + (D.gap > 1 ? " and the next" : "") + '. Your division has an odd number of sides.</p>' : "") +
@@ -698,12 +738,12 @@ function ssnEndHTML(){
 /* THE MOMENT: a title, going up, going down. In front of everything, and the final table stays behind it */
 function ssnMoment(rec){
   const K = ssnKind(rec);
-  if(!K) return;
+  /* a season in the middle of the table gets its card too (fun round): quieter, no celebration, the same way back to the table */
   try{
     const W = ssnWords(rec), t = ssnTeam(rec.land, rec.club), o = document.createElement("div");
-    o.className = "pgmoment snmoment " + (K === "title" ? "title" : K === "up" ? "promo" : "down");
+    o.className = "pgmoment snmoment " + (K === "title" ? "title" : K === "up" ? "promo" : K === "down" ? "down" : "mid");
     o.innerHTML = '<div class="pgm-in"><div class="snstrike">' + (K === "down" ? "" : '<i class="snrays" aria-hidden="true"></i>') + ssnPatch(t.s, 120) + '</div><span class="pgm-k">' + esc(rec.club) + ' ' + ssnYear(rec.y) + '</span><h2>' + esc(W[0]) + '</h2><p>' + esc(W[1]) + ' ' + rec.pts + (rec.pts === 1 ? " point" : " points") + '.</p>' +
-      (K === "down" ? "" : '<button class="b6cta" onclick="ssnShare()">Share</button>') + '<button class="' + (K === "down" ? "b6cta" : "b6dark") + '" onclick="ssnMomentClose(this)">See the table</button></div>';
+      (K === "down" || !K ? "" : '<button class="b6cta" onclick="ssnShare()">Share</button>') + '<button class="' + (K === "down" || !K ? "b6cta" : "b6dark") + '" onclick="ssnMomentClose(this)">See the table</button></div>';
     document.body.appendChild(o);
     ssnFill();
     requestAnimationFrame(() => o.classList.add("on"));
@@ -1021,6 +1061,7 @@ function smReveal(i){
   }
   seasonSave(s);
   render();
+  if(ok) ssnGoalFx();
   try{ a11ySay(ok ? SN.say : SN.say + " It was " + Q.o[Q.k] + "."); }catch(e){}
   if(ok && !R.derby) SSN_TIMER = setTimeout(smNext, SSN_RIGHT_MS);
 }
@@ -1093,7 +1134,7 @@ function smQHTML(){
       (shown ? '<div class="clock snclock stop"><div class="bar"><i style="width:' + Math.round(100 * Math.max(0, SN.left) / SSN_SECS) + '%"></i></div><div class="digits">' + Math.max(0, SN.left).toFixed(1) + '</div></div>'
         : '<div class="clock snclock" id="clock" role="timer"><div class="bar"><i style="width:100%"></i></div><div class="digits">' + SSN_SECS + '.0</div></div>') + '</div>' +
     '<div class="qcard snq' + (shown ? "" : " qin") + '"><div class="snabout">' + tag + '</div><div class="qtext">' + esc(String(Q.q)) + '</div><div class="h2mc snopts">' + opts + '</div></div>' +
-    '<div class="snsay" role="status">' + esc(SN.say) + '</div>' +
+    '<div class="snsay' + (shown && SN.ok ? " goal" : "") + '" role="status">' + esc(SN.say) + '</div>' +
     (shown && !SN.ok && !locked ? ssnFactHTML(Q) : "") + (wait ? goOn(b4Btn(smNextLabel(run, R, L), "smNext()", "gold")) : "") });
 }
 

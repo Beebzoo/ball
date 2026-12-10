@@ -224,3 +224,6 @@
   .tourpg.thud{animation:none}
   .tourcover .b4btn{animation:none}
 }
+/* the fun round: the stop's line and XP wait for the stamp to come down (tourLand adds .on as it hits) */
+.tour-land .tourafter{opacity:0}
+.tour-land .tourafter.on{opacity:1;transition:opacity .2s cubic-bezier(.23,1,.32,1)}

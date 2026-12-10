@@ -291,12 +291,18 @@ function wfRunHTML(){
       head + '<div class="tbq"><b>Where did they finish?</b><small>' + esc(key) + '</small></div>' + grid });
   }
   const p = WF.pick, pts = wfPoints(p, Q.pos), d = Math.abs(p - Q.pos);
-  const verdict = d === 0 ? "Exact" : d === 1 ? "One off" : d === 2 ? "Two off" : "You said " + ordinal(p);
+  /* THE FUN ROUND: the verdict says good or bad (a nought said only "You said 3rd"), a marker slides from your place to
+     theirs on a strip of the table, and exact answers in a row are a streak */
+  const offBy = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][d] || String(d);
+  const verdict = d === 0 ? "Exact" : d === 1 ? "One off" : d === 2 ? "Two off" : "Not close: you said " + ordinal(p) + ", " + offBy.toLowerCase() + " places off";
+  const run = d === 0 && WF.xrun >= 2 ? '<em class="wfrun">' + WF.xrun + ' exact in a row</em>' : "";
+  const track = '<div class="wftrack" style="--n:' + Q.n + ';--from:' + p + ';--to:' + Q.pos + '" aria-hidden="true"><i class="line"></i><i class="you"></i><span class="go"><i class="real"></i></span>' +
+    '<small class="lo">1</small><small class="hi">' + Q.n + '</small></div>';
   const st = tbStatus(Q.r), ded = Q.r[9] ? " · docked " + Q.r[9] + (Q.r[9] === 1 ? " point" : " points") : "";
   const tie = Q.S.t.filter(r => r[0] === Q.pos).length > 1 ? " (shared)" : "";
   return b4Page({ title: "Where did they finish?", ctx, back: "tbAskLeave()", leave: "tbAskLeave()", cls: "tbpage tb-run tb-shown", body:
-    head + '<div class="tbverdict ' + (pts ? "ok" : "no") + '" role="status"><b>' + ordinal(Q.pos) + tie + '</b><span>' + esc(verdict) + (pts ? ", +" + pts : "") + '</span>' +
-      '<small>' + Q.r[8] + ' points' + esc(ded) + (st ? " · " + st : "") + '</small></div>' +
+    head + '<div class="tbverdict ' + (pts ? "ok" : "no") + '" role="status"><b>' + ordinal(Q.pos) + tie + '</b><span>' + esc(verdict) + (pts ? ", +" + pts : ", no points") + '</span>' +
+      '<small>' + Q.r[8] + ' points' + esc(ded) + (st ? " · " + st : "") + '</small>' + run + '</div>' + track +
     tbTableHTML(Q.L, Q.S, tbAround(Q.S, x.ri), [x.ri]) +
     goOn(b4Btn(WF.i + 1 >= WF.items.length ? "Full time" : "Next club", "wfNext()", "gold")) });
 }
@@ -305,11 +311,14 @@ function wfAnswer(p){
   audio();
   const x = WF.items[WF.i], Q = wfRead(x), pts = wfPoints(p, Q.pos);
   WF.pick = p; WF.shown = true; WF.score += pts; if(pts === 3) WF.exact++;
+  WF.xrun = pts === 3 ? (WF.xrun | 0) + 1 : 0;
   WF.log.push({ id: x.id, si: x.si, ri: x.ri, pick: p, pos: Q.pos, pts });
   try{ playAdd(WF, progAnswer({ ok: pts >= 2, tier: WF.level, topic: TB_TOPIC[x.id] || "general" })); }catch(e){}
   try{ if(pts >= 2) fb.correct(null); else fb.wrong(null); }catch(e){}
   try{ a11ySay(Q.c.name + " finished " + ordinal(Q.pos) + (pts ? ". " + pts + (pts === 1 ? " point." : " points.") : ".")); }catch(e){}
   render();
+  /* an exact streak of two and more: a small burst off its chip */
+  if(WF.xrun >= 2) try{ const f = typeof fxk === "function" ? fxk() : null, at = f && f.at("#stage .wfrun"); if(at) setTimeout(() => f.burst(at.x, at.y, { size: "s" }), 260); }catch(e){}
 }
 function wfNext(){
   if(!WF || !WF.shown) return;
@@ -338,7 +347,7 @@ function wfDoneHTML(){
     return '<li class="' + (e.pts === 3 ? "x" : e.pts ? "c" : "") + '"><span class="p">' + tbPatch(c, 26) + '</span><span class="n"><b>' + esc(c.name) + '</b><small>' + esc(tbSeasonName(L, S)) + '</small></span>' +
       '<span class="v"><b>' + ordinal(e.pos) + '</b><small>you ' + e.pick + '</small></span><span class="s">' + (e.pts ? "+" + e.pts : "0") + '</span></li>'; }).join("");
   return b4Page({ title: "Where did they finish?", ctx: tbLevelName(D.level), back: "tbBack()", cls: "tbpage tb-done", body:
-    '<div class="tbscore"><span><b>' + D.score + '</b>of ' + D.of + '</span><span><b>' + D.exact + '</b>exact</span><span class="g"><b>' + tbBest(s, "wf", D.level) + '</b>' + (D.best ? "new best" : "best") + '</span></div>' +
+    '<div class="tbscore"><span><b>' + D.score + '</b>of ' + D.of + '</span><span><b>' + D.exact + '</b>exact</span>' + (D.best ? '<span class="g nb"><b>New</b>best</span>' : '<span class="g"><b>' + tbBest(s, "wf", D.level) + '</b>best</span>') + '</div>' +
     tbXpLine(D.xp) + tbBestsHTML(s, "wf", D.level) + '<ol class="tblog">' + rows + '</ol>' +
     '<div class="tbacts">' + b4Btn("Go again", "tbStart('wf','" + D.level + "')", "gold") + b4Btn("Share", "tbShare('wf')", "dark") + '</div>' +
     '<div class="tbacts">' + b4Btn("Change level", "tbBack()", "quiet") + b4Btn("Home", "tbClose()", "quiet") + '</div>' });
@@ -348,10 +357,15 @@ function wfDoneHTML(){
 function gtRunHTML(){
   const T = GT.tables[GT.i], L = TB_DATA.L[T.id], S = L.seasons[T.si], shown = GT.shown, sc = shown ? gtScore(T.order, T.rows) : null;
   const ctx = tbLevelName(GT.level) + " · " + (GT.i + 1) + " of " + GT.tables.length + " · " + GT.score + (GT.score === 1 ? " point" : " points");
+  /* THE FUN ROUND: two clubs swapped slide past each other into their places (T.sw, once); at Lock it in the verdicts
+     come top to bottom, then the rows slide into the order they really finished (--to), a full five is a moment */
+  const sw = T.sw; T.sw = null;
+  const fresh = shown && T.fx !== GT.i; if(shown) T.fx = GT.i;
   const row = (ri, k) => {
     const r = S.t[ri], c = tbClub(L, r[1]), held = T.sel === k;
+    const mv = sw && (k === sw[0] || k === sw[1]) ? ' sw" style="--dy:' + (k === sw[0] ? sw[1] - sw[0] : sw[0] - sw[1]) : fresh ? ' tru" style="--k:' + k + ';--to:' + (T.rows.indexOf(ri) - k) : "";
     const mark = shown ? '<span class="tbreal ' + (sc[k] === 2 ? "x" : sc[k] ? "c" : "") + '"><b>' + ordinal(r[0]) + '</b><small>' + (sc[k] === 2 ? "+2" : sc[k] ? "+1" : "0") + '</small></span>' : '<span class="tbslot">' + (k + 1) + '</span>';
-    return '<button class="tbrow' + (held ? " held" : "") + (shown ? " shown" : "") + '"' + (shown ? " disabled" : "") + ' onclick="gtTap(' + k + ')" aria-pressed="' + held + '" aria-label="' +
+    return '<button class="tbrow' + (held ? " held" : "") + (shown ? " shown" : "") + mv + '"' + (shown ? " disabled" : "") + ' onclick="gtTap(' + k + ')" aria-pressed="' + held + '" aria-label="' +
       esc((k + 1) + " of five: " + c.name + (shown ? ", finished " + ordinal(r[0]) : held ? ", held: tap another club to swap" : "")) + '">' +
       mark + '<span class="p">' + tbPatch(c, 34) + '</span><span class="n"><b>' + esc(c.name) + '</b>' + tbNow(c) + '</span></button>';
   };
@@ -370,7 +384,8 @@ function gtRunHTML(){
 function gtTap(k){
   if(!GT || GT.shown) return;
   audio();
-  const did = gtSwap(GT.tables[GT.i], k);
+  const T = GT.tables[GT.i], held = T.sel, did = gtSwap(T, k);
+  if(did === "swapped") T.sw = [held, k];
   try{ haptic(did === "swapped" ? "tap" : "select"); }catch(e){}
   render();
 }
@@ -384,7 +399,9 @@ function gtLock(){
   try{ if(pts >= 6) fb.correct(null); else fb.wrong(null); }catch(e){}
   try{ a11ySay(pts + (pts === 1 ? " point" : " points") + ". " + T.rows.map(ri => tbClub(TB_DATA.L[T.id], TB_DATA.L[T.id].seasons[T.si].t[ri][1]).name).join(", ")); }catch(e){}
   render();
-  if(all) try{ celebrate(2, { type: "matchWon" }); }catch(e){}
+  /* all five: the kit's perfect over the line, inside the app's moment, once the rows have found their places */
+  if(all) setTimeout(() => { try{ if(!GT || !GT.shown) return; const m = celebrate(2, { type: "matchWon" }), f = typeof fxk === "function" ? fxk() : null;
+    if(m && f) f.celebrate("perfect", { moment: m, at: "#stage .tbsay", sound: false }); }catch(e){} }, typeof moOK === "function" && moOK() ? 900 : 0);
 }
 function gtNext(){
   if(!GT || !GT.shown) return;
@@ -413,7 +430,7 @@ function gtDoneHTML(){
     return '<li class="' + (e.pts === 10 ? "x" : e.pts >= 6 ? "c" : "") + '"><span class="p">' + tbFlag(L.cc) + '</span><span class="n"><b>' + esc(tbSeasonName(L, S)) + '</b><small>' +
       esc(e.rows.map(ri => tbClub(L, S.t[ri][1]).name).join(", ")) + '</small></span><span class="s">+' + e.pts + '</span></li>'; }).join("");
   return b4Page({ title: "Guess the table", ctx: tbLevelName(D.level), back: "tbBack()", cls: "tbpage tb-done", body:
-    '<div class="tbscore"><span><b>' + D.score + '</b>of ' + D.of + '</span><span><b>' + D.perfect + '</b>' + (D.perfect === 1 ? "all five" : "all fives") + '</span><span class="g"><b>' + tbBest(s, "gtb", D.level) + '</b>' + (D.best ? "new best" : "best") + '</span></div>' +
+    '<div class="tbscore"><span><b>' + D.score + '</b>of ' + D.of + '</span><span><b>' + D.perfect + '</b>' + (D.perfect === 1 ? "all five" : "all fives") + '</span>' + (D.best ? '<span class="g nb"><b>New</b>best</span>' : '<span class="g"><b>' + tbBest(s, "gtb", D.level) + '</b>best</span>') + '</div>' +
     tbXpLine(D.xp) + tbBestsHTML(s, "gtb", D.level) + '<ol class="tblog">' + rows + '</ol>' +
     '<div class="tbacts">' + b4Btn("Go again", "tbStart('gtb','" + D.level + "')", "gold") + b4Btn("Share", "tbShare('gtb')", "dark") + '</div>' +
     '<div class="tbacts">' + b4Btn("Change level", "tbBack()", "quiet") + b4Btn("Home", "tbClose()", "quiet") + '</div>' });

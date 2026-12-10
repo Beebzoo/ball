@@ -1310,7 +1310,9 @@ function clQuizTableHTML(L){
   const zone = clTZone(T), form = rows.some(r => clStr((r[tab] || {}).form) !== "");
   const cols = [{ k: "pts", h: "Pts", b: true, w: 56, a: "points" }, { k: "played", h: "Played", w: 62, a: "played" }, { k: "daily", h: "Daily", w: 56, a: "from the Daily three" }]
     .concat(form ? [{ k: "form", h: "Form", w: 86, a: "" }] : []);
+  const was = clQtWas(L.id + ":" + tab, d, rows.map((r, i) => [r.user_id, T[i].pos]));
   const R = rows.map((r, i) => ({ pos: T[i].pos, tie: tied[T[i].pos] > 1, crest: clCrest(r, 36), name: clE(r.display_name), me: !!r.me, zone: zone(T[i]),
+    move: was && r.user_id != null && was[r.user_id] != null && was[r.user_id] !== T[i].pos ? was[r.user_id] - T[i].pos : null,
     sub: sup[r.user_id] ? '<span class="std-keys">' + supMark() + '</span>' : "",
     vals: { pts: nf(n(r, "pts")), played: n(r, "played"), daily: nf(n(r, "daily")), form: clStr((r[tab] || {}).form) ? clQtForm(r[tab].form) : "" } }));
   const used = Object.keys(CL_TZONES).filter(k => R.some(r => r.zone === k));
@@ -1323,6 +1325,40 @@ function clQuizTableHTML(L){
   return chips + you + (rows.length < 2 ? '<div class="lgempty"><b>Just you so far</b><span>Share the code and the table fills up. Every game counts, for everyone.</span></div>' : "") +
     stdHTML({ label: L.name + ", quiz, " + (tab === "week" ? "this week" : "the season"), key: "qt:" + L.id + ":" + tab, head: "Player", nameW: 140, cols, rows: R, zones: CL_TZONES }) +
     stdKeyHTML({ keys, zones: CL_TZONES, show: used, head: "Top and bottom" }) + stdNotesHTML(notes) + links;
+}
+/* SINCE YOUR LAST LOOK (the fun round, 10 Dec 2026): each player's place the last time this table was read on this phone
+   (ball4-pl-qtseen, a league and tab each), so the table shows who went up or down since (the standings' arrows), and your
+   row slides from where it stood into its new place (index.html's fxSlideRows, through the kit: still with reduced motion).
+   The arrows hold for every redraw of the same read (CL.qtLook); the next read measures from this one */
+const CL_QTSEEN = "ball4-pl-qtseen";
+function clQtWas(k, d, pos){
+  CL.qtLook = CL.qtLook || {};
+  const L = CL.qtLook[k];
+  if(L && L.d === d) return L.was;
+  let all = {}; try{ all = JSON.parse(localStorage.getItem(CL_QTSEEN)) || {}; }catch(e){}
+  const was = all[k] && all[k].pos || null, now = {};
+  pos.forEach(([u, p]) => { if(u != null) now[u] = p; });
+  all[k] = { at: Date.now(), pos: now };
+  const keys = Object.keys(all); if(keys.length > 40) keys.sort((a, b) => all[a].at - all[b].at).slice(0, keys.length - 40).forEach(x => delete all[x]);
+  try{ localStorage.setItem(CL_QTSEEN, JSON.stringify(all)); }catch(e){}
+  CL.qtLook[k] = { d, was };
+  if(was) setTimeout(() => clQtSlide(k, pos.map(x => x[0]), was, now), 0);
+  return was;
+}
+/* your row into its place: every row slides from where it stood (by its old place), your row lights */
+function clQtSlide(k, ids, was, now){
+  try{
+    const S0 = (CL.qt[k.slice(0, k.lastIndexOf(":"))] || {}).d, mine = S0 && (S0.rows || []).find(r => r.me), u = mine && mine.user_id;
+    if(!u || was[u] == null || was[u] === now[u] || typeof fxSlideRows !== "function") return;
+    const box = document.querySelector('[data-k="qt:' + k + '"]'); if(!box) return;
+    const els = Array.from(box.querySelectorAll(".std-row:not(.std-hd):not(.std-gap)"));
+    if(els.length !== ids.length) return;
+    const order = ids.slice().sort((a, b) => (was[a] == null ? 1e9 : was[a]) - (was[b] == null ? 1e9 : was[b]) || ids.indexOf(a) - ids.indexOf(b)), prev = {};
+    order.forEach((x, i) => { prev[x] = i; });
+    fxSlideRows(els, ids, prev, { delay: 200 });
+    const row = els[ids.indexOf(u)];
+    if(row && typeof ptyGlow === "function") ptyGlow(row, 700);
+  }catch(e){}
 }
 /* TOGETHER (_plans/together.md; the server is 024_together.sql's tg_table): the third table, for the games a league
    plays round one phone. Before a game someone picks the league above the players and taps who's playing (index.html,

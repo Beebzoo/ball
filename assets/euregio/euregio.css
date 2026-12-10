@@ -69,6 +69,9 @@
 .eznd{position:absolute;width:0;height:0;padding:0;border:0;background:none;z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .eznd::after{content:"";position:absolute;left:-30px;top:-30px;width:60px;height:66px}
 .eznd .ezpatch{position:absolute;left:0;top:0;transform:translate(-50%,-50%)}
+/* fun round: a ground just won flips over into your colours on the way back to the map */
+html.mo-on .eznd.ezflip .ezpatch{animation:ezFlip 640ms cubic-bezier(.77,0,.175,1) 260ms both}
+@keyframes ezFlip{0%{transform:translate(-50%,-50%) scale(1.25,1.25)}45%{transform:translate(-50%,-50%) scale(0,1.12)}100%{transform:translate(-50%,-50%) scale(1,1)}}
 .eznd em{position:absolute;left:-60px;width:120px;top:27px;text-align:center;font:600 13px/1 var(--ui);font-style:normal;color:var(--th-ink);text-shadow:var(--ez-halo);pointer-events:none}
 .eznd.lab-t em{top:-40px}
 .eznd.won em,.eznd.home em{top:46px}

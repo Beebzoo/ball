@@ -89,6 +89,19 @@
 .pbteam.on{background:var(--th-pill);color:var(--th-acc-ink);border-color:transparent}
 .pbteam.on i{color:var(--th-acc-ink)}
 .pbteam.on.pop{animation:pbPop .26s var(--ease-pop) both}
+/* the fun round: Got it is the logo's green with a tick in a ring (the ring is there before, so nothing moves when it's tapped);
+   a joker's chip puts its state under the name, so "The Offside Trap" keeps its words when doubled; the joker team's ×2 */
+.pbgot.on{background:var(--s2,#17A660);color:rgb(255,255,255)}
+.pbgot.on i{color:rgb(255,255,255)}
+.pbtick{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--th-outline)}
+.pbgot.on .pbtick{background:rgb(255,255,255);box-shadow:none}
+.pbtick svg{width:18px;height:18px;fill:none;stroke:var(--s2,#17A660);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+html.mo-on .pbgot.on.pop .pbtick{animation:pbPop .26s var(--ease-pop) both}
+.pbx2{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:6px;background:var(--s3,#F5B800);color:var(--th-page,#0e1430);font:800 12px/1.2 var(--ui);font-style:normal;vertical-align:2px}
+.pbjk{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
+.pbjk span{width:100%}
+.pbjk.on{background:var(--s3,#F5B800);color:var(--th-page,#0e1430)}
+.pbjk.on i{color:var(--th-page,#0e1430);font-weight:800}
 .pbteam:disabled{opacity:.55;cursor:default}
 .pbwho.tight{gap:6px}
 .pbwho.tight .pbteam{min-height:44px;font-size:16px;padding:4px 12px}
@@ -105,7 +118,12 @@
 .pbq.long{font-size:33px;line-height:1.16}
 .pbq.small{font-size:18px;line-height:1.3;font-weight:400;letter-spacing:0;color:var(--th-card-dim)}
 /* the answer, the one thing the host reads out: big and white, at the normal width so a long name keeps its word whole */
-.pba{font:800 40px/1.04 var(--ui);letter-spacing:-.01em;color:var(--th-card-ink);overflow-wrap:anywhere;hyphens:auto;text-wrap:balance;animation:pbPop .34s var(--ease-pop) both}
+.pba{position:relative;font:800 40px/1.04 var(--ui);letter-spacing:-.01em;color:var(--th-card-ink);overflow-wrap:anywhere;hyphens:auto;text-wrap:balance;animation:pbPop .34s var(--ease-pop) both}
+/* the reveal (the fun round): the card turns over to the answer, the answer rises as it lands, the stripes sweep it (pbFx) */
+html.mo-on .pb-play.shown:not(.still) .pbcard.said{animation:pbTurn .3s var(--ease-out) both}
+html.mo-on .pb-play.shown:not(.still) .pba{animation:pbRise .36s var(--ease-out) .1s both}
+@keyframes pbTurn{from{transform:perspective(900px) rotateX(-24deg) scale(.97);opacity:.4}to{transform:none;opacity:1}}
+@keyframes pbRise{from{transform:translateY(18px) scale(.94);opacity:0}to{transform:none;opacity:1}}
 .pba.big{font-size:48px}
 .pba.long{font-size:30px;line-height:1.08}
 .pbfact{padding-top:14px;border-top:1px solid var(--th-line);font:400 22px/1.35 var(--serif);color:var(--th-card-ink);text-wrap:pretty;animation:pbIn .34s var(--ease-out) .08s both}
@@ -122,11 +140,16 @@
 /* ---------- the end ---------- */
 .pbpodium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;margin:4px 0 2px}
 .pbpodium.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.pbstep{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center;animation:pbIn .4s var(--ease-out) both}
+.pbpodium{overflow:hidden}
+.pbstep{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}
+/* the podium rises 3, then 2, then 1 from one floor line; the table and the buttons after it (the fun round) */
+html.mo-on .pbpodium:not(.still) .pbstep{animation:pbUp .42s var(--ease-out) var(--d,0ms) both}
+html.mo-on .pbpodium:not(.still) + .pbafter{animation:pbIn .3s var(--ease-out) .8s both}
+@keyframes pbUp{from{transform:translateY(105%)}to{transform:none}}
 .pbstep .n{max-width:100%;font:600 15px/1.15 var(--ui);color:var(--th-ink);overflow-wrap:anywhere}
 .pbstep .p{font:800 28px/1 var(--ui);font-stretch:var(--wide);font-variant-numeric:tabular-nums;color:var(--th-ink)}
 .pbstep .blk{display:grid;place-items:center;align-self:stretch;border-radius:12px 12px 0 0;background:var(--th-card);color:var(--th-card-ink);font:800 32px/1 var(--ui);font-stretch:var(--wide)}
-.pbstep.s1 .blk{height:112px;background:var(--th-pill);color:var(--th-acc-ink)}
+.pbstep.s1 .blk{height:112px;background:var(--s3,#F5B800);color:var(--th-page,#0e1430)}
 .pbstep.s2 .blk{height:82px}
 .pbstep.s3 .blk{height:58px}
 .pb-final .b4btn.quiet{color:var(--th-dim)}
@@ -172,6 +195,6 @@
   .pbcount{gap:10px}
 }
 @media (prefers-reduced-motion:reduce){
-  .pba,.pbfact,.pbteam.on.pop,.pbstep{animation:none}
+  .pba,.pbfact,.pbteam.on.pop,.pbstep,.pbcard.said,.pbafter{animation:none!important}
   .pbclock i{transition:none}
 }

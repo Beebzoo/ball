@@ -268,9 +268,26 @@ function tmRoll(el, from, to, ms, done, quiet){
 
 /* ---------- the pieces ---------- */
 /* THE LIVES ARE THREE VALVES: glass tubes with a lit filament, the sort that kept a machine running before chips. One blows when you lose a life */
-const tmValve = (on, blow) => '<svg class="tmv' + (on ? " on" : "") + (blow ? " blow" : "") + '" viewBox="0 0 20 34" aria-hidden="true"><path class="g" d="M4 25V11a6 6 0 0 1 12 0v14z"/><path class="f" d="M7.5 24v-7c0-3.2 1.2-5 2.5-5s2.5 1.8 2.5 5v7"/><path class="b" d="M3 25h14v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path class="p" d="M7 30v3M13 30v3"/></svg>';
-function tmValves(lives, blow, max){
-  return '<span class="tmvs" role="img" aria-label="' + lives + (lives === 1 ? " life" : " lives") + ' left">' + Array.from({ length: max || TM_LIVES }, (_, i) => tmValve(i < lives, blow && i === lives)).join("") + '</span>';
+const tmValve = (on, blow, lit) => '<svg class="tmv' + (on ? " on" : "") + (blow ? " blow" : "") + (lit ? " lit" : "") + '" viewBox="0 0 20 34" aria-hidden="true"><path class="g" d="M4 25V11a6 6 0 0 1 12 0v14z"/><path class="f" d="M7.5 24v-7c0-3.2 1.2-5 2.5-5s2.5 1.8 2.5 5v7"/><path class="b" d="M3 25h14v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path class="p" d="M7 30v3M13 30v3"/></svg>';
+function tmValves(lives, blow, max, lit){
+  return '<span class="tmvs" role="img" aria-label="' + lives + (lives === 1 ? " life" : " lives") + ' left">' + Array.from({ length: max || TM_LIVES }, (_, i) => tmValve(i < lives, blow && i === lives, lit != null && i === lit)).join("") + '</span>';
+}
+/* THE FUN ROUND (assets/fx through fxk()): a life lost, the valve blows (it jumps and shakes as it flickers out, a small
+   burst off it); a decade cleared, a burst off the odometer, and a life given back lights its valve up again. Once each
+   (TM.fxBlow, TM.fxRoll), never on a redraw; with no motion, the words and the valves say it as before */
+function tmFx(){
+  const f = typeof fxk === "function" ? fxk() : null;
+  if(!f || !TM) return;
+  try{
+    if(TM_VIEW === "run" && TM.blow && TM.fxBlow !== TM.s + ":" + TM.i){
+      TM.fxBlow = TM.s + ":" + TM.i;
+      setTimeout(() => { try{ const p = f.at("#stage .tmv.blow"); if(p) f.burst(p.x, p.y, { size: "s" }); }catch(e){} }, 60);
+    }
+    if(TM_VIEW === "roll" && TM.s > 0 && TM.fxRoll !== TM.s){
+      TM.fxRoll = TM.s;
+      setTimeout(() => { try{ const p = f.at("#stage .tmdeck .tmvs .tmv.lit") || f.at("#stage .tmdeck"); if(p) f.burst(p.x, p.y, { size: "s" }); if(TM.back) f.haptic("streak"); }catch(e){} }, 420);
+    }
+  }catch(e){}
 }
 /* the decades of a route, as far as you've been: gold behind you, ringed where you are, red where you fell */
 function tmPath(R, at, fell){
@@ -344,7 +361,7 @@ function tmRollHTML(){
   const R = tmRoute(TM.route), st = R.stops[TM.s], n = R.stops.length;
   /* a group's lives, a row a traveller; who is stranded says where */
   const crew = TM.group ? '<div class="tmcrew">' + TM.pl.map(P => '<div class="tmc' + (P.out ? " out" : "") + '"><b>' + esc(P.name) + '</b>' +
-      (P.out ? '<small>Stranded in ' + P.year + '</small>' : tmValves(P.lives, false, TM.max)) + '</div>').join("") + '</div>' : tmValves(TM.lives, false, TM.max);
+      (P.out ? '<small>Stranded in ' + P.year + '</small>' : tmValves(P.lives, false, TM.max)) + '</div>').join("") + '</div>' : tmValves(TM.lives, false, TM.max, TM.back && TM.fxRoll !== TM.s ? TM.lives - 1 : null);
   const back = TM.back ? '<p class="tmback">' + (TM.group ? "One life back each for the new decade." : "One life back for the new decade.") + '</p>' : "";
   return b4Page({ title: "Time Machine", ctx: R.name + " · Stop " + (TM.s + 1) + " of " + n, back: "tmAskLeave()", leave: "tmAskLeave()", cls: "tmpage tm-roll qfit" + (TM.s ? "" : " first") + (TM.group ? " group" : ""), body:
     '<span hidden data-tmk="' + tmViewKey() + '"></span>' +
@@ -421,6 +438,7 @@ function tmReveal(i){
   TM.say = ok ? "Right." : (i < 0 ? "Out of time. " : "") + tmLivesLeft(me.lives);   // the green option is the answer: an answer can be a whole sentence
   try{ a11ySay(ok ? TM.say : "It was " + Q.o[Q.k] + ". " + TM.say); }catch(e){}
   render();
+  tmFx();
   if(ok){ clearTimeout(TM_TIMER); const run = TM; TM_TIMER = setTimeout(() => { if(TM === run) tmNext(); }, TM.group ? TM_PASS_MS : TM_RIGHT_MS); }
 }
 /* the next question, the next decade, stranded, or home */
@@ -444,6 +462,7 @@ function tmRollOn(R){
   TM.back = TM.group ? TM.pl.filter(P => !P.out).map(up).some(Boolean) : up(TM) > 0;
   TM_VIEW = "roll"; render();
   try{ window.scrollTo(0, 0); }catch(e){}
+  tmFx();
 }
 /* a route picked: its decks first, then the trip, starting with the fall back through the years */
 function tmStart(id){
@@ -546,7 +565,7 @@ function tmDoneHTML(){
   return b4Page({ title: "Time Machine", ctx: R.name + (D.level === "normal" ? "" : " · " + tmLevelName(D.level)), back: "tmBack()", cls: "tmpage tm-done", body:
     '<div class="tmdeck' + (D.home ? " home" : " out") + (D.rolled ? " rested" : "") + '">' + tmOdo(D.rolled ? D.year : st.from, "big", D.year) + tmPath(R, D.home ? n : D.at, !D.home) + tmValves(D.lives, false, D.max) + '</div>' +
     b4Q(esc(tmHeadline(D)), esc(sub)) + tmXpLine(D.xp) +
-    '<div class="tmscore"><span><b>' + D.right + '</b>right</span><span><b>' + D.cleared + '</b>' + (D.cleared === 1 ? "decade" : "decades") + '</span><span class="g"><b>' + best + '</b>' + (D.best ? "new best" : "best") + '</span></div>' +
+    '<div class="tmscore"><span><b>' + D.right + '</b>right</span><span><b>' + D.cleared + '</b>' + (D.cleared === 1 ? "decade" : "decades") + '</span>' + (D.best ? '<span class="g nb"><b>New</b>best</span>' : '<span class="g"><b>' + best + '</b>best</span>') + '</div>' +
     b4Btn("Go again", "tmStart('" + D.route + "')", "gold") + b4Btn("Share", "tmShare()", "dark") + b4Btn("Change route", "tmBack()", "quiet") + b4Btn("Home", "tmHome()", "quiet") });
 }
 const tmLifeShort = level => level === "easy" ? "five lives and one back each decade" : level === "hard" ? "three lives for the whole trip" : "three lives and one back each decade";

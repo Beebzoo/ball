@@ -42,6 +42,8 @@
 /* ---------- empty, small and offline ---------- */
 .fanempty{margin:2px 0 0;padding:16px;text-align:center;border-radius:var(--r-card);background:var(--th-card);border:0;font:400 15px/1.4 var(--serif);color:var(--th-card-dim);text-wrap:pretty}
 .fanempty b{display:block;margin-bottom:4px;font:700 20px/1.2 var(--ui);font-stretch:var(--wide);color:var(--th-card-ink)}
+.fanempty span{display:block}
+.fanempty + .b4btn{margin-top:10px}
 .fanh{margin-top:14px}
 .fanh span{order:1;font:400 15px/1 var(--ui);font-stretch:100%;letter-spacing:0;color:var(--th-dim)}
 /* the fix round: your own passes, this week, all time and the medals (Club Expert's stat tiles, .cxrules), then the clubs you've

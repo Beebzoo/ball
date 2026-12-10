@@ -517,7 +517,10 @@ function dbyReveal(i){
   D.say = dbySay(list[(D.spin + D.i) % list.length], o);
   try{ a11ySay(D.say); }catch(e){}
   render();
+  /* fun round: your right answer against the computer goes on by itself after a beat (a miss waits, to read the answer) */
+  if(D.cpu && !cpu && ok && !dbyEnd(D.picks, D.first)) dbyLater(dbyNext, DBY_RIGHT_MS);
 }
+const DBY_RIGHT_MS = 900;
 function dbyNext(){
   const D = DBY;
   if(!D || !D.shown) return;
@@ -526,6 +529,9 @@ function dbyNext(){
   if(dbyEnd(D.picks, D.first)) return dbyFinish();
   D.i++; D.cover = true; D.shown = false; D.pick = null; D.say = "";
   if(dbyCpuSide(D)) return dbyCpuTurn();
+  /* fun round: against the computer there is no phone to pass, so no cover: your question comes straight up (the first
+     one keeps its kick-off cover). Two on one phone keep theirs */
+  if(D.cpu){ const line = dbyCpuCoverLine(D); dbyUncover(); D.say = line; render(); return; }
   render();
   try{ window.scrollTo(0, 0); }catch(e){}
 }

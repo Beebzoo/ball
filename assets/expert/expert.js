@@ -457,8 +457,29 @@ function expReveal(i){
   EX.say = ok ? "Right." : expMissLine(Q, i) + (gone ? " Eight’s out of reach now. Play on for the practice, or leave it here." : "");
   try{ a11ySay(EX.say); }catch(e){}
   render();
+  if(ok) expStreakFx();
   /* a right answer goes on by itself, after a moment to see it go green */
   if(ok){ clearTimeout(EXP_TIMER); const run = EX, at = EX.i, p = EX.p; EXP_TIMER = setTimeout(() => { EXP_TIMER = null; if(EX === run && EX.shown && EX.i === at && EX.p === p) expNext(); }, EXP_RIGHT_MS); }
+}
+/* FUN ROUND: THE STREAK ON THE SEGMENTS. Three right in a row and each next one flashes its segment in the logo's stripes
+   (the kit's streak, silent: the answer has its chime); ten from ten, the whole row waves */
+function expStreakFx(){
+  try{
+    const f = typeof fxk === "function" && fxk(); if(!f || !EX) return;
+    let run = 0; for(let k = EX.picks.length - 1; k >= 0 && EX.picks[k]; k--) run++;
+    if(run < 3) return;
+    const row = document.querySelector("#stage .cx-test .cxten"); if(!row) return;
+    const n = EX.picks.length;
+    f.streak(row, n >= EXP_N && run >= EXP_N ? EXP_N : n, EXP_N, { sound: false });
+  }catch(e){}
+}
+/* the result's moment (fun round): a Perfect 10 celebrates as one, and one short gets its beat (the row shudders, a buzz) */
+function expDoneFx(D){
+  try{
+    const f = typeof fxk === "function" && fxk(); if(!f || !D || D.mate) return;
+    if(D.right === EXP_N && !D.medal) f.celebrate("perfect", { moment: (typeof CELEB !== "undefined" && CELEB.live) || undefined, at: "#stage .cx-done .b4q b" });
+    else if(!D.pass && !D.fun && EXP_PASS - D.right === 1){ f.wrong("#stage .cx-done .cxten", { delay: 260, sound: false }); setTimeout(() => f.haptic("wrong"), 260); }
+  }catch(e){}
 }
 function expNext(){
   if(!EX || !EX.shown) return;
@@ -501,6 +522,7 @@ function expFinish(){
   try{ window.scrollTo(0, 0); }catch(e){}
   if(R.medal) return expMoment(slug);
   if(R.pass || ten) try{ celebrate(3, { type: "expertPass", n: 60 }); ching(); }catch(e){}
+  expDoneFx(EXD);
 }
 function expMateFinish(){
   clearTimeout(EXP_TIMER); EXP_TIMER = null; stopTimer();
@@ -583,13 +605,13 @@ function expDoneHTML(){
     body = b4Q(esc(L.name) + " Expert", "Three passes on three different days. It’s yours.") + expShowBtn(D.slug, c) + ten + xpp + expPath(c, D.day, D.day) +
       b4Btn("Share the medal", "expShare('" + D.slug + "')", "gold") + b4Btn("Pick another club", "expBackAll()", "dark") + home;
   } else if(D.pass){
-    body = b4Q("Passed", D.right + " of " + EXP_N + ". " + (left === 1 ? "One more day and the medal is yours." : "Two more days and the medal is yours.")) + ten + xpp + expPath(c, D.day, D.day) +
+    body = b4Q(D.right === EXP_N ? "Perfect 10" : "Passed", (D.right === EXP_N ? "Ten from ten, and a pass. " : D.right + " of " + EXP_N + ". ") + (left === 1 ? "One more day and the medal is yours." : "Two more days and the medal is yours.")) + ten + xpp + expPath(c, D.day, D.day) +
       '<div class="cxnext"><small>Come back tomorrow</small><b>' + expCountdown() + '</b></div>' +
       '<p class="cxlead">These ten are gone for good. Tomorrow’s test is all new questions.</p>' + b4Btn("Pick another club", "expBackAll()", "gold") +
       b4Btn("See the table ›", "expTab('table')", "quiet") + home;
   } else {
     const short = EXP_PASS - D.right;
-    body = b4Q("Not this time", D.right + " of " + EXP_N + ", " + (short === 1 ? "one short." : short + " short.") + " Try again whenever you like" + (D.paid ? ": another go today earns no XP, but a pass still counts." : ".")) + ten + xpp + expPath(c, D.day) +
+    body = b4Q(short === 1 ? "One short" : "Not this time", D.right + " of " + EXP_N + (short === 1 ? ". One more right and it was a pass." : ", " + short + " short.") + " Try again whenever you like" + (D.paid ? ": another go today earns no XP, but a pass still counts." : ".")) + ten + xpp + expPath(c, D.day) +
       b4Btn("Try again", "expStart('" + D.slug + "')", "gold") + b4Btn("Practise with One club", "expPractise('" + D.slug + "')", "dark") + home;
   }
   return b4Page({ title: "Club Expert", ctx: L.name, back: "expBack()", score, cls: "cxpage cx-done", body });

@@ -376,7 +376,7 @@ function ezPickHTML(){
   const road = id => { const n = ezWon(id === "own" ? "mvv" : id, (s.roads || {})[id]); return n ? n + " of " + total + " won" : ""; };
   let own = "";
   if(ezOwnOk()){ try{ const d = clubMine(); own = '<div class="b6hdr ezh">Your own club</div><div class="ezpicks one">' + row("own", '<span class="ezownc">' + clubCrestSVG(d, 40, { year: false }) + '</span>', d.name, road("own") || "Home in Maastricht", !first && me.as === "own", (() => { try{ return clubColours(d); }catch(e){ return null; } })()) + '</div>'; }catch(e){} }
-  return b4Page({ title: "Pick your club", ctx: "Euregio League", back: "ezBack()", cls: "ezpage ezpickp", rules: ["euregio", "pick"], body:
+  return b4Page({ title: "Pick your club", ctx: "Euregio Zone", back: "ezBack()", cls: "ezpage ezpickp", rules: ["euregio", "pick"], body:
     '<p class="ezline">Who do you take on the road? Their squad, their kit, and their town is home. Change it any time: each club keeps its own road.</p>' + own +
     '<div class="b6hdr ezh">A club on the map</div><div class="ezpicks">' + order.map(x => row(x.id, ezPatch(x.slug, 34), ezLook(x.slug).name, road(x.id) || "Home in " + x.city, !first && me.as === x.id, ezCol(x.slug))).join("") + '</div>' });
 }
@@ -446,7 +446,7 @@ function ezMapHTML(V, st, wins, o){
   for(const x of EZ_STOPS){
     const t = st[x.id], p = ezAt(V, x);
     if(p.x < -30 || p.x > V.w + 30 || p.y < -30 || p.y > V.h + 30) continue;
-    nodes += '<button class="eznd ' + t + ' lab-' + (x.lab || "b") + '" style="left:' + p.x.toFixed(1) + 'px;top:' + p.y.toFixed(1) + 'px' + (t === "won" ? ";" + ezGlowCss(ezCol(x.slug)) : "") + '" onclick="ezOpen(\'' + x.id + '\')" aria-label="' + esc(x.city + ", " + say[t] + (t === "won" ? " " + ezScore(wins[x.id]) : "")) + '">' +
+    nodes += '<button class="eznd ' + t + (t === "won" && o.flip === x.id ? " ezflip" : "") + ' lab-' + (x.lab || "b") + '" style="left:' + p.x.toFixed(1) + 'px;top:' + p.y.toFixed(1) + 'px' + (t === "won" ? ";" + ezGlowCss(ezCol(x.slug)) : "") + '" onclick="ezOpen(\'' + x.id + '\')" aria-label="' + esc(x.city + ", " + say[t] + (t === "won" ? " " + ezScore(wins[x.id]) : "")) + '">' +
       ezPatch(x.slug, w) + (t === "home" ? '<span class="eztag home">Home</span>' : t === "won" ? '<span class="eztag">' + esc(ezScore(wins[x.id])) + '</span>' : "") + '<em>' + esc(x.short || x.city) + '</em></button>';
   }
   const f = ezAt(V, EZ_FINAL);
@@ -477,8 +477,8 @@ function ezMapPage(){
   const s = ezStore(), me = ezSide(s), wins = ezWinsOf(s, me), st = ezStates(me.home, wins), left = ezLeft(s, dayKey()), n = ezWon(me.home, wins);
   let w = 390, h = 844; try{ w = window.innerWidth || w; h = window.innerHeight || h; }catch(e){}
   const V = ezView(w, h), homeX = Math.round(ezAt(V, ezStop(me.home)).x);
-  return '<div class="b6 step b6m b4page ezpage ezfull"><div class="b6band"></div><div class="ezscroll" id="ezscroll" data-home="' + homeX + '" onscroll="ezPanned(this)">' + ezMapHTML(V, st, wins, { labels: EZ_PLACES }) + '</div>' +
-    '<div class="b6body">' + b6MatchHead(n + " of " + ezTotal() + " won" + (left ? " · " + left + " left today" : ""), "ezBack()", null, "Euregio League") + '</div>' +
+  return '<div class="b6 step b6m b4page ezpage ezfull"><div class="b6band"></div><div class="ezscroll" id="ezscroll" data-home="' + homeX + '" onscroll="ezPanned(this)">' + ezMapHTML(V, st, wins, { labels: EZ_PLACES, flip: ezFlipTake() }) + '</div>' +
+    '<div class="b6body">' + b6MatchHead(n + " of " + ezTotal() + " won" + (left ? " · " + left + " left today" : ""), "ezBack()", null, "Euregio Zone") + '</div>' +
     '<button class="ezas" onclick="ezPickOpen()" aria-label="' + esc("Playing as " + me.name + ". Change club") + '">' + (me.design ? "" : ezPatch(ezStop(me.home).slug, 18)) + esc(me.design ? clubInitials(me.design.name) : ezShort(me.name)) + ' ›</button><span class="ezpills">' + (PL_ON ? '<button class="ezmore" onclick="ezTableOpen()">Table</button>' : "") + '<button class="ezmore" onclick="ezTab()">Quiz &amp; clubs</button></span>' +
     '<button class="ezpan l" onclick="ezPan(-1)" aria-label="Pan the map west">‹</button><button class="ezpan r" onclick="ezPan(1)" aria-label="Pan the map east">›</button>' +
     /* How to play at the foot of the map, under the next away day, shut */
@@ -1513,12 +1513,20 @@ function ezClose(){
   render();
   try{ feelScrollBack("home"); }catch(e){}
 }
+/* THE GROUND JUST TAKEN, flipped once on the map's next draw (fun round), and the kit's stripes off it as it lands */
+let EZ_FLIP = null;
+function ezFlipTake(){ const id = EZ_FLIP; EZ_FLIP = null; return id; }
+function ezFlipFx(id){
+  try{ setTimeout(() => { try{ const f = typeof fxk === "function" && fxk(); if(!f || !f.ok()) return; const el = document.querySelector("#stage .eznd.ezflip .ezpatch"); const p = el && f.at(el); if(p) f.burst(p.x, p.y, { size: "m" }); }catch(e){} }, 760); }catch(e){}
+}
 function ezBack(){
   audio();
   if(EZ_VIEW === "done"){ EZD = null; EZ_VIEW = "zone"; render(); try{ window.scrollTo(0, 0); }catch(e){} return; }
   if(EZ_VIEW === "pick" && !ezStore().as) return ezClose();   // nothing chosen yet: there's no map to go back to
   if(EZ_VIEW === "derby"){ EZ_VIEW = "zone"; render(); try{ window.scrollTo(0, 0); }catch(e){} return; }
   if(EZ_VIEW === "dcover" || EZ_VIEW === "dft"){ EZDR = null; EZ_VIEW = "derby"; render(); try{ window.scrollTo(0, 0); }catch(e){} return; }
+  /* fun round: from a ground just won, back to the map through the wipe, and that ground's patch flips into your colours */
+  if(EZ_VIEW === "won" && EZW && EZW.id !== "final" && typeof h2Wipe === "function"){ const id = EZW.id; return h2Wipe(() => { EZ_FLIP = id; EZW = null; EZL = null; EZ_VIEW = "map"; render(); ezFlipFx(id); }); }
   if(EZ_VIEW === "zone" || EZ_VIEW === "away" || EZ_VIEW === "won" || EZ_VIEW === "lost" || EZ_VIEW === "pick" || EZ_VIEW === "table"){ EZW = null; EZL = null; EZ_VIEW = "map"; render(); return; }
   ezClose();
 }

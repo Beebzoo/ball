@@ -757,7 +757,8 @@ function tourLandHTML(){
   const say = D.title ? "That’s every stop. You’re a " + TOUR_TITLE + "." : visa ? "And that’s " + TOUR_REGIONS.find(r => r.id === visa).name + " done: the gold visa is yours." : D.right + " of " + TOUR_N + ". Stamped.";
   return b4Page({ title: x.name, ctx: "Stamp " + n + " of " + stops.length, back: "tourBack()", cls: "tourpage tour-land", body:
     '<span hidden data-tourk="land"></span>' + tourDefs() + '<div class="tourbook one">' + tourPageHTML(pages[i], i + 1, s, { land: D.landed ? null : D.cc, visa: D.landed ? null : visa, home }) + '</div>' +
-    '<p class="tourlead" role="status">' + esc(say) + '</p>' + tourXpLine(D) +
+    /* the line lands with the stamp (the fun round: "10 of 10. Stamped." was there before the stamp came down) */
+    '<div class="tourafter' + (D.landed ? " on" : "") + '"><p class="tourlead" role="status">' + esc(say) + '</p>' + tourXpLine(D) + '</div>' +
     (next ? b4Btn("Next stop: " + esc(next.stop.name), "tourStart('" + next.stop.cc + "')", "gold") : "") + b4Btn("Share", "tourShare()", next ? "dark" : "gold") +
     b4Btn("Back to the passport", "tourBack()", "quiet") + b4Btn("Home", "tourGoHome()", "quiet") });
 }
@@ -767,8 +768,12 @@ function tourLand(st){
   D.landed = true;
   const x = tourFind(D.cc), slot = st.querySelector(".tourslot.landing"), page = st.querySelector(".tourpg"), visa = st.querySelector(".tourvisa.landing");
   let still = true; try{ still = !slot || reducedMotion() || lowEnd(); }catch(e){}
-  const hit = () => { try{ snd.thud(); haptic("goal"); a11ySay(x.name + " stamped."); }catch(e){} };
-  const gold = () => { if(D.title || visa) try{ if(TOURD === D) celebrate(D.title ? 4 : 3, { type: "tourVisa", n: D.title ? 150 : 90 }); slamfx(); }catch(e){} };
+  const after = st.querySelector(".tourafter");
+  const hit = () => { try{ if(after) after.classList.add("on"); snd.thud(); haptic("goal"); a11ySay(x.name + " stamped."); }catch(e){} };
+  /* ten of ten is a moment of its own (the fun round): the kit's perfect over the page, inside the app's own moment */
+  const gold = () => { if(D.title || visa) try{ if(TOURD === D) celebrate(D.title ? 4 : 3, { type: "tourVisa", n: D.title ? 150 : 90 }); slamfx(); }catch(e){}
+    else if(D.right === TOUR_N) try{ if(TOURD !== D) return; const m = celebrate(3, { type: "tourPerfect" }), f = typeof fxk === "function" ? fxk() : null;
+      if(m && f) f.celebrate("perfect", { moment: m, at: "#stage .tourbook", sound: false }); }catch(e){} };
   if(still){ try{ if(slot) slot.classList.add("down", "still"); if(visa) visa.classList.add("down", "still"); }catch(e){} hit(); return gold(); }
   setTimeout(() => {
     if(TOURD !== D) return;

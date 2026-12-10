@@ -30,6 +30,11 @@
 .tmv.on{filter:drop-shadow(0 0 4px rgba(255,255,255,.45))}
 .tmv.blow{animation:tmBlow .62s linear both}
 @keyframes tmBlow{0%,18%,42%{opacity:1;filter:drop-shadow(0 0 9px var(--neg))}9%,30%,54%{opacity:.3}100%{opacity:1}}
+/* the fun round: the valve that blows jumps and shakes as it flickers; the one given back lights up from small */
+html.mo-on .tmv.blow{animation:tmBlow .62s linear both,tmPop .5s cubic-bezier(.23,1,.32,1) both;transform-origin:50% 80%}
+@keyframes tmPop{0%{transform:none}12%{transform:scale(1.35) rotate(-7deg)}26%{transform:scale(.92) rotate(6deg)}40%{transform:translateY(2px) rotate(-3deg)}100%{transform:none}}
+html.mo-on .tmv.lit{animation:tmLit .5s var(--ease-pop) .3s both;transform-origin:50% 80%}
+@keyframes tmLit{from{transform:scale(.6);opacity:.2}}
 
 /* the decades of a route: MLS's chips, white behind you, outlined where you are, coral and struck where you fell */
 .tmpath{display:flex;gap:4px;flex-wrap:nowrap}
@@ -124,7 +129,7 @@
   .tmclock .digits{min-width:52px;padding:6px 0;font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){
-  .tmline,.tmv.blow,.tmodo.gave{animation:none}
+  .tmline,.tmv.blow,.tmv.lit,.tmodo.gave{animation:none}
 }
 
 /* ---------- the fix round (_plans/fix-solo.md) ---------- */

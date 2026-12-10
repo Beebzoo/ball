@@ -8258,7 +8258,7 @@
   .tfboard{position:relative;width:min(352px,100%);aspect-ratio:352/382;margin:12px auto 0;container-type:inline-size}
   .tfcell{position:absolute}
   .tfhex{--clip:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);position:absolute;inset:0;margin:0;padding:0;border:0;border-radius:0;background:var(--edge);clip-path:var(--clip);color:var(--ink);font:inherit;cursor:default;-webkit-tap-highlight-color:transparent}
-  .tfhex.open{cursor:pointer;animation:tfpulse 1.6s ease-in-out infinite}
+  .tfhex.open{cursor:pointer}
   .tfhex.open:active{transform:scale(.96)}
   .tfhex .tffill,.tfhex .tfflag{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);clip-path:var(--clip);background:var(--fill)}
   .tfhex.thick .tffill,.tfhex.thick .tfflag{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
@@ -8278,11 +8278,9 @@
   .tflock svg{width:3.7cqw;height:3.7cqw}
   .tfcell.pop{animation:tfpop .5s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:var(--d,0s);z-index:2}
   @keyframes tfpop{0%{transform:scale(.55);opacity:.2}60%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:1}}
-  @keyframes tfpulse{0%,100%{background:#ffffff}50%{background:rgba(255,255,255,.35)}}
-  @media (prefers-reduced-motion:reduce){.tfcell.pop,.tfhex.open{animation:none}}
+  @media (prefers-reduced-motion:reduce){.tfcell.pop{animation:none}}
   .tflegend{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:14px 0 6px;font:600 12px/1.2 var(--ui);color:var(--th-dim)}
   .tflegend span{display:flex;align-items:center;gap:5px}
-  .tflegend .ed{width:12px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 2px #ffffff}
   .tflegend .x2{padding:0 5px;border-radius:6px;background:#e9b84c;color:#0e1430;font:800 10px/1.5 var(--ui);font-style:normal}
   .tflegend svg{width:13px;height:13px;color:#e9b84c}
   .tfwait{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:6px 6px 6px 16px;box-sizing:border-box;border-radius:16px;background:var(--th-card);font:500 15px/1.3 var(--ui);color:var(--th-card-ink)}
@@ -14359,7 +14357,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 9 Dec 2026 · Turf, and DART and RACKET in the tile";
+const BUILD = "BALL 4 · 10 Dec 2026 · Turf: any free hex";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five
@@ -40801,10 +40799,10 @@ function ttFullScreen(st){
 const ttArt = () => artLine(T3_GAME_IC["Tiki-Taka-Toe"], 32);
 
 /* ---------- TURF, the honeycomb (game/turf, 9 Dec 2026; _plans/turf-research.md, the canvas "Turf" round 3) ----------
-   Nineteen hexes, each a club, a country or a tournament. Your home is the bottom-left corner, theirs the top-right.
-   On your go, tap a free hex touching your ground and name a player who fits it: he takes it, and every free hex in
+   Nineteen hexes, each a club, a country or a tournament, all free at kick-off. On your go, tap ANY free hex (no homes
+   since v111, Martijn: "shouldn't you be able to choose any hexagon?") and name a player who fits it: he takes it, and every free hex in
    the ring around it that he fits too (not on your first move). One steal a move: a hex of theirs in that ring that
-   he fits comes over and locks (homes never; no steals on the last move). Gold hexes count double. Six moves each,
+   he fits comes over and locks (no steals on the last move). Gold hexes count double. Six moves each,
    every player once a game; most points wins, and a tie goes to the side that moved second.
    The boards are built backwards from the answers by _tools/build-turf.js (assets/turf/turf.json): each hex has
    15 or more well-known players, touching hexes share 3 or more, and the first side can't win more than 70% of the
@@ -40853,10 +40851,10 @@ const tfLabel = c => (TF_DATA.turf && TF_DATA.turf.labels[c]) || String(c || "")
 const tfFits = (hex, id) => tfSet(TF.h[hex]).has(id);
 const tfVal = i => TF.gold.includes(i) ? 2 : 1;
 function tfPoints(own){ const p = [0, 0]; (own || TF.own).forEach((o, i) => { if(o >= 0) p[o] += tfVal(i); }); return p; }
-/* the free hexes touching a side's ground */
+/* where a side can play: any free hex (v111; a game saved under v110's homes carries on under the same rule) */
 function tfLegal(who){
-  const t = TF, nb = TF_DATA.nb, out = [];
-  for(let i = 0; i < t.own.length; i++) if(t.own[i] === -1 && nb[i].some(j => t.own[j] === who)) out.push(i);
+  const t = TF, out = [];
+  for(let i = 0; i < t.own.length; i++) if(t.own[i] === -1) out.push(i);
   return out;
 }
 /* what naming a player on a hex would do, without doing it: the hexes he takes, and the one he steals (or -1) */
@@ -40885,8 +40883,7 @@ function tfNew(o){
     bi = from[Math.floor(Math.random() * from.length)];
   }
   const B = T.boards[bi], own = B.h.map(() => -1);
-  own[T.home[0]] = 0; own[T.home[1]] = 1;
-  TF = { bid: B.id, h: B.h.slice(), gold: B.gold.slice(), home: T.home.slice(), own, lock: B.h.map(() => false),
+  TF = { bid: B.id, h: B.h.slice(), gold: B.gold.slice(), home: (T.home || []).slice(), own, lock: B.h.map(() => false),
     turn: 0, moves: 0, first: [true, true], used: [], log: [], phase: "play", vs: o.vs || "cpu", level: o.level || "sunday",
     players: o.players, tut: !!o.tut, tip: 0, fresh: null, sel: null, xp: null, cpuMove: null };
   p.recent = p.recent.filter(x => x !== B.id).concat(B.id).slice(-TF_RECENT);
@@ -41083,16 +41080,16 @@ function tfHex(i, o){
   if(own >= 0){ edge = TF_EDGE[own]; fill = TF_COL[own]; ink = "#0e1430"; }
   if(gold) edge = "#e9b84c";
   const fresh = o.fresh && o.fresh.has(i), sel = o.sel === i;
-  if(open || sel || fresh) edge = "#ffffff";
+  if(sel || fresh) edge = "#ffffff";
   if(lock) edge = "#e9b84c";
-  const thick = gold || lock || open || sel || fresh;
+  const thick = gold || lock || sel || fresh;
   /* World Cup 2006 reads "WORLD CUP" over "2006"; one long word steps the size down */
   let label = tfLabel(c);
   const m = /^(.*) (\d{4})$/.exec(label);
   const words = m ? [m[1], m[2]] : [label];
   const longest = Math.max(...label.split(" ").map(s => s.length));
   /* a country's name sits on a plate over its flag, so it steps down sooner (AUSTRALIA broke in two at 11) */
-  const fs = (longest <= 6 ? 13 : longest <= 8 ? 12 : longest <= 9 ? 11 : 10) - (k === "n" && own < 0 ? (longest > 8 ? 2 : longest > 6 ? 1 : 0) : 0);
+  const fs = (longest <= 6 ? 13 : longest <= 8 ? 12 : longest <= 9 ? 11 : longest <= 10 ? 10 : 9) - (k === "n" && own < 0 ? (longest > 8 ? 2 : longest > 6 ? 1 : 0) : 0);
   const pct = (v, of) => (100 * v / of).toFixed(3) + "%";
   const style = "left:" + pct(x - w / 2, TF_W) + ";top:" + pct(y - h / 2, TF_HT) + ";width:" + pct(w, TF_W) + ";height:" + pct(h, TF_HT) +
     (fresh ? ";--d:" + (o.fresh.get(i) * .26).toFixed(2) + "s" : "");
@@ -41150,11 +41147,11 @@ function tfLastHTML(){
 function tfTipHTML(){
   const t = TF;
   if(!t.tut || t.turn !== 0 || t.phase !== "play") return "";
-  const home = esc(tfLabel(t.h[t.home[0]])), them = esc(t.players[1].name);
+  const them = esc(t.players[1].name);
   const tips = [
-    "Your home is <b>" + home + "</b>. Tap a hex with a white edge, next to your ground, and name a player who fits it: he played for that club, comes from that country, or was in that squad.",
+    "Tap <b>any free hex</b> and name a player who fits it: he played for that club, comes from that country, or was in that squad. Your first move takes that hex only.",
     "<b>The chain.</b> From now on he also takes every free hex around the one you tap that he fits. A man who played for three clubs around it takes all three.",
-    "<b>The steal.</b> If he fits one of " + them + "'s hexes around it too, it comes over to you and locks. One a move, never a home.",
+    "<b>The steal.</b> If he fits one of " + them + "'s hexes around it too, it comes over to you and locks. One a move.",
     "<b>Gold counts double.</b> Six moves each, every player once a game. Most points at full time wins." ];
   const k = Math.min(t.tip, tips.length);
   return k < tips.length ? '<div class="tftip"><span class="no">' + (k + 1) + '/4</span><p>' + tips[k] + '</p></div>' : "";
@@ -41164,10 +41161,10 @@ function tfPlayScreen(st){
   const fresh = new Map();
   if(t.fresh && !t.freshDrawn){ t.fresh.take.forEach((j, k) => fresh.set(j, k)); if(t.fresh.steal >= 0) fresh.set(t.fresh.steal, t.fresh.take.length); }
   const open = cpuGo ? [] : tfLegal(me);
-  const legend = '<div class="tflegend">' + (cpuGo ? "" : '<span><i class="ed"></i>You can play here</span>') + '<span><i class="x2">×2</i>Counts double</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Locked</span></div>';
+  const legend = '<div class="tflegend"><span><i class="x2">×2</i>Counts double</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Locked</span></div>';
   const acts = cpuGo
     ? goOn('<div class="tfwait"><span>' + esc(t.players[1].name) + ' is thinking…</span>' + b4Btn("Hurry up", "tfCpuHurry()", "quiet") + '</div>', "tfgo")
-    : goOn('<div class="tfwait you" style="--c:' + TF_COL[me] + '"><span><b>' + esc(t.players[me].name) + '</b>, tap a white-edged hex' + (t.first[me] ? "" : ": the chain counts from there") + '</span></div>', "tfgo");
+    : goOn('<div class="tfwait you" style="--c:' + TF_COL[me] + '"><span><b>' + esc(t.players[me].name) + '</b>, tap any free hex' + (t.first[me] ? "" : ": the chain counts from there") + '</span></div>', "tfgo");
   st.innerHTML = b4Page({ title: "Turf", ctx: t.vs === "cpu" ? "Against " + esc(t.players[1].name) : "Two on one phone", leave: "tfAskLeave()", cls: "tfpage",
     score: tfScoreHTML(),
     body: tfTipHTML() + tfLastHTML() + tfBoardHTML({ open, fresh: fresh.size ? fresh : null }) + legend + acts });
@@ -41241,7 +41238,7 @@ function tfSetupScreen(st){
   const seg = (label, items) => '<div class="ttopt2"><span class="lbl">' + label + '</span><div class="ttseg">' + items.join("") + '</div></div>';
   const btn = (on, onclick, title, sub) => '<button class="' + (on ? "on" : "") + '" aria-pressed="' + !!on + '" onclick="' + onclick + '">' + title + '<small>' + sub + '</small></button>';
   const how = '<div class="tfhow">' +
-    '<div><i class="h1"></i><span><b>Name a player</b> for a free hex touching your ground.</span></div>' +
+    '<div><i class="h1"></i><span><b>Name a player</b> for any free hex.</span></div>' +
     '<div><i class="h2"></i><span><b>He takes the ring:</b> every free hex around it that he fits, and steals one of theirs.</span></div>' +
     '<div><i class="h3">×2</i><span><b>Six moves each.</b> Gold counts double; most points wins.</span></div></div>';
   st.innerHTML = b4Page({ title: "Turf", ctx: "Claim the board, player by player", back: "tfLeave()", cls: "tfpage tfsetup",
@@ -49324,7 +49321,7 @@ const B4_HOW = {
   derby: ["Derby Duel", "Two clubs, five questions each, twelve seconds a go, and every question is about the other one's club, climbing from easy to hard. After each answer you see the right one. Level after ten is sudden death, one question each, up to three pairs. Play a friend on one phone (the phone goes across between turns so nobody sees what's next) or the computer: the Tourist, the Regular or the Know-it-all. The record between you is kept."],
   simple: ["Simple Ball", "Just questions, no pitch. Pick a quiz, or keep Everything. Take turns: pick a level, answer, and score what that level pays; the harder the level, the more it's worth. Tap one of four options, or, with two or more of you, Say it: answer out loud, show the answer and the group marks it. Think someone's wrong? Tap your name to steal it before the answer shows, and you have five seconds. First to the target wins, and the round is played out so everyone has had as many turns. On your own it's a run of ten questions, fifteen seconds each, with two skips: beat your best. Play the computer too: Anorak takes a turn after you and picks its own level."],
   tt: ["Tiki-Taka-Toe", "Noughts and crosses with footballers, for two captains on one phone or you against the computer. Every row and column is a club or a country. On your go, name a player who fits both to take the square: a club takes anyone who played there, a country a player from it (his own, not a second passport) or a man with 25 caps for it. A wrong name, or the clock, and your turn is over. Three in a row is a goal, and the first to two wins. A Very rare pick locks its square. Once a match you can tackle a square the other side holds with a rarer name, and once a match you can ask the gaffer about an empty square. The computer is The Rookie, The Pundit or The Scout."],
-  turf: ["Turf", "A honeycomb of 19 hexes: clubs, countries and tournaments. Your home is the bottom-left corner, the other side's the top-right. On your go, tap a free hex touching your ground and name a player who fits it: he played for that club, comes from that country, or was in that squad. He takes the hex, and every free hex around it that he fits too (your first move takes one hex only). He also steals one of their hexes around it that he fits: it comes over to you and locks, so it can't go back. Homes can't be stolen, and there are no steals on the last move. Gold hexes count double. Six moves each, and every player can be named once a game. A wrong name loses the move. Most points at full time wins; a tie goes to the side that moved second. Play the computer (Sunday league, Pro or Legend) or a friend on one phone. Your first game against the computer comes with tips."],
+  turf: ["Turf", "A honeycomb of 19 hexes: clubs, countries and tournaments, all free at kick-off. On your go, tap any free hex and name a player who fits it: he played for that club, comes from that country, or was in that squad. He takes the hex, and every free hex around it that he fits too (your first move takes one hex only). He also steals one of their hexes around it that he fits: it comes over to you and locks, so it can't go back. There are no steals on the last move. Gold hexes count double. Six moves each, and every player can be named once a game. A wrong name loses the move. Most points at full time wins; a tie goes to the side that moved second. Play the computer (Sunday league, Pro or Legend) or a friend on one phone. Your first game against the computer comes with tips."],
   lb: ["Letter Box", "A letter comes out of the draw. Fill all five boxes with something that starts with it before the clock runs out. Players go under their surname, or the one name they go by (Pelé). The less obvious your answer, the more it scores: a classic +1, a good one +2, a deep cut +3. The same answer as someone else scores nothing for either of you, and all five right is a full house, +3. VAR checks every box and says why. Think it should count? Appeal: two a game against the computer, and with friends the group decides. Play the computer, or two to six of you on one phone, in turns behind a cover or all at once on paper."],
   yr: ["Timeline", "A card comes up without its year. Put it in your row where it belongs: before, between or after the years you already have. Right, and it's yours. When someone reaches the target the round is played out, so everyone has as many goes; most cards wins. Call the exact year too and get it right for a token. Spend tokens to skip a card, to steal (claim another gap in someone else's row: if they're wrong and you're right, the card is yours) or to buy one outright. Play the computer, friends on one phone, or solo with three lives."],
   /* your club */

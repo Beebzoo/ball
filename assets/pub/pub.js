@@ -330,9 +330,36 @@ function pbTieHTML(){
 }
 
 /* ---------- the pack ---------- */
+/* THE PACK FOR THE APP'S SIDE (the Men / Women / Combined switch, 10 Dec 2026). The pack has 444 rows from the women's decks (a source
+   in PB_WOMEN). Men leaves them out, as the pack was before they came; Women is those alone, in the themes that hold PB_W_MIN of them
+   (World Cups, the Euros, Cup finals, Managers, Scorers, Records, Stories and the Tens) and the Surprise round; Combined is the
+   whole pack. PBK is the view, its rows and themes re-indexed; PBK_RAW the file. A night in progress carries its own rows */
+const PB_WOMEN = /women|NWSL|Leeuwinnen|Vrouwen|Femminile|Liga F|Première Ligue|Frauen/i;
+const PB_W_MIN = 40;
+let PBK_RAW = null, PBK_SIDE = null;
+const pbSide = () => { try{ return typeof appSide === "function" ? appSide() : "men"; }catch(e){ return "men"; } };
+function pbSidePack(raw, side){
+  if(side === "combined") return raw;
+  const ws = new Set((raw.src || []).map((x, i) => PB_WOMEN.test(x) ? i : -1).filter(i => i >= 0));
+  const keep = r => side === "women" ? ws.has(r[5]) : !ws.has(r[5]);
+  const at = new Map(), rows = [];
+  raw.rows.forEach((r, i) => { if(keep(r)){ at.set(i, rows.length); rows.push(r); } });
+  const map = list => (list || []).filter(i => at.has(i)).map(i => at.get(i));
+  const themes = raw.themes.map(t => Object.assign({}, t, { rows: map(t.rows) })).filter(t => t.all || side !== "women" || t.rows.length >= PB_W_MIN);
+  const clubs = {};
+  for(const k of Object.keys(raw.clubs || {})){ const l = map(raw.clubs[k]); if(l.length) clubs[k] = l; }
+  return { v: raw.v, src: raw.src, rows, themes, clubs, side };
+}
+function pbSideSync(){
+  if(!PBK_RAW) return;
+  const side = pbSide();
+  if(PBK && PBK_SIDE === side) return;
+  PBK = pbSidePack(PBK_RAW, side); PBK_SIDE = side;
+}
 function pbLoad(){
+  if(PBK_RAW){ pbSideSync(); return Promise.resolve(PBK); }
   if(PBK) return Promise.resolve(PBK);
-  return fetch("assets/pub/rounds.json").then(r => { if(!r.ok) throw new Error("pack"); return r.json(); }).then(j => { PBK = j; return j; });
+  return fetch("assets/pub/rounds.json").then(r => { if(!r.ok) throw new Error("pack"); return r.json(); }).then(j => { PBK_RAW = j; PBK = null; pbSideSync(); return PBK; });
 }
 /* the favourite club's round, if the pack has one */
 function pbClub(){
@@ -347,6 +374,7 @@ function pbClub(){
 
 /* ---------- the way in ---------- */
 function pbEnter(){
+  pbSideSync();   // the side may have changed since the pack came
   const s = pubStore(), N = s.night;
   PB = null;
   if(N && N.view === "final" && !(Date.now() - (+N.at || 0) < PB_KEEP_FINAL_MS)){ s.night = null; pubSave(s); }

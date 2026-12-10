@@ -1,0 +1,562 @@
+{
+ "year": "2027",
+ "w": true,
+ "name": "Women's World Cup 2027",
+ "host": "Brazil",
+ "provisional": true,
+ "say": "Seven matches, saved as you go. Brazil 2027: the sides that are through and the real pots, in made-up groups until the draw on 11 December.",
+ "note": "PROVISIONAL until the final draw (11 Dec 2026, Rio). The 29 qualified sides and the four pots are real (pots by the FIFA women's ranking of 7 Dec 2026); the groups are a made-up draw from those pots with Brazil in A1. The three play-off places (Feb 2027) are held by the seeded side of each path: Austria (path 1), Venezuela (path 2), Haiti (path 3). After the draw: put the real groups in, in the order drawn (position 1 to 4), check slots against the schedule (winner of A meets the runner-up of B and so on), change say to the real-draw line, set provisional to false. Nothing has been played, so played has no scores and ko is empty: the app plays the other matches itself. rank is strength 1-7 (7 the strongest) from the FIFA ranking, for the computer's level and for ties the app settles.",
+ "groups": {
+  "A": {
+   "sides": [
+    "Brazil",
+    "Norway",
+    "China",
+    "Morocco"
+   ],
+   "played": [
+    {
+     "a": "Brazil",
+     "b": "Norway"
+    },
+    {
+     "a": "China",
+     "b": "Morocco"
+    },
+    {
+     "a": "Brazil",
+     "b": "China"
+    },
+    {
+     "a": "Morocco",
+     "b": "Norway"
+    },
+    {
+     "a": "Morocco",
+     "b": "Brazil"
+    },
+    {
+     "a": "Norway",
+     "b": "China"
+    }
+   ]
+  },
+  "B": {
+   "sides": [
+    "Spain",
+    "North Korea",
+    "Jamaica",
+    "Cameroon"
+   ],
+   "played": [
+    {
+     "a": "Spain",
+     "b": "North Korea"
+    },
+    {
+     "a": "Jamaica",
+     "b": "Cameroon"
+    },
+    {
+     "a": "Spain",
+     "b": "Jamaica"
+    },
+    {
+     "a": "Cameroon",
+     "b": "North Korea"
+    },
+    {
+     "a": "Cameroon",
+     "b": "Spain"
+    },
+    {
+     "a": "North Korea",
+     "b": "Jamaica"
+    }
+   ]
+  },
+  "C": {
+   "sides": [
+    "England",
+    "Australia",
+    "Argentina",
+    "Algeria"
+   ],
+   "played": [
+    {
+     "a": "England",
+     "b": "Australia"
+    },
+    {
+     "a": "Argentina",
+     "b": "Algeria"
+    },
+    {
+     "a": "England",
+     "b": "Argentina"
+    },
+    {
+     "a": "Algeria",
+     "b": "Australia"
+    },
+    {
+     "a": "Algeria",
+     "b": "England"
+    },
+    {
+     "a": "Australia",
+     "b": "Argentina"
+    }
+   ]
+  },
+  "D": {
+   "sides": [
+    "Germany",
+    "Iceland",
+    "New Zealand",
+    "Haiti"
+   ],
+   "played": [
+    {
+     "a": "Germany",
+     "b": "Iceland"
+    },
+    {
+     "a": "New Zealand",
+     "b": "Haiti"
+    },
+    {
+     "a": "Germany",
+     "b": "New Zealand"
+    },
+    {
+     "a": "Haiti",
+     "b": "Iceland"
+    },
+    {
+     "a": "Haiti",
+     "b": "Germany"
+    },
+    {
+     "a": "Iceland",
+     "b": "New Zealand"
+    }
+   ]
+  },
+  "E": {
+   "sides": [
+    "United States",
+    "Netherlands",
+    "South Korea",
+    "Malawi"
+   ],
+   "played": [
+    {
+     "a": "United States",
+     "b": "Netherlands"
+    },
+    {
+     "a": "South Korea",
+     "b": "Malawi"
+    },
+    {
+     "a": "United States",
+     "b": "South Korea"
+    },
+    {
+     "a": "Malawi",
+     "b": "Netherlands"
+    },
+    {
+     "a": "Malawi",
+     "b": "United States"
+    },
+    {
+     "a": "Netherlands",
+     "b": "South Korea"
+    }
+   ]
+  },
+  "F": {
+   "sides": [
+    "Japan",
+    "Sweden",
+    "Colombia",
+    "Austria"
+   ],
+   "played": [
+    {
+     "a": "Japan",
+     "b": "Sweden"
+    },
+    {
+     "a": "Colombia",
+     "b": "Austria"
+    },
+    {
+     "a": "Japan",
+     "b": "Colombia"
+    },
+    {
+     "a": "Austria",
+     "b": "Sweden"
+    },
+    {
+     "a": "Austria",
+     "b": "Japan"
+    },
+    {
+     "a": "Sweden",
+     "b": "Colombia"
+    }
+   ]
+  },
+  "G": {
+   "sides": [
+    "France",
+    "Italy",
+    "Mexico",
+    "Philippines"
+   ],
+   "played": [
+    {
+     "a": "France",
+     "b": "Italy"
+    },
+    {
+     "a": "Mexico",
+     "b": "Philippines"
+    },
+    {
+     "a": "France",
+     "b": "Mexico"
+    },
+    {
+     "a": "Philippines",
+     "b": "Italy"
+    },
+    {
+     "a": "Philippines",
+     "b": "France"
+    },
+    {
+     "a": "Italy",
+     "b": "Mexico"
+    }
+   ]
+  },
+  "H": {
+   "sides": [
+    "Canada",
+    "Denmark",
+    "Republic of Ireland",
+    "Venezuela"
+   ],
+   "played": [
+    {
+     "a": "Canada",
+     "b": "Denmark"
+    },
+    {
+     "a": "Republic of Ireland",
+     "b": "Venezuela"
+    },
+    {
+     "a": "Canada",
+     "b": "Republic of Ireland"
+    },
+    {
+     "a": "Venezuela",
+     "b": "Denmark"
+    },
+    {
+     "a": "Venezuela",
+     "b": "Canada"
+    },
+    {
+     "a": "Denmark",
+     "b": "Republic of Ireland"
+    }
+   ]
+  }
+ },
+ "slots": [
+  "A1",
+  "B2",
+  "C1",
+  "D2",
+  "E1",
+  "F2",
+  "G1",
+  "H2",
+  "B1",
+  "A2",
+  "D1",
+  "C2",
+  "F1",
+  "E2",
+  "H1",
+  "G2"
+ ],
+ "ko": [],
+ "rank": {
+  "Brazil": 6,
+  "Norway": 4,
+  "China": 3,
+  "Morocco": 1,
+  "Spain": 7,
+  "North Korea": 5,
+  "Jamaica": 2,
+  "Cameroon": 1,
+  "England": 7,
+  "Australia": 4,
+  "Argentina": 2,
+  "Algeria": 1,
+  "Germany": 7,
+  "Iceland": 4,
+  "New Zealand": 2,
+  "Haiti": 2,
+  "United States": 7,
+  "Netherlands": 5,
+  "South Korea": 3,
+  "Malawi": 1,
+  "Japan": 6,
+  "Sweden": 5,
+  "Colombia": 3,
+  "Austria": 3,
+  "France": 6,
+  "Italy": 4,
+  "Mexico": 2,
+  "Philippines": 2,
+  "Canada": 6,
+  "Denmark": 5,
+  "Republic of Ireland": 3,
+  "Venezuela": 2
+ },
+ "teams": {
+  "Brazil": {
+   "kit": "#FFE540",
+   "abbr": "BRA",
+   "flag": "br",
+   "pot": 1,
+   "fifa": 7
+  },
+  "Norway": {
+   "kit": "#BA0003",
+   "abbr": "NOR",
+   "flag": "no",
+   "pot": 2,
+   "fifa": 13
+  },
+  "China": {
+   "kit": "#FF0000",
+   "abbr": "CHN",
+   "flag": "china-pr",
+   "pot": 3,
+   "fifa": 19
+  },
+  "Morocco": {
+   "kit": "#C1272D",
+   "abbr": "MAR",
+   "flag": "ma",
+   "pot": 4,
+   "fifa": 65
+  },
+  "Spain": {
+   "kit": "#D71726",
+   "abbr": "ESP",
+   "flag": "es",
+   "pot": 1,
+   "fifa": 1
+  },
+  "North Korea": {
+   "kit": "#FF0000",
+   "abbr": "PRK",
+   "flag": "north-korea",
+   "pot": 2,
+   "fifa": 12
+  },
+  "Jamaica": {
+   "kit": "#FFDD00",
+   "abbr": "JAM",
+   "flag": "jm",
+   "pot": 3,
+   "fifa": 35
+  },
+  "Cameroon": {
+   "kit": "#007A33",
+   "abbr": "CMR",
+   "flag": "cm",
+   "pot": 4,
+   "fifa": 60
+  },
+  "England": {
+   "kit": "#FFFFFF",
+   "abbr": "ENG",
+   "flag": "england",
+   "pot": 1,
+   "fifa": 2
+  },
+  "Australia": {
+   "kit": "#FFFF00",
+   "abbr": "AUS",
+   "flag": "au",
+   "pot": 2,
+   "fifa": 15
+  },
+  "Argentina": {
+   "kit": "#75AADB",
+   "abbr": "ARG",
+   "flag": "ar",
+   "pot": 3,
+   "fifa": 29
+  },
+  "Algeria": {
+   "kit": "#FFFFFF",
+   "abbr": "ALG",
+   "flag": "dz",
+   "pot": 4,
+   "fifa": 73
+  },
+  "Germany": {
+   "kit": "#FFFFFF",
+   "abbr": "GER",
+   "flag": "de",
+   "pot": 1,
+   "fifa": 3
+  },
+  "Iceland": {
+   "kit": "#0044FF",
+   "abbr": "ISL",
+   "flag": "is",
+   "pot": 2,
+   "fifa": 16
+  },
+  "New Zealand": {
+   "kit": "#FFFFFF",
+   "abbr": "NZL",
+   "flag": "nz",
+   "pot": 3,
+   "fifa": 33
+  },
+  "Haiti": {
+   "kit": "#0000FF",
+   "abbr": "HAI",
+   "flag": "ht",
+   "pot": 4,
+   "po": "Play-off path 3"
+  },
+  "United States": {
+   "kit": "#FFFFFF",
+   "abbr": "USA",
+   "flag": "us",
+   "pot": 1,
+   "fifa": 4
+  },
+  "Netherlands": {
+   "kit": "#FF5533",
+   "abbr": "NED",
+   "flag": "nl",
+   "pot": 2,
+   "fifa": 9
+  },
+  "South Korea": {
+   "kit": "#FF354F",
+   "abbr": "KOR",
+   "flag": "kr",
+   "pot": 3,
+   "fifa": 20
+  },
+  "Malawi": {
+   "kit": "#CE1126",
+   "abbr": "MWI",
+   "flag": "mw",
+   "pot": 4,
+   "fifa": 99
+  },
+  "Japan": {
+   "kit": "#001040",
+   "abbr": "JPN",
+   "flag": "jp",
+   "pot": 1,
+   "fifa": 5
+  },
+  "Sweden": {
+   "kit": "#FFF200",
+   "abbr": "SWE",
+   "flag": "se",
+   "pot": 2,
+   "fifa": 10
+  },
+  "Colombia": {
+   "kit": "#F4E201",
+   "abbr": "COL",
+   "flag": "co",
+   "pot": 3,
+   "fifa": 22
+  },
+  "Austria": {
+   "kit": "#FF0000",
+   "abbr": "AUT",
+   "flag": "at",
+   "pot": 4,
+   "po": "Play-off path 1"
+  },
+  "France": {
+   "kit": "#17367F",
+   "abbr": "FRA",
+   "flag": "fr",
+   "pot": 1,
+   "fifa": 6
+  },
+  "Italy": {
+   "kit": "#0048BA",
+   "abbr": "ITA",
+   "flag": "it",
+   "pot": 2,
+   "fifa": 14
+  },
+  "Mexico": {
+   "kit": "#3A7257",
+   "abbr": "MEX",
+   "flag": "mx",
+   "pot": 3,
+   "fifa": 28
+  },
+  "Philippines": {
+   "kit": "#0038A8",
+   "abbr": "PHI",
+   "flag": "ph",
+   "pot": 4,
+   "fifa": 39
+  },
+  "Canada": {
+   "kit": "#FF0000",
+   "abbr": "CAN",
+   "flag": "ca",
+   "pot": 1,
+   "fifa": 8
+  },
+  "Denmark": {
+   "kit": "#FF0000",
+   "abbr": "DEN",
+   "flag": "dk",
+   "pot": 2,
+   "fifa": 11
+  },
+  "Republic of Ireland": {
+   "kit": "#005F31",
+   "abbr": "IRL",
+   "flag": "republic-of-ireland",
+   "pot": 3,
+   "fifa": 17
+  },
+  "Venezuela": {
+   "kit": "#8B0026",
+   "abbr": "VEN",
+   "flag": "ve",
+   "pot": 4,
+   "po": "Play-off path 2"
+  }
+ }
+}

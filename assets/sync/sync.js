@@ -153,6 +153,10 @@ const SYNC_KEYS = {
   "ball4-gtp": { rule: syncF({ played: SYNC_MAX, wins: SYNC_MAX, "*": SYNC_LATEST }, [
       { keys: ["day", "guesses", "done", "won", "xp"], rule: syncD({ one: "day", same: syncP("gtp") }) },
       { keys: ["streak", "last"], rule: syncS({ n: "streak" }) }]) },
+  /* the women's Guess the player (10 Dec 2026): her own day, streak and counters, the same rule */
+  "ball4-gtp-w": { rule: syncF({ played: SYNC_MAX, wins: SYNC_MAX, "*": SYNC_LATEST }, [
+      { keys: ["day", "guesses", "done", "won", "xp"], rule: syncD({ one: "day", same: syncP("gtp") }) },
+      { keys: ["streak", "last"], rule: syncS({ n: "streak" }) }]) },
   "ball4-lists": { rule: syncF({ best: syncK(syncP("list")), streak: syncS(), golds: SYNC_MAX,
       daily: syncD({ one: "day", same: syncF({ all: syncP("entry"), top10: syncP("entry"), "*": SYNC_LATEST }) }), "*": SYNC_LATEST }) },
   "ball4-seen": { rule: syncU() },

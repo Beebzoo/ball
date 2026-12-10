@@ -39,7 +39,8 @@ const EXP_LOOKS = {
   excelsior: { code: "EXC", c1: "#e30613", c2: "#151515", p: "stripes" },
   "oh-leuven": { code: "OHL", c1: "#ffffff", c2: "#118a3a", p: "plain" },
   "la-louviere": { code: "LAL", c1: "#118a3a", c2: "#ffffff", p: "plain" },
-  "roda-jc": { code: "ROD", c1: "#f7d117", c2: "#151515", p: "plain" } };
+  "roda-jc": { code: "ROD", c1: "#f7d117", c2: "#151515", p: "plain" },
+  "patro-eisden": { code: "PAT", c1: "#660099", c2: "#ffffff", p: "plain" } };
 
 let EX = null, EXD = null, EXP_SLUG = null, EXP_CD = null, EXP_UID = 0, EXP_TIMER = null;
 /* the tab a club's page was opened from (pick | table), what the search box holds, and whether the picker is choosing your club for the table */

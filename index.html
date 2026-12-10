@@ -8481,6 +8481,8 @@
   .tfdots{display:flex;gap:3px}
   .tfdots i{width:6px;height:6px;border-radius:3px;background:var(--th-raised,#2a3566)}
   .tfdots i.now{background:none;box-shadow:inset 0 0 0 1.5px var(--c)}
+  /* a 320 phone: "Sunday league" broke as "Sun / d..." (test/turf-levels); a smaller bar, and names break between words */
+  @media (max-width:374px){ .tfsb{padding:8px 10px} .tfsb .sd{gap:5px} .tfsb .sw{width:12px;height:12px} .tfsb .nm{font-size:12px;overflow-wrap:break-word} .tfsb .pt{font-size:24px} .tfsb .mid{padding:0 4px} .tfsb .mid small{font-size:11px} .tfdots{gap:2px} .tfdots i{width:5px;height:5px} }
   .tfline{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:0 0 4px;border-radius:12px;background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);font:400 13px/1.35 var(--ui);color:#dfe4f5;text-wrap:pretty}
   .tfline b{color:#ffffff;font-weight:700}
   .tfline .gn{flex:none;min-width:30px;height:24px;padding:0 8px;box-sizing:border-box;border-radius:12px;background:var(--c);color:#0e1430;font:800 13px/24px var(--ui);text-align:center}
@@ -8500,6 +8502,7 @@
   .tfhex .tfflag{object-fit:cover}
   .tfct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 6%}
   .tfct.club{padding-bottom:9%}
+  .tfct.pl{padding:0 3%}
   .tflb{position:relative;max-width:100%;text-align:center;font-weight:800;letter-spacing:.02em;line-height:1.05;text-transform:uppercase;color:var(--ink);overflow-wrap:normal}
   .tflb.plate{letter-spacing:0}
   .tflb.plate{padding:.8cqw 1.4cqw;border-radius:1.7cqw;background:rgba(14,20,48,.82);color:#ffffff}
@@ -14764,7 +14767,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 10 Dec 2026 · The fun round: every game livelier, in the logo colours";
+const BUILD = "BALL 4 · 10 Dec 2026 · Turf: fairer levels, Sunday league for everyone";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five
@@ -42109,13 +42112,20 @@ const TF_SAVE = "ball4-turf-match";
 const TF_MOVES = 12;
 const TF_COL = ["#ff6a1a", "#2aa8e0"];
 const TF_EDGE = ["#d9531b", "#1f86b8"];
-/* the computer: who he knows (names.json fame, 0 to 100) and how he picks among what he could play */
+/* the computer: who he knows (names.json fame, 0 to 100 and up), how often a move goes (miss), and how hard he thinks.
+   He plays like a person (_tools/turf-sim.js, test/turf-levels 10 Dec 2026): an idea is a hex he feels sure of (the more
+   men he knows there, the likelier) and one of its men, the famous first; "pair" is the share of ideas that look at
+   that hex and a free one beside it and ask who fits both (a chain on purpose). He weighs `looks` ideas and plays the
+   one that takes most; looks 0 is everything he knows, the best move on the board. Nobody he knows fits: he passes.
+   miss: the share of his moves that go, and `wrong` the share of those that go on a name that doesn't fit (a star of his
+   who fits the hex next door: a slip a person makes, not a throw); the rest he goes blank.
+   Tuned so a casual fan beats Sunday league about two games in three, an average fan and Pro are about even, and a
+   keen fan beats Legend about one in three (_tools/turf-sim.js; _tests/turf-levels-test.js keeps it there). */
 const TF_LEVELS = {
-  sunday: { n: "Sunday league", sub: "knows the stars", fame: 60, miss: .12, say: "Knows the famous names and takes what comes first. A good first game." },
-  pro: { n: "Pro", sub: "knows the regulars", fame: 30, miss: .04, say: "Knows most players who mattered, and usually sees a good chain." },
-  legend: { n: "Legend", sub: "knows everyone", fame: 15, miss: 0, say: "Knows the squad players too, and always takes the biggest move on the board." } };
+  sunday: { n: "Sunday league", sub: "knows the stars", fame: 60, miss: .3, wrong: .4, looks: 1, pair: .15, say: "Knows the stars and says the first name that comes to mind. Now and then a chain falls his way; some goes he slips. A good first game." },
+  pro: { n: "Pro", sub: "knows the regulars", fame: 30, miss: .1, wrong: .3, looks: 3, pair: .3, say: "Knows most players who mattered and often looks for a chain. About even with a regular fan." },
+  legend: { n: "Legend", sub: "knows everyone", fame: 15, miss: .03, wrong: 0, looks: 14, pair: .85, say: "Knows the squad players too and hunts for the biggest chain. Beat him one game in three and you know your football." } };
 const TF_CPU_MS = 1500;
-const TF_SUNDAY_CHAIN = 1 / 3;
 const TF_RECENT = 40;          // boards not dealt again until this many others were played
 
 function tfPrefs(){
@@ -42245,32 +42255,72 @@ function tfFull(){
 }
 
 /* ---------- the computer ---------- */
+/* every move he could make with the men he knows (Legend's whole board), the steal weighed double */
 function tfCpuOptions(fame){
   const t = TF, who = t.turn, N = TT_DATA.names || [], used = new Set(t.used), out = [];
   for(const hex of tfLegal(who)){
     for(const id of TF_DATA.turf.members[t.h[hex]] || []){
       if(used.has(id) || !N[id] || (N[id][4] | 0) < fame) continue;
-      const o = tfOutcome(hex, id, who);
-      out.push({ hex, id, g: o.take.reduce((a, j) => a + tfVal(j), 0) + (o.steal >= 0 ? 2 * tfVal(o.steal) : 0) });
+      out.push({ hex, id, g: tfCpuGain(hex, id) });
     }
   }
   return out;
 }
-/* his move: { hex, id }, { miss: true }, or null when nobody he knows fits anything */
+function tfCpuGain(hex, id){ const o = tfOutcome(hex, id, TF.turn); return o.take.reduce((a, j) => a + tfVal(j), 0) + (o.steal >= 0 ? 2 * tfVal(o.steal) : 0); }
+/* the men he knows on each hex he can play (members only, never the wide layer): Map hex -> [ids] */
+function tfCpuPools(fame){
+  const t = TF, N = TT_DATA.names || [], used = new Set(t.used), out = new Map();
+  for(const hex of tfLegal(t.turn)){
+    const men = (TF_DATA.turf.members[t.h[hex]] || []).filter(id => !used.has(id) && N[id] && (N[id][4] | 0) >= fame);
+    if(men.length) out.set(hex, men);
+  }
+  return out;
+}
+/* one idea: a hex (weighted by the root of how many men he knows there), sometimes narrowed to the men who also fit a
+   free hex beside it, then a man (weighted by fame squared: the famous come to mind first) */
+function tfCpuIdea(pools, R, pair){
+  const t = TF, list = Array.from(pools);
+  let x = R() * list.reduce((a, q) => a + Math.sqrt(q[1].length), 0), pick = list[list.length - 1];
+  for(const q of list){ x -= Math.sqrt(q[1].length); if(x <= 0){ pick = q; break; } }
+  const hex = pick[0];
+  let men = pick[1];
+  if(pair && !t.first[t.turn] && R() < pair){
+    const nb = TF_DATA.nb[hex].filter(j => pools.has(j));
+    if(nb.length){ const other = new Set(pools.get(nb[Math.floor(R() * nb.length)])), both = men.filter(id => other.has(id)); if(both.length) men = both; }
+  }
+  const N = TT_DATA.names, w = men.map(id => { const f = (N[id][4] | 0) + 5; return f * f; });
+  let y = R() * w.reduce((a, v) => a + v, 0);
+  for(let i = 0; i < men.length; i++){ y -= w[i]; if(y <= 0) return { hex, id: men[i] }; }
+  return { hex, id: men[men.length - 1] };
+}
+/* a slip: one of his men, named on a free hex beside one he fits but that he doesn't fit himself ({ hex, id, slip }), or null */
+function tfCpuSlip(R, fame){
+  const pools = tfCpuPools(fame);
+  if(!pools.size) return null;
+  const m = tfCpuIdea(pools, R, 0), near = TF_DATA.nb[m.hex].filter(j => TF.own[j] === -1 && !tfFits(j, m.id));
+  return near.length ? { hex: near[Math.floor(R() * near.length)], id: m.id, slip: true } : null;
+}
+/* his move: { hex, id, g }, a slip { hex, id, slip } (a name that doesn't fit: the move goes), { miss: true }, or null
+   when nobody he knows fits anything */
 function tfCpuMove(rnd){
   const t = TF, L = TF_LEVELS[t.level] || TF_LEVELS.sunday, R = rnd || Math.random;
-  if(L.miss && R() < L.miss) return { miss: true };
-  let opts = tfCpuOptions(L.fame);
-  if(!opts.length) opts = tfCpuOptions(0);
-  if(!opts.length) return null;
-  opts.forEach(o => { o.s = o.g + R() * .9; });
-  opts.sort((a, b) => b.s - a.s);
-  if(t.level === "legend") return opts[0];
-  if(t.level === "pro") return opts[Math.floor(R() * Math.min(4, opts.length))];
-  /* Sunday league: whatever comes to mind, but one go in three he sees a chain (fun round: he only ever took one hex,
-     and a 17-1 had no tension in it) */
-  if(R() < TF_SUNDAY_CHAIN){ const ch = opts.filter(o => o.g >= 2); if(ch.length) return ch[Math.floor(R() * Math.min(3, ch.length))]; }
-  return opts[Math.floor(R() * opts.length)];
+  if(L.miss && R() < L.miss) return (L.wrong && R() < L.wrong && tfCpuSlip(R, L.fame)) || { miss: true };
+  if(!L.looks){
+    const opts = tfCpuOptions(L.fame);
+    if(!opts.length) return null;
+    let best = null;
+    for(const o of opts){ o.s = o.g + R() * .9; if(!best || o.s > best.s) best = o; }
+    return best;
+  }
+  const pools = tfCpuPools(L.fame);
+  if(!pools.size) return null;
+  let best = null;
+  for(let k = 0; k < L.looks; k++){
+    const m = tfCpuIdea(pools, R, L.pair);
+    m.g = tfCpuGain(m.hex, m.id); m.s = m.g + R() * .9;
+    if(!best || m.s > best.s) best = m;
+  }
+  return best;
 }
 let TF_CPU_T = null;
 function tfCpuStop(){ if(TF_CPU_T){ clearTimeout(TF_CPU_T); TF_CPU_T = null; } }
@@ -42387,8 +42437,11 @@ function tfHex(i, o){
   const m = /^(.*) (\d{4})$/.exec(label);
   const words = m ? [m[1], m[2]] : [label];
   const longest = Math.max(...label.split(" ").map(s => s.length));
-  /* a country's name sits on a plate over its flag, so it steps down sooner (AUSTRALIA broke in two at 11) */
-  const fs = (longest <= 6 ? 13 : longest <= 8 ? 12 : longest <= 9 ? 11 : longest <= 10 ? 10 : 9) - (k === "n" && own < 0 ? (longest > 8 ? 2 : longest > 6 ? 1 : 0) : 0);
+  /* sized to fit (test/turf-levels, 10 Dec 2026), not in steps: a Jost 800 capital is about .78 of the size wide, in 74 of
+     the hex's 84 units; a country's name sits on a plate over its flag, whose padding leaves 69 of a wider 79. The steps
+     ran MIDDLESBROUGH 8 px past the edge and put NETHERLANDS at 5.7 px on a 320 phone */
+  const plate = k === "n" && own < 0;
+  const fs = Math.min(13, Math.floor(2 * (plate ? 69 : 74) / (.78 * longest)) / 2);
   const pct = (v, of) => (100 * v / of).toFixed(3) + "%";
   const style = "left:" + pct(x - w / 2, TF_W) + ";top:" + pct(y - h / 2, TF_HT) + ";width:" + pct(w, TF_W) + ";height:" + pct(h, TF_HT) +
     (fresh ? ";--d:" + (o.fresh.get(i) * .26).toFixed(2) + "s" : "");
@@ -42399,7 +42452,7 @@ function tfHex(i, o){
     '<button class="tfhex k' + k + (own >= 0 ? " own" : "") + (open ? " open" : "") + (sel ? " sel" : "") + (thick ? " thick" : "") + '" style="--edge:' + edge + ';--fill:' + fill + ';--ink:' + ink + '"' +
       (open ? ' onclick="tfTap(' + i + ')"' : ' tabindex="-1"') + ' aria-label="' + esc(aria) + '"' + (open ? "" : ' aria-disabled="true"') + '>' +
       '<i class="tffill"></i>' + extra +
-      '<span class="tfct' + (k === "c" && own < 0 ? " club" : "") + '">' +
+      '<span class="tfct' + (k === "c" && own < 0 ? " club" : "") + (plate ? " pl" : "") + '">' +
         (sub ? '<small class="tfsub">' + sub + '</small>' : "") +
         '<b class="tflb' + (k === "n" && own < 0 ? " plate" : "") + '" style="font-size:' + (fs / 3.52).toFixed(2) + 'cqw">' + words.map(esc).join("<br>") + '</b>' +
         (own >= 0 || k === "t" ? chip : "") +

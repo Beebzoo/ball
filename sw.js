@@ -1,6 +1,6 @@
 /* BALL quiz service worker: network-first so updates land instantly,
    cache fallback so the pub's dead wifi can't stop the game. */
-const CACHE = "ball-quiz-4-v113";
+const CACHE = "ball-quiz-4-v114";
 const NATFLAGS = "ad,ae,af,ag,al,am,ao,ar,at,au,az,ba,be,bf,bg,bi,bj,bm,bn,bo,br,by,ca,cd,cf,cg,ch,ci,cl,cm,cn,co,cr,cu,cv,cy,cz,de,dk,do,dz,ec,ee,eg,es,et,fi,fr,ga,gb,gd,ge,gh,gm,gn,gq,gr,gt,gw,gy,hn,hr,ht,hu,id,ie,il,in,iq,ir,is,it,jm,jo,jp,ke,kn,kr,kw,kz,lb,lc,li,lk,lr,lt,lu,lv,ly,ma,md,me,mg,mk,ml,mr,mt,mu,mw,mx,my,mz,na,ne,ng,nl,no,nz,pa,pe,ph,pk,pl,pt,py,qa,ro,rs,ru,rw,sa,sc,sd,se,si,sk,sl,sm,sn,so,sr,st,sv,sy,sz,td,tg,th,tl,tm,tn,tr,tt,tz,ua,ug,us,uy,uz,ve,vn,ws,xk,za,zm,zw".split(",");
 /* These two lists are generated, by _tools/build-stickers.py and by the
    Eredivisie build-ere.js, and they are declared HERE, above EXTRA_ASSETS,
@@ -104,6 +104,9 @@ const GRID_FILES = ["assets/grids/names.json", "assets/grids/search.json", "asse
   "assets/years/cards.json",
   /* Transfer Trail: the clubs and the three levels, about 155 KB gzipped (_tools/build-trail.js) */
   "assets/trail/clubs.json", "assets/trail/easy.json", "assets/trail/normal.json", "assets/trail/hard.json",
+  /* Where did they finish? and Guess the table: the module and the eight leagues' tables, about 140 KB gzipped (_tools/build-tables.js) */
+  "assets/tables/tables.js", "assets/tables/tables.css", "assets/tables/index.json", "assets/tables/england.json", "assets/tables/spain.json", "assets/tables/italy.json",
+  "assets/tables/germany.json", "assets/tables/france.json", "assets/tables/netherlands.json", "assets/tables/belgium.json", "assets/tables/netherlands-2.json",
   /* Pub Night: the themes and every readable row, about 320 KB gzipped (_tools/build-pub.js). A pub is where the signal goes */
   "assets/pub/rounds.json"];
 const ASSETS = [

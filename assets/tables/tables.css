@@ -1,0 +1,114 @@
+/* BALL 4 · THE TABLES (tables.js): Where did they finish? and Guess the table. Tokens, not hex; Transfer Trail's language (flat cards,
+   the best as a big number, the wide face in sentence case), MLS's standings for every table (stdHTML), answers in the shared
+   result colours (--res-right, --res-exact, --res-off). Every tap target is 44 px or more: the place grid's buttons are 52 tall and
+   the five rows of Guess the table 64; no drag handles, a tap holds a club and a second tap swaps. */
+.tbpage .b6body{gap:12px}
+.tbflag{display:inline-block;flex:none;width:20px;height:auto;border-radius:2px;box-shadow:0 0 0 1px var(--th-line)}
+.tbini{display:inline-grid;place-items:center;flex:none;border-radius:50%;background:var(--th-raised);color:var(--th-dim);font:700 12px/1 var(--ui);letter-spacing:.02em}
+
+/* ---------- the picker ---------- */
+.tblead{margin:0;padding:6px 8px 0;text-align:center;font:400 15px/1.45 var(--serif);color:var(--th-dim);text-wrap:pretty}
+.tbnote{margin:2px 0 0;padding:0 8px;text-align:center;font:400 13px/1.4 var(--serif);color:var(--th-dim)}
+.tbchips{display:flex;flex-wrap:wrap;gap:6px}
+.tbchip{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--th-outline);border-radius:999px;background:none;color:var(--th-card-ink);
+  font:500 14px/1 var(--ui);cursor:pointer;transition:transform var(--dur-press) var(--ease-out)}
+.tbchip:active{transform:scale(.97)}
+.tbchip[aria-pressed="true"]{border-color:transparent;background:var(--th-card-ink);color:var(--th-card);font-weight:600}
+.tbchip:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus)}
+.tblvl{display:flex;align-items:center;gap:12px;width:100%;min-height:84px;padding:14px 16px;border:0;border-radius:var(--r-card);background:var(--th-card);color:var(--th-card-ink);
+  text-align:left;cursor:pointer;font:inherit;transition:transform var(--dur-press) var(--ease-out)}
+.tblvl:active{transform:scale(.985)}
+.tblvl[disabled]{opacity:.7}
+.tblvl .m{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.tblvl .m b{font:800 24px/1.1 var(--ui);font-stretch:var(--wide);letter-spacing:-.01em;text-transform:none}
+.tblvl .m small{font:400 14px/1.3 var(--serif);color:var(--th-card-dim)}
+.tblvl .r{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;padding:8px 6px;border-radius:10px;background:var(--th-raised)}
+.tblvl .r b{font:700 34px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--th-card-ink)}
+.tblvl .r small{font:400 13px/1 var(--ui);color:var(--th-raised-dim,var(--th-card-dim))}
+
+/* ---------- Where did they finish? ---------- */
+.tbclub{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding-top:4px}
+.tbcrest{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--th-raised);animation:tbPop .38s var(--ease-pop) both}
+.tbcrest img{display:block;width:56px;height:auto}
+.tbcrest .tbini{width:64px !important;height:64px !important;font-size:20px;background:transparent}
+.tbclub>b{font:800 clamp(24px,8vw,32px)/1.08 var(--ui);font-stretch:var(--wide);letter-spacing:-.015em;color:var(--th-ink);overflow-wrap:anywhere;text-wrap:balance}
+.tbnow{display:block;font:400 13px/1.2 var(--serif);color:var(--th-dim)}
+.tbseason{display:inline-flex;align-items:center;gap:8px;font:600 16px/1.2 var(--ui);color:var(--th-ink);font-variant-numeric:tabular-nums}
+.tbseason.big{justify-content:center;flex-wrap:wrap;width:100%}
+.tbseason.big b{font:800 22px/1.15 var(--ui);font-stretch:var(--wide);letter-spacing:-.01em}
+.tbseason.big small{flex-basis:100%;text-align:center;font:500 14px/1 var(--ui);color:var(--th-dim)}
+.tbq{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:4px;text-align:center}
+.tbq b{font:700 20px/1.2 var(--ui);font-stretch:var(--wide);letter-spacing:-.01em;color:var(--th-ink)}
+.tbq small{font:500 14px/1.2 var(--ui);color:var(--th-dim)}
+/* the places, 1 to n: five a row (six for a table over twenty), each 52 tall */
+.tbgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tbgrid.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tbpos{min-height:52px;border:0;border-radius:12px;background:var(--th-card);color:var(--th-card-ink);font:700 22px/1 var(--num);font-variant-numeric:tabular-nums;cursor:pointer;
+  transition:transform var(--dur-press) var(--ease-out)}
+.tbpos:active{transform:scale(.95)}
+.tbverdict{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 12px;border-radius:var(--r-card);text-align:center;background:var(--res-off);color:var(--res-off-ink);
+  animation:tbPop .34s var(--ease-pop) both}
+.tbverdict.ok{background:var(--res-right);color:var(--res-right-ink)}
+.tbverdict b{font:800 34px/1 var(--ui);font-stretch:var(--wide)}
+.tbverdict span{font:700 16px/1.2 var(--ui)}
+.tbverdict small{font:400 14px/1.3 var(--serif);opacity:.85}
+.tbstd{margin:0 -4px}
+
+/* ---------- Guess the table ---------- */
+.tbhi{display:flex;align-items:center;gap:8px;font:600 12px/1 var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--th-dim)}
+.tbhi::after{content:"";flex:1;height:1px;background:var(--th-line)}
+.tbrows{display:flex;flex-direction:column;gap:8px}
+.tbrow{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 14px;border:2px solid transparent;border-radius:var(--r-card);background:var(--th-card);color:var(--th-card-ink);
+  text-align:left;cursor:pointer;font:inherit;transition:transform var(--dur-press) var(--ease-out),border-color var(--dur-press) var(--ease-out)}
+.tbrow:active{transform:scale(.985)}
+.tbrow.held{border-color:var(--th-acc);transform:translateY(calc(-2px * var(--motion)))}
+.tbrow .p{flex:none;display:grid;place-items:center;width:40px;height:40px}
+.tbrow .p img{display:block;width:34px;height:auto}
+.tbrow .n{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.tbrow .n b{font:700 17px/1.15 var(--ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbrow .n .tbnow{color:var(--th-card-dim)}
+.tbslot{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--th-raised);font:700 16px/1 var(--num);color:var(--th-card-ink)}
+.tbreal{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:46px;padding:5px 4px;border-radius:10px;background:var(--res-off);color:var(--res-off-ink);
+  animation:tbPop .34s var(--ease-pop) both}
+.tbreal b{font:800 15px/1 var(--ui)}
+.tbreal small{font:600 12px/1 var(--ui)}
+.tbreal.x{background:var(--res-right);color:var(--res-right-ink)}
+.tbreal.c{background:var(--res-exact);color:var(--res-exact-ink)}
+.tbsay{min-height:18px;text-align:center;font:400 14px/1.3 var(--serif);color:var(--th-dim)}
+
+/* ---------- the end cards ---------- */
+.tbscore{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 0}
+.tbscore span{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px 12px;border-radius:var(--r-card);background:var(--th-card);color:var(--th-card-dim);font:400 13px/1.15 var(--ui);text-align:center}
+.tbscore b{font:700 44px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--th-card-ink)}
+.tbscore .g{background:var(--th-raised);color:var(--th-card-ink)}
+.tbbests{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;font:500 14px/1 var(--ui);color:var(--th-dim)}
+.tbbests small{flex-basis:100%;text-align:center;font:600 12px/1 var(--ui);letter-spacing:.06em;text-transform:uppercase}
+.tbbests b{color:var(--th-ink);font-variant-numeric:tabular-nums}
+.tbbests .on b{color:var(--th-mark)}
+.tblog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.tblog li{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:12px;background:var(--th-card);color:var(--th-card-ink)}
+.tblog .p{flex:none;display:grid;place-items:center;width:30px}
+.tblog .p img{display:block;width:26px;height:auto}
+.tblog .n{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.tblog .n b{font:700 15px/1.15 var(--ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tblog .n small{font:400 13px/1.2 var(--ui);color:var(--th-card-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tblog .v{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-variant-numeric:tabular-nums}
+.tblog .v b{font:700 15px/1 var(--ui)}
+.tblog .v small{font:400 12px/1 var(--ui);color:var(--th-card-dim)}
+.tblog .s{flex:none;min-width:34px;text-align:right;font:700 16px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--th-card-dim)}
+.tblog li.x .s{color:var(--res-right)}
+.tblog li.c .s{color:var(--th-card-ink)}
+.tbacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+
+@keyframes tbPop{from{transform:scale(.8)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .tbcrest,.tbverdict,.tbreal{animation:none}
+  .tbrow.held{transform:none}
+}
+/* a short phone: the grid and the rows take a little less, so the question and its answers fit without a scroll */
+@media (max-height:700px){
+  .tbcrest{width:64px;height:64px}
+  .tbcrest img{width:44px}
+  .tbpos{min-height:46px}
+  .tbrow{min-height:56px}
+}

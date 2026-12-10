@@ -189,6 +189,8 @@ const SYNC_KEYS = {
       clubs: syncK(syncF({ days: syncU({ each: SYNC_MAX }), used: syncU({ sort: true }), medal: SYNC_MIN, "*": SYNC_LATEST })) }) },
   /* Transfer Trail: a best is never lost and runs only count up; seen (who you've met lately) is long and only a preference: this phone's */
   "ball4-trail": { rule: syncF({ v: SYNC_MAX, best: syncK(SYNC_MAX), runs: syncK(SYNC_MAX), seen: SYNC_LOCAL, "*": SYNC_LATEST }) },
+  /* Where did they finish? and Guess the table (assets/tables): a best per game and level is never lost and rounds only count up; seen (the seasons met lately) is only a preference: this phone's */
+  "ball4-tables": { rule: syncF({ v: SYNC_MAX, best: syncK(SYNC_MAX), runs: syncK(SYNC_MAX), seen: SYNC_LOCAL, "*": SYNC_LATEST }) },
   /* Season mode: a finished season is never lost, done is a union by its id. Of two runs, the newer run, then the one further on */
   "ball4-season": { rule: syncF({ v: SYNC_MAX, done: syncU({ id: "id", sort: "t" }), run: syncP("season"), "*": SYNC_LATEST }) },
   /* Derby Duel: "Sanne leads 3–1" follows you, a pair at a time, and a win is never lost; seen (what a pair has met) is long and only a preference: this phone's */

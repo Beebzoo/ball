@@ -6411,10 +6411,29 @@
     background:var(--th-card);box-shadow:none;color:var(--th-card-ink)}
   .drboard b{display:block;font:700 18px/1.15 var(--ui);font-stretch:var(--wide);letter-spacing:-.01em}
   .drboard small{display:block;margin-top:3px;font:400 14px/1.25 var(--ui);color:var(--th-card-dim)}
-  .drtally{position:relative;display:flex;gap:6px;align-items:center;flex:none}
-  .drtally i{width:3px;height:26px;background:var(--th-card-ink);border-radius:2px;transform:rotate(6deg)}
-  .drtally i.off{background:var(--th-line)}
-  .drtally i.x{position:absolute;left:-4px;top:50%;width:40px;height:3px;transform:translateY(-50%) rotate(-28deg)}
+  /* the bar to the next +10 (10 Dec 2026): the words and the chip on top, five fifths under them across the card. A fifth
+     is a track with its fill scaled in from the left; the bonus turns the fill and the chip the right answer's green */
+  .drboard.hasbar{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px;padding:11px 16px 13px}
+  .drpot{min-width:44px;padding:5px 8px;box-sizing:border-box;border-radius:calc(var(--r-chip) * var(--th-round));box-shadow:inset 0 0 0 1px var(--th-line);
+    color:var(--th-card-dim);font:700 15px/1 var(--ui);font-variant-numeric:tabular-nums;text-align:center}
+  .drpot b{font:inherit}
+  .drpot.on{background:var(--pos);color:var(--pos-ink);box-shadow:none}
+  .drbar{grid-column:1 / -1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;height:6px}
+  .drbar i{position:relative;overflow:hidden;border-radius:3px;background:var(--th-line)}
+  .drbar i::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--th-card-ink);transform:scaleX(0);transform-origin:left center}
+  .drbar i.on::before{transform:none}
+  .drboard.pays{box-shadow:inset 0 0 0 1px var(--pos)}
+  .drboard.pays .drbar i::before{background:var(--pos)}
+  /* the moment, once per answer and only with motion on: the new fifth grows in, a miss drains the run's, and the bonus's
+     chip pops in and the card's ring breathes out once */
+  @keyframes drDrain{from{transform:none}}
+  @keyframes drPop{from{opacity:0;transform:scale(.6)}}
+  @keyframes drRing{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+  html.mo-on .drboard.mo .drbar i.new::before{animation:moGrowX var(--dur-sheet) var(--ease-out) .25s both}
+  html.mo-on .drboard.mo .drbar i.was::before{animation:drDrain var(--dur-sheet) var(--ease-out) .25s both}
+  html.mo-on .drboard.mo.pays .drpot{animation:drPop var(--dur-sheet) var(--ease-pop) .45s both}
+  html.mo-on .drboard.mo.pays::after{content:"";position:absolute;inset:-3px;border-radius:calc(15px * var(--th-round));box-shadow:0 0 0 3px var(--pos);
+    pointer-events:none;animation:drRing .9s var(--ease-out) .45s both}
   .drcta{margin-top:14px;width:100%}
   .drleave{display:block;margin:14px auto 0;padding:10px 16px;border:0;background:none;cursor:pointer;color:var(--th-dim);
     font:500 15px/1.2 var(--ui);letter-spacing:0;text-transform:none;text-decoration:none}
@@ -6435,6 +6454,7 @@
   html.mo-on .drroom.enter::after{animation:drfade .3s var(--ease-out,ease-out) .12s backwards}
   @media (prefers-reduced-motion: reduce){
     .drroom.reveal .drlocker.chose .drpeg svg,.drroom.reveal .drtagc,.drroom.reveal .drspot,.drroom.reveal .drdim,.drroom.reveal .drribbon{animation:none}
+    .drboard .drbar i::before,.drboard .drpot,.drboard::after{animation:none!important}
   }
   @media (max-width:359px){
     .drpos{display:none}
@@ -7915,6 +7935,25 @@
     font:500 17px/1 var(--ui);color:var(--th-field-ink);caret-color:var(--th-ink);outline:none}
   .lsfield::placeholder{color:var(--th-dim);font-weight:400}
   .lsfield.shake{animation:ttshake .4s}
+  /* PICK A NAME (test/lists-pick): the suggestions open above the field, over the board, so the field never moves and
+     the phone's keyboard never hides them; a picked name gets the ink border until Name says it */
+  .lspick{position:relative}
+  .lssug{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:40;display:flex;flex-direction:column;max-height:min(46vh,330px);overflow-y:auto;overscroll-behavior:contain;
+    padding:4px;border-radius:calc(16px * var(--th-round));background:var(--th-card);color:var(--th-card-ink);box-shadow:0 14px 34px rgba(0,0,0,.4),0 0 0 1px var(--th-line)}
+  .lssug[hidden]{display:none}
+  .lsopt{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 12px;margin:0;border:0;border-radius:calc(10px * var(--th-round));background:none;color:inherit;text-align:left;cursor:pointer;
+    font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .lsopt[aria-selected="true"]{background:color-mix(in srgb,var(--th-card-ink) 12%,transparent)}
+  @media (hover:hover){.lsopt:hover{background:color-mix(in srgb,var(--th-card-ink) 8%,transparent)}}
+  .lsopt .lsflag,.lsopt .nf{width:24px;flex:0 0 auto;border-radius:2px}
+  .lsopt .nf{height:16px;background:color-mix(in srgb,var(--th-card-ink) 14%,transparent)}
+  .lsopt span{min-width:0;flex:1}
+  .lsopt b{display:block;font:600 17px/1.15 var(--ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lsopt small{display:block;margin-top:3px;font:400 13px/1.15 var(--ui);letter-spacing:0;color:var(--th-card-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+  .lsopt:disabled{opacity:.5;cursor:default}
+  .lssugnote{margin:0;padding:10px 12px;font:400 14px/1.3 var(--ui);color:var(--th-card-dim)}
+  .lsfield.picked{border-color:var(--th-ink);border-width:2px;padding:0 19px}
+  .lspick .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .lsconfirm{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 0;font:400 15px/1.3 var(--ui);color:var(--th-dim)}
   .lsconfirm .b4btn{width:auto;margin:0;padding:0 18px}
   /* top 10: MLS's standings rows, the rank in the grey, the name, the number bold on the right; a found row green */
@@ -14470,7 +14509,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 10 Dec 2026 · Women's football, a bigger question bank, more players";
+const BUILD = "BALL 4 · 10 Dec 2026 · 1,700 Top 10s, league tables, pick-a-name Lists";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five
@@ -14819,9 +14858,15 @@ let HILO_CLUB = null, CAPSW = null;   // the club on the table {slug, name, rows
 const APPS_GAP_MIN = 15, APPS_GAP_PCT = .1, APPS_FLIP = 46, WCAPS_FLIP = 15;
 const hiloCantFlip = (x, y, key, flip) => { const hi = x[key] >= y[key] ? x : y, lo = hi === x ? y : x; return !lo.live || hi[key] - lo[key] >= flip; };
 const appsPairOk = (x, y) => { const g = Math.abs(x.apps - y.apps); return g >= APPS_GAP_MIN && g >= APPS_GAP_PCT * Math.max(x.apps, y.apps) && !!(x.star || y.star) && hiloCantFlip(x, y, "apps", APPS_FLIP); };
-const wcapsPairOk = (x, y) => hiloCantFlip(x, y, "caps", WCAPS_FLIP);
+/* INTERNATIONALS GREW (10 Dec 2026, _tools/grow-wide-caps.js): 1,200 men became 4,268, most of the new ones names only their own
+   country knows. So a pair always has one man of WCAPS_STAR fame or more (every one of the first 1,200 is, the floor they were
+   cut at), and at most every other locker is a deep cut: nobody gets forty strangers in a row */
+const WCAPS_STAR = 44;
+const wcapsPairOk = (x, y) => ((x.fame | 0) >= WCAPS_STAR || (y.fame | 0) >= WCAPS_STAR) && hiloCantFlip(x, y, "caps", WCAPS_FLIP);
+/* a man still playing: his number as of the date on his row (live: "Oct 2026"), or the file's for the first 1,200 (live: 1) */
+const wcapsAsOf = p => typeof p.live === "string" ? p.live : (CAPSW && CAPSW.asof) || "Oct 2026";
 const appsLine = (a, b) => [a, b].map(p => esc(p.n) + " " + p.apps + (p.live ? " (to " + esc(p.live) + ")" : "")).join(", ") + " league games for " + esc(HILO_CLUB.name) + ".";
-const wcapsLine = (a, b) => [a, b].map(p => esc(p.n) + " " + p.caps + (p.live ? " (still playing)" : "")).join(", ") + (a.side === b.side ? " for " + esc(a.side) + "." : " for their countries.");
+const wcapsLine = (a, b) => [a, b].map(p => esc(p.n) + " " + p.caps + (p.live ? " (still playing, as of " + esc(wcapsAsOf(p)) + ")" : "")).join(", ") + (a.side === b.side ? " for " + esc(a.side) + "." : " for their countries.");
 /* ONE ENGINE, TWO NUMBERS. Everything below reads the stat for the mode being
    played and nothing else differs: the bank, the field on the row, the word
    under the number, the band, and which used-list the cards go on. The used
@@ -14839,7 +14884,7 @@ const STATS = {
           short: "League games only: cups and Europe don't count.", pairOk: appsPairOk, reveal: appsLine, kit: () => HILO_CLUB.kit, where: () => HILO_CLUB.name},
   wcaps: {bank: () => CAPSW && CAPSW.rows, key: "caps", unit: "caps", used: "usedCW", gapMin: CAPS_GAP_MIN, gapMax: 40, bands: "wcaps", own: true, label: "Internationals",
           tag: "25 caps and up", title2: "Internationals: 25 caps and up",
-          ask: "Who won more caps?", who: "Any international with 25 caps or more, from many more countries than Caps. Who won more?", short: "Caps for his country, career total. Anyone from 25 caps up.", pairOk: wcapsPairOk, reveal: wcapsLine, kit: p => CAPSW.nations[p.side]},
+          ask: "Who won more caps?", who: "Any international with 25 caps or more, from many more countries than Caps; a man still playing counts his caps as of the date shown. Who won more?", short: "Caps for his country, career total. Anyone from 25 caps up; a man still playing, as of the date shown.", pairOk: wcapsPairOk, reveal: wcapsLine, kit: p => CAPSW.nations[p.side]},
 };
 const HILO_MODES = Object.keys(STATS), isHilo = m => HILO_MODES.includes(m);
 /* the best run across all four, for the shelf and Me */
@@ -14969,11 +15014,11 @@ function capsPick(which, byCpu){
     /* five in a row pays ten on top, which is what makes carrying on worth more
        than banking a point and passing the phone. Not in a game to a target (fix-groups): one bonus won 2-15 there before
        the other player had a second turn */
-    const bonus = !hlNoBonus() && d.streak % 5 === 0;
-    if(bonus) pts += 10;
+    const bonus = !hlNoBonus() && d.streak % HL_EVERY === 0;
+    if(bonus) pts += HL_BONUS;
     S.players[S.turn].score += pts; fb.correct(null, d.streak);
     if(bonus){ S.capHeat = (S.capHeat | 0) + 1; celebrate(2, {type: "streak5"}); toast(d.streak + " in a row · " + S.players[S.turn].name + " +" + pts); }
-    else if(d.streak % 5 === 0) S.capHeat = (S.capHeat | 0) + 1;   // the pairs still get closer
+    else if(d.streak % HL_EVERY === 0) S.capHeat = (S.capHeat | 0) + 1;   // the pairs still get closer
   }else{ fb.wrong(null); }
   S.phase = "cp_show";
   /* EQUAL TURNS (fix-groups): reaching the target ends your run, and the round is played out so everyone has had as many runs */
@@ -14982,7 +15027,10 @@ function capsPick(which, byCpu){
   render();
 }
 function capsOn(){ if(S.cap && S.cap.reached && !S.rr) return capsNextPlayer(); newCaps(); render(); }
-/* no ten on top in a game with friends to a target; a run on your own and Rainbow Road keep it */
+/* no ten on top in a game with friends to a target; a run on your own and Rainbow Road keep it.
+   HL_EVERY and HL_BONUS are the rule itself (every fifth in a row pays ten on top): capsPick pays by them and the
+   board's bar (dressBoard) fills by them, so the bar can't promise what the score doesn't give */
+const HL_EVERY = 5, HL_BONUS = 10;
 const hlNoBonus = () => !!(S && S.target && S.players.length > 1 && !S.rr);
 function capsNextPlayer(){
   if(S.rr) return rrNext();
@@ -15829,16 +15877,44 @@ function dressLockerHTML(p, side, state, st, away, opts){
 }
 /* the pair last drawn on the stage, so a redraw of the same pair doesn't slide it in again */
 let DRESS_LAST = "";
-/* the tactics board: the streak in chalk. ok: null while asking, true / false after */
-function dressBoard(streak, ok, who, noBonus, reached){
-  const pays = !noBonus && streak > 0 && streak % 5 === 0;
-  /* noBonus: a game to a target (fix-groups), a point a right answer and nothing on top; reached: the target, by whom */
+/* the tactics board: the streak, and a bar to the next ten on top (Martijn, 10 Dec 2026: "a progress bar to when you get
+   points when you are on a streak"). The bar is capsPick's rule and nothing else: a right answer fills one of HL_EVERY,
+   the HL_EVERY-th in a row pays HL_BONUS on top and starts the next bar, a miss empties it (the run is over). There is
+   no bar where there is no bonus (noBonus: a game with friends to a target), only the line that says so. Each run is
+   its player's own, so with friends the bar is the player on turn's and starts empty for the next.
+     streak  the run so far; ok null while asking, true / false once it is answered; who the player whose run ended
+     (friends); reached the target, by whom; mo (optional) play this answer's moment: the new fifth growing in, a miss
+     draining, the bonus's chip and ring (the caller passes it once per answer, DRBAR_LAST) */
+let DRBAR_LAST = "";
+function dressBoard(streak, ok, who, noBonus, reached, mo){
+  streak = streak | 0;
+  const step = streak % HL_EVERY, paid = !noBonus && ok === true && streak > 0 && step === 0;
   const title = reached ? reached + " reached the target" : ok === false ? "Run over" : streak ? streak + " in a row" : "Start a run";
   const sub = reached ? "The round is played out, so everyone has had as many runs." : ok === false ? (who ? who + " kept " + streak : "You made " + streak + " in a row")
-    : noBonus ? "A point for every right answer" : !streak ? "5 in a row pays +10" : pays ? "+10 banked" : (5 - streak % 5) + " more and it pays +10";
-  const lit = pays && ok !== false ? 5 : streak % 5;
-  return '<div class="drboard' + (pays && ok !== false ? " pays" : "") + '"><span><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' +
-    '<span class="drtally">' + [0, 1, 2, 3].map(i => '<i class="' + (i < Math.min(lit, 4) ? "" : "off") + '"></i>').join("") + (lit === 5 ? '<i class="x"></i>' : "") + '</span></div>';
+    : noBonus ? "A point for every right answer" : !streak ? HL_EVERY + " in a row pays +" + HL_BONUS : paid ? "+" + HL_BONUS + " banked"
+    : (HL_EVERY - step) + " more and it pays +" + HL_BONUS;
+  const txt = '<span class="drtxt"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>';
+  if(noBonus || reached) return '<div class="drboard">' + txt + '</div>';
+  /* filled: the fifths toward the next bonus (all of them at the moment it pays); fresh: the one this answer filled;
+     lost: the ones a miss took away */
+  const filled = ok === false ? 0 : paid ? HL_EVERY : step, fresh = ok === true && streak > 0 ? (paid ? HL_EVERY : step) - 1 : -1, lost = ok === false ? step : 0;
+  const bar = Array.from({ length: HL_EVERY }, (_, i) => '<i class="' + [i < filled ? "on" : "", i === fresh ? "new" : "", i < lost ? "was" : ""].filter(Boolean).join(" ") + '"></i>').join("");
+  return '<div class="drboard hasbar' + (paid ? " pays" : "") + (mo ? " mo" : "") + '">' + txt +
+    '<span class="drpot' + (paid ? " on" : "") + '"><b data-pot="' + HL_BONUS + '">+' + HL_BONUS + '</b></span>' +
+    '<span class="drbar" role="progressbar" aria-label="Your run to the next +' + HL_BONUS + '" aria-valuemin="0" aria-valuemax="' + HL_EVERY + '" aria-valuenow="' + filled + '"' +
+      ' aria-valuetext="' + (paid ? "+" + HL_BONUS + " banked" : filled + " of " + HL_EVERY) + '">' + bar + '</span></div>';
+}
+/* the bonus's chip counts up to its ten, once the chip has popped in (motion on only: still, it simply says +10) */
+function dressPot(){
+  try{
+    if(!moOK() || typeof requestAnimationFrame !== "function") return;
+    const el = document.querySelector(".drboard.mo.pays .drpot b[data-pot]");   /* not data-to: that is a revealed total's, and the question screen has none */
+    if(!el) return;
+    const to = +el.dataset.pot, t0 = performance.now() + 450;
+    el.textContent = "+0";
+    const step = now => { const f = Math.max(0, Math.min(1, (now - t0) / 400)); el.textContent = "+" + Math.round(to * (1 - Math.pow(1 - f, 3))); if(f < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }catch(e){}
 }
 /* the number on a revealed tag counts up from nought */
 function dressCount(){
@@ -31706,6 +31782,8 @@ const FYC_STASH_KEYS = ["ball4-prog", "ball4-club", "ball4-best", "ball4-mine", 
   "ball4-pub", "ball4-tm",
   /* World Tour's stamps and visas */
   "ball4-tour",
+  /* Where did they finish? and Guess the table: the best rounds and the seasons met lately */
+  "ball4-tables",
   /* the Euregio Quiz's best score and its seen list */
   "ball4-euregio",
   /* the home's Match Centre card, from the account's pins and club */
@@ -32679,6 +32757,8 @@ function playsBack(){
   try{ const p = yrPrefs(); put("yr", p.played, p.won, p.best); }catch(e){}
   try{ const s = gtpState(false), w = gtpState(true); put("gtp", (s.played | 0) + (w.played | 0), (s.wins | 0) + (w.wins | 0)); }catch(e){}
   try{ const s = trailStore(); put("trail", sum(s.runs), 0, top(s.best)); }catch(e){}
+  try{ const s = tablesStore(), of = (v, g) => Object.fromEntries(Object.entries(v || {}).filter(([k]) => k.indexOf(g + "-") === 0));
+    put("wf", sum(of(s.runs, "wf")), 0, top(of(s.best, "wf"))); put("gtb", sum(of(s.runs, "gtb")), 0, top(of(s.best, "gtb"))); }catch(e){}
   try{ const s = tmStore(); put("tm", sum(s.runs), 0, top(s.best)); }catch(e){}
   try{ const s = tourStore(); put("tour", sum(s.runs), 0, top(s.best)); }catch(e){}
   try{ const s = ezStore(), g = s.games || []; put("euregio", g.length, g.filter(x => x && x.win).length); put("euregio-quiz", s.runs, 0, s.best); }catch(e){}
@@ -33008,7 +33088,7 @@ function b6ScreenKey(){
   /* the games with a page of their own open and close like any other screen */
   let own = "";
   try{ own = [TF_VIEW ? "turf" : "", TT_VIEW ? "tt" : "", GW_VIEW ? "gw" : "", DD_VIEW ? "dd" : "", LB_VIEW ? "lb" : "", YR_VIEW ? "yr" : "", GTP_VIEW ? "gtp" : "", LISTS_VIEW ? "lists" : "",
-    FYC_VIEW ? "fyc" : "", CLUB_VIEW && !CLUB_VIEW.quiet ? "club" : "", LEGAL_VIEW ? "legal" : "", showBoard ? "board" : "", EXP_VIEW ? "expert" : "", TRL_VIEW ? "trail" : "", typeof CP_VIEW !== "undefined" && CP_VIEW ? "career" : "", SSN_VIEW ? "season" : "", DBY_VIEW ? "derby" : "", PUB_VIEW ? "pub" : "", TM_VIEW ? "tm" : "", FAN_VIEW ? "fanbase" : "", TOUR_VIEW ? "tour" : "", EZ_VIEW ? "euregio" : ""].join(""); }catch(e){}
+    FYC_VIEW ? "fyc" : "", CLUB_VIEW && !CLUB_VIEW.quiet ? "club" : "", LEGAL_VIEW ? "legal" : "", showBoard ? "board" : "", EXP_VIEW ? "expert" : "", TRL_VIEW ? "trail" : "", typeof CP_VIEW !== "undefined" && CP_VIEW ? "career" : "", SSN_VIEW ? "season" : "", DBY_VIEW ? "derby" : "", PUB_VIEW ? "pub" : "", TM_VIEW ? "tm" : "", FAN_VIEW ? "fanbase" : "", TOUR_VIEW ? "tour" : "", EZ_VIEW ? "euregio" : "", WF_VIEW ? "wf" : "", GTB_VIEW ? "gtb" : ""].join(""); }catch(e){}
   return [ME_VIEW || "", LEAGUE_VIEW ? "league" + (LEAGUE_VIEW.sub || "") : "", LOCKER_VIEW ? "locker" + (typeof LOCKER_VIEW === "string" ? LOCKER_VIEW : "") : "", ALBUM_VIEW ? "album" : "", CUP_VIEW ? "cup" : "", DREAM_VIEW ? "dream" : "", b4Step || "", own, grp].join("|");
 }
 /* which tab's own front screen this is, or null for anything deeper */
@@ -33285,6 +33365,7 @@ const TLM_EVENTS = {
   lists_done: "a daily list finished",
   expert_done: "a Club Expert test finished (right, pass, medal)",
   trail_done: "a Transfer Trail run finished (level, right, careers)",
+  tables_done: "a round of Where did they finish? (game wf) or Guess the table (game gtb) finished (level, score, n)",
   season_done: "a season of Season mode finished (div, pos, pts, lvl)",
   share: "a result shared (what)",
   found_club: "a guest founded a club",
@@ -34424,6 +34505,47 @@ function trailDraw(st){
   st.innerHTML = b4Page({ title: "Transfer Trail", ctx: "One moment", back: "TRL_VIEW=null;render()", cls: "trlpage", kick: "trail" });
 }
 const trailShelfSub = () => { const b = Object.values(trailStore().best), n = b.length ? Math.max(...b) : 0; return b6IsNew("trail") ? "New" : n ? "Best " + n : shelfLine("trail"); };
+
+/* ---------- THE TABLES: the doors (10 Dec 2026, test branch) ----------
+   Two games from the historic league tables (assets/tables, _tools/build-tables.js): Where did they finish? (wf) and Guess the
+   table (gtb). Both are assets/tables/tables.js + tables.css, loaded on the first open of either; ball4-tables is read fresh every
+   time, like Transfer Trail's. WF_VIEW and GTB_VIEW: null | pick | run | done. Men's football: on the Women side their cards are
+   quiet (SIDE_WOMEN doesn't list them) */
+const TB_KEY = "ball4-tables";
+let WF_VIEW = null, GTB_VIEW = null, TB_LOAD = 0, TB_WAIT = [];
+function tablesStore(){ try{ const s = JSON.parse(localStorage.getItem(TB_KEY) || "null"); if(s && s.best) return s; }catch(e){} return { v: 1, best: {}, runs: {}, league: "all", seen: [] }; }
+function tablesSave(s){ try{ localStorage.setItem(TB_KEY, JSON.stringify(s)); }catch(e){} }
+function tbNeed(then){
+  if(TB_LOAD === 2 || typeof tbRender === "function"){ TB_LOAD = 2; if(then) then(); return true; }
+  if(then) TB_WAIT.push(then);
+  if(TB_LOAD === 1) return false;
+  TB_LOAD = 1;
+  let left = 2;
+  const done = ok => { if(!ok){ TB_LOAD = -1; left = 0; TB_WAIT = []; toast("Couldn't open that right now.", true); return; }
+    if(--left) return; TB_LOAD = 2; const w = TB_WAIT; TB_WAIT = []; w.forEach(f => { try{ f(); }catch(e){} }); };
+  try{
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "assets/tables/tables.css"; css.onload = () => done(true); css.onerror = () => done(true); document.head.appendChild(css);
+    const sc = document.createElement("script"); sc.src = "assets/tables/tables.js"; sc.onload = () => done(typeof tbRender === "function"); sc.onerror = () => done(false); document.head.appendChild(sc);
+  }catch(e){ done(false); }
+  return false;
+}
+function tbOpen(id){
+  if(sideBlock(id)) return;
+  b4Explain(id, () => {
+    if(TB_LOAD === -1) TB_LOAD = 0;
+    WF_VIEW = id === "wf" ? "pick" : null; GTB_VIEW = id === "gtb" ? "pick" : null; ME_VIEW = null; LOCKER_VIEW = null; closeSheet(); render();
+    tbNeed(() => { if(WF_VIEW || GTB_VIEW){ render(); try{ window.scrollTo(0, 0); }catch(e){} } });
+  });
+}
+const openWF = () => tbOpen("wf"), openGTB = () => tbOpen("gtb");
+function tablesDraw(st){
+  if(typeof tbRender === "function") return tbRender(st);
+  const w = !!WF_VIEW;
+  st.innerHTML = b4Page({ title: w ? "Where did they finish?" : "Guess the table", ctx: "One moment", back: "WF_VIEW=null;GTB_VIEW=null;render()", cls: "tbpage", kick: w ? "wf" : "gtb" });
+}
+/* the shelf's line: what the game is, then your best on any level */
+const tablesShelfSub = g => { const b = Object.entries(tablesStore().best || {}).filter(([k]) => k.indexOf(g + "-") === 0).map(([, v]) => +v || 0), n = b.length ? Math.max(...b) : 0;
+  return b6IsNew(g) ? "New" : n ? "Best " + n : shelfLine(g); };
 
 /* ---------- SEASON MODE: the door ----------
    _plans/games-round.md round 3. The game is assets/season/season.js + season.css, loaded on the first open; ball4-season is read
@@ -36241,6 +36363,7 @@ function themeInScope(){
   if(DBY_VIEW === "duel" || DBY_VIEW === "done") return false;
   if(TM_VIEW === "run" || TM_VIEW === "roll") return false;
   if(TOUR_VIEW === "run") return false;
+  if(WF_VIEW === "run" || GTB_VIEW === "run") return false;
   if(EZ_VIEW === "run" && !(EZ && EZ.setup)) return false;   // the Euregio Quiz's set-up for friends lives on "run" (fix-club.md): dressed, like the other set-ups
   if(!S || S.phase === "setup") return true;
   return S.phase === "h_teams" || S.phase === "h_toss";
@@ -36417,7 +36540,7 @@ function feelScreenKey(){
     if(LEGAL_VIEW) return "legal"; if(FYC_RENAME || FYC_VIEW) return "fyc"; if(CLUB_VIEW && !CLUB_VIEW.quiet) return "club";
     const setup = !S || S.phase === "setup";
     if(ME_VIEW && setup) return "me:" + ME_VIEW; if(LEAGUE_VIEW && setup) return "league"; if(LOCKER_VIEW && setup) return "locker:" + LOCKER_VIEW;
-    if(ALBUM_VIEW) return "album"; if(CUP_VIEW) return "cup"; if(EXP_VIEW) return "expert:" + EXP_VIEW; if(TRL_VIEW) return "trail:" + TRL_VIEW; if(CP_VIEW) return "career:" + CP_VIEW; if(SSN_VIEW) return "season:" + SSN_VIEW; if(DBY_VIEW) return "derby:" + DBY_VIEW; if(PUB_VIEW) return "pub:" + PUB_VIEW; if(TM_VIEW) return "tm:" + TM_VIEW; if(FAN_VIEW) return "fanbase:" + FAN_VIEW; if(TOUR_VIEW) return "tour:" + TOUR_VIEW; if(EZ_VIEW) return "euregio:" + EZ_VIEW; if(TF_VIEW) return "turf"; if(TT_VIEW) return "tt"; if(GW_VIEW) return "gw"; if(DD_VIEW) return "dd"; if(LB_VIEW) return "lb";
+    if(ALBUM_VIEW) return "album"; if(CUP_VIEW) return "cup"; if(EXP_VIEW) return "expert:" + EXP_VIEW; if(TRL_VIEW) return "trail:" + TRL_VIEW; if(CP_VIEW) return "career:" + CP_VIEW; if(SSN_VIEW) return "season:" + SSN_VIEW; if(DBY_VIEW) return "derby:" + DBY_VIEW; if(PUB_VIEW) return "pub:" + PUB_VIEW; if(TM_VIEW) return "tm:" + TM_VIEW; if(FAN_VIEW) return "fanbase:" + FAN_VIEW; if(TOUR_VIEW) return "tour:" + TOUR_VIEW; if(EZ_VIEW) return "euregio:" + EZ_VIEW; if(WF_VIEW) return "wf:" + WF_VIEW; if(GTB_VIEW) return "gtb:" + GTB_VIEW; if(TF_VIEW) return "turf"; if(TT_VIEW) return "tt"; if(GW_VIEW) return "gw"; if(DD_VIEW) return "dd"; if(LB_VIEW) return "lb";
     if(YR_VIEW) return "yr"; if(GTP_VIEW) return "gtp"; if(LISTS_VIEW) return "lists"; if(DREAM_VIEW) return "dream";
     if(setup) return showBoard ? "board" : b4Step ? "step:" + b4Step : "home";
     return "game:" + S.play + ":" + S.mode + (S.phase === "results" ? ":results" : "");
@@ -36541,6 +36664,7 @@ function renderMain(){
   if(FAN_VIEW) return fanbaseDraw(st);
   if(TOUR_VIEW) return tourDraw(st);
   if(EZ_VIEW) return ezDraw(st);
+  if(WF_VIEW || GTB_VIEW) return tablesDraw(st);
   if(TF_VIEW) return tfRender(st);
   if(TT_VIEW) return ttRender(st);
   if(GW_VIEW) return gwRender(st);
@@ -37148,6 +37272,9 @@ function renderMain(){
     const kA = kitOf(A, false), kB = kitOf(B, A.side===B.side), gA = jrGlow({ glow: { c1: kA.body, c2: kA.trim } }), gB = jrGlow({ glow: { c1: kB.body, c2: kB.trim } });
     const pairKey = d.a + ":" + d.b + ":" + S.round + ":" + S.turn, enter = !shown && DRESS_LAST !== pairKey;
     DRESS_LAST = pairKey;
+    /* the board's moment plays once per answer, not on every redraw of it */
+    const barKey = pairKey + ":" + d.streak + ":" + S.phase, barMo = shown && DRBAR_LAST !== barKey;
+    DRBAR_LAST = barKey;
     const sub = shown
       ? (sx.reveal ? sx.reveal(A, B) : A.side===B.side
         ? `${esc(A.n)} ${A[sx.key]}, ${esc(B.n)} ${B[sx.key]} for ${esc(A.side)}.`
@@ -37157,7 +37284,7 @@ function renderMain(){
       <div class="kick">${esc(matchLabel(S))} · ${!many?"Your run":esc(S.players[S.turn].name)+"'s run"} · Round ${S.round}${S.target?" · first to "+S.target:""}</div>
       <div class="drq">${shown ? (d.right ? `Right: ${esc(W.n)}!` : "Not this time") : sx.ask}<small>${sub}</small></div>
       <div class="drroom jrpair${shown?" reveal":""}${enter?" enter":""}" style="--glow-a:${gA[0]};--glow-b:${gB[0]}">${locker(A,"a",false)}${locker(B,"b",A.side===B.side)}</div>
-      ${dressBoard(d.streak, shown ? d.right : null, many && shown && !d.right ? S.players[S.turn].name : "", hlNoBonus(), d.reached ? S.players[S.turn].name : "")}
+      ${dressBoard(d.streak, shown ? d.right : null, many && shown && !d.right ? S.players[S.turn].name : "", hlNoBonus(), d.reached ? S.players[S.turn].name : "", barMo)}
       ${hlCpuTurn() ? `<div class="hlcpu"><span>${esc(S.players[S.turn].name)} ${shown ? (d.right ? "got it." : "got it wrong.") : "is choosing…"}</span><button class="b4btn quiet sbhurry" onclick="hlHurry()">Hurry up</button></div>` : ""}
       ${shown && !hlCpuTurn()
         ? goOn(d.right && !d.reached
@@ -37170,6 +37297,7 @@ function renderMain(){
         : ""}`;   /* no Leave here: the band has one (looks audit, 28 Oct) */
     b6GameWrap(st, "Higher or Lower", sbScoreHTML(sx.label + (sx.tag ? " · " + sx.tag : "")), "hiloAskLeave()");
     if(shown) dressCount();
+    if(barMo) dressPot();
     hlCpuPlan();
     return;
   }
@@ -42351,7 +42479,7 @@ let LSG = null;              // the list being played
 let LISTS_TIMER = null;
 const LISTS_FAMS = [
   ["n1", "Clubs × nations"], ["t1", "Top 10s"], ["n7", "Squads"], ["n2", "Eras"], ["n3", "Club pairs"], ["n4", "Abroad"],
-  ["n5", "Generations"], ["n8", "Finals"], ["n12", "Who scored"], ["n9", "Leagues"], ["n10", "Winners"], ["n6", "One-club men"], ["n11", "Quick fours"]];
+  ["n5", "Generations"], ["n8", "Finals"], ["n12", "Who scored"], ["n9", "Leagues"], ["n10", "Winners"], ["n13", "Champions"], ["n6", "One-club men"], ["n11", "Quick fours"]];
 
 /* the same fold as build-lists.js listKey: accents, punctuation, ß ø æ œ ł đ ı,
    and the Dutch ij so Cruijff is Cruyff */
@@ -42402,7 +42530,7 @@ function listsMatch(list, typed, found){
     const close = list.members.filter(x => x.keys.some(k => { const n = listsTypo(k); return n && listsDL(t, k, n) <= n; }));
     if(close.length === 1) m = close[0];
   }
-  if(m){ if(found.includes(m.id)) out.dup = true; else out.hit = m; return out; }
+  if(m){ if(found.includes(m.id)){ out.dup = true; out.dupOf = m; } else out.hit = m; return out; }
   const d = (list.deep || []).find(x => x.keys.includes(t));
   if(d) out.deep = d;
   /* also: a real player on a spell only one source has. He doesn't count, and he isn't wrong either */
@@ -42416,12 +42544,267 @@ const listsSurKeys = m => [...new Set([listsNorm(ttShortName(m.n)), listsNorm(St
 /* 60 s + 12 s a name, 2 to 8 minutes, to the nearest half minute (9 -> 3:00, 23 -> 5:30) */
 const listsClock = size => Math.round(Math.max(120, Math.min(480, 60 + 12 * size)) / 30) * 30;
 function listsMedal(kind, found, total, timed){
-  if(kind === "top10") return found >= 10 || (found >= total && total) ? "gold" : found >= 8 ? "silver" : found >= 5 ? "bronze" : null;
+  /* a short board (a Top 5: the source has no more) scales: silver at four in five, bronze at half */
+  if(kind === "top10") return found >= 10 || (found >= total && total) ? "gold" : found >= Math.min(8, Math.ceil(total * .8)) ? "silver" : found >= Math.min(5, Math.ceil(total / 2)) ? "bronze" : null;
   const r = total ? found / total : 0;
   if(r >= 1) return timed ? "gold" : "silver";
   return r >= .8 ? "silver" : r >= .5 ? "bronze" : null;
 }
 const LISTS_MEDAL_RANK = { bronze: 1, silver: 2, gold: 3 };
+/* a Top 10 board under ten rows is a Top 7 (the Top 10 database, 10 Dec 2026); a tie at the cut keeps it a Top 10 at 11 to 15 */
+const listsTopN = n => n && n < 10 ? n : 10;
+
+/* ---------- PICK A NAME (test/lists-pick, 10 Dec 2026) ----------
+   Martijn: "for the lists there is a drop down menu when you start writing a player and you have to select it and click
+   enter, instead of directly showing up in the list when you type the name, so the lives matter." A name used to drop
+   into its spot the moment it was typed, so you could fish for names without risking a ball. Now typing only suggests;
+   nothing is graded until you pick a suggestion (a tap, or the arrow keys) and confirm it (Name, or Enter). Then a member
+   fills his spot, and anything else is a miss the way the mode counts one: a ball in a Top 10 (not #11 on), out in One
+   name each, a "Not on this list" in Name them all.
+
+   THE SUGGESTIONS NEVER COME FROM THE LIST. They come from one broad pool per kind of answer, the same whatever list is
+   open (_tools/build-lists-pick.js): men's players are Tiki-Taka-Toe's names (about 49,000, the same-name labels
+   included) plus assets/lists/pick.json's extras (the men a list needs that the grid doesn't name: about 21,000, most
+   of them deep cuts) and aliases (RVP, CR7); men's clubs are Letter Box's 5,762; women's lists have their own
+   (assets/lists/pick-w.json: 5,344 women, about 2,000 women's clubs); nations are every flag BALL has. A list's members
+   are a few among thousands.
+
+   A PICK IS GRADED BY WHO HE IS. A grid man on any list carries his Wikidata id (pick.json g/q), so picking Ronaldo
+   Nazário never fills Cristiano Ronaldo's spot, and a namesake picked by mistake is wrong. Members without an id (a few
+   x- ids, deep cuts), clubs, nations and women are graded by name, through listsMatch as before.
+
+   No names (offline, the files not cached yet): the field works as it did, by the whole name and Name. */
+const LP = { m: null, w: null, wait: {}, fail: {}, failAt: {} };
+let LPU = null;   // the open picker: { id, opts, act, pick, note }
+/* a women's list: w- (W1, W2) or the Top 10 database's w3- to w5- */
+const lpSex = id => /^w\d*-/.test(String(id || "")) ? "w" : "m";
+const lpKind = list => list && (list.type === "club" || list.type === "nation") ? list.type : "player";
+function lpPool(){ return { n: [], sub: [], fl: [], f: [], q: [], al: [], k: [], r: [], w: null, lastF: "", lastI: null }; }
+function lpAdd(P, n, sub, fl, f, q){
+  const e = P.n.length;
+  P.n.push(n); P.sub.push(sub || ""); P.fl.push(fl || ""); P.f.push(f | 0); P.q.push(q || null); P.al.push(null);
+  P.k.push(listsNorm(n)); P.r.push(e);
+  return e;
+}
+function lpAlias(P, e, k){ if(!k) return; P.k.push(k); P.r.push(e); (P.al[e] || (P.al[e] = [])).push(k); }
+const lpSub = (pos, y) => [pos || "", y ? "born " + y : ""].filter(Boolean).join(" · ");
+let lpRegion = null;
+function lpCountry(c){
+  try{ if(c && c.length === 2){ lpRegion = lpRegion || new Intl.DisplayNames(["en"], { type: "region" }); return lpRegion.of(c.toUpperCase()); } }catch(e){}
+  return "";
+}
+/* the men: the grid's names (and its wider list), the extras, the aliases, Letter Box's clubs, the nations */
+function lpBuildMen(N, X, W){
+  const P = lpPool(), at = new Map(), xat = [];
+  const qOf = new Map(); let g = 0;
+  (X.g || []).forEach((d, i) => { g += d; qOf.set(g, "Q" + X.q[i]); });
+  const hide = new Set(ttUngap(X.wg)), wide = new Map();
+  for(const r of (W && W.rows) || []) wide.set(r[0], r.slice(1));
+  const len = Math.max(N.length, ...[...wide.keys()].map(k => k + 1));
+  for(let id = 0; id < len; id++){
+    const r = N[id] && N[id][0] ? N[id] : wide.get(id);
+    if(!r || !r[0] || hide.has(id)) continue;
+    at.set(id, lpAdd(P, r[0], r[5] ? ttLabelOf(r) : lpSub(r[3], r[1]), r[2], r[4], qOf.get(id) || "-"));
+  }
+  (X.xn || []).forEach((n, i) => { const l = (X.xl || {})[i];
+    xat[i] = lpAdd(P, n, l ? String(l).replace(/^[^(]*\(/, "").replace(/\)$/, "") : lpSub(X.xp[i], X.xy[i]), X.xc[i], X.xf[i], X.xq[i] ? "Q" + X.xq[i] : null); });
+  for(const [k, ref] of X.a || []){ const e = ref >= 0 ? at.get(ref) : xat[-ref - 1]; if(e != null) lpAlias(P, e, k); }
+  return { player: P, club: lpBuildPlaces(X.c, true), nation: lpBuildPlaces(X.n) };
+}
+function lpBuildWomen(X){
+  const P = lpPool();
+  (X.p || []).forEach(r => lpAdd(P, r[0], r[5] ? String(r[5]).replace(/^[^(]*\(/, "").replace(/\)$/, "") : lpSub(r[3], r[1]), r[2], r[4], null));
+  for(const [k, e] of X.a || []) if(P.n[e] != null) lpAlias(P, e, k);
+  return { player: P, club: lpBuildPlaces(X.c, true), nation: lpBuildPlaces(X.n) };
+}
+/* clubs [name, country, fame, keys] and nations [name, flag, keys] */
+function lpBuildPlaces(rows, club){
+  const P = lpPool();
+  for(const r of rows || []){
+    const e = club ? lpAdd(P, r[0], lpCountry(r[1]), r[1], r[2], null) : lpAdd(P, r[0], "", r[1], 0, null);
+    for(const k of (club ? r[3] : r[2]) || []) lpAlias(P, e, k);
+  }
+  return P;
+}
+/* the names for a men's or a women's list: fetched once, kept for the session (the service worker keeps the files) */
+function lpLoad(sex){
+  sex = sex === "w" ? "w" : "m";
+  if(LP[sex]) return Promise.resolve(LP[sex]);
+  if(LP.wait[sex]) return LP.wait[sex];
+  const get = f => Promise.resolve().then(() => fetch(f)).then(r => { if(!r.ok) throw new Error(f); return r.json(); });
+  const p = sex === "w" ? get("assets/lists/pick-w.json").then(lpBuildWomen)
+    : Promise.all([TT_DATA.names ? Promise.resolve(TT_DATA.names) : get("assets/grids/names.json").then(x => { if(!TT_DATA.names){ TT_DATA.names = x; TT_DATA.capsBy = null; } return TT_DATA.names; }),
+        get("assets/lists/pick.json"), TT_DATA.wideX ? Promise.resolve(TT_DATA.wideX) : get("assets/grids/names-wide.json").catch(() => null)])
+      .then(([N, X, W]) => lpBuildMen(N, X, W));
+  LP.wait[sex] = p.then(D => { LP[sex] = D; LP.fail[sex] = false; delete LP.wait[sex]; lpRefresh(); return D; },
+    e => { LP.fail[sex] = true; LP.failAt[sex] = Date.now(); delete LP.wait[sex]; lpRefresh(); throw e; });
+  LP.wait[sex].catch(() => {});
+  return LP.wait[sex];
+}
+/* THE SEARCH (Tiki-Taka-Toe's rule): every typed word starts a word of the name or an alias, most famous first. The
+   same list's members get no help: what comes up depends on the words typed and nothing else */
+function lpSearch(P, typed, max){
+  const f = listsNorm(typed);
+  if(!P || f.length < (P.n.length < 400 ? 1 : 2)) return [];
+  if(!P.w) P.w = P.k.map(k => k.split(" "));
+  /* one-letter words ("Arsenal F C", "T E Jones") are left out once a longer one is typed */
+  const all = f.split(" "), toks = all.some(t => t.length > 1) ? all.filter(t => t.length > 1) : all;
+  const from = P.lastI && P.lastF && f.startsWith(P.lastF) ? P.lastI : null, idx = [];
+  const test = i => { const k = P.k[i]; return k.startsWith(f) || toks.every(t => P.w[i].some(w => w.startsWith(t))); };
+  if(from){ for(const i of from) if(test(i)) idx.push(i); }
+  else for(let i = 0; i < P.k.length; i++) if(test(i)) idx.push(i);
+  P.lastF = f; P.lastI = idx;
+  const seen = new Set(), out = [];
+  for(const i of idx){ const e = P.r[i]; if(!seen.has(e)){ seen.add(e); out.push(e); } }
+  out.sort((a, b) => P.f[b] - P.f[a] || (P.n[a] < P.n[b] ? -1 : 1));
+  return max === 0 ? out : out.slice(0, max || 6);
+}
+/* a pick: { n, q (a Wikidata id; "-" a man on no list; null graded by name), a (his aliases), sub } */
+function lpPick(P, e){ return { n: P.n[e], q: P.q[e], a: P.al[e] || [], sub: P.sub[e] }; }
+/* WHAT A PICK IS ON THIS LIST: listsMatch's answer, but by who he is where we know it */
+function listsGrade(list, pick, found){
+  found = found || [];
+  const out = { hit: null, deep: null, dup: false, near: null };
+  const isQ = id => /^Q\d+$/.test(String(id || ""));
+  const own = listsNorm(pick.n), names = [own].concat((pick.a || []).filter(k => k !== own && k.includes(" ")));
+  if(pick.q && pick.q !== "-"){
+    const m = list.members.find(x => x.id === pick.q);
+    if(m){ if(found.includes(m.id)) out.dup = true; else out.hit = m; return out; }
+    const nr = (list.more || []).find(x => x.id === pick.q);
+    if(nr){ out.near = nr; return out; }
+  }
+  /* by name: a member with no Wikidata id, or anyone when the pick has no identity (a club, a nation, a woman) */
+  for(const t of names){
+    const r = listsMatch(list, t, found), who = r.hit || r.dupOf;
+    if(who && (!pick.q || !isQ(who.id))){ if(r.hit) out.hit = r.hit; else out.dup = true; return out; }
+  }
+  for(const t of names){
+    const d = (list.deep || []).find(x => x.keys.includes(t));
+    if(d){ out.deep = d; return out; }
+    if((list.also || []).includes(t)){ out.also = true; return out; }
+    const nr = (list.more || []).find(x => (!pick.q || !isQ(x.id)) && x.keys.includes(t));
+    if(nr){ out.near = nr; return out; }
+  }
+  return out;
+}
+/* the field and its suggestions: one for the Lists (lq), one for One name each (leq) */
+const LP_SITES = {
+  lq: { list: () => LSG && !LSG.done ? LSG.list : null, found: () => (LSG && LSG.found) || [], go: x => listsDo(x) },
+  leq: { list: () => LEACH && LEACH.phase === "play" ? LEACH.list : null, found: () => (LEACH && LEACH.found) || [], go: x => leachDo(x) } };
+function lpFieldHTML(id, ask, label){
+  return '<div class="lsacts lspick"><input id="' + id + '" class="lsfield" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="' + ask + '"' +
+    ' aria-label="' + label + '" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' + id + '-sug" oninput="lpType(this)" onkeydown="lpKey(event, this)">' +
+    b4Btn("Name", "lpGo('" + id + "')", "gold") +
+    '<div id="' + id + '-sug" class="lssug" role="listbox" aria-label="Suggestions" hidden></div><span id="' + id + '-live" class="sr" aria-live="polite"></span></div>';
+}
+function lpSiteList(id){ const S = LP_SITES[id]; return S ? S.list() : null; }
+function lpPoolOf(list){ const D = list ? LP[lpSex(list.id)] : null; return D ? D[lpKind(list)] : null; }
+function lpType(el){
+  const list = lpSiteList(el.id);
+  if(!list) return;
+  el.classList.remove("picked", "shake");
+  const P = lpPoolOf(list);
+  if(!P && (!LP.fail[lpSex(list.id)] || Date.now() - (LP.failAt[lpSex(list.id)] || 0) > 20000)) lpLoad(lpSex(list.id)).catch(() => {});
+  LPU = { id: el.id, opts: P ? lpSearch(P, el.value, 6) : [], act: -1, pick: null, note: "" };
+  lpDraw();
+}
+/* the list, drawn above the field: it never covers the field, and the field never moves */
+function lpDraw(){
+  const U = LPU;
+  if(!U) return;
+  const el = document.getElementById(U.id), box = document.getElementById(U.id + "-sug"), live = document.getElementById(U.id + "-live");
+  const list = lpSiteList(U.id);
+  if(!el || !box || !list) return;
+  const sex = lpSex(list.id), P = lpPoolOf(list), typed = listsNorm(el.value);
+  const found = LP_SITES[U.id].found();
+  let html = U.note ? '<p class="lssugnote">' + esc(U.note) + '</p>' : "";
+  if(!typed) html = "";
+  else if(!P) html += '<p class="lssugnote">' + (LP.fail[sex] ? "No names to pick from without a connection: type the whole name and tap Name." : "Loading the names…") + '</p>';
+  else if(!U.opts.length) html += '<p class="lssugnote">No one by that name. Try another spelling.</p>';
+  else html += U.opts.map((e, i) => {
+    const got = !!(P.q[e] && P.q[e] !== "-" && found.includes(P.q[e]));
+    return '<button type="button" id="' + U.id + '-o' + i + '" class="lsopt" role="option" tabindex="-1" aria-selected="' + (i === U.act) + '"' + (got ? ' aria-disabled="true" disabled' : "") +
+      ' onmousedown="event.preventDefault()" onclick="lpChoose(\'' + U.id + '\',' + i + ')">' + (P.fl[e] ? listsFlag(P.fl[e], 24) : '<span class="nf"></span>') +
+      '<span><b>' + esc(P.n[e]) + '</b>' + (got ? "<small>On the board</small>" : P.sub[e] ? '<small>' + esc(P.sub[e]) + '</small>' : "") + '</span></button>';
+  }).join("");
+  box.innerHTML = html;
+  const open = !!html;
+  box.hidden = !open;
+  el.setAttribute("aria-expanded", String(open && !!U.opts.length));
+  if(U.act >= 0) el.setAttribute("aria-activedescendant", U.id + "-o" + U.act); else el.removeAttribute("aria-activedescendant");
+  if(live) live.textContent = !typed || !P ? "" : U.opts.length ? U.opts.length + (U.opts.length === 1 ? " suggestion" : " suggestions") : "No suggestions";
+  const a = U.act >= 0 ? document.getElementById(U.id + "-o" + U.act) : null;
+  if(a && a.scrollIntoView) try{ a.scrollIntoView({ block: "nearest" }); }catch(e){}
+}
+/* the names came in (or didn't) while the field was open */
+function lpRefresh(){
+  if(!LPU) return;
+  const el = document.getElementById(LPU.id), list = lpSiteList(LPU.id);
+  if(!el || !list) return;
+  if(LPU.pick == null){ LPU.opts = lpSearch(lpPoolOf(list), el.value, 6); LPU.act = -1; }
+  lpDraw();
+}
+function lpClose(){
+  if(!LPU) return;
+  const box = document.getElementById(LPU.id + "-sug"), el = document.getElementById(LPU.id);
+  if(box){ box.innerHTML = ""; box.hidden = true; }
+  if(el){ el.setAttribute("aria-expanded", "false"); el.removeAttribute("aria-activedescendant"); }
+}
+/* a tap on a suggestion picks it: his name in the field, the list shut. Name (or Enter) then says it */
+function lpChoose(id, i){
+  const U = LPU, list = lpSiteList(id), P = lpPoolOf(list);
+  if(!U || U.id !== id || !P || U.opts[i] == null) return;
+  try{ audio(); }catch(e){}
+  U.pick = U.opts[i]; U.act = -1;
+  const el = document.getElementById(id);
+  if(el){ el.value = P.n[U.pick]; el.classList.add("picked"); try{ el.focus(); }catch(e){} }
+  lpClose();
+  const live = document.getElementById(id + "-live");
+  if(live) live.textContent = P.n[U.pick] + " picked. Tap Name to say it.";
+}
+function lpKey(ev, el){
+  const U = LPU && LPU.id === el.id ? LPU : null;
+  const k = ev.key;
+  if((k === "ArrowDown" || k === "ArrowUp") && U && U.opts.length){
+    ev.preventDefault();
+    const n = U.opts.length;
+    U.act = k === "ArrowDown" ? (U.act + 1) % n : (U.act <= 0 ? n - 1 : U.act - 1);
+    U.pick = null; el.classList.remove("picked");
+    lpDraw();
+    return;
+  }
+  if(k === "Escape" && U){ U.act = -1; lpClose(); return; }
+  if(k === "Enter"){ ev.preventDefault(); lpGo(el.id); }
+}
+/* NAME (or Enter): the highlighted or tapped suggestion. Nothing picked: the one man the words can be, else the list
+   opens and asks for a pick. No names at all (offline): the words, graded as before */
+function lpGo(id){
+  const S = LP_SITES[id], el = document.getElementById(id), list = lpSiteList(id);
+  if(!S || !el || !list) return;
+  const v = el.value, P = lpPoolOf(list), sex = lpSex(list.id);
+  if(!listsNorm(v)) return;
+  let U = LPU && LPU.id === id ? LPU : (LPU = { id, opts: [], act: -1, pick: null, note: "" });
+  if(!P){
+    if(LP.fail[sex]){ LPU = null; return S.go(v); }
+    U.note = ""; lpLoad(sex).catch(() => {}); return lpDraw();
+  }
+  let e = U.act >= 0 ? U.opts[U.act] : U.pick;
+  if(e == null){
+    const all = lpSearch(P, v, 0), t = listsNorm(v), same = all.filter(x => P.k[x] === t);
+    if(same.length === 1 || all.length === 1) e = same.length === 1 ? same[0] : all[0];
+    else {
+      U.opts = all.slice(0, 6); U.act = -1;
+      U.note = all.length ? (same.length > 1 ? "Which " + P.n[same[0]] + "? Pick one from the list." : "Pick the name from the list.") : "";
+      return lpDraw();
+    }
+  }
+  const found = S.found();
+  if(P.q[e] && P.q[e] !== "-" && found.includes(P.q[e])){ U.note = "Already on the board."; U.pick = null; return lpDraw(); }
+  const pick = lpPick(P, e);
+  LPU = null;
+  lpClose();
+  return S.go(pick);
+}
 
 /* ---------- the data ---------- */
 function listsCatalog(){
@@ -42466,7 +42849,7 @@ function listsDaily(k){
   /* MORE GETTABLE TOP 10s (fix/today, the audit: national scorer lists are hard for casual fans): from LISTS_T10_FROM,
      Monday to Friday walk LISTS_T10_EASY, the weekend keeps the whole rotation above */
   if(k >= LISTS_T10_FROM && wd >= 1 && wd <= 5){
-    const easy = LISTS_T10_EASY.filter(id => by[id]);
+    const easy = listsT10Easy().filter(id => by[id]);
     if(easy.length){ const d = n - gtpDayNo(LISTS_T10_FROM), i = Math.floor(d / 7) * 5 + (d % 7); top10 = easy[((i % easy.length) + easy.length) % easy.length]; }
   }
   return { all, top10 };
@@ -42475,6 +42858,9 @@ function listsDaily(k){
    pack (which is in fame order) and the middle two sit inside its first thousand (worked out once, 4 Dec 2026). The
    cut-off is a Monday after this goes live, so no day already played changes: move it to the release day if that is later */
 const LISTS_T10_FROM = 20261214;
+/* the weekday walk: daily.json's easy is the whole of it (these 36 with the Top 10 database's gettable boards mixed in from
+   daily.json's t10From, build-lists.js T10_MIX_FROM); without it, these 36 */
+const listsT10Easy = () => { const e = LISTS_DATA.daily && LISTS_DATA.daily.easy; return e && e.length ? e : LISTS_T10_EASY; };
 const LISTS_T10_EASY = ["t-rec-euro-goals", "t-rec-wc-apps", "t-rec-euro-apps", "t-goals-hr", "t-rec-ucl-apps", "t-rec-ucl-goals", "t-goals-fr", "t-rec-goldenshoe",
   "t-rec-wc-goals", "t-caps-england", "t-caps-fr", "t-goals-de", "t-goals-br", "t-goals-ar", "t-caps-it", "t-caps-ar", "t-goals-es", "t-caps-br", "t-caps-nl", "t-goals-jp",
   "t-caps-jp", "t-caps-hr", "t-caps-uy", "t-rec-ballondor", "t-caps-de", "t-caps-be", "t-goals-pt", "t-goals-it", "t-goals-ru", "t-caps-rs", "t-caps-es", "t-goals-england",
@@ -42506,11 +42892,15 @@ function listsNew(list, entry, o){
 }
 function listsNow(){ return Date.now(); }
 const listsLeft = () => LSG && LSG.timed ? Math.max(0, Math.ceil((LSG.endAt - listsNow()) / 1000)) : 0;
-/* one name in: auto (as you type: a member only) or pressed (Name / Enter) */
+/* one name in: a pick from the suggestions ({ n, q, a }, lpPick), or the words themselves pressed (Name / Enter) when
+   there are no names to pick from. Typing alone grades nothing (test/lists-pick): pressed false is just typing */
 function listsTry(typed, pressed){
   const g = LSG;
   if(!g || g.done) return { kind: "done" };
-  const r = listsMatch(g.list, typed, g.found);
+  const pick = typed && typeof typed === "object" ? typed : null;
+  if(!pick && !pressed) return { kind: "typing" };
+  const r = pick ? listsGrade(g.list, pick, g.found) : listsMatch(g.list, typed, g.found);
+  typed = pick ? pick.n : typed;
   if(r.hit){
     g.found.push(r.hit.id); g.order.push(r.hit.id); g.last = r.hit.id; g.msg = "";
     /* THE COMBO: three names inside 20 seconds add 10 seconds, once a window */
@@ -42521,7 +42911,6 @@ function listsTry(typed, pressed){
     if(g.found.length >= g.list.members.length) listsEnd("all");
     return { kind: "hit", m: r.hit };
   }
-  if(!pressed) return { kind: "typing" };
   if(r.dup){ g.msg = "Already on the board."; return { kind: "dup" }; }
   if(r.ambig){ g.msg = "Which " + r.ambig + "? Add the first name."; return { kind: "ambig" }; }
   if(r.deep && g.kind === "all"){
@@ -42534,7 +42923,7 @@ function listsTry(typed, pressed){
        to cost one, while How to play promised a near miss would never be held against you */
     if(r.near){ g.msg = ("Just outside: #" + r.near.rank + ", " + r.near.val + " " + (g.list.unit || "")).trim() + ". No ball lost."; return { kind: "near", near: r.near }; }
     g.balls--;
-    const why = "Not in the top 10.";
+    const why = "Not in the top " + listsTopN(g.list.members.length) + ".";
     g.misses.push({ n: String(typed).trim(), why }); g.msg = why;
     listsKeep();
     if(g.balls <= 0) listsEnd("balls");
@@ -42643,7 +43032,7 @@ function listsTile(c){
   const b = listsState().best[c.id];
   return '<button class="lstile' + (c.kind === "top10" ? " t10" : "") + (b && b.found >= b.total ? " best" : "") + '" onclick="listsIntro(\'' + c.id + '\')">' +
     (b && b.medal ? '<span class="lsmedal ' + b.medal + '">' + (b.found >= b.total ? "All " + b.total : b.found + "/" + b.total) + '</span>' : "") +
-    '<span class="art">' + listsArt(c.art) + '</span><b>' + esc(c.title) + '</b><small>' + (c.kind === "top10" ? "Top 10" : c.size + (c.type === "nation" ? " countries" : c.fam === "n9" || c.fam === "n10" || c.type === "club" ? " clubs" : c.fam === "n12" ? (c.size === 1 ? " scorer" : " scorers") : " players")) + '</small>' + listsDiff(c.diff) + '</button>';
+    '<span class="art">' + listsArt(c.art) + '</span><b>' + esc(c.title) + '</b><small>' + (c.kind === "top10" ? "Top " + listsTopN(c.size) : c.size + (c.type === "nation" ? " countries" : c.fam === "n9" || c.fam === "n10" || c.fam === "n13" || c.type === "club" ? " clubs" : c.fam === "n12" ? (c.size === 1 ? " scorer" : " scorers") : " players")) + '</small>' + listsDiff(c.diff) + '</button>';
 }
 function listsShelfScreen(st){
   const V = LISTS_VIEW, C = LISTS_DATA.catalog || [], s = listsState(), D = listsDaily(dayKey());
@@ -42665,9 +43054,12 @@ function listsShelfScreen(st){
 }
 /* EVERY LIST ON A SHELF (fix/today): the club shelves and the women's hold 6,800; these sections open the other 1,900
    (the audit: they only ever turned up as a daily). Each is a page of its own with a search, as a club's is */
-const LISTS_BROWSE = [["t1", "Top 10s", ["t1"], "Caps, goals and the records"], ["squads", "Squads and finals", ["n7", "n8", "n12"], "The elevens of World Cups, Euros and finals, and who scored in the finals"],
+const LISTS_BROWSE = [["t1", "Top 10s", ["t1", "t4"], "Caps, goals and the records"], ["awards", "Awards, year by year", ["t2"], "Each Ballon d'Or and the other votes, and the richest clubs"],
+  ["scorers", "Top scorers, season by season", ["t3"], "Every league, cup and tournament: goals, assists, clean sheets"], ["squads", "Squads and finals", ["n7", "n8", "n12"], "The elevens of World Cups, Euros and finals, and who scored in the finals"],
   ["abroad", "Abroad", ["n4"], "One country's players in another's league"], ["gens", "Generations", ["n5"], "A country's players, by decade and position"],
-  ["fours", "Quick fours", ["n11"], "Four names, quickly"], ["leagues", "Leagues and winners", ["n9", "n10"], "Every club in a league, every winner of a prize"]];
+  ["fours", "Quick fours", ["n11"], "Four names, quickly"], ["leagues", "Leagues and winners", ["n9", "n10"], "Every club in a league, every winner of a prize"],
+  /* Name the champions (10 Dec 2026, test): every champion of a league, decade by decade, from the historic tables (build-lists.js N13) */
+  ["champions", "Name the champions", ["n13"], "Every champion of a league, by decade and since the start"]];
 const listsBrowseOf = key => LISTS_BROWSE.find(b => b[0] === key) || LISTS_BROWSE[0];
 function listsBrowsePool(B, q){
   const C = LISTS_DATA.catalog || [], f = listsNorm(q || "");
@@ -42693,9 +43085,11 @@ const listsFamShelf = (V, B, pool) => listsShelfHTML(pool, pool.slice(0, V.shown
    a list was opened from: back and full time go there, and a list from a shelf has no days to step through. */
 let LISTS_FROM = null;
 const LISTS_CLUB_SHELVES = [["Top 10s", ["c1", "c2"]], ["One-club men", ["n6"]], ["Eras", ["n2"]], ["Clubs × nations", ["n1"]], ["Club pairs", ["n3"]]];
-const LISTS_WOMEN_SHELVES = [["Top 10s", c => c.fam === "w2"], ["Final elevens", c => /^w-xi-/.test(c.id)], ["League and cup", c => /-champions$|-cup$/.test(c.id)],
+const LISTS_WOMEN_SHELVES = [["Top 10s", c => c.fam === "w2" || c.fam === "w5"], ["Awards, year by year", c => c.fam === "w3"], ["Top scorers, season by season", c => c.fam === "w4"],
+  ["Final elevens", c => /^w-xi-/.test(c.id)], ["League and cup", c => /-champions$|-cup$/.test(c.id)],
   ["Tournaments and awards", c => c.fam === "w1" && !/^w-xi-|-champions$|-cup$/.test(c.id)]];
-const listsWomen = () => (LISTS_DATA.catalog || []).filter(c => c.fam === "w1" || c.fam === "w2");
+const listsIsWomen = c => /^w\d$/.test(c.fam);
+const listsWomen = () => (LISTS_DATA.catalog || []).filter(listsIsWomen);
 /* club -> its lists */
 function listsClubIndex(){
   const C = LISTS_DATA.catalog || [];
@@ -42745,7 +43139,9 @@ function listsClubScreen(st){
 }
 function listsWomenScreen(st){
   const pool = listsWomen();
-  const shelf = ([name, is]) => { const ls = pool.filter(is); return ls.length ? listsShelfHTML(ls, ls, name) : ""; };
+  const V = LISTS_VIEW || {};
+  const shelf = ([name, is]) => { const ls = pool.filter(is), all = V.open === name || ls.length <= 24;
+    return ls.length ? listsShelfHTML(ls, all ? ls : ls.slice(0, 12), name, "LISTS_VIEW.open=" + esc(JSON.stringify(name)) + ";render()") : ""; };
   st.innerHTML = b4Page({ title: "Women's football", ctx: listsCount(pool.length), back: appSide() === "women" ? "listsLeave()" : "listsHome()", cls: "lspage", body: LISTS_WOMEN_SHELVES.map(shelf).join("") });
 }
 /* the last ten days, newest first: each day's Top 10 and Name them all, with your medal */
@@ -42831,6 +43227,7 @@ function listsIntro(id, daily, back){
   audio();
   const c = listsEntry(id);
   if(!c) return;
+  lpLoad(lpSex(id)).catch(() => {});   // the names to pick from, while the sheet is read (test/lists-pick)
   if(back == null) back = LISTS_NAV && listsDaily(listsDayKey(LISTS_NAV.back))[c.kind] === id ? LISTS_NAV.back : 0;
   LISTS_NAV = { kind: c.kind, back };
   const s = listsState(), b = s.best[id], D = listsDaily(dayKey());
@@ -42838,13 +43235,14 @@ function listsIntro(id, daily, back){
   const today = isDaily ? s.daily[c.kind] : null;
   if(today && today.done && today.id === id) return listsStart(id, { review: true, daily: true });
   const mm = c.clock ? Math.floor(c.clock / 60) + ":" + String(c.clock % 60).padStart(2, "0") : "";
-  const women = c.fam === "w1" || c.fam === "w2";
+  const women = listsIsWomen(c), ten = c.kind === "top10" && listsTopN(c.size) < 10 ? "the " + listsTopN(c.size) : "the ten";
   sheet('<div class="lsintro">' + (LISTS_FROM && !isDaily ? "" : listsDayNav(c.kind, back)) + '<span class="art">' + listsArt(c.art, true) + '</span><h2>' + esc(c.title) + '</h2>' +
-    '<div class="meta">' + (c.kind === "top10" ? "Top 10 · 3 balls" : c.size + " to find · " + mm) + (b ? " · best " + b.found + "/" + b.total : "") + (isDaily ? " · today's list" : "") + '</div>' +
+    '<div class="meta">' + (c.kind === "top10" ? "Top " + listsTopN(c.size) + " · 3 balls" : c.size + " to find · " + mm) + (b ? " · best " + b.found + "/" + b.total : "") + (isDaily ? " · today's list" : "") + '</div>' +
     (listsXiId(id) ? '<p class="lsxi" id="lsxi">' + esc(LISTS_DATA.xiSay && LISTS_DATA.xiSay[id] || "") + '</p>' : "") +
-    '<p>' + (c.kind === "top10" ? "The numbers are on the board: name the " + (women ? "players" : "men") + " behind them. A name outside the ten costs a ball; three and it's over." :
-      c.fam === "n12" ? "Name everyone who scored in the match: a right one drops into his shirt. An own goal counts, for the man who scored it; a shoot-out kick doesn't. Wrong names cost nothing." :
-      "Type names; a right one drops into its spot by itself. Wrong names cost nothing." + (women ? "" : " A real player beyond the main list is a deep cut, +1.")) + '</p>' +
+    '<p>' + (c.kind === "top10" ? "The numbers are on the board: name the " + (c.type === "club" ? "clubs" : women ? "players" : "men") + " behind them. A name outside " + ten + " costs a ball; three and it's over." :
+      c.fam === "n12" ? "Name everyone who scored in the match, picking each name from the list: a right one goes into his shirt. An own goal counts, for the man who scored it; a shoot-out kick doesn't. Wrong names cost nothing." :
+      c.fam === "n13" ? "Name every club that won the league, picking each from the list: a right one goes into its spot, with the seasons it won. Any name it had counts. Wrong names cost nothing." :
+      "Start typing, pick a name from the list and tap Name: a right one goes into its spot. Wrong names cost nothing." + (women ? "" : " A real player beyond the main list is a deep cut, +1.")) + '</p>' +
     (today && !today.done && today.id === id ? '<button class="bigbtn" onclick="closeSheet();listsStart(\'' + id + '\', {daily:true, resume:true})">Carry on</button>'
       : '<button class="bigbtn" onclick="closeSheet();listsStart(\'' + id + '\', {daily:' + !!isDaily + '})">Play</button>' +
         (c.kind === "all" ? '<button class="bigbtn ghost" onclick="closeSheet();listsStart(\'' + id + '\', {daily:' + !!isDaily + ', untimed:true})">Untimed<small style="display:block;font-size:11px;opacity:.75;letter-spacing:.06em">no clock, silver at most</small></button>' : "")) +
@@ -42871,6 +43269,7 @@ function listsXiSay(id){
 function listsStart(id, o){
   o = o || {};
   const c = listsEntry(id);
+  if(!o.review) lpLoad(lpSex(id)).catch(() => {});   // the names to pick from (test/lists-pick)
   Promise.all([listsLoad(id), listsXiSay(id).catch(() => null)]).then(([list, xiSay]) => {
     const s = listsState(), prev = o.daily ? s.daily[c.kind] : null;
     const resume = o.resume && prev && prev.id === id && !prev.done ? prev : null;
@@ -42890,16 +43289,13 @@ function listsClockTick(){
   if(el){ el.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"); el.classList.toggle("hot", left <= 15); }
   if(left <= 0){ listsEnd("clock"); try{ buzzer(); }catch(e){} LISTS_VIEW = { screen: "full" }; render(); }
 }
-function listsType(v){
+/* typing only suggests (lpType); Name and Enter go through the picker (lpGo), which hands its pick to listsDo */
+function listsType(v){ const i = document.getElementById("lq"); if(i) lpType(i); }
+function listsSubmit(){ lpGo("lq"); }
+function listsDo(x){
   if(!LSG || LSG.done) return;
-  const r = listsTry(v, false);
-  if(r.kind === "hit") listsAfterHit();
-}
-function listsSubmit(){
-  const i = document.getElementById("lq"), v = i ? i.value : "";
-  if(!LSG || LSG.done) return;
-  if(!listsNorm(v)){ return; }
-  const r = listsTry(v, true);
+  if(typeof x === "string" && !listsNorm(x)) return;
+  const r = listsTry(x, true);
   if(r.kind === "hit") return listsAfterHit();
   if(r.kind === "deep"){ try{ fb.correct(null); }catch(e){} }
   else if(r.kind === "ball" || r.kind === "miss"){ try{ fb.wrong("#lq"); }catch(e){} }
@@ -42950,7 +43346,10 @@ function listsSpot(m, i){
      (m.no). A final's eleven from before shirt numbers (the 1930s) shows the man's position where the number would be */
   const own = m.art && m.art.kit && m.art.kit[0] ? { c: m.art.kit[0], t: dressLum(m.art.kit[0]) > 150 ? "#123D24" : "#ffffff" } : null;
   const label = listsNo(m) || (/^n8-/.test(LSG.list.id || "") ? listsPosTag(m) || "" : "");
-  const pic = club ? listsPatch(m.art.patch, 44) : ttShirt(got ? own || listsKitOf() : { c: "rgba(255,255,255,.08)", t: "rgba(255,255,255,.5)" }, got || reveal ? label : "?");
+  /* NAME THE CHAMPIONS (Martijn, 10 Dec 2026): a real quiz, so a club's patch stays hidden until it is named (with patches
+     the three-champion decades were too easy). Every other club list keeps its patches */
+  const hide = club && !got && !reveal && /^n13-/.test(LSG.list.id || "");
+  const pic = hide ? '<span class="lspatch sw" style="width:44px" aria-hidden="true"></span>' : club ? listsPatch(m.art.patch, 44) : ttShirt(got ? own || listsKitOf() : { c: "rgba(255,255,255,.08)", t: "rgba(255,255,255,.5)" }, got || reveal ? label : "?");
   return '<div class="lspl' + (got ? " got" : "") + (reveal ? " rev" : "") + (fresh ? " fresh" : "") + (club ? " club" : "") + '">' + pic +
     (got || reveal ? '<span class="nm">' + esc(listsShort(m)) + '</span>' : '<span class="hint">' + esc(listsHint(m.hint)) + '</span>') + '</div>';
 }
@@ -43020,30 +43419,32 @@ function listsAllScreen(st){
       (g.lastDeep ? '<div class="lsdeep">' + listsFlag(null) + '<div><b>Deep cut: ' + esc(g.lastDeep) + '</b><small>Not on the main list, but you knew him.</small></div><span class="pts">+' + g.deep.length + '</span></div>' : "") +
       (g.timed ? '<div class="lscombo">Combo <i><b style="width:' + Math.min(100, recentHits / 3 * 100) + '%"></b></i> ' + Math.min(3, recentHits) + ' of 3 · +10 s</div>' : "") +
       (g.msg ? '<p class="lsmsg">' + esc(g.msg) + '</p>' : "") +
-      '<div class="lsacts"><input id="lq" class="lsfield" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="' + listsAsk() + '" aria-label="Name" oninput="listsType(this.value)" onkeydown="if(event.key===\'Enter\')listsSubmit()">' +
-      b4Btn("Name", "listsSubmit()", "gold") + '</div>' +
+      lpFieldHTML("lq", listsAsk(), listsAsk()) +
       (V_confirm() ? '<div class="lsconfirm"><span>Give up and see the rest?</span>' + b4Btn("Give up", "listsGiveUp(true)", "dark") + b4Btn("Keep going", "LISTS_VIEW.confirm=false;render()", "quiet") + '</div>'
         : b4Btn("Give up", "listsGiveUp()", "quiet")) });
 }
 const V_confirm = () => !!(LISTS_VIEW && LISTS_VIEW.confirm);
 const listsAsk = () => ({ club: "Name a club", nation: "Name a country" })[LSG.list.type] || "Name a player";
 function listsTopScreen(st){
-  const g = LSG, items = g.list.members, max = Math.max(...items.map(m => m.val)), min = Math.min(...items.map(m => m.val));
+  /* a value can be "22.06%" (a vote's share) or missing (a ranking with no points): the bar reads the number in it */
+  const num = m => parseFloat(m.val) || 0, g = LSG, items = g.list.members, max = Math.max(...items.map(num)), min = Math.min(...items.map(num));
+  const n = listsTopN(items.length), ten = n < 10 ? "the " + n : "the ten";
   const row = m => {
-    const got = g.found.includes(m.id), rev = g.done && !got, w = Math.round(40 + (max === min ? 58 : (m.val - min) / (max - min) * 58));
+    const got = g.found.includes(m.id), rev = g.done && !got, w = Math.round(40 + (max === min ? 58 : (num(m) - min) / (max - min) * 58));
     return '<div class="lssl' + (got ? " got" : "") + (g.last === m.id ? " new" : "") + (rev ? " rev" : "") + '"><span class="rk">' + esc(m.rank) + '</span><span class="bar" style="width:' + w + '%"></span>' +
       '<span class="who' + (got || rev ? "" : " blank") + '">' + (got || rev ? listsFlag(m.art && m.art.flag, 18) + esc(m.n) : "· · · · · ·") + '</span><span class="val">' + m.val + '</span></div>';
   };
   const lastMiss = g.misses[g.misses.length - 1];
-  st.innerHTML = b4Page({ title: "Top 10", ctx: g.daily ? "Today's list" : "From the shelf", leave: "listsShelf()", cls: "lspage lsplay lstop",
+  st.innerHTML = b4Page({ title: "Top " + n, ctx: g.daily ? "Today's list" : "From the shelf", leave: "listsShelf()", cls: "lspage lsplay lstop",
     rules: LISTS_VIEW && LISTS_VIEW.rules ? ["top10", "play"] : null,
     score: '<div class="lssb">' + listsSide() + '<div class="lsmid"><b>' + g.found.length + '/' + items.length + '</b><small>found</small></div><div class="lssbt b">' + listsBalls(g.balls) + '</div></div>',
-    body: b4Q(esc(g.list.title), "A name outside the ten costs a ball; one just outside doesn't." + (g.list.asOf ? " " + (/^\d/.test(g.list.asOf) ? "As of " : "") + esc(listsAsOf(g.list.asOf)) + "." : "")) +
+    /* the line under the title: the rule, the tie rule when there is one (list.say, the build writes it), and how old it is */
+    body: b4Q(esc(g.list.title), "A name outside " + ten + " costs a ball" + (g.list.more && g.list.more.length ? "; one just outside doesn't." : ".") + (g.list.say ? " " + esc(g.list.say) : "") +
+      (g.list.asOf ? " " + (/^\d/.test(g.list.asOf) ? "As of " : "") + esc(listsAsOf(g.list.asOf)) + "." : "")) +
       '<div class="lstv b4card dark">' + items.map(row).join("") + '</div>' +
       (lastMiss ? '<div class="lsmiss">' + listsBalls(0).replace('class="lsballs"', 'class="lsballs one"') + '<div><b>' + esc(lastMiss.n) + '</b><small>' + esc(lastMiss.why) + '</small></div></div>' : "") +
       (g.msg && (!lastMiss || g.msg !== lastMiss.why) ? '<p class="lsmsg">' + esc(g.msg) + '</p>' : "") +
-      '<div class="lsacts"><input id="lq" class="lsfield" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="' + listsAsk() + '" aria-label="Name" oninput="listsType(this.value)" onkeydown="if(event.key===\'Enter\')listsSubmit()">' +
-      b4Btn("Name", "listsSubmit()", "gold") + '</div>' +
+      lpFieldHTML("lq", listsAsk(), listsAsk()) +
       (V_confirm() ? '<div class="lsconfirm"><span>Give up and see the rest?</span>' + b4Btn("Give up", "listsGiveUp(true)", "dark") + b4Btn("Keep going", "LISTS_VIEW.confirm=false;render()", "quiet") + '</div>'
         : b4Btn("Give up", "listsGiveUp()", "quiet")) });
 }
@@ -43064,7 +43465,7 @@ function listsFullScreen(st){
     : b4Btn(shelf ? "Back to the shelf" : "Back to the lists", "listsShelf()", "gold");
   st.innerHTML = b4Page({ title: "Full time", ctx: (top ? "Top 10 · " : "Name them all · ") + g.list.title, back: "listsShelf()", cls: "lspage lsft",
     body: b4Card('<div class="lsftsc"><div class="sc"><b>' + r.found + '/' + r.total + '</b><small>' + (top ? r.balls + " ball" + (r.balls === 1 ? "" : "s") + " left" : g.timed ? (g.how === "all" ? listsLeft() + " s to spare" : g.how === "clock" ? "Time up" : "Gave up") : "Untimed") + '</small></div>' +
-      '<div class="rt"><b>' + (r.medal ? word + " · " + esc(g.list.title) : "Not this time") + '</b><small>' + (r.review ? "Today's list, already played." : best && r.prev && r.prev.found > r.found ? "Your best on this list is " + r.prev.found + "/" + r.prev.total + "." : r.found === r.total ? "Every one of them." : "Your best on this list. " + (top ? "Name all ten for gold." : "Find them all inside the clock for gold.")) + '</small></div></div>') +
+      '<div class="rt"><b>' + (r.medal ? word + " · " + esc(g.list.title) : "Not this time") + '</b><small>' + (r.review ? "Today's list, already played." : best && r.prev && r.prev.found > r.found ? "Your best on this list is " + r.prev.found + "/" + r.prev.total + "." : r.found === r.total ? "Every one of them." : "Your best on this list. " + (top ? (listsTopN(g.list.members.length) < 10 ? "Name them all for gold." : "Name ten for gold.") : "Find them all inside the clock for gold.")) + '</small></div></div>') +
       xpLineHTML(r.xp) +
       '<div class="lsfl' + (top ? "" : " all") + '">' + cells + '</div>' +
       b4Card('<span class="lscap">The share line</span><div class="lsstrip">' + strip + (r.deep ? '<span class="chip">+' + r.deep + '</span>' : "") + '</div><span class="lstx">' + esc(listsShareText(g).split("\n")[0]) + '</span>') +
@@ -43134,7 +43535,8 @@ const leachCol = i => SIDE_COLS[i % SIDE_COLS.length];
    500), or one of the gettable Top 10s; never one of today's two, never one this game has had */
 function leachPool(){
   const C = LISTS_DATA.catalog || [], D = listsDaily(dayKey()), off = [D.all, D.top10];
-  return C.filter(c => !off.includes(c.id) && (c.kind === "top10" ? LISTS_T10_EASY.includes(c.id) : !!c.daily && c.diff <= 3 && c.size >= 8 && c.size <= 40));
+  const easy = new Set(listsT10Easy());
+  return C.filter(c => !off.includes(c.id) && (c.kind === "top10" ? easy.has(c.id) : !!c.daily && c.diff <= 3 && c.size >= 8 && c.size <= 40));
 }
 /* from a list's intro or full time (that list), or the shelf (a random one) */
 function listsEachOpen(id){
@@ -43157,6 +43559,7 @@ function leachStart(){
   }
   const c = listsEntry(id);
   audio();
+  lpLoad(lpSex(id)).catch(() => {});   // the names to pick from (test/lists-pick)
   return Promise.all([listsLoad(id), listsXiSay(id).catch(() => null)]).then(([list, xiSay]) => {
     if(!list || !Array.isArray(list.members) || !list.members.length) throw new Error("empty " + id);
     used[id] = 1;
@@ -43191,11 +43594,15 @@ function leachUncover(){
   render(); try{ window.scrollTo({ top: 0 }); }catch(e){}
   setTimeout(() => { const i = document.getElementById("leq"); if(i) i.focus(); }, 60);
 }
-/* one name in, for whoever's turn it is: as you type (a name on the list only) or pressed (Name, Enter) */
+/* one name in, for whoever's turn it is: a pick from the suggestions, or the words pressed (Name, Enter) when there are
+   no names to pick from. Typing alone grades nothing (test/lists-pick) */
 function leachTry(typed, pressed){
   const G = LEACH;
   if(!G || G.phase !== "play") return { kind: "done" };
-  const r = listsMatch(G.list, typed, G.found);
+  const pick = typed && typeof typed === "object" ? typed : null;
+  if(!pick && !pressed) return { kind: "typing" };
+  const r = pick ? listsGrade(G.list, pick, G.found) : listsMatch(G.list, typed, G.found);
+  typed = pick ? pick.n : typed;
   if(r.hit){
     G.found.push(r.hit.id); G.by[r.hit.id] = G.turn; G.got[G.turn]++;
     G.last = { p: G.turn, ok: true, n: leachShort(G, r.hit) }; G.msg = "";
@@ -43203,7 +43610,6 @@ function leachTry(typed, pressed){
     leachNext();
     return { kind: "hit", m: r.hit };
   }
-  if(!pressed) return { kind: "typing" };
   if(r.dup){ G.msg = "Already on the board. Another one."; return { kind: "dup" }; }
   if(r.ambig){ G.msg = "Which " + r.ambig + "? Add the first name."; return { kind: "ambig" }; }
   if(r.deep || r.also){ G.msg = "Real, but this list doesn't count him. Another one."; return { kind: "deep" }; }
@@ -43211,11 +43617,11 @@ function leachTry(typed, pressed){
   leachOut("wrong", String(typed || "").trim());
   return { kind: "out" };
 }
-function leachType(v){ if(LEACH && LEACH.phase === "play") leachTry(v, false); }
-function leachSubmit(){
-  const i = document.getElementById("leq"), v = i ? i.value : "";
-  if(!LEACH || LEACH.phase !== "play" || !listsNorm(v)) return;
-  const r = leachTry(v, true);
+function leachType(v){ const i = document.getElementById("leq"); if(i) lpType(i); }
+function leachSubmit(){ lpGo("leq"); }
+function leachDo(x){
+  if(!LEACH || LEACH.phase !== "play" || (typeof x === "string" && !listsNorm(x))) return;
+  const r = leachTry(x, true);
   if(r.kind === "hit" || r.kind === "out") return;
   render();
   setTimeout(() => { const q = document.getElementById("leq"); if(q){ q.value = ""; q.focus(); } }, 30);
@@ -43299,7 +43705,7 @@ function leachLastHTML(G){
   const L = G.last; if(!L) return "";
   const nm = esc(G.names[L.p]);
   const line = L.ok ? nm + ": " + esc(L.n) + "." : nm + " is out: " + (L.how === "time" ? "the clock ran out." : L.how === "pass" ? "passed." :
-    "\u201c" + esc(L.typed) + "\u201d " + (G.kind === "top10" ? "isn't in the top 10." : "isn't on the list."));
+    "\u201c" + esc(L.typed) + "\u201d " + (G.kind === "top10" ? "isn't in the top " + listsTopN(G.list.members.length) + "." : "isn't on the list."));
   return '<div class="lelast' + (L.ok ? " ok" : " out") + '" style="--tc:' + leachCol(L.p) + '" role="status">' + line + '</div>';
 }
 function leachSetupHTML(){
@@ -43333,8 +43739,7 @@ function listsEachScreen(st){
     st.innerHTML = page(ctx, leachWhoHTML(G) + head +
       '<div class="gtphturn leturn" style="--tc:' + leachCol(G.turn) + '" role="status"><b>' + nm + '’s turn</b>' +
         '<div class="leclock' + (left <= 5 ? " low" : "") + '"><span><i style="width:' + (left / LEACH_SECS * 100) + '%"></i></span><b id="leleft">' + Math.ceil(left) + '</b></div></div>' +
-      '<div class="lsacts"><input id="leq" class="lsfield" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="' + ask + '" aria-label="' + nm + '’s name" oninput="leachType(this.value)" onkeydown="if(event.key===\'Enter\')leachSubmit()">' +
-      b4Btn("Name", "leachSubmit()", "gold") + '</div>' +
+      lpFieldHTML("leq", ask, nm + "’s name") +
       (G.msg ? '<p class="lsmsg" role="status">' + esc(G.msg) + '</p>' : "") +
       b4Btn("Pass (you're out)", "leachPass()", "quiet") + leachBoardHTML(G));
     return;
@@ -48138,7 +48543,9 @@ const SHELF_GAME = {
   turf: ["Turf", "aerial-bowl", "Name players, claim the hexes"],
   lb: ["Letter Box", "aerial-pitch", "Fill five boxes from one letter"], yr: ["Timeline", "night-floodlight", "Put football in order"],
   expert: ["Club Expert", "top-tier", "Ten hard questions on one club"], season: ["Season", "blue-crowd", "Play a club’s whole season"],
-  clublists: ["Club Lists", "golden-stands", "Your club’s lists, name by name"] };
+  clublists: ["Club Lists", "golden-stands", "Your club’s lists, name by name"],
+  /* the historic league tables (10 Dec 2026, test) */
+  wf: ["Where did they finish?", "blue-crowd", "Pick the place a club finished"], gtb: ["Guess the table", "night-floodlight", "Put five clubs in finishing order"] };
 const SHELF_BYNAME = {};
 Object.keys(SHELF_GAME).forEach(k => { SHELF_BYNAME[SHELF_GAME[k][0]] = k; });
 /* a game's line when there is nothing of yours to say yet (the door blocks' ...ShelfSub read it). A function, hoisted,
@@ -48150,7 +48557,7 @@ function shelfLine(id){ try{ return SHELF_GAME[id][2]; }catch(e){ return ""; } }
    each is played from the shelf, never on today's two */
 const SHELF_WAYS = {
   daily: { s: 1, f: "2–4" }, gtp: { s: 1, f: "2–4" }, list: { s: 1 }, lbd: { s: 1 }, matchday: { c: 1, f: "2" },
-  career: { s: 1, c: 1, f: "2–6" }, tm: { s: 1, f: "2–4" }, tour: { s: 1, f: "2" }, hilo: { s: 1, c: 1, f: "2–6" }, trail: { s: 1, f: "2–6" }, lists: { s: 1, f: "2–6" },
+  career: { s: 1, c: 1, f: "2–6" }, tm: { s: 1, f: "2–4" }, tour: { s: 1, f: "2" }, hilo: { s: 1, c: 1, f: "2–6" }, trail: { s: 1, f: "2–6" }, wf: { s: 1 }, gtb: { s: 1 }, lists: { s: 1, f: "2–6" },
   cup: { c: 1, f: "2–4" }, gw: { c: 1, f: "2" }, dd: { c: 1, f: "2–4" }, euregio: { s: 1, c: 1, f: "2–4", club: 1 },
   pub: { f: "2–8", say: "Quizmaster · 2–8 teams" }, derby: { c: 1, f: "2", club: 1 }, simple: { s: 1, c: 1, f: "2–6" }, tt: { c: 1, f: "2" }, turf: { c: 1, f: "2" }, lb: { c: 1, f: "2–6" }, yr: { s: 1, c: 1, f: "2–6" },
   expert: { s: 1, f: "2", club: 1 }, season: { s: 1, f: "2", club: 1 }, clublists: { s: 1, f: "2–6", club: 1 } };
@@ -48165,7 +48572,7 @@ const shelfWaysHTML = say => String(say || "").split(" · ").map(x => '<span cla
 const SHELF_GROUPS = [
   /* Guess the player leads On your own since it left today's three for Letter Box (5 Dec 2026, _plans/today-lb.md):
      still one player a day, and Head to head under With friends in All › */
-  ["solo", "On your own", ["gtp", "career", "tm", "tour", "hilo", "trail", "lists"]],
+  ["solo", "On your own", ["gtp", "career", "tm", "tour", "hilo", "trail", "wf", "gtb", "lists"]],
   ["cpu", "Against the computer", ["turf", "cup", "gw", "dd", "euregio"]],
   ["friends", "With friends", ["pub", "derby", "simple", "tt", "lb", "yr"]],
   ["club", "Your club", ["expert", "season", "clublists"]] ];
@@ -48198,6 +48605,8 @@ function b6ShelfRows(){
     ["Derby Duel", derbyShelfSub(), "b6MarkSeen('derby');openDerby()"],
     ["Euregio Zone", ezShelfSub(), "b6MarkSeen('euregio');openEuregio()"],
     ["Transfer Trail", trailShelfSub(), "b6MarkSeen('trail');openTrail()"],
+    ["Where did they finish?", tablesShelfSub("wf"), "b6MarkSeen('wf');openWF()"],
+    ["Guess the table", tablesShelfSub("gtb"), "b6MarkSeen('gtb');openGTB()"],
     ["Time Machine", timeMachineShelfSub(), "b6MarkSeen('timemachine');openTimeMachine()"],
     ["Pub Night", pubShelfSub(), "b6MarkSeen('pub');openPub()"],
     ["World Tour", tourShelfSub(), "b6MarkSeen('tour');openTour()"],
@@ -48445,12 +48854,12 @@ function shelfTap(el, fromList){
 }
 /* a game's module starts coming the moment its card is touched, while its explainer or its sheet is read */
 function shelfPrefetch(id){
-  try{ const f = { expert: expNeed, season: ssnNeed, derby: dbyNeed, fanbase: fanNeed, euregio: ezNeed, trail: trlNeed, tm: tmNeed, pub: pubNeed, tour: tourNeed }[id]; if(f) f(); }catch(e){}
+  try{ const f = { expert: expNeed, season: ssnNeed, derby: dbyNeed, fanbase: fanNeed, euregio: ezNeed, trail: trlNeed, tm: tmNeed, pub: pubNeed, tour: tourNeed, wf: tbNeed, gtb: tbNeed }[id]; if(f) f(); }catch(e){}
 }
 /* which game a screen belongs to (feelScreenKey's names) */
 function shelfKeyId(k){
   k = String(k || "");
-  const m = /^(expert|trail|season|derby|pub|tm|fanbase|tour|euregio|career):/.exec(k);
+  const m = /^(expert|trail|season|derby|pub|tm|fanbase|tour|euregio|career|wf|gtb):/.exec(k);
   if(m) return m[1];
   if(/^(tt|turf|gw|dd|lb|yr|gtp|cup|lists)$/.test(k)) return k;
   if(/^step:/.test(k)) return k === "step:simple" ? "simple" : k === "step:hilo" ? "hilo" : "matchday";
@@ -48470,7 +48879,8 @@ function shelfPhHTML(){
 /* the module games: what "loaded" means for each, for the kick-off screen */
 const SHELF_READY = { expert: () => typeof expRender === "function", season: () => typeof ssnRender === "function", derby: () => typeof dbyRender === "function",
   fanbase: () => typeof fanRender === "function" && typeof expRender === "function", euregio: () => typeof ezRender === "function",
-  trail: () => typeof trlRender === "function", tm: () => typeof tmRender === "function", pub: () => typeof pbRender === "function", tour: () => typeof tourRender === "function" };
+  trail: () => typeof trlRender === "function", tm: () => typeof tmRender === "function", pub: () => typeof pbRender === "function", tour: () => typeof tourRender === "function",
+  wf: () => typeof tbRender === "function", gtb: () => typeof tbRender === "function" };
 const shelfReady = id => !SHELF_READY[id] || SHELF_READY[id]();
 /* THE KICK-OFF: while a game's module comes down, the page its door draws ("One moment", b4Page with kick) is the
    game's tall photo, its title, its line and a slim bar. It never adds a wait: a module already here draws its game at
@@ -48739,6 +49149,8 @@ const tourShelfSub = () => { const s = tourStore(), n = Object.keys(s.stamps).le
 const EZ_KEY = "ball4-euregio";
 let EZ_VIEW = null, EZ_LOAD = 0, EZ_WAIT = [], EZ_BACK_Y = null;
 B6_ADDED.euregio = "2026-11-06";
+/* the historic league tables (10 Dec 2026, test): Where did they finish? and Guess the table */
+B6_ADDED.wf = B6_ADDED.gtb = "2026-12-10";
 function ezStore(){ try{ const s = JSON.parse(localStorage.getItem(EZ_KEY) || "null"); if(s && s.v) return s; }catch(e){} return { v: 1, best: 0, runs: 0, seen: [], as: null, roads: {}, games: [], out: [] }; }
 function ezSave(s){ try{ localStorage.setItem(EZ_KEY, JSON.stringify(s)); }catch(e){} }
 function ezNeed(then){
@@ -49992,7 +50404,7 @@ const B4_HOW = {
   daily: ["Daily Ball", "A penalty shootout against today's opponent, the same for everyone. They kick first. For each of your kicks, pick how you take it: Placed is an easy question but the keeper saves one in three, Driven a hard one he saves one in eight, Top bins harder still and he never saves it, and the Panenka the hardest and worth the most Style, once a shootout and never in sudden death. Then answer inside twelve seconds. Level after five is sudden death. Win and your goals' stars are your Style: Placed 1, Driven 2, Top bins 3, the Panenka 5. One go a day."],
   dsmate: ["Shootout with a mate", "A penalty shootout against each other, two to four of you on one phone, as often as you like. Take turns: pass the phone, tap when you're ready, pick your kick and answer inside twelve seconds. The kicks are the Daily's: Placed, Driven, Top bins, and the Panenka once each and never in sudden death. Five kicks each, and it ends as soon as nobody can catch the leader. Level at the top after five is sudden death."],
   lbd: ["Today's Letter Box", "One letter and five boxes a day, the same for everyone, on Medium. Ninety seconds to fill every box with something that starts with the letter: players go under their surname, or the one name they go by (Pelé). The less obvious your answer, the more it scores: a classic +1, a good one +2, a deep cut +3, and all five right is a full house, +3 more. A name counts once. You get one go a day: the clock starts at kick-off and keeps running if you leave, and when it ends VAR checks what you typed. For more letters, play Letter Box from the shelf, against the computer or with friends."],
-  top10: ["Today's Top 10", "One Top 10 a day, the same for everyone. The numbers are on the board, in order: name who's behind each one. Type a name and a right one drops into its place. A name that isn't in the ten costs one of your three balls, and losing the third ends it. One just outside the ten costs nothing: you're told how close it was. There's no clock, and you can give up any time to see the rest."],
+  top10: ["Today's Top 10", "One Top 10 a day, the same for everyone. The numbers are on the board, in order: name who's behind each one. Start typing, pick the name from the list and tap Name: a right one goes into its place. A name that isn't in the ten costs one of your three balls, and losing the third ends it. One just outside the ten costs nothing: you're told how close it was. There's no clock, and you can give up any time to see the rest."],
   /* Matchday, the featured card */
   pitch: ["Matchday", "You and the other side take turns with the ball. Tap a teammate to pass to him and answer a question to get it there: a short pass is an easy question, a long ball into the front line a hard one. Get it wrong and they win the ball. From the front three you can shoot: answer it, put the ball in a corner, and their keeper guesses one (two if he has the Keeper trait). First to three goals or ninety minutes; a Quick match and your first match are first to two or forty-five. Level at the end goes to penalties, but your first match can end in a draw. With tackles on, you mark two of their men: a pass to one of them gives you a question to win the ball, and missing it is a foul. Miss a pass and you can bring a man off the bench for a fresh question. With the clock on, fifteen seconds a question. Play the computer or a friend on one phone."],
   /* on your own */
@@ -50001,9 +50413,11 @@ const B4_HOW = {
   career: ["Career Path", "A player's clubs come out one at a time, in order. Name him: right at the first club is +15, every extra club costs 3, and a wrong name is −2 and sits you out of that career. Ten careers a game. Switch to Managers for the clubs a manager ran. On your own, pick his name from four. Against the computer, race it to the name: the Kitman buzzes in late, the Scout about halfway, the Gaffer early. With friends, whoever knows him taps Someone knows it! and types the name, and the app checks it. Or play Quick: shout it out, and the phone holder taps who shouted and checks the answer where only they can see it. Most points wins."],
   tm: ["Time Machine", "Pick a route through football history and survive every decade, all the way to today. Five multiple-choice questions a decade, fifteen seconds each. A wrong answer or a timeout costs a life. Easy: five lives, and one back at each new decade. Normal: three lives, and one back at each new decade. Hard: three lives for the whole trip. Lose them all and you're stranded in that year; get through the last decade and you're home. With friends, two to four of you take turns at each decade's five, each with your own lives. Whoever gets furthest wins; level on that, the most right."],
   tour: ["World Tour", "Your football passport. Every country is a stop, and each stop is ten multiple-choice questions from its top league, its second tier and its national team, easy to hard, twenty seconds each. Seven right wins the stamp. Miss it and nothing's lost: try again, and the questions you've seen come last. Your own country comes first. Stamp a whole region for its gold visa. Passport race: two of you on one phone, the same ten each, higher score wins, and the first player's stamp counts."],
-  hilo: ["Higher or Lower", "Two players side by side. Tap the one with more: caps for his country (Caps is the 100 club, Internationals everyone from 25 caps), goals for his country, or league games for a club. A right answer is a point and you keep going; a wrong one ends your run. On your own that's your score, and five in a row pays 10 more: beat your best for each one. With friends a wrong answer passes the phone: play to 10, 25, 50 or no limit, and the round is played out so everyone has had as many runs. Play the computer too: Anorak takes a run after you, Easy, Medium or Hard."],
+  hilo: ["Higher or Lower", "Two players side by side. Tap the one with more: caps for his country (Caps is the 100 club, Internationals everyone from 25 caps, a man still playing as of the date shown), goals for his country, or league games for a club. A right answer is a point and you keep going; a wrong one ends your run. On your own that's your score, and five in a row pays 10 more: beat your best for each one. With friends a wrong answer passes the phone: play to 10, 25, 50 or no limit, and the round is played out so everyone has had as many runs. Play the computer too: Anorak takes a run after you, Easy, Medium or Hard."],
   trail: ["Transfer Trail", "A player is named and you start at his first club. Where did he go next? Easy gives three clubs and the year of the move, Normal four clubs and the year, Hard four clubs and no year. Keep following him move by move; when his career ends the next man comes. One wrong step ends the run, and your score is the moves you got right. Loans are on the trail, but you're never asked about them. One step each: two to six of you take his next move in turn, a wrong step puts you out of that man's trail, and most steps wins."],
-  lists: ["The Lists", "Two kinds of list. Top 10: the numbers are on the board and you name the men behind them; a name outside the ten costs one of three balls, one just outside it costs nothing. Name them all: a whole list against the clock, and a wrong name costs nothing. Know someone real who just misses the list? That's a deep cut, a bonus point. Two new lists every day, thousands more on the shelf, and One name each to play a list from the shelf with friends."],
+  lists: ["The Lists", "Two kinds of list. Top 10: the numbers are on the board and you name the men behind them; a name outside the ten costs one of three balls, one just outside it costs nothing. Name them all: a whole list against the clock, and a wrong name costs nothing. Know someone real who just misses the list? That's a deep cut, a bonus point. Start typing and pick each name from the list: nothing counts until you tap Name. Two new lists every day, thousands more on the shelf, and One name each to play a list from the shelf with friends."],
+  wf: ["Where did they finish?", "A club and a season, from the real final tables back to 1888: Ajax, Eredivisie 1995–96. Tap the place they finished, 1 to the size of that table. Exact is 3 points, one place off 2, two off 1; ten clubs a round. The answer shows the table around them. Easy is the big clubs since 1980, Normal the known clubs since 1960, Hard every season, the Eerste Divisie too. Pick one league or all of them. A season whose table doesn't add up, a split league (Belgium since 2009–10) and a season stopped early are never asked; a point deduction is kept and said."],
+  gtb: ["Guess the table", "A season and five of its clubs, out of order. Tap a club, then another, and they swap: put the five in the order they finished, highest at the top, then lock it in. Each club in its right place is 2 points, one place off 1. Five seasons a round. Easy keeps the five well apart in the table and sticks to the big leagues since 1990; Hard can be neighbours, from any season. The answer shows where each of them finished."],
   listseach: ["One name each", "Any list from the shelf, two to six of you on one phone. Take turns naming one each, twenty seconds a turn. A wrong name, a pass or the clock running out and you're out. A name already on the board, or one just outside a Top 10, and you try again. The last one standing wins; if the list runs out first, most names wins."],
   /* against the computer */
   cup: ["The Cup", "A whole World Cup with one nation. Pick a side from a real tournament and play its real group: three Matchdays against the computer, and the top two go through. A group match can end level; from the last sixteen on it's knockout, penalties if need be, seven matches if you go all the way. Your side plays as it did at the tournament, or Manage the side to change the eleven, the shape and the line for the rest of the run. Answer from four, or Say it with your mates. The better the side and the later the round, the harder the computer. Your run is saved between matches. Or pick the Women's World Cup at the top: Brazil 2027, every question from the women's game. Until the squads are in, a women's match is played on the pitch with shirt numbers, and the pass you choose sets how hard the question is."],

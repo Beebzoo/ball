@@ -14778,7 +14778,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 20 Dec 2026 · Tiki-Taka-Toe takes everyone who played";
+const BUILD = "BALL 4 · 20 Dec 2026 · Five more games on the new database";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five
@@ -42271,12 +42271,15 @@ function tfMove(hex, id){
     return { ok: false, why: "wrong" };
   }
   const o = tfOutcome(hex, id, who);
+  /* a first move takes one hex: the free ones around it he fits too are said out loud (Huntelaar on the Netherlands, Schalke next to it) */
+  const held = t.first[who] ? TF_DATA.nb[hex].filter(j => t.own[j] === -1 && tfFits(j, id)) : [];
   t.used.push(id);
   o.take.forEach(j => { t.own[j] = who; });
   if(o.steal >= 0){ t.own[o.steal] = who; t.lock[o.steal] = true; }
   t.first[who] = false;
   const gain = o.take.reduce((a, j) => a + tfVal(j), 0) + (o.steal >= 0 ? tfVal(o.steal) : 0);
   const e = { who, id, hex, take: o.take, steal: o.steal, gain };
+  if(held.length) e.held = held;
   t.log.push(e);
   t.fresh = e; t.freshDrawn = false;
   if(who === 0) t.tip++;
@@ -42547,8 +42550,14 @@ function tfMoveText(e, full){
   let s = "<b>" + nm + " named " + pl + "</b> on " + at + ".";
   if(more.length) s += " " + list(more) + " came with him.";
   if(e.steal >= 0) s += " He stole " + esc(tfLabel(t.h[e.steal])) + ", and it's locked.";
-  if(!more.length && e.steal < 0 && full !== false) s += t.log.filter(x => x.who === e.who && !x.pass && !x.wrong).length === 1 ? " A first move takes one hex." : " Nothing around it fits him.";
+  if(!more.length && e.steal < 0 && full !== false) s += t.log.filter(x => x.who === e.who && !x.pass && !x.wrong).length === 1 ? (e.held ? " He fits " + tfHeldList(e) + " too, but a first move takes one hex." : " A first move takes one hex.") : " Nothing around it fits him.";
   return s;
+}
+const tfHeldList = e => { const a = e.held.map(j => esc(tfLabel(TF.h[j]))); return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; };
+/* on your second move, once: why your first man left a hex he fits alone. The computer's move had already replaced the line that said so */
+function tfHeldNote(){
+  const t = TF, mine = t.log.filter(x => x.who === t.turn && !x.pass && !x.wrong), e = mine[0];
+  return mine.length === 1 && e.held && !(t.vs === "cpu" && t.turn === 1) ? esc(ttName(e.id)) + " fits " + tfHeldList(e) + " too, but a first move takes one hex." : "";
 }
 function tfLastHTML(){
   const t = TF, e = t.log[t.log.length - 1];
@@ -42559,11 +42568,13 @@ function tfLastHTML(){
 /* THE GUIDED FIRST GAME: a tip over the board for your first four moves against the computer */
 function tfTipHTML(){
   const t = TF;
-  if(!t.tut || t.turn !== 0 || t.phase !== "play") return "";
+  if(t.phase !== "play") return "";
+  const held = tfHeldNote();
+  if(!t.tut || t.turn !== 0) return held ? '<div class="tftip"><p>' + held + ' From now on your man takes every free hex around the one you tap that he fits.</p></div>' : "";
   const them = esc(t.players[1].name);
   const tips = [
     "Tap <b>any free hex</b> and name a player who fits it: he played for that club, comes from that country, or was in that squad. Your first move takes that hex only.",
-    "<b>The chain.</b> From now on he also takes every free hex around the one you tap that he fits. A man who played for three clubs around it takes all three.",
+    "<b>The chain.</b> " + (held ? held + " " : "") + "From now on your man also takes every free hex around the one you tap that he fits. A man who played for three clubs around it takes all three.",
     "<b>The steal.</b> If he fits one of " + them + "'s hexes around it too, it comes over to you and locks. One a move.",
     "<b>Gold counts double.</b> Six moves each, every player once a game. Most points at full time wins." ];
   const k = Math.min(t.tip, tips.length);
@@ -42792,6 +42803,8 @@ const GTP_CONT = (() => {
   return m;
 })();
 const gtpCont = n => GTP_CONT[n] || "eu";
+/* Guadeloupe, Martinique and French Guiana, for the player games; Letter Box's boxes were counted without them (build-letterbox.js) */
+const gtpPart = n => n === "gp" || n === "mq" || n === "gf" ? "na" : gtpCont(n);
 /* one guess against the secret; rows are pack entries
    [name, born, pos, [nat...], [clubIdx...], mainClubIdx] */
 /* THE NATION IS HIS OWN (fix/today, 4 Dec 2026): his first nation in the pack, the one he played for, against the
@@ -42799,7 +42812,7 @@ const gtpCont = n => GTP_CONT[n] || "eu";
    an Italian flag on a green tile. A second passport no longer makes a match */
 function gtpCompare(g, s){
   const gn = g[3][0], sn = s[3][0];
-  const nat = gn && gn === sn ? "ok" : gn && sn && gtpCont(gn) === gtpCont(sn) ? "near" : "miss";
+  const nat = gn && gn === sn ? "ok" : gn && sn && gtpPart(gn) === gtpPart(sn) ? "near" : "miss";
   const pos = g[2] && g[2] === s[2] ? "ok" : "miss";
   const d = s[1] - g[1];
   const born = { state: d === 0 ? "ok" : Math.abs(d) <= 3 ? "near" : "miss", dir: d > 0 ? "up" : d < 0 ? "down" : null };
@@ -42937,7 +42950,8 @@ function gtpNatName(n){
   try{ if(n.length === 2) return new Intl.DisplayNames(["en"], { type: "region" }).of(n.toUpperCase()); }catch(e){}
   return n;
 }
-const gtpFlag = (n, w) => n ? '<img class="gtpflag" src="assets/natflags/' + n + '.png" alt="" width="' + w + '">' : "";
+/* a country the app has no flag of says its name's code (Faroe Islands: FO) */
+const gtpFlag = (n, w) => n ? '<img class="gtpflag" src="assets/natflags/' + n + '.png" alt="" width="' + w + '" onerror="this.outerHTML=\'<small>' + esc(n.slice(0, 3).toUpperCase()) + '</small>\'">' : "";
 function gtpPatch(i, px){
   const c = GTP_DATA.clubs[i];
   if(!c) return "";
@@ -45257,7 +45271,7 @@ function gwQuestions(board){
   const P = GW_DATA.pack.players, C = GW_DATA.pack.clubs, rows = board.map(i => P[i]), qs = [];
   const add = (cat, id, text, test) => { const n = rows.filter(test).length; if(n > 0 && n < rows.length) qs.push({ cat, id, text, test }); };
   for(const k of ["GK", "DF", "MF", "FW"]) add("Position", "pos:" + k, "Is he " + GW_POS[k] + "?", r => r[2] === k);
-  for(const c of Object.keys(GW_CONT)) add("Country", "cont:" + c, "Is he from " + GW_CONT[c] + "?", r => gtpCont(r[3][0]) === c);
+  for(const c of Object.keys(GW_CONT)) add("Country", "cont:" + c, "Is he from " + GW_CONT[c] + "?", r => gtpPart(r[3][0]) === c);
   for(const n of [...new Set(rows.map(r => r[3][0]))].sort((a, b) => gwNat(a).localeCompare(gwNat(b)))) add("Country", "nat:" + n, "Is he from " + gwNat(n) + "?", r => r[3][0] === n);
   for(const y of [1970, 1980, 1985, 1990, 1995]) add("Born", "born:" + y, "Was he born before " + y + "?", r => r[1] < y);
   add("Career", "abroad", "Did he ever play abroad?", r => r[4].some(c => C[c][2] && !gwHome(C[c][2], r[3][0])));
@@ -45266,9 +45280,10 @@ function gwQuestions(board){
   const cnt = {}; for(const r of rows) for(const c of new Set(r[4])) cnt[c] = (cnt[c] | 0) + 1;
   for(const c of Object.keys(cnt).filter(c => cnt[c] >= 2).sort((a, b) => cnt[b] - cnt[a]).slice(0, 14).sort((a, b) => C[a][1].localeCompare(C[b][1])))
     add("Clubs", "club:" + c, "Did he ever play for " + C[c][1] + "?", r => r[4].includes(+c));
-  add("Tournaments", "wc", "Did he play at a World Cup?", r => r[5].length > 0);
-  add("Tournaments", "eu", "Did he play at the Euros?", r => r[6].length > 0);
-  for(const y of [1998, 2002, 2006, 2010, 2014, 2018, 2022]) add("Tournaments", "wc" + y, "Was he at the " + y + " World Cup?", r => r[5].includes(y));
+  /* the squads the app has start in 1998 and 2000: "at a World Cup" said no for Maradona and Pelé (20 Dec 2026) */
+  add("Tournaments", "wc", "Was he at a World Cup, 1998 or later?", r => r[5].length > 0);
+  add("Tournaments", "eu", "Was he at a Euros, 2000 or later?", r => r[6].length > 0);
+  for(const y of [1998, 2002, 2006, 2010, 2014, 2018, 2022, 2026]) add("Tournaments", "wc" + y, "Was he at the " + y + " World Cup?", r => r[5].includes(y));
   return qs;
 }
 /* a new match (from the setup or "New match"), the next board of this one, or
@@ -45321,12 +45336,12 @@ function gwAskSheet(){
 function gwFactsHTML(r){
   const C = GW_DATA.pack.clubs;
   const fact = (k, v) => '<div class="gwfact"><small>' + k + '</small><span>' + v + '</span></div>';
-  const years = a => a.length ? a.join(", ") : "never";
+  const years = (a, from) => a.length ? a.join(", ") : "none since " + from;
   return '<div class="gwfile">' +
     fact("Country", gwFlag(r[3][0]) + ' ' + esc(gwNat(r[3][0])) + (r[3].length > 1 ? " (also " + r[3].slice(1).map(gwNat).map(esc).join(", ") + ")" : "")) +
     fact("Position", GW_POSN[r[2]] || r[2]) + fact("Born", r[1]) +
     fact("Clubs", r[4].map(c => esc(C[c][1]) + (C[c][2] ? ' ' + gwFlag(C[c][2], esc(gwNat(C[c][2]))) : "")).join(" · ")) +
-    fact("World Cups", years(r[5])) + fact("Euros", years(r[6])) + '</div>';
+    fact("World Cups", years(r[5], 1998)) + fact("Euros", years(r[6], 2000)) + '</div>';
 }
 function gwFile(){
   if(!GW || GW.cover || GW.intro || GW.check) return;

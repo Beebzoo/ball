@@ -3,278 +3,278 @@
  "w": true,
  "name": "Women's World Cup 2027",
  "host": "Brazil",
- "provisional": true,
- "say": "Seven matches, saved as you go. Brazil 2027: the sides that are through and the real pots, in made-up groups until the draw on 11 December.",
- "note": "PROVISIONAL until the final draw (11 Dec 2026, Rio). The 29 qualified sides and the four pots are real (pots by the FIFA women's ranking of 7 Dec 2026); the groups are a made-up draw from those pots with Brazil in A1. The three play-off places (Feb 2027) are held by the seeded side of each path: Austria (path 1), Venezuela (path 2), Haiti (path 3). After the draw: put the real groups in, in the order drawn (position 1 to 4), check slots against the schedule (winner of A meets the runner-up of B and so on), change say to the real-draw line, set provisional to false. Nothing has been played, so played has no scores and ko is empty: the app plays the other matches itself. rank is strength 1-7 (7 the strongest) from the FIFA ranking, for the computer's level and for ties the app settles.",
+ "provisional": false,
+ "say": "Seven matches, saved as you go. Brazil 2027 with the real groups, as drawn in Rio on 11 December 2026.",
+ "note": "The final draw of 11 Dec 2026 (Museum of Modern Art, Rio): groups, positions 1 to 4 and the order of play from en.wikipedia's eight group pages, 20 Dec 2026; the groups agree with ussoccer.com and the bank's wwc-2027 deck. STILL OPEN: three places go to the play-off winners (Feb 2027), held here by the seeded side of each path: A4 Austria (or El Salvador), D4 Venezuela (or South Africa), E2 Haiti (or Ghana). After the play-offs: swap a holder that lost, in groups, played, teams and rank. slots follow the schedule (winner of A meets the runner-up of B and so on). Nothing has been played, so played has no scores and ko is empty: the app plays the other matches itself. rank is strength 1-7 (7 the strongest) from the FIFA ranking, for the computer's level and for ties the app settles.",
  "groups": {
   "A": {
    "sides": [
     "Brazil",
-    "Norway",
-    "China",
-    "Morocco"
+    "New Zealand",
+    "North Korea",
+    "Austria"
    ],
    "played": [
     {
      "a": "Brazil",
-     "b": "Norway"
+     "b": "New Zealand"
     },
     {
-     "a": "China",
-     "b": "Morocco"
+     "a": "North Korea",
+     "b": "Austria"
+    },
+    {
+     "a": "Austria",
+     "b": "New Zealand"
     },
     {
      "a": "Brazil",
-     "b": "China"
+     "b": "North Korea"
     },
     {
-     "a": "Morocco",
-     "b": "Norway"
+     "a": "New Zealand",
+     "b": "North Korea"
     },
     {
-     "a": "Morocco",
+     "a": "Austria",
      "b": "Brazil"
-    },
-    {
-     "a": "Norway",
-     "b": "China"
     }
    ]
   },
   "B": {
    "sides": [
-    "Spain",
-    "North Korea",
-    "Jamaica",
-    "Cameroon"
+    "England",
+    "Morocco",
+    "Colombia",
+    "Denmark"
    ],
    "played": [
     {
-     "a": "Spain",
-     "b": "North Korea"
+     "a": "Colombia",
+     "b": "Denmark"
     },
     {
-     "a": "Jamaica",
-     "b": "Cameroon"
+     "a": "England",
+     "b": "Morocco"
     },
     {
-     "a": "Spain",
-     "b": "Jamaica"
+     "a": "Denmark",
+     "b": "Morocco"
     },
     {
-     "a": "Cameroon",
-     "b": "North Korea"
+     "a": "England",
+     "b": "Colombia"
     },
     {
-     "a": "Cameroon",
-     "b": "Spain"
+     "a": "Morocco",
+     "b": "Colombia"
     },
     {
-     "a": "North Korea",
-     "b": "Jamaica"
+     "a": "Denmark",
+     "b": "England"
     }
    ]
   },
   "C": {
    "sides": [
-    "England",
+    "Spain",
     "Australia",
-    "Argentina",
-    "Algeria"
+    "Malawi",
+    "Argentina"
    ],
    "played": [
     {
-     "a": "England",
+     "a": "Spain",
      "b": "Australia"
+    },
+    {
+     "a": "Malawi",
+     "b": "Argentina"
     },
     {
      "a": "Argentina",
-     "b": "Algeria"
-    },
-    {
-     "a": "England",
-     "b": "Argentina"
-    },
-    {
-     "a": "Algeria",
      "b": "Australia"
     },
     {
-     "a": "Algeria",
-     "b": "England"
+     "a": "Spain",
+     "b": "Malawi"
+    },
+    {
+     "a": "Argentina",
+     "b": "Spain"
     },
     {
      "a": "Australia",
-     "b": "Argentina"
+     "b": "Malawi"
     }
    ]
   },
   "D": {
    "sides": [
-    "Germany",
-    "Iceland",
-    "New Zealand",
-    "Haiti"
-   ],
-   "played": [
-    {
-     "a": "Germany",
-     "b": "Iceland"
-    },
-    {
-     "a": "New Zealand",
-     "b": "Haiti"
-    },
-    {
-     "a": "Germany",
-     "b": "New Zealand"
-    },
-    {
-     "a": "Haiti",
-     "b": "Iceland"
-    },
-    {
-     "a": "Haiti",
-     "b": "Germany"
-    },
-    {
-     "a": "Iceland",
-     "b": "New Zealand"
-    }
-   ]
-  },
-  "E": {
-   "sides": [
-    "United States",
-    "Netherlands",
-    "South Korea",
-    "Malawi"
-   ],
-   "played": [
-    {
-     "a": "United States",
-     "b": "Netherlands"
-    },
-    {
-     "a": "South Korea",
-     "b": "Malawi"
-    },
-    {
-     "a": "United States",
-     "b": "South Korea"
-    },
-    {
-     "a": "Malawi",
-     "b": "Netherlands"
-    },
-    {
-     "a": "Malawi",
-     "b": "United States"
-    },
-    {
-     "a": "Netherlands",
-     "b": "South Korea"
-    }
-   ]
-  },
-  "F": {
-   "sides": [
-    "Japan",
-    "Sweden",
-    "Colombia",
-    "Austria"
-   ],
-   "played": [
-    {
-     "a": "Japan",
-     "b": "Sweden"
-    },
-    {
-     "a": "Colombia",
-     "b": "Austria"
-    },
-    {
-     "a": "Japan",
-     "b": "Colombia"
-    },
-    {
-     "a": "Austria",
-     "b": "Sweden"
-    },
-    {
-     "a": "Austria",
-     "b": "Japan"
-    },
-    {
-     "a": "Sweden",
-     "b": "Colombia"
-    }
-   ]
-  },
-  "G": {
-   "sides": [
-    "France",
-    "Italy",
-    "Mexico",
-    "Philippines"
-   ],
-   "played": [
-    {
-     "a": "France",
-     "b": "Italy"
-    },
-    {
-     "a": "Mexico",
-     "b": "Philippines"
-    },
-    {
-     "a": "France",
-     "b": "Mexico"
-    },
-    {
-     "a": "Philippines",
-     "b": "Italy"
-    },
-    {
-     "a": "Philippines",
-     "b": "France"
-    },
-    {
-     "a": "Italy",
-     "b": "Mexico"
-    }
-   ]
-  },
-  "H": {
-   "sides": [
     "Canada",
-    "Denmark",
-    "Republic of Ireland",
+    "China",
+    "Italy",
     "Venezuela"
    ],
    "played": [
     {
-     "a": "Canada",
-     "b": "Denmark"
-    },
-    {
-     "a": "Republic of Ireland",
+     "a": "Italy",
      "b": "Venezuela"
     },
     {
      "a": "Canada",
-     "b": "Republic of Ireland"
+     "b": "China"
+    },
+    {
+     "a": "Canada",
+     "b": "Italy"
     },
     {
      "a": "Venezuela",
-     "b": "Denmark"
+     "b": "China"
     },
     {
      "a": "Venezuela",
      "b": "Canada"
     },
     {
-     "a": "Denmark",
+     "a": "China",
+     "b": "Italy"
+    }
+   ]
+  },
+  "E": {
+   "sides": [
+    "Germany",
+    "Haiti",
+    "South Korea",
+    "Norway"
+   ],
+   "played": [
+    {
+     "a": "Germany",
+     "b": "Haiti"
+    },
+    {
+     "a": "South Korea",
+     "b": "Norway"
+    },
+    {
+     "a": "Germany",
+     "b": "South Korea"
+    },
+    {
+     "a": "Norway",
+     "b": "Haiti"
+    },
+    {
+     "a": "Haiti",
+     "b": "South Korea"
+    },
+    {
+     "a": "Norway",
+     "b": "Germany"
+    }
+   ]
+  },
+  "F": {
+   "sides": [
+    "France",
+    "Iceland",
+    "Cameroon",
+    "Jamaica"
+   ],
+   "played": [
+    {
+     "a": "France",
+     "b": "Iceland"
+    },
+    {
+     "a": "Cameroon",
+     "b": "Jamaica"
+    },
+    {
+     "a": "Jamaica",
+     "b": "Iceland"
+    },
+    {
+     "a": "France",
+     "b": "Cameroon"
+    },
+    {
+     "a": "Iceland",
+     "b": "Cameroon"
+    },
+    {
+     "a": "Jamaica",
+     "b": "France"
+    }
+   ]
+  },
+  "G": {
+   "sides": [
+    "Japan",
+    "Mexico",
+    "Netherlands",
+    "Algeria"
+   ],
+   "played": [
+    {
+     "a": "Netherlands",
+     "b": "Algeria"
+    },
+    {
+     "a": "Japan",
+     "b": "Mexico"
+    },
+    {
+     "a": "Algeria",
+     "b": "Mexico"
+    },
+    {
+     "a": "Japan",
+     "b": "Netherlands"
+    },
+    {
+     "a": "Mexico",
+     "b": "Netherlands"
+    },
+    {
+     "a": "Algeria",
+     "b": "Japan"
+    }
+   ]
+  },
+  "H": {
+   "sides": [
+    "United States",
+    "Philippines",
+    "Republic of Ireland",
+    "Sweden"
+   ],
+   "played": [
+    {
+     "a": "United States",
+     "b": "Philippines"
+    },
+    {
+     "a": "Republic of Ireland",
+     "b": "Sweden"
+    },
+    {
+     "a": "Sweden",
+     "b": "Philippines"
+    },
+    {
+     "a": "United States",
+     "b": "Republic of Ireland"
+    },
+    {
+     "a": "Sweden",
+     "b": "United States"
+    },
+    {
+     "a": "Philippines",
      "b": "Republic of Ireland"
     }
    ]

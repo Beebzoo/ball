@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09",
+ "built": "2026-12-20",
  "decks": [
   {
    "id": "classic",
@@ -7,9 +7,9 @@
    "kind": "classic",
    "cc": null,
    "file": "assets/q/classic.json",
-   "v": "8f264461",
+   "v": "6a6d7265",
    "n": 7544,
-   "mc": 4453,
+   "mc": 4448,
    "tiers": {
     "easy": 1475,
     "normal": 1503,
@@ -24,14 +24,14 @@
    "kind": "special",
    "cc": null,
    "file": "assets/q/special.json",
-   "v": "19c7a2e7",
+   "v": "3ddbf3a1",
    "n": 96,
-   "mc": 54,
+   "mc": 50,
    "tiers": {
     "easy": 24,
     "normal": 23,
-    "hard": 18,
-    "extreme": 9,
+    "hard": 19,
+    "extreme": 8,
     "ball": 22
    }
   },
@@ -41,15 +41,15 @@
    "kind": "league",
    "cc": "nl",
    "file": "assets/q/eredivisie.json",
-   "v": "a3cbbc9f",
-   "n": 3197,
-   "mc": 2461,
+   "v": "a286f702",
+   "n": 3195,
+   "mc": 2451,
    "tiers": {
     "easy": 512,
-    "normal": 725,
-    "hard": 882,
-    "extreme": 635,
-    "ball": 443
+    "normal": 724,
+    "hard": 883,
+    "extreme": 634,
+    "ball": 442
    }
   },
   {
@@ -58,12 +58,12 @@
    "kind": "league",
    "cc": "england",
    "file": "assets/q/premier.json",
-   "v": "31c33584",
+   "v": "9f20f797",
    "n": 1164,
-   "mc": 942,
+   "mc": 923,
    "tiers": {
-    "easy": 203,
-    "normal": 266,
+    "easy": 202,
+    "normal": 267,
     "hard": 290,
     "extreme": 242,
     "ball": 163
@@ -75,14 +75,14 @@
    "kind": "league",
    "cc": "es",
    "file": "assets/q/laliga.json",
-   "v": "60ea9755",
-   "n": 1328,
-   "mc": 1087,
+   "v": "c65d7453",
+   "n": 1327,
+   "mc": 1056,
    "tiers": {
-    "easy": 230,
-    "normal": 259,
-    "hard": 375,
-    "extreme": 306,
+    "easy": 231,
+    "normal": 257,
+    "hard": 376,
+    "extreme": 305,
     "ball": 158
    }
   },
@@ -92,13 +92,13 @@
    "kind": "league",
    "cc": "de",
    "file": "assets/q/bundesliga.json",
-   "v": "f90b9a3b",
-   "n": 2663,
-   "mc": 2449,
+   "v": "6c8e7659",
+   "n": 2664,
+   "mc": 2434,
    "tiers": {
     "easy": 333,
-    "normal": 514,
-    "hard": 950,
+    "normal": 513,
+    "hard": 952,
     "extreme": 560,
     "ball": 306
    }
@@ -109,13 +109,13 @@
    "kind": "league",
    "cc": "it",
    "file": "assets/q/seriea.json",
-   "v": "3f07f90b",
-   "n": 1222,
-   "mc": 1007,
+   "v": "dbc0a628",
+   "n": 1221,
+   "mc": 994,
    "tiers": {
     "easy": 212,
-    "normal": 260,
-    "hard": 336,
+    "normal": 261,
+    "hard": 334,
     "extreme": 260,
     "ball": 154
    }
@@ -126,14 +126,14 @@
    "kind": "league",
    "cc": "be",
    "file": "assets/q/belgian.json",
-   "v": "27f44484",
-   "n": 3137,
-   "mc": 2852,
+   "v": "851c4aeb",
+   "n": 3136,
+   "mc": 2813,
    "tiers": {
-    "easy": 392,
-    "normal": 591,
-    "hard": 1052,
-    "extreme": 771,
+    "easy": 391,
+    "normal": 594,
+    "hard": 1051,
+    "extreme": 769,
     "ball": 331
    }
   },
@@ -143,14 +143,14 @@
    "kind": "league",
    "cc": "england",
    "file": "assets/q/championship.json",
-   "v": "f751f7a9",
-   "n": 364,
-   "mc": 300,
+   "v": "5dd55cb4",
+   "n": 363,
+   "mc": 299,
    "tiers": {
     "easy": 38,
     "normal": 53,
     "hard": 107,
-    "extreme": 125,
+    "extreme": 124,
     "ball": 41
    }
   },
@@ -160,7 +160,7 @@
    "kind": "league",
    "cc": "es",
    "file": "assets/q/segunda.json",
-   "v": "25005ed1",
+   "v": "2722ea24",
    "n": 748,
    "mc": 402,
    "tiers": {
@@ -177,9 +177,9 @@
    "kind": "league",
    "cc": "de",
    "file": "assets/q/bundesliga2.json",
-   "v": "119af93c",
+   "v": "904d0c35",
    "n": 667,
-   "mc": 580,
+   "mc": 578,
    "tiers": {
     "easy": 65,
     "normal": 129,
@@ -194,11 +194,11 @@
    "kind": "league",
    "cc": "it",
    "file": "assets/q/serieb.json",
-   "v": "9112390e",
-   "n": 245,
+   "v": "61d124e7",
+   "n": 246,
    "mc": 168,
    "tiers": {
-    "easy": 36,
+    "easy": 37,
     "normal": 34,
     "hard": 62,
     "extreme": 83,
@@ -211,13 +211,13 @@
    "kind": "league",
    "cc": "be",
    "file": "assets/q/challenger.json",
-   "v": "f55addd1",
-   "n": 241,
-   "mc": 166,
+   "v": "5cbbd7c0",
+   "n": 239,
+   "mc": 163,
    "tiers": {
     "easy": 19,
     "normal": 44,
-    "hard": 92,
+    "hard": 90,
     "extreme": 63,
     "ball": 23
    }
@@ -228,13 +228,13 @@
    "kind": "league",
    "cc": "nl",
    "file": "assets/q/eerste.json",
-   "v": "f23db3fa",
+   "v": "6ac786ea",
    "n": 860,
    "mc": 556,
    "tiers": {
-    "easy": 106,
-    "normal": 201,
-    "hard": 268,
+    "easy": 105,
+    "normal": 200,
+    "hard": 270,
     "extreme": 198,
     "ball": 87
    }
@@ -245,7 +245,7 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/worldcup.json",
-   "v": "82e645c9",
+   "v": "7697a050",
    "n": 926,
    "mc": 509,
    "tiers": {
@@ -262,9 +262,9 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/euro.json",
-   "v": "5efeb714",
+   "v": "e0b80464",
    "n": 287,
-   "mc": 194,
+   "mc": 192,
    "tiers": {
     "easy": 52,
     "normal": 89,
@@ -279,12 +279,12 @@
    "kind": "league",
    "cc": "au",
    "file": "assets/q/aleague.json",
-   "v": "e6ff8290",
+   "v": "6120f62a",
    "n": 353,
-   "mc": 126,
+   "mc": 124,
    "tiers": {
-    "easy": 66,
-    "normal": 99,
+    "easy": 65,
+    "normal": 100,
     "hard": 98,
     "extreme": 54,
     "ball": 36
@@ -296,14 +296,14 @@
    "kind": "league",
    "cc": "ar",
    "file": "assets/q/argentina.json",
-   "v": "5fe7ed8a",
-   "n": 975,
-   "mc": 317,
+   "v": "a2f3af40",
+   "n": 971,
+   "mc": 315,
    "tiers": {
-    "easy": 221,
-    "normal": 265,
-    "hard": 202,
-    "extreme": 165,
+    "easy": 217,
+    "normal": 266,
+    "hard": 203,
+    "extreme": 163,
     "ball": 122
    }
   },
@@ -313,12 +313,12 @@
    "kind": "league",
    "cc": "at",
    "file": "assets/q/austria.json",
-   "v": "9e503131",
-   "n": 330,
-   "mc": 180,
+   "v": "d8e77605",
+   "n": 329,
+   "mc": 172,
    "tiers": {
     "easy": 63,
-    "normal": 96,
+    "normal": 95,
     "hard": 77,
     "extreme": 57,
     "ball": 37
@@ -330,15 +330,15 @@
    "kind": "league",
    "cc": "br",
    "file": "assets/q/brasileirao.json",
-   "v": "644c6bdb",
-   "n": 985,
-   "mc": 367,
+   "v": "0499f093",
+   "n": 984,
+   "mc": 365,
    "tiers": {
-    "easy": 212,
-    "normal": 254,
+    "easy": 213,
+    "normal": 253,
     "hard": 218,
     "extreme": 167,
-    "ball": 134
+    "ball": 133
    }
   },
   {
@@ -347,13 +347,13 @@
    "kind": "league",
    "cc": "cz",
    "file": "assets/q/czech.json",
-   "v": "e14c9a8e",
-   "n": 293,
-   "mc": 138,
+   "v": "7a6c73a6",
+   "n": 295,
+   "mc": 136,
    "tiers": {
-    "easy": 47,
-    "normal": 83,
-    "hard": 74,
+    "easy": 50,
+    "normal": 84,
+    "hard": 72,
     "extreme": 46,
     "ball": 43
    }
@@ -364,9 +364,9 @@
    "kind": "league",
    "cc": "dk",
    "file": "assets/q/denmark.json",
-   "v": "11f3febc",
+   "v": "6f797be2",
    "n": 373,
-   "mc": 166,
+   "mc": 165,
    "tiers": {
     "easy": 62,
     "normal": 96,
@@ -381,13 +381,13 @@
    "kind": "league",
    "cc": "pl",
    "file": "assets/q/ekstraklasa.json",
-   "v": "d5dd9667",
+   "v": "fec2bdd7",
    "n": 819,
-   "mc": 442,
+   "mc": 443,
    "tiers": {
-    "easy": 134,
+    "easy": 135,
     "normal": 170,
-    "hard": 213,
+    "hard": 212,
     "extreme": 210,
     "ball": 92
    }
@@ -398,13 +398,13 @@
    "kind": "league",
    "cc": "gr",
    "file": "assets/q/greece.json",
-   "v": "d8530604",
+   "v": "c61aaeac",
    "n": 455,
-   "mc": 199,
+   "mc": 179,
    "tiers": {
-    "easy": 64,
-    "normal": 115,
-    "hard": 134,
+    "easy": 65,
+    "normal": 113,
+    "hard": 135,
     "extreme": 96,
     "ball": 46
    }
@@ -415,13 +415,13 @@
    "kind": "league",
    "cc": "jp",
    "file": "assets/q/j1.json",
-   "v": "44ade5eb",
-   "n": 345,
-   "mc": 192,
+   "v": "6ee7f150",
+   "n": 342,
+   "mc": 182,
    "tiers": {
-    "easy": 63,
-    "normal": 91,
-    "hard": 90,
+    "easy": 62,
+    "normal": 90,
+    "hard": 89,
     "extreme": 65,
     "ball": 36
    }
@@ -432,14 +432,14 @@
    "kind": "league",
    "cc": "mx",
    "file": "assets/q/ligamx.json",
-   "v": "0c809d69",
-   "n": 914,
-   "mc": 403,
+   "v": "ef1a2066",
+   "n": 918,
+   "mc": 406,
    "tiers": {
-    "easy": 198,
-    "normal": 265,
+    "easy": 202,
+    "normal": 266,
     "hard": 187,
-    "extreme": 156,
+    "extreme": 155,
     "ball": 108
    }
   },
@@ -449,14 +449,14 @@
    "kind": "league",
    "cc": "fr",
    "file": "assets/q/ligue1.json",
-   "v": "6e650963",
-   "n": 994,
-   "mc": 627,
+   "v": "f2904f4e",
+   "n": 991,
+   "mc": 623,
    "tiers": {
     "easy": 209,
-    "normal": 246,
-    "hard": 225,
-    "extreme": 182,
+    "normal": 245,
+    "hard": 224,
+    "extreme": 181,
     "ball": 132
    }
   },
@@ -466,15 +466,15 @@
    "kind": "league",
    "cc": "us",
    "file": "assets/q/mls.json",
-   "v": "23689608",
-   "n": 955,
-   "mc": 520,
+   "v": "9decc4a1",
+   "n": 948,
+   "mc": 507,
    "tiers": {
-    "easy": 219,
+    "easy": 216,
     "normal": 236,
-    "hard": 224,
+    "hard": 221,
     "extreme": 164,
-    "ball": 112
+    "ball": 111
    }
   },
   {
@@ -483,15 +483,15 @@
    "kind": "league",
    "cc": "pt",
    "file": "assets/q/primeira.json",
-   "v": "afad2d0d",
-   "n": 1040,
-   "mc": 640,
+   "v": "94cf6f52",
+   "n": 1041,
+   "mc": 641,
    "tiers": {
     "easy": 204,
-    "normal": 226,
-    "hard": 269,
+    "normal": 228,
+    "hard": 270,
     "extreme": 206,
-    "ball": 135
+    "ball": 133
    }
   },
   {
@@ -500,14 +500,14 @@
    "kind": "league",
    "cc": "scotland",
    "file": "assets/q/scotland.json",
-   "v": "07413248",
-   "n": 1059,
+   "v": "8d57ba13",
+   "n": 1063,
    "mc": 625,
    "tiers": {
-    "easy": 210,
-    "normal": 283,
+    "easy": 211,
+    "normal": 285,
     "hard": 239,
-    "extreme": 185,
+    "extreme": 186,
     "ball": 142
    }
   },
@@ -517,13 +517,13 @@
    "kind": "league",
    "cc": "tr",
    "file": "assets/q/superlig.json",
-   "v": "6e54faf3",
-   "n": 838,
+   "v": "52913074",
+   "n": 843,
    "mc": 503,
    "tiers": {
-    "easy": 169,
-    "normal": 180,
-    "hard": 208,
+    "easy": 172,
+    "normal": 181,
+    "hard": 209,
     "extreme": 195,
     "ball": 86
    }
@@ -534,9 +534,9 @@
    "kind": "league",
    "cc": "ch",
    "file": "assets/q/swiss.json",
-   "v": "35a9dc8b",
+   "v": "b841f90e",
    "n": 302,
-   "mc": 181,
+   "mc": 178,
    "tiers": {
     "easy": 48,
     "normal": 86,
@@ -551,15 +551,15 @@
    "kind": "competition",
    "cc": null,
    "file": "assets/q/ucl.json",
-   "v": "e1d998ca",
-   "n": 1214,
-   "mc": 799,
+   "v": "027bf294",
+   "n": 1197,
+   "mc": 766,
    "tiers": {
-    "easy": 251,
-    "normal": 317,
-    "hard": 293,
-    "extreme": 196,
-    "ball": 157
+    "easy": 243,
+    "normal": 313,
+    "hard": 292,
+    "extreme": 195,
+    "ball": 154
    }
   },
   {
@@ -568,11 +568,11 @@
    "kind": "competition",
    "cc": null,
    "file": "assets/q/uel.json",
-   "v": "4d68a50d",
-   "n": 412,
-   "mc": 306,
+   "v": "06e1007e",
+   "n": 409,
+   "mc": 303,
    "tiers": {
-    "easy": 94,
+    "easy": 91,
     "normal": 121,
     "hard": 96,
     "extreme": 59,
@@ -585,7 +585,7 @@
    "kind": "competition",
    "cc": null,
    "file": "assets/q/uecl.json",
-   "v": "f18821cd",
+   "v": "4dbfb1b3",
    "n": 205,
    "mc": 137,
    "tiers": {
@@ -602,12 +602,12 @@
    "kind": "nation",
    "cc": "es",
    "file": "assets/q/nat-es.json",
-   "v": "f9145114",
-   "n": 75,
-   "mc": 56,
+   "v": "992c6118",
+   "n": 73,
+   "mc": 54,
    "tiers": {
-    "easy": 14,
-    "normal": 16,
+    "easy": 13,
+    "normal": 15,
     "hard": 15,
     "extreme": 16,
     "ball": 14
@@ -620,14 +620,14 @@
    "kind": "nation",
    "cc": "ar",
    "file": "assets/q/nat-ar.json",
-   "v": "190cc812",
+   "v": "1ebbb6e7",
    "n": 86,
-   "mc": 58,
+   "mc": 51,
    "tiers": {
     "easy": 15,
     "normal": 26,
-    "hard": 18,
-    "extreme": 13,
+    "hard": 19,
+    "extreme": 12,
     "ball": 14
    },
    "rank": 2
@@ -638,11 +638,11 @@
    "kind": "nation",
    "cc": "fr",
    "file": "assets/q/nat-fr.json",
-   "v": "b9cb700a",
-   "n": 80,
-   "mc": 63,
+   "v": "7fe06bc0",
+   "n": 79,
+   "mc": 62,
    "tiers": {
-    "easy": 22,
+    "easy": 21,
     "normal": 25,
     "hard": 15,
     "extreme": 10,
@@ -656,12 +656,12 @@
    "kind": "nation",
    "cc": "england",
    "file": "assets/q/nat-gb-eng.json",
-   "v": "4f197c3b",
-   "n": 82,
+   "v": "ddff6d68",
+   "n": 83,
    "mc": 65,
    "tiers": {
     "easy": 16,
-    "normal": 23,
+    "normal": 24,
     "hard": 17,
     "extreme": 15,
     "ball": 11
@@ -674,13 +674,13 @@
    "kind": "nation",
    "cc": "pt",
    "file": "assets/q/nat-pt.json",
-   "v": "dcb9b702",
-   "n": 85,
-   "mc": 55,
+   "v": "934df790",
+   "n": 84,
+   "mc": 54,
    "tiers": {
     "easy": 20,
     "normal": 22,
-    "hard": 17,
+    "hard": 16,
     "extreme": 14,
     "ball": 12
    },
@@ -692,12 +692,12 @@
    "kind": "nation",
    "cc": "br",
    "file": "assets/q/nat-br.json",
-   "v": "cf76accc",
-   "n": 86,
-   "mc": 47,
+   "v": "3129e9e5",
+   "n": 83,
+   "mc": 46,
    "tiers": {
-    "easy": 20,
-    "normal": 19,
+    "easy": 18,
+    "normal": 18,
     "hard": 19,
     "extreme": 15,
     "ball": 13
@@ -710,11 +710,11 @@
    "kind": "nation",
    "cc": "ma",
    "file": "assets/q/nat-ma.json",
-   "v": "60beb9e4",
-   "n": 86,
-   "mc": 58,
+   "v": "5ced66c8",
+   "n": 84,
+   "mc": 57,
    "tiers": {
-    "easy": 20,
+    "easy": 18,
     "normal": 26,
     "hard": 17,
     "extreme": 12,
@@ -728,14 +728,14 @@
    "kind": "nation",
    "cc": "be",
    "file": "assets/q/nat-be.json",
-   "v": "4e3b8461",
-   "n": 88,
-   "mc": 68,
+   "v": "b2ee43af",
+   "n": 89,
+   "mc": 69,
    "tiers": {
     "easy": 16,
     "normal": 28,
     "hard": 17,
-    "extreme": 16,
+    "extreme": 17,
     "ball": 11
    },
    "rank": 8
@@ -746,12 +746,12 @@
    "kind": "nation",
    "cc": "nl",
    "file": "assets/q/nat-nl.json",
-   "v": "76593012",
-   "n": 79,
-   "mc": 59,
+   "v": "dce557c4",
+   "n": 77,
+   "mc": 57,
    "tiers": {
     "easy": 16,
-    "normal": 22,
+    "normal": 20,
     "hard": 17,
     "extreme": 14,
     "ball": 10
@@ -764,7 +764,7 @@
    "kind": "nation",
    "cc": "mx",
    "file": "assets/q/nat-mx.json",
-   "v": "1c96afa1",
+   "v": "965b8020",
    "n": 93,
    "mc": 61,
    "tiers": {
@@ -782,9 +782,9 @@
    "kind": "nation",
    "cc": "co",
    "file": "assets/q/nat-co.json",
-   "v": "1142ce0d",
+   "v": "768d8e2a",
    "n": 83,
-   "mc": 58,
+   "mc": 52,
    "tiers": {
     "easy": 19,
     "normal": 25,
@@ -800,15 +800,15 @@
    "kind": "nation",
    "cc": "ch",
    "file": "assets/q/nat-ch.json",
-   "v": "c1f27642",
+   "v": "45c51a7a",
    "n": 95,
    "mc": 76,
    "tiers": {
     "easy": 28,
     "normal": 28,
-    "hard": 19,
+    "hard": 20,
     "extreme": 11,
-    "ball": 9
+    "ball": 8
    },
    "rank": 12
   },
@@ -818,7 +818,7 @@
    "kind": "nation",
    "cc": "de",
    "file": "assets/q/nat-de.json",
-   "v": "89b79476",
+   "v": "9ec185e2",
    "n": 84,
    "mc": 69,
    "tiers": {
@@ -836,7 +836,7 @@
    "kind": "nation",
    "cc": "hr",
    "file": "assets/q/nat-hr.json",
-   "v": "261561a2",
+   "v": "b5e253ff",
    "n": 87,
    "mc": 65,
    "tiers": {
@@ -854,7 +854,7 @@
    "kind": "nation",
    "cc": "it",
    "file": "assets/q/nat-it.json",
-   "v": "6a707a82",
+   "v": "787f316d",
    "n": 84,
    "mc": 65,
    "tiers": {
@@ -872,12 +872,12 @@
    "kind": "nation",
    "cc": "us",
    "file": "assets/q/nat-us.json",
-   "v": "e8cb3d7d",
-   "n": 87,
-   "mc": 48,
+   "v": "8997fc05",
+   "n": 88,
+   "mc": 49,
    "tiers": {
     "easy": 24,
-    "normal": 23,
+    "normal": 24,
     "hard": 19,
     "extreme": 8,
     "ball": 13
@@ -890,7 +890,7 @@
    "kind": "nation",
    "cc": "jp",
    "file": "assets/q/nat-jp.json",
-   "v": "fb41a5cc",
+   "v": "a2953404",
    "n": 85,
    "mc": 60,
    "tiers": {
@@ -908,11 +908,11 @@
    "kind": "nation",
    "cc": "sn",
    "file": "assets/q/nat-sn.json",
-   "v": "7eff0227",
-   "n": 88,
+   "v": "0c50c415",
+   "n": 89,
    "mc": 62,
    "tiers": {
-    "easy": 25,
+    "easy": 26,
     "normal": 26,
     "hard": 17,
     "extreme": 10,
@@ -926,12 +926,12 @@
    "kind": "nation",
    "cc": "no",
    "file": "assets/q/nat-no.json",
-   "v": "30ba95b4",
-   "n": 90,
+   "v": "df1fa99d",
+   "n": 91,
    "mc": 59,
    "tiers": {
     "easy": 19,
-    "normal": 29,
+    "normal": 30,
     "hard": 19,
     "extreme": 11,
     "ball": 12
@@ -944,7 +944,7 @@
    "kind": "nation",
    "cc": "uy",
    "file": "assets/q/nat-uy.json",
-   "v": "ba90989f",
+   "v": "1d18db3f",
    "n": 89,
    "mc": 59,
    "tiers": {
@@ -962,7 +962,7 @@
    "kind": "nation",
    "cc": "dk",
    "file": "assets/q/nat-dk.json",
-   "v": "10873405",
+   "v": "dbb30b0c",
    "n": 83,
    "mc": 61,
    "tiers": {
@@ -980,7 +980,7 @@
    "kind": "nation",
    "cc": "at",
    "file": "assets/q/nat-at.json",
-   "v": "10ab4be8",
+   "v": "ae56f050",
    "n": 97,
    "mc": 67,
    "tiers": {
@@ -998,7 +998,7 @@
    "kind": "nation",
    "cc": "ir",
    "file": "assets/q/nat-ir.json",
-   "v": "d1a87a0a",
+   "v": "94d3c0f2",
    "n": 92,
    "mc": 53,
    "tiers": {
@@ -1016,7 +1016,7 @@
    "kind": "nation",
    "cc": "ec",
    "file": "assets/q/nat-ec.json",
-   "v": "91e9e5f6",
+   "v": "a2f6d6a0",
    "n": 91,
    "mc": 57,
    "tiers": {
@@ -1034,7 +1034,7 @@
    "kind": "nation",
    "cc": "eg",
    "file": "assets/q/nat-eg.json",
-   "v": "dfdec30a",
+   "v": "91d2391f",
    "n": 88,
    "mc": 55,
    "tiers": {
@@ -1052,7 +1052,7 @@
    "kind": "nation",
    "cc": "au",
    "file": "assets/q/nat-au.json",
-   "v": "76d68ceb",
+   "v": "3bd52dcb",
    "n": 91,
    "mc": 60,
    "tiers": {
@@ -1070,15 +1070,15 @@
    "kind": "nation",
    "cc": "ca",
    "file": "assets/q/nat-ca.json",
-   "v": "b7e6f4c4",
-   "n": 96,
+   "v": "8a944ff1",
+   "n": 97,
    "mc": 48,
    "tiers": {
     "easy": 24,
     "normal": 29,
     "hard": 19,
     "extreme": 12,
-    "ball": 12
+    "ball": 13
    },
    "rank": 27
   },
@@ -1088,7 +1088,7 @@
    "kind": "nation",
    "cc": "dz",
    "file": "assets/q/nat-dz.json",
-   "v": "3edcf354",
+   "v": "419d3851",
    "n": 97,
    "mc": 59,
    "tiers": {
@@ -1106,12 +1106,12 @@
    "kind": "nation",
    "cc": "ci",
    "file": "assets/q/nat-ci.json",
-   "v": "1571269a",
-   "n": 93,
-   "mc": 56,
+   "v": "a6439859",
+   "n": 92,
+   "mc": 55,
    "tiers": {
     "easy": 27,
-    "normal": 25,
+    "normal": 24,
     "hard": 17,
     "extreme": 12,
     "ball": 12
@@ -1124,12 +1124,12 @@
    "kind": "nation",
    "cc": "ng",
    "file": "assets/q/nat-ng.json",
-   "v": "b9632dca",
+   "v": "6c510bab",
    "n": 94,
    "mc": 60,
    "tiers": {
-    "easy": 23,
-    "normal": 30,
+    "easy": 22,
+    "normal": 31,
     "hard": 18,
     "extreme": 12,
     "ball": 11
@@ -1142,7 +1142,7 @@
    "kind": "league",
    "cc": "ng",
    "file": "assets/q/nigeria.json",
-   "v": "e8a169dc",
+   "v": "122ba240",
    "n": 130,
    "mc": 126,
    "tiers": {
@@ -1159,7 +1159,7 @@
    "kind": "league",
    "cc": "gh",
    "file": "assets/q/ghana.json",
-   "v": "d9c46bf4",
+   "v": "c3e140b4",
    "n": 137,
    "mc": 134,
    "tiers": {
@@ -1176,7 +1176,7 @@
    "kind": "league",
    "cc": "ke",
    "file": "assets/q/kenya.json",
-   "v": "11619e7e",
+   "v": "93ff11dd",
    "n": 74,
    "mc": 72,
    "tiers": {
@@ -1193,7 +1193,7 @@
    "kind": "league",
    "cc": "za",
    "file": "assets/q/southafrica.json",
-   "v": "7238ff62",
+   "v": "6069a617",
    "n": 143,
    "mc": 140,
    "tiers": {
@@ -1210,7 +1210,7 @@
    "kind": "league",
    "cc": "jm",
    "file": "assets/q/jamaica.json",
-   "v": "87d281a5",
+   "v": "77f7c072",
    "n": 83,
    "mc": 82,
    "tiers": {
@@ -1227,7 +1227,7 @@
    "kind": "league",
    "cc": "tt",
    "file": "assets/q/trinidad.json",
-   "v": "d2a5bcdc",
+   "v": "28e3255d",
    "n": 82,
    "mc": 82,
    "tiers": {
@@ -1244,7 +1244,7 @@
    "kind": "league",
    "cc": "id",
    "file": "assets/q/indonesia.json",
-   "v": "af28095d",
+   "v": "3b8ba694",
    "n": 150,
    "mc": 148,
    "tiers": {
@@ -1261,12 +1261,12 @@
    "kind": "league",
    "cc": "vn",
    "file": "assets/q/vietnam.json",
-   "v": "0f044c2d",
-   "n": 129,
+   "v": "d5ae3311",
+   "n": 130,
    "mc": 126,
    "tiers": {
     "easy": 32,
-    "normal": 31,
+    "normal": 32,
     "hard": 28,
     "extreme": 18,
     "ball": 20
@@ -1278,7 +1278,7 @@
    "kind": "nation",
    "cc": "gh",
    "file": "assets/q/nat-gh.json",
-   "v": "19f2f439",
+   "v": "e20a301a",
    "n": 86,
    "mc": 46,
    "tiers": {
@@ -1295,7 +1295,7 @@
    "kind": "nation",
    "cc": "ke",
    "file": "assets/q/nat-ke.json",
-   "v": "5fc5bc71",
+   "v": "644f2ba1",
    "n": 48,
    "mc": 14,
    "tiers": {
@@ -1312,14 +1312,14 @@
    "kind": "nation",
    "cc": "za",
    "file": "assets/q/nat-za.json",
-   "v": "5cf87b4a",
-   "n": 81,
-   "mc": 51,
+   "v": "a0b5b22c",
+   "n": 82,
+   "mc": 52,
    "tiers": {
     "easy": 23,
     "normal": 19,
     "hard": 17,
-    "extreme": 9,
+    "extreme": 10,
     "ball": 13
    }
   },
@@ -1329,15 +1329,15 @@
    "kind": "nation",
    "cc": "jm",
    "file": "assets/q/nat-jm.json",
-   "v": "0e80ce18",
-   "n": 83,
+   "v": "c87d9b97",
+   "n": 84,
    "mc": 25,
    "tiers": {
     "easy": 24,
     "normal": 20,
     "hard": 17,
     "extreme": 10,
-    "ball": 12
+    "ball": 13
    }
   },
   {
@@ -1346,13 +1346,13 @@
    "kind": "nation",
    "cc": "tt",
    "file": "assets/q/nat-tt.json",
-   "v": "dfc46f4b",
-   "n": 46,
-   "mc": 25,
+   "v": "40abc69a",
+   "n": 47,
+   "mc": 26,
    "tiers": {
     "easy": 12,
     "normal": 12,
-    "hard": 8,
+    "hard": 9,
     "extreme": 6,
     "ball": 8
    }
@@ -1363,7 +1363,7 @@
    "kind": "nation",
    "cc": "id",
    "file": "assets/q/nat-id.json",
-   "v": "1ac1e160",
+   "v": "e00105d0",
    "n": 85,
    "mc": 30,
    "tiers": {
@@ -1380,7 +1380,7 @@
    "kind": "nation",
    "cc": "vn",
    "file": "assets/q/nat-vn.json",
-   "v": "d441596e",
+   "v": "1966fae4",
    "n": 77,
    "mc": 27,
    "tiers": {
@@ -1397,15 +1397,15 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-ajax.json",
-   "v": "067b114e",
-   "n": 769,
-   "mc": 504,
+   "v": "15655cca",
+   "n": 767,
+   "mc": 500,
    "tiers": {
     "easy": 122,
-    "normal": 180,
-    "hard": 193,
-    "extreme": 138,
-    "ball": 136
+    "normal": 179,
+    "hard": 192,
+    "extreme": 137,
+    "ball": 137
    }
   },
   {
@@ -1414,13 +1414,13 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-psv.json",
-   "v": "c81e4b2f",
-   "n": 454,
-   "mc": 319,
+   "v": "44f5416a",
+   "n": 453,
+   "mc": 317,
    "tiers": {
     "easy": 66,
-    "normal": 104,
-    "hard": 114,
+    "normal": 102,
+    "hard": 115,
     "extreme": 101,
     "ball": 69
    }
@@ -1431,12 +1431,12 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-feyenoord.json",
-   "v": "fcf1f38c",
-   "n": 380,
-   "mc": 227,
+   "v": "620fbb66",
+   "n": 379,
+   "mc": 226,
    "tiers": {
     "easy": 61,
-    "normal": 97,
+    "normal": 96,
     "hard": 89,
     "extreme": 65,
     "ball": 68
@@ -1448,14 +1448,14 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-az-alkmaar.json",
-   "v": "09404d06",
-   "n": 168,
-   "mc": 150,
+   "v": "6074323e",
+   "n": 167,
+   "mc": 149,
    "tiers": {
     "easy": 31,
     "normal": 39,
     "hard": 35,
-    "extreme": 34,
+    "extreme": 33,
     "ball": 29
    }
   },
@@ -1465,15 +1465,15 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-twente.json",
-   "v": "4ceb6732",
+   "v": "dff54e23",
    "n": 162,
    "mc": 144,
    "tiers": {
     "easy": 27,
     "normal": 31,
     "hard": 50,
-    "extreme": 28,
-    "ball": 26
+    "extreme": 29,
+    "ball": 25
    }
   },
   {
@@ -1482,14 +1482,14 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-fc-utrecht.json",
-   "v": "334f3acc",
-   "n": 142,
-   "mc": 118,
+   "v": "233dd759",
+   "n": 141,
+   "mc": 117,
    "tiers": {
     "easy": 27,
     "normal": 29,
     "hard": 32,
-    "extreme": 29,
+    "extreme": 28,
     "ball": 25
    }
   },
@@ -1499,7 +1499,7 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-go-ahead-eagles.json",
-   "v": "4371575a",
+   "v": "e0978a0b",
    "n": 128,
    "mc": 107,
    "tiers": {
@@ -1516,7 +1516,7 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-sparta-rotterdam.json",
-   "v": "e9b096dc",
+   "v": "f55a7511",
    "n": 140,
    "mc": 115,
    "tiers": {
@@ -1533,7 +1533,7 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-sc-heerenveen.json",
-   "v": "46ebbc41",
+   "v": "89704c27",
    "n": 135,
    "mc": 111,
    "tiers": {
@@ -1550,7 +1550,7 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-excelsior.json",
-   "v": "59ed91ea",
+   "v": "39f5c39e",
    "n": 135,
    "mc": 115,
    "tiers": {
@@ -1567,13 +1567,13 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-pec-zwolle.json",
-   "v": "f82d1b1c",
+   "v": "45e1b872",
    "n": 134,
-   "mc": 107,
+   "mc": 105,
    "tiers": {
-    "easy": 22,
+    "easy": 21,
     "normal": 27,
-    "hard": 33,
+    "hard": 34,
     "extreme": 30,
     "ball": 22
    }
@@ -1584,7 +1584,7 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-fc-groningen.json",
-   "v": "62f46d09",
+   "v": "e6ba9a0b",
    "n": 140,
    "mc": 117,
    "tiers": {
@@ -1601,9 +1601,9 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-fortuna-sittard.json",
-   "v": "177b3385",
+   "v": "3fa3569e",
    "n": 274,
-   "mc": 260,
+   "mc": 258,
    "tiers": {
     "easy": 29,
     "normal": 55,
@@ -1618,7 +1618,7 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-telstar.json",
-   "v": "add72a54",
+   "v": "8c005bd7",
    "n": 133,
    "mc": 110,
    "tiers": {
@@ -1635,15 +1635,15 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-nec-nijmegen.json",
-   "v": "ee9c23bb",
-   "n": 147,
-   "mc": 123,
+   "v": "eede29a7",
+   "n": 144,
+   "mc": 120,
    "tiers": {
     "easy": 20,
-    "normal": 34,
+    "normal": 33,
     "hard": 35,
     "extreme": 32,
-    "ball": 26
+    "ball": 24
    }
   },
   {
@@ -1652,7 +1652,7 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-ado-den-haag.json",
-   "v": "095e52c2",
+   "v": "ad681f26",
    "n": 139,
    "mc": 121,
    "tiers": {
@@ -1669,7 +1669,7 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-sc-cambuur.json",
-   "v": "61af755a",
+   "v": "549fe2b8",
    "n": 134,
    "mc": 114,
    "tiers": {
@@ -1686,11 +1686,11 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-willem-ii.json",
-   "v": "a3651c37",
-   "n": 129,
-   "mc": 103,
+   "v": "b470ba04",
+   "n": 128,
+   "mc": 102,
    "tiers": {
-    "easy": 25,
+    "easy": 24,
     "normal": 26,
     "hard": 32,
     "extreme": 27,
@@ -1703,13 +1703,13 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-vvv-venlo.json",
-   "v": "9cf47233",
-   "n": 305,
-   "mc": 284,
+   "v": "20e349ae",
+   "n": 310,
+   "mc": 288,
    "tiers": {
-    "easy": 16,
-    "normal": 57,
-    "hard": 124,
+    "easy": 18,
+    "normal": 58,
+    "hard": 126,
     "extreme": 78,
     "ball": 30
    }
@@ -1720,14 +1720,14 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-mvv-maastricht.json",
-   "v": "03c14e85",
-   "n": 300,
-   "mc": 266,
+   "v": "ff954a37",
+   "n": 305,
+   "mc": 268,
    "tiers": {
     "easy": 17,
     "normal": 69,
-    "hard": 112,
-    "extreme": 62,
+    "hard": 113,
+    "extreme": 66,
     "ball": 40
    }
   },
@@ -1737,14 +1737,14 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/club-roda-jc.json",
-   "v": "473d00a4",
-   "n": 294,
-   "mc": 261,
+   "v": "7ca63350",
+   "n": 296,
+   "mc": 262,
    "tiers": {
     "easy": 21,
     "normal": 60,
     "hard": 111,
-    "extreme": 73,
+    "extreme": 75,
     "ball": 29
    }
   },
@@ -1754,12 +1754,12 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/ere-1956-1969.json",
-   "v": "bccc5e3f",
-   "n": 276,
+   "v": "8f99f84a",
+   "n": 275,
    "mc": 216,
    "tiers": {
     "easy": 30,
-    "normal": 57,
+    "normal": 56,
     "hard": 86,
     "extreme": 71,
     "ball": 32
@@ -1771,15 +1771,15 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/ere-1970s.json",
-   "v": "6bbd2ceb",
+   "v": "06c831f1",
    "n": 275,
-   "mc": 208,
+   "mc": 206,
    "tiers": {
     "easy": 31,
     "normal": 63,
     "hard": 72,
-    "extreme": 71,
-    "ball": 38
+    "extreme": 70,
+    "ball": 39
    }
   },
   {
@@ -1788,12 +1788,12 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/ere-1980s.json",
-   "v": "72b502f5",
-   "n": 277,
-   "mc": 220,
+   "v": "bfb038f2",
+   "n": 276,
+   "mc": 218,
    "tiers": {
     "easy": 32,
-    "normal": 60,
+    "normal": 59,
     "hard": 88,
     "extreme": 58,
     "ball": 39
@@ -1805,12 +1805,12 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/ere-1990s.json",
-   "v": "b24f9858",
-   "n": 363,
-   "mc": 290,
+   "v": "0bd4d9c2",
+   "n": 362,
+   "mc": 288,
    "tiers": {
     "easy": 64,
-    "normal": 86,
+    "normal": 85,
     "hard": 110,
     "extreme": 67,
     "ball": 36
@@ -1822,15 +1822,15 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/ere-2000s.json",
-   "v": "7bd993bd",
+   "v": "bd496288",
    "n": 493,
-   "mc": 404,
+   "mc": 403,
    "tiers": {
     "easy": 68,
-    "normal": 121,
+    "normal": 122,
     "hard": 150,
     "extreme": 97,
-    "ball": 57
+    "ball": 56
    }
   },
   {
@@ -1839,12 +1839,12 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/ere-2010s.json",
-   "v": "e39fea65",
-   "n": 770,
-   "mc": 625,
+   "v": "aee5ae76",
+   "n": 768,
+   "mc": 619,
    "tiers": {
     "easy": 86,
-    "normal": 192,
+    "normal": 190,
     "hard": 224,
     "extreme": 176,
     "ball": 92
@@ -1856,15 +1856,15 @@
    "kind": "view",
    "cc": "nl",
    "file": "assets/q/ere-2020s.json",
-   "v": "bb3190d0",
-   "n": 434,
-   "mc": 335,
+   "v": "8b7e5301",
+   "n": 433,
+   "mc": 334,
    "tiers": {
     "easy": 91,
     "normal": 127,
     "hard": 104,
     "extreme": 56,
-    "ball": 56
+    "ball": 55
    }
   },
   {
@@ -1873,14 +1873,14 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-anderlecht.json",
-   "v": "5d7bbb08",
-   "n": 279,
-   "mc": 239,
+   "v": "2f3b54d7",
+   "n": 280,
+   "mc": 227,
    "tiers": {
     "easy": 33,
     "normal": 64,
-    "hard": 79,
-    "extreme": 56,
+    "hard": 81,
+    "extreme": 55,
     "ball": 47
    }
   },
@@ -1890,14 +1890,14 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-club-brugge.json",
-   "v": "1e3b7bc5",
-   "n": 241,
-   "mc": 208,
+   "v": "591c8506",
+   "n": 235,
+   "mc": 192,
    "tiers": {
-    "easy": 38,
-    "normal": 46,
+    "easy": 35,
+    "normal": 45,
     "hard": 83,
-    "extreme": 40,
+    "extreme": 38,
     "ball": 34
    }
   },
@@ -1907,14 +1907,14 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-union-saint-gilloise.json",
-   "v": "d8454550",
-   "n": 114,
-   "mc": 105,
+   "v": "410ffb3a",
+   "n": 115,
+   "mc": 102,
    "tiers": {
     "easy": 15,
     "normal": 19,
     "hard": 35,
-    "extreme": 26,
+    "extreme": 27,
     "ball": 19
    }
   },
@@ -1924,14 +1924,14 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-genk.json",
-   "v": "dcac32f6",
+   "v": "23cef77a",
    "n": 374,
-   "mc": 357,
+   "mc": 356,
    "tiers": {
-    "easy": 38,
-    "normal": 71,
-    "hard": 123,
-    "extreme": 97,
+    "easy": 39,
+    "normal": 70,
+    "hard": 124,
+    "extreme": 96,
     "ball": 45
    }
   },
@@ -1941,11 +1941,11 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-gent.json",
-   "v": "de147883",
-   "n": 118,
-   "mc": 108,
+   "v": "90af34c8",
+   "n": 117,
+   "mc": 105,
    "tiers": {
-    "easy": 13,
+    "easy": 12,
     "normal": 17,
     "hard": 39,
     "extreme": 31,
@@ -1958,9 +1958,9 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-antwerp.json",
-   "v": "691464b1",
+   "v": "a61744bd",
    "n": 121,
-   "mc": 110,
+   "mc": 109,
    "tiers": {
     "easy": 15,
     "normal": 17,
@@ -1975,14 +1975,14 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-standard-liege.json",
-   "v": "7297a989",
-   "n": 414,
-   "mc": 404,
+   "v": "602aff95",
+   "n": 418,
+   "mc": 407,
    "tiers": {
     "easy": 30,
-    "normal": 76,
+    "normal": 79,
     "hard": 155,
-    "extreme": 98,
+    "extreme": 99,
     "ball": 55
    }
   },
@@ -1992,9 +1992,9 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-mechelen.json",
-   "v": "aab8c5c6",
+   "v": "af5082a3",
    "n": 117,
-   "mc": 108,
+   "mc": 107,
    "tiers": {
     "easy": 13,
     "normal": 19,
@@ -2009,13 +2009,13 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-cercle-brugge.json",
-   "v": "92de2f0a",
-   "n": 111,
-   "mc": 103,
+   "v": "4448b76c",
+   "n": 110,
+   "mc": 99,
    "tiers": {
     "easy": 12,
     "normal": 17,
-    "hard": 35,
+    "hard": 34,
     "extreme": 29,
     "ball": 18
    }
@@ -2026,15 +2026,15 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-westerlo.json",
-   "v": "a5d7e2a2",
+   "v": "a889cfb5",
    "n": 111,
-   "mc": 110,
+   "mc": 106,
    "tiers": {
     "easy": 15,
     "normal": 15,
     "hard": 35,
-    "extreme": 28,
-    "ball": 18
+    "extreme": 27,
+    "ball": 19
    }
   },
   {
@@ -2043,9 +2043,9 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-oh-leuven.json",
-   "v": "fc3eadc5",
+   "v": "3999293e",
    "n": 94,
-   "mc": 91,
+   "mc": 90,
    "tiers": {
     "easy": 9,
     "normal": 14,
@@ -2060,13 +2060,13 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-charleroi.json",
-   "v": "64c48b8e",
-   "n": 101,
-   "mc": 98,
+   "v": "866d33dd",
+   "n": 103,
+   "mc": 96,
    "tiers": {
     "easy": 11,
-    "normal": 15,
-    "hard": 34,
+    "normal": 16,
+    "hard": 35,
     "extreme": 27,
     "ball": 14
    }
@@ -2077,13 +2077,13 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-sint-truidense.json",
-   "v": "03a95c0e",
+   "v": "9752200f",
    "n": 295,
-   "mc": 293,
+   "mc": 291,
    "tiers": {
-    "easy": 17,
-    "normal": 49,
-    "hard": 119,
+    "easy": 16,
+    "normal": 51,
+    "hard": 118,
     "extreme": 79,
     "ball": 31
    }
@@ -2094,13 +2094,13 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-zulte-waregem.json",
-   "v": "21a343b1",
-   "n": 92,
-   "mc": 84,
+   "v": "94c0faa9",
+   "n": 93,
+   "mc": 85,
    "tiers": {
     "easy": 10,
     "normal": 15,
-    "hard": 37,
+    "hard": 38,
     "extreme": 23,
     "ball": 7
    }
@@ -2111,7 +2111,7 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-la-louviere.json",
-   "v": "652c98e4",
+   "v": "e11b4b77",
    "n": 82,
    "mc": 81,
    "tiers": {
@@ -2128,14 +2128,14 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-beveren.json",
-   "v": "32e8713b",
-   "n": 99,
+   "v": "2cd8e4d4",
+   "n": 100,
    "mc": 98,
    "tiers": {
     "easy": 9,
     "normal": 12,
     "hard": 30,
-    "extreme": 28,
+    "extreme": 29,
     "ball": 20
    }
   },
@@ -2145,7 +2145,7 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-kortrijk.json",
-   "v": "a29ecc17",
+   "v": "2fd47701",
    "n": 99,
    "mc": 94,
    "tiers": {
@@ -2162,13 +2162,13 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-lommel.json",
-   "v": "2603900c",
-   "n": 184,
-   "mc": 182,
+   "v": "bd12b116",
+   "n": 183,
+   "mc": 179,
    "tiers": {
     "easy": 11,
     "normal": 31,
-    "hard": 83,
+    "hard": 82,
     "extreme": 46,
     "ball": 13
    }
@@ -2179,13 +2179,13 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-eupen.json",
-   "v": "d8cff3dd",
-   "n": 135,
-   "mc": 133,
+   "v": "772a1901",
+   "n": 138,
+   "mc": 134,
    "tiers": {
     "easy": 14,
-    "normal": 27,
-    "hard": 50,
+    "normal": 28,
+    "hard": 52,
     "extreme": 35,
     "ball": 9
    }
@@ -2196,14 +2196,14 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-seraing.json",
-   "v": "9b18c60e",
+   "v": "8e19f723",
    "n": 136,
-   "mc": 132,
+   "mc": 131,
    "tiers": {
     "easy": 6,
     "normal": 29,
-    "hard": 58,
-    "extreme": 32,
+    "hard": 59,
+    "extreme": 31,
     "ball": 11
    }
   },
@@ -2213,7 +2213,7 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-rfc-liege.json",
-   "v": "33d476e2",
+   "v": "bd4433a1",
    "n": 151,
    "mc": 147,
    "tiers": {
@@ -2230,9 +2230,9 @@
    "kind": "view",
    "cc": "be",
    "file": "assets/q/club-patro-eisden.json",
-   "v": "50d18399",
+   "v": "fd92ee9e",
    "n": 134,
-   "mc": 133,
+   "mc": 132,
    "tiers": {
     "easy": 9,
     "normal": 22,
@@ -2247,15 +2247,15 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/region-euregio.json",
-   "v": "f8675bd8",
-   "n": 4493,
-   "mc": 4329,
+   "v": "219cfa54",
+   "n": 4518,
+   "mc": 4335,
    "tiers": {
-    "easy": 327,
-    "normal": 900,
-    "hard": 1757,
-    "extreme": 1055,
-    "ball": 454
+    "easy": 329,
+    "normal": 913,
+    "hard": 1765,
+    "extreme": 1056,
+    "ball": 455
    }
   },
   {
@@ -2264,15 +2264,15 @@
    "kind": "view",
    "cc": "de",
    "file": "assets/q/club-bayern-munchen.json",
-   "v": "f178d06f",
-   "n": 647,
-   "mc": 521,
+   "v": "39a7f1f9",
+   "n": 646,
+   "mc": 507,
    "tiers": {
-    "easy": 155,
-    "normal": 165,
-    "hard": 161,
+    "easy": 153,
+    "normal": 160,
+    "hard": 166,
     "extreme": 73,
-    "ball": 93
+    "ball": 94
    }
   },
   {
@@ -2281,12 +2281,12 @@
    "kind": "view",
    "cc": "de",
    "file": "assets/q/club-borussia-dortmund.json",
-   "v": "f4c5bcd6",
-   "n": 313,
-   "mc": 265,
+   "v": "ad39119a",
+   "n": 317,
+   "mc": 263,
    "tiers": {
-    "easy": 59,
-    "normal": 80,
+    "easy": 62,
+    "normal": 81,
     "hard": 98,
     "extreme": 40,
     "ball": 36
@@ -2298,12 +2298,12 @@
    "kind": "view",
    "cc": "de",
    "file": "assets/q/club-bayer-leverkusen.json",
-   "v": "59640a20",
-   "n": 327,
-   "mc": 318,
+   "v": "fe882865",
+   "n": 326,
+   "mc": 316,
    "tiers": {
     "easy": 30,
-    "normal": 76,
+    "normal": 75,
     "hard": 147,
     "extreme": 51,
     "ball": 23
@@ -2315,12 +2315,12 @@
    "kind": "view",
    "cc": "de",
    "file": "assets/q/club-rb-leipzig.json",
-   "v": "141d4401",
+   "v": "47ee1c64",
    "n": 125,
-   "mc": 120,
+   "mc": 118,
    "tiers": {
-    "easy": 16,
-    "normal": 23,
+    "easy": 15,
+    "normal": 24,
     "hard": 38,
     "extreme": 30,
     "ball": 18
@@ -2332,9 +2332,9 @@
    "kind": "view",
    "cc": "de",
    "file": "assets/q/club-eintracht-frankfurt.json",
-   "v": "46f91073",
+   "v": "5d144758",
    "n": 131,
-   "mc": 126,
+   "mc": 125,
    "tiers": {
     "easy": 17,
     "normal": 27,
@@ -2349,12 +2349,12 @@
    "kind": "view",
    "cc": "de",
    "file": "assets/q/club-vfb-stuttgart.json",
-   "v": "e87e2f84",
-   "n": 158,
-   "mc": 151,
+   "v": "bbd67bff",
+   "n": 159,
+   "mc": 150,
    "tiers": {
     "easy": 16,
-    "normal": 25,
+    "normal": 26,
     "hard": 69,
     "extreme": 35,
     "ball": 13
@@ -2366,15 +2366,15 @@
    "kind": "view",
    "cc": "de",
    "file": "assets/q/club-freiburg.json",
-   "v": "aa413f82",
-   "n": 108,
+   "v": "7b1a4436",
+   "n": 109,
    "mc": 107,
    "tiers": {
-    "easy": 14,
+    "easy": 13,
     "normal": 15,
-    "hard": 37,
+    "hard": 38,
     "extreme": 25,
-    "ball": 17
+    "ball": 18
    }
   },
   {
@@ -2383,14 +2383,14 @@
    "kind": "view",
    "cc": "de",
    "file": "assets/q/club-borussia-monchengladbach.json",
-   "v": "a9eb0f9f",
-   "n": 337,
-   "mc": 326,
+   "v": "949cc7c9",
+   "n": 338,
+   "mc": 327,
    "tiers": {
     "easy": 21,
-    "normal": 73,
-    "hard": 147,
-    "extreme": 67,
+    "normal": 74,
+    "hard": 148,
+    "extreme": 66,
     "ball": 29
    }
   },
@@ -2400,9 +2400,9 @@
    "kind": "view",
    "cc": "de",
    "file": "assets/q/club-union-berlin.json",
-   "v": "16ec08ca",
+   "v": "a5993989",
    "n": 109,
-   "mc": 107,
+   "mc": 106,
    "tiers": {
     "easy": 12,
     "normal": 18,
@@ -2417,13 +2417,13 @@
    "kind": "view",
    "cc": "de",
    "file": "assets/q/club-werder-bremen.json",
-   "v": "9e0d4bf2",
-   "n": 141,
-   "mc": 129,
+   "v": "3bc31b61",
+   "n": 138,
+   "mc": 124,
    "tiers": {
     "easy": 15,
-    "normal": 23,
-    "hard": 53,
+    "normal": 22,
+    "hard": 51,
     "extreme": 32,
     "ball": 18
    }
@@ -2434,7 +2434,7 @@
    "kind": "view",
    "cc": "de",
    "file": "assets/q/club-mainz-05.json",
-   "v": "ae4d495e",
+   "v": "2619dfa1",
    "n": 116,
    "mc": 115,
    "tiers": {
@@ -2451,9 +2451,9 @@
    "kind": "view",
    "cc": "de",
    "file": "assets/q/club-hoffenheim.json",
-   "v": "f1fc47ad",
+   "v": "f332bfd1",
    "n": 120,
-   "mc": 120,
+   "mc": 116,
    "tiers": {
     "easy": 15,
     "normal": 17,
@@ -2468,9 +2468,9 @@
    "kind": "view",
    "cc": "de",
    "file": "assets/q/club-augsburg.json",
-   "v": "0a609303",
+   "v": "3c2f7b6b",
    "n": 105,
-   "mc": 104,
+   "mc": 102,
    "tiers": {
     "easy": 11,
     "normal": 15,
@@ -2485,14 +2485,14 @@
    "kind": "view",
    "cc": "de",
    "file": "assets/q/club-koln.json",
-   "v": "ce0941af",
-   "n": 337,
-   "mc": 331,
+   "v": "7b5ccf52",
+   "n": 335,
+   "mc": 328,
    "tiers": {
     "easy": 24,
-    "normal": 83,
-    "hard": 140,
-    "extreme": 61,
+    "normal": 84,
+    "hard": 139,
+    "extreme": 59,
     "ball": 29
    }
   },
@@ -2502,15 +2502,15 @@
    "kind": "view",
    "cc": "de",
    "file": "assets/q/club-hamburger-sv.json",
-   "v": "b5fd9273",
-   "n": 131,
-   "mc": 128,
+   "v": "d3a2f3a0",
+   "n": 129,
+   "mc": 126,
    "tiers": {
-    "easy": 15,
-    "normal": 18,
-    "hard": 47,
+    "easy": 14,
+    "normal": 17,
+    "hard": 48,
     "extreme": 29,
-    "ball": 22
+    "ball": 21
    }
   },
   {
@@ -2519,14 +2519,14 @@
    "kind": "view",
    "cc": "de",
    "file": "assets/q/club-schalke-04.json",
-   "v": "2a688fbe",
-   "n": 132,
-   "mc": 123,
+   "v": "adf0c4cd",
+   "n": 134,
+   "mc": 124,
    "tiers": {
     "easy": 17,
     "normal": 22,
-    "hard": 44,
-    "extreme": 29,
+    "hard": 45,
+    "extreme": 30,
     "ball": 20
    }
   },
@@ -2536,7 +2536,7 @@
    "kind": "view",
    "cc": "de",
    "file": "assets/q/club-sv-elversberg.json",
-   "v": "47564cbc",
+   "v": "6b257dac",
    "n": 100,
    "mc": 100,
    "tiers": {
@@ -2553,12 +2553,12 @@
    "kind": "view",
    "cc": "de",
    "file": "assets/q/club-paderborn.json",
-   "v": "5f574011",
-   "n": 85,
-   "mc": 85,
+   "v": "4f302dbf",
+   "n": 86,
+   "mc": 86,
    "tiers": {
     "easy": 6,
-    "normal": 14,
+    "normal": 15,
     "hard": 29,
     "extreme": 25,
     "ball": 11
@@ -2570,13 +2570,13 @@
    "kind": "view",
    "cc": "de",
    "file": "assets/q/club-alemannia-aachen.json",
-   "v": "5f9329af",
-   "n": 321,
+   "v": "5c34d12a",
+   "n": 322,
    "mc": 319,
    "tiers": {
     "easy": 20,
     "normal": 49,
-    "hard": 132,
+    "hard": 133,
     "extreme": 84,
     "ball": 36
    }
@@ -2587,15 +2587,15 @@
    "kind": "view",
    "cc": "de",
    "file": "assets/q/club-fortuna-dusseldorf.json",
-   "v": "6ac72a00",
-   "n": 389,
-   "mc": 387,
+   "v": "59713edb",
+   "n": 397,
+   "mc": 395,
    "tiers": {
     "easy": 34,
-    "normal": 81,
-    "hard": 127,
+    "normal": 87,
+    "hard": 128,
     "extreme": 94,
-    "ball": 53
+    "ball": 54
    }
   },
   {
@@ -2604,15 +2604,15 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/women.json",
-   "v": "9dfadb2a",
-   "n": 659,
-   "mc": 651,
+   "v": "a604f6d4",
+   "n": 784,
+   "mc": 774,
    "tiers": {
-    "easy": 144,
-    "normal": 196,
-    "hard": 170,
-    "extreme": 76,
-    "ball": 73
+    "easy": 141,
+    "normal": 242,
+    "hard": 224,
+    "extreme": 97,
+    "ball": 80
    }
   },
   {
@@ -2621,15 +2621,15 @@
    "kind": "women",
    "cc": "gb-eng",
    "file": "assets/q/wsl.json",
-   "v": "2f0fd1f3",
+   "v": "b516073f",
    "n": 262,
-   "mc": 260,
+   "mc": 256,
    "tiers": {
-    "easy": 51,
-    "normal": 80,
-    "hard": 70,
-    "extreme": 33,
-    "ball": 28
+    "easy": 49,
+    "normal": 83,
+    "hard": 69,
+    "extreme": 32,
+    "ball": 29
    }
   },
   {
@@ -2638,15 +2638,15 @@
    "kind": "women",
    "cc": "nl",
    "file": "assets/q/vrouwen.json",
-   "v": "b68f5c90",
-   "n": 481,
-   "mc": 471,
+   "v": "6ae70dd9",
+   "n": 686,
+   "mc": 676,
    "tiers": {
-    "easy": 90,
-    "normal": 137,
-    "hard": 148,
-    "extreme": 70,
-    "ball": 36
+    "easy": 91,
+    "normal": 164,
+    "hard": 251,
+    "extreme": 129,
+    "ball": 51
    }
   },
   {
@@ -2655,15 +2655,15 @@
    "kind": "women",
    "cc": "nl",
    "file": "assets/q/nat-w-nl.json",
-   "v": "ad417217",
-   "n": 294,
-   "mc": 294,
+   "v": "5fbc0e7f",
+   "n": 430,
+   "mc": 429,
    "tiers": {
-    "easy": 49,
-    "normal": 101,
-    "hard": 83,
-    "extreme": 37,
-    "ball": 24
+    "easy": 53,
+    "normal": 120,
+    "hard": 149,
+    "extreme": 77,
+    "ball": 31
    }
   },
   {
@@ -2672,15 +2672,15 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/euregio-w.json",
-   "v": "47164039",
-   "n": 195,
-   "mc": 195,
+   "v": "53ca0d6a",
+   "n": 275,
+   "mc": 275,
    "tiers": {
-    "easy": 21,
-    "normal": 72,
-    "hard": 64,
-    "extreme": 32,
-    "ball": 6
+    "easy": 27,
+    "normal": 80,
+    "hard": 96,
+    "extreme": 58,
+    "ball": 14
    }
   },
   {
@@ -2689,15 +2689,32 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/wwc.json",
-   "v": "d770c495",
-   "n": 411,
-   "mc": 407,
+   "v": "8985be9b",
+   "n": 466,
+   "mc": 462,
    "tiers": {
-    "easy": 94,
-    "normal": 117,
-    "hard": 112,
-    "extreme": 56,
-    "ball": 32
+    "easy": 75,
+    "normal": 148,
+    "hard": 140,
+    "extreme": 67,
+    "ball": 36
+   }
+  },
+  {
+   "id": "wwc-2027",
+   "label": "Women's World Cup 2027",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/wwc-2027.json",
+   "v": "036f6300",
+   "n": 235,
+   "mc": 234,
+   "tiers": {
+    "easy": 42,
+    "normal": 95,
+    "hard": 71,
+    "extreme": 27,
+    "ball": 0
    }
   },
   {
@@ -2706,15 +2723,15 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/weuro.json",
-   "v": "b636db3e",
-   "n": 400,
-   "mc": 398,
+   "v": "9adcfbc8",
+   "n": 499,
+   "mc": 495,
    "tiers": {
-    "easy": 81,
-    "normal": 117,
-    "hard": 136,
-    "extreme": 44,
-    "ball": 22
+    "easy": 59,
+    "normal": 148,
+    "hard": 173,
+    "extreme": 88,
+    "ball": 31
    }
   },
   {
@@ -2723,13 +2740,13 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/uwcl.json",
-   "v": "52b279d1",
-   "n": 327,
-   "mc": 326,
+   "v": "a190f547",
+   "n": 323,
+   "mc": 322,
    "tiers": {
-    "easy": 73,
-    "normal": 87,
-    "hard": 106,
+    "easy": 59,
+    "normal": 98,
+    "hard": 105,
     "extreme": 37,
     "ball": 24
    }
@@ -2740,15 +2757,15 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/ligaf.json",
-   "v": "86612c41",
-   "n": 302,
-   "mc": 301,
+   "v": "5c41953c",
+   "n": 308,
+   "mc": 307,
    "tiers": {
-    "easy": 39,
-    "normal": 102,
-    "hard": 90,
-    "extreme": 48,
-    "ball": 23
+    "easy": 37,
+    "normal": 106,
+    "hard": 92,
+    "extreme": 51,
+    "ball": 22
    }
   },
   {
@@ -2757,13 +2774,13 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/frauen-bl.json",
-   "v": "ce7e7e3c",
-   "n": 302,
-   "mc": 300,
+   "v": "e535f97f",
+   "n": 298,
+   "mc": 295,
    "tiers": {
-    "easy": 45,
-    "normal": 97,
-    "hard": 92,
+    "easy": 40,
+    "normal": 100,
+    "hard": 90,
     "extreme": 44,
     "ball": 24
    }
@@ -2774,14 +2791,14 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/premiere-ligue.json",
-   "v": "2ed862df",
-   "n": 303,
-   "mc": 301,
+   "v": "e455fb18",
+   "n": 304,
+   "mc": 300,
    "tiers": {
     "easy": 40,
-    "normal": 95,
+    "normal": 97,
     "hard": 97,
-    "extreme": 50,
+    "extreme": 49,
     "ball": 21
    }
   },
@@ -2791,15 +2808,15 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/nwsl.json",
-   "v": "1a24c94e",
+   "v": "f4473fa7",
    "n": 331,
-   "mc": 325,
+   "mc": 324,
    "tiers": {
-    "easy": 64,
-    "normal": 105,
-    "hard": 97,
+    "easy": 51,
+    "normal": 120,
+    "hard": 96,
     "extreme": 43,
-    "ball": 22
+    "ball": 21
    }
   },
   {
@@ -2808,13 +2825,13 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/serie-a-w.json",
-   "v": "08d53413",
-   "n": 261,
-   "mc": 258,
+   "v": "3d97ad86",
+   "n": 260,
+   "mc": 257,
    "tiers": {
-    "easy": 26,
+    "easy": 23,
     "normal": 89,
-    "hard": 85,
+    "hard": 87,
     "extreme": 42,
     "ball": 19
    }
@@ -2825,15 +2842,15 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/belgian-w.json",
-   "v": "2ea35d0f",
-   "n": 114,
-   "mc": 109,
+   "v": "300af03b",
+   "n": 158,
+   "mc": 152,
    "tiers": {
-    "easy": 8,
-    "normal": 30,
-    "hard": 48,
-    "extreme": 22,
-    "ball": 6
+    "easy": 7,
+    "normal": 41,
+    "hard": 70,
+    "extreme": 31,
+    "ball": 9
    }
   },
   {
@@ -2842,11 +2859,11 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/nordic-w.json",
-   "v": "07461d54",
-   "n": 209,
-   "mc": 208,
+   "v": "ad543101",
+   "n": 207,
+   "mc": 206,
    "tiers": {
-    "easy": 34,
+    "easy": 32,
     "normal": 72,
     "hard": 58,
     "extreme": 34,
@@ -2859,14 +2876,14 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/nat-w-us.json",
-   "v": "8da13974",
-   "n": 147,
-   "mc": 147,
+   "v": "ad529ae6",
+   "n": 144,
+   "mc": 143,
    "tiers": {
-    "easy": 29,
-    "normal": 51,
-    "hard": 44,
-    "extreme": 15,
+    "easy": 24,
+    "normal": 55,
+    "hard": 43,
+    "extreme": 14,
     "ball": 8
    }
   },
@@ -2876,12 +2893,12 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/nat-w-gb-eng.json",
-   "v": "787e0441",
-   "n": 153,
-   "mc": 151,
+   "v": "bcc8e30b",
+   "n": 150,
+   "mc": 148,
    "tiers": {
-    "easy": 26,
-    "normal": 60,
+    "easy": 21,
+    "normal": 62,
     "hard": 38,
     "extreme": 18,
     "ball": 11
@@ -2893,12 +2910,12 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/nat-w-de.json",
-   "v": "48e9fb87",
-   "n": 135,
-   "mc": 135,
+   "v": "c69b2f77",
+   "n": 132,
+   "mc": 132,
    "tiers": {
-    "easy": 19,
-    "normal": 52,
+    "easy": 14,
+    "normal": 54,
     "hard": 37,
     "extreme": 19,
     "ball": 8
@@ -2910,15 +2927,15 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/nat-w-es.json",
-   "v": "d0646438",
-   "n": 73,
-   "mc": 73,
+   "v": "30fe7801",
+   "n": 116,
+   "mc": 115,
    "tiers": {
     "easy": 13,
-    "normal": 24,
-    "hard": 21,
-    "extreme": 10,
-    "ball": 5
+    "normal": 34,
+    "hard": 42,
+    "extreme": 17,
+    "ball": 10
    }
   },
   {
@@ -2927,15 +2944,15 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/nat-w-fr.json",
-   "v": "6094e30d",
-   "n": 85,
-   "mc": 84,
+   "v": "54178edd",
+   "n": 132,
+   "mc": 126,
    "tiers": {
-    "easy": 14,
-    "normal": 38,
-    "hard": 22,
-    "extreme": 6,
-    "ball": 5
+    "easy": 10,
+    "normal": 49,
+    "hard": 45,
+    "extreme": 19,
+    "ball": 9
    }
   },
   {
@@ -2944,15 +2961,15 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/nat-w-se.json",
-   "v": "d5bcc2d4",
-   "n": 70,
-   "mc": 70,
+   "v": "d13e55e9",
+   "n": 117,
+   "mc": 117,
    "tiers": {
-    "easy": 10,
-    "normal": 29,
-    "hard": 21,
-    "extreme": 7,
-    "ball": 3
+    "easy": 11,
+    "normal": 36,
+    "hard": 46,
+    "extreme": 15,
+    "ball": 9
    }
   },
   {
@@ -2961,15 +2978,15 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/nat-w-br.json",
-   "v": "19a30125",
-   "n": 72,
-   "mc": 72,
+   "v": "181c34e1",
+   "n": 122,
+   "mc": 122,
    "tiers": {
-    "easy": 7,
-    "normal": 24,
-    "hard": 29,
-    "extreme": 7,
-    "ball": 5
+    "easy": 9,
+    "normal": 34,
+    "hard": 52,
+    "extreme": 18,
+    "ball": 9
    }
   },
   {
@@ -2978,15 +2995,15 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/nat-w-jp.json",
-   "v": "89d0d9ef",
-   "n": 71,
-   "mc": 71,
+   "v": "ae9c5e5a",
+   "n": 124,
+   "mc": 124,
    "tiers": {
-    "easy": 7,
-    "normal": 29,
-    "hard": 17,
-    "extreme": 12,
-    "ball": 6
+    "easy": 4,
+    "normal": 47,
+    "hard": 41,
+    "extreme": 21,
+    "ball": 11
    }
   },
   {
@@ -2995,15 +3012,15 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/nat-w-au.json",
-   "v": "66812cfe",
-   "n": 74,
-   "mc": 73,
+   "v": "58b9b5a8",
+   "n": 119,
+   "mc": 116,
    "tiers": {
     "easy": 17,
-    "normal": 25,
-    "hard": 23,
-    "extreme": 6,
-    "ball": 3
+    "normal": 37,
+    "hard": 42,
+    "extreme": 14,
+    "ball": 9
    }
   },
   {
@@ -3012,15 +3029,15 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/aleague-w.json",
-   "v": "70954a0a",
-   "n": 78,
-   "mc": 78,
+   "v": "46788a31",
+   "n": 177,
+   "mc": 175,
    "tiers": {
-    "easy": 14,
-    "normal": 32,
-    "hard": 19,
-    "extreme": 8,
-    "ball": 5
+    "easy": 17,
+    "normal": 56,
+    "hard": 66,
+    "extreme": 27,
+    "ball": 11
    }
   },
   {
@@ -3029,15 +3046,15 @@
    "kind": "women",
    "cc": null,
    "file": "assets/q/ligamx-w.json",
-   "v": "92b9e21d",
-   "n": 59,
-   "mc": 59,
+   "v": "ba7d5c4b",
+   "n": 145,
+   "mc": 145,
    "tiers": {
-    "easy": 13,
-    "normal": 21,
-    "hard": 13,
-    "extreme": 6,
-    "ball": 6
+    "easy": 19,
+    "normal": 37,
+    "hard": 57,
+    "extreme": 19,
+    "ball": 13
    }
   },
   {
@@ -3046,15 +3063,15 @@
    "kind": "special",
    "cc": null,
    "file": "assets/q/careers.json",
-   "v": "17dd5fe3",
-   "n": 3353,
-   "mc": 3353,
+   "v": "8cdeb2a7",
+   "n": 3386,
+   "mc": 3365,
    "tiers": {
-    "easy": 274,
-    "normal": 758,
-    "hard": 1206,
-    "extreme": 990,
-    "ball": 125
+    "easy": 271,
+    "normal": 780,
+    "hard": 1217,
+    "extreme": 992,
+    "ball": 126
    }
   },
   {
@@ -3063,9 +3080,9 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/premier-1990s.json",
-   "v": "70cc2d22",
+   "v": "fc584de2",
    "n": 198,
-   "mc": 155,
+   "mc": 151,
    "tiers": {
     "easy": 16,
     "normal": 37,
@@ -3080,15 +3097,15 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/premier-2000s.json",
-   "v": "34ba16e4",
-   "n": 284,
-   "mc": 222,
+   "v": "551cb568",
+   "n": 285,
+   "mc": 217,
    "tiers": {
     "easy": 32,
     "normal": 72,
     "hard": 65,
     "extreme": 73,
-    "ball": 42
+    "ball": 43
    }
   },
   {
@@ -3097,12 +3114,12 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/premier-2010s.json",
-   "v": "2d85a3f9",
+   "v": "9a879261",
    "n": 306,
-   "mc": 254,
+   "mc": 247,
    "tiers": {
-    "easy": 57,
-    "normal": 71,
+    "easy": 56,
+    "normal": 72,
     "hard": 81,
     "extreme": 53,
     "ball": 44
@@ -3114,12 +3131,12 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/premier-2020s.json",
-   "v": "86e9bc18",
-   "n": 153,
+   "v": "b9e8e6ce",
+   "n": 156,
    "mc": 125,
    "tiers": {
-    "easy": 41,
-    "normal": 53,
+    "easy": 43,
+    "normal": 54,
     "hard": 35,
     "extreme": 12,
     "ball": 12
@@ -3131,9 +3148,9 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/laliga-1990s.json",
-   "v": "1a51af39",
+   "v": "57622df3",
    "n": 131,
-   "mc": 108,
+   "mc": 105,
    "tiers": {
     "easy": 9,
     "normal": 17,
@@ -3148,15 +3165,15 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/laliga-2000s.json",
-   "v": "ba4d114d",
-   "n": 296,
-   "mc": 252,
+   "v": "18661985",
+   "n": 299,
+   "mc": 249,
    "tiers": {
-    "easy": 28,
+    "easy": 29,
     "normal": 46,
     "hard": 98,
-    "extreme": 85,
-    "ball": 39
+    "extreme": 86,
+    "ball": 40
    }
   },
   {
@@ -3165,14 +3182,14 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/laliga-2010s.json",
-   "v": "81bcb7d2",
+   "v": "cbb0d9aa",
    "n": 355,
-   "mc": 296,
+   "mc": 286,
    "tiers": {
-    "easy": 72,
-    "normal": 89,
+    "easy": 74,
+    "normal": 88,
     "hard": 83,
-    "extreme": 64,
+    "extreme": 63,
     "ball": 47
    }
   },
@@ -3182,13 +3199,13 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/laliga-2020s.json",
-   "v": "61ea2da3",
-   "n": 233,
-   "mc": 186,
+   "v": "bede1e16",
+   "n": 234,
+   "mc": 180,
    "tiers": {
-    "easy": 66,
-    "normal": 65,
-    "hard": 54,
+    "easy": 67,
+    "normal": 64,
+    "hard": 55,
     "extreme": 26,
     "ball": 22
    }
@@ -3199,13 +3216,13 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/bundesliga-1960s.json",
-   "v": "f60ff255",
+   "v": "393d955a",
    "n": 160,
-   "mc": 148,
+   "mc": 147,
    "tiers": {
     "easy": 10,
-    "normal": 13,
-    "hard": 62,
+    "normal": 14,
+    "hard": 61,
     "extreme": 55,
     "ball": 20
    }
@@ -3216,11 +3233,11 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/bundesliga-1970s.json",
-   "v": "7f07ce09",
-   "n": 259,
+   "v": "7d5651b7",
+   "n": 260,
    "mc": 245,
    "tiers": {
-    "easy": 13,
+    "easy": 14,
     "normal": 54,
     "hard": 111,
     "extreme": 51,
@@ -3233,7 +3250,7 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/bundesliga-1980s.json",
-   "v": "617beda1",
+   "v": "fb626bde",
    "n": 201,
    "mc": 192,
    "tiers": {
@@ -3250,9 +3267,9 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/bundesliga-1990s.json",
-   "v": "80b50710",
+   "v": "4384f9c3",
    "n": 220,
-   "mc": 196,
+   "mc": 195,
    "tiers": {
     "easy": 7,
     "normal": 31,
@@ -3267,9 +3284,9 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/bundesliga-2000s.json",
-   "v": "664db24f",
+   "v": "d04dfff9",
    "n": 414,
-   "mc": 379,
+   "mc": 378,
    "tiers": {
     "easy": 22,
     "normal": 68,
@@ -3284,15 +3301,15 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/bundesliga-2010s.json",
-   "v": "d64f826b",
-   "n": 653,
-   "mc": 619,
+   "v": "562ed224",
+   "n": 658,
+   "mc": 616,
    "tiers": {
     "easy": 86,
-    "normal": 144,
-    "hard": 246,
+    "normal": 145,
+    "hard": 249,
     "extreme": 112,
-    "ball": 65
+    "ball": 66
    }
   },
   {
@@ -3301,15 +3318,15 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/bundesliga-2020s.json",
-   "v": "e9a26808",
-   "n": 488,
-   "mc": 455,
+   "v": "855165ec",
+   "n": 489,
+   "mc": 453,
    "tiers": {
-    "easy": 99,
+    "easy": 100,
     "normal": 142,
-    "hard": 146,
+    "hard": 147,
     "extreme": 64,
-    "ball": 37
+    "ball": 36
    }
   },
   {
@@ -3318,11 +3335,11 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/seriea-1980s.json",
-   "v": "29cd02ab",
-   "n": 82,
+   "v": "5eb6988b",
+   "n": 83,
    "mc": 71,
    "tiers": {
-    "easy": 6,
+    "easy": 7,
     "normal": 12,
     "hard": 32,
     "extreme": 11,
@@ -3335,13 +3352,13 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/seriea-1990s.json",
-   "v": "fa8bf05c",
-   "n": 159,
+   "v": "b8d289b1",
+   "n": 161,
    "mc": 140,
    "tiers": {
     "easy": 13,
-    "normal": 21,
-    "hard": 65,
+    "normal": 22,
+    "hard": 66,
     "extreme": 42,
     "ball": 18
    }
@@ -3352,14 +3369,14 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/seriea-2000s.json",
-   "v": "b1858bde",
-   "n": 191,
-   "mc": 163,
+   "v": "531ad78f",
+   "n": 193,
+   "mc": 164,
    "tiers": {
-    "easy": 19,
+    "easy": 20,
     "normal": 42,
     "hard": 49,
-    "extreme": 51,
+    "extreme": 52,
     "ball": 30
    }
   },
@@ -3369,13 +3386,13 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/seriea-2010s.json",
-   "v": "7574d6aa",
-   "n": 272,
-   "mc": 233,
+   "v": "1941a4e8",
+   "n": 275,
+   "mc": 232,
    "tiers": {
-    "easy": 50,
-    "normal": 67,
-    "hard": 76,
+    "easy": 51,
+    "normal": 68,
+    "hard": 77,
     "extreme": 48,
     "ball": 31
    }
@@ -3386,13 +3403,13 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/seriea-2020s.json",
-   "v": "62b3d01b",
-   "n": 206,
-   "mc": 169,
+   "v": "446c9ab7",
+   "n": 212,
+   "mc": 170,
    "tiers": {
-    "easy": 65,
-    "normal": 72,
-    "hard": 44,
+    "easy": 69,
+    "normal": 73,
+    "hard": 45,
     "extreme": 13,
     "ball": 12
    }
@@ -3403,12 +3420,12 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/ligue1-1990s.json",
-   "v": "a768ebd9",
-   "n": 99,
+   "v": "538cd290",
+   "n": 100,
    "mc": 63,
    "tiers": {
     "easy": 8,
-    "normal": 16,
+    "normal": 17,
     "hard": 29,
     "extreme": 37,
     "ball": 9
@@ -3420,7 +3437,7 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/ligue1-2000s.json",
-   "v": "08702b42",
+   "v": "6c327199",
    "n": 137,
    "mc": 93,
    "tiers": {
@@ -3437,14 +3454,14 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/ligue1-2010s.json",
-   "v": "84f2d6b6",
-   "n": 279,
-   "mc": 187,
+   "v": "703a9963",
+   "n": 281,
+   "mc": 188,
    "tiers": {
-    "easy": 74,
+    "easy": 75,
     "normal": 68,
     "hard": 57,
-    "extreme": 25,
+    "extreme": 26,
     "ball": 55
    }
   },
@@ -3454,14 +3471,14 @@
    "kind": "view",
    "cc": null,
    "file": "assets/q/ligue1-2020s.json",
-   "v": "8fa081a8",
-   "n": 217,
-   "mc": 151,
+   "v": "44ec5350",
+   "n": 221,
+   "mc": 153,
    "tiers": {
-    "easy": 68,
+    "easy": 69,
     "normal": 76,
-    "hard": 35,
-    "extreme": 15,
+    "hard": 36,
+    "extreme": 17,
     "ball": 23
    }
   },
@@ -3471,13 +3488,13 @@
    "kind": "view",
    "cc": "en",
    "file": "assets/q/club-arsenal.json",
-   "v": "869b51cd",
-   "n": 428,
-   "mc": 347,
+   "v": "5a03a723",
+   "n": 425,
+   "mc": 335,
    "tiers": {
-    "easy": 97,
-    "normal": 118,
-    "hard": 112,
+    "easy": 94,
+    "normal": 117,
+    "hard": 113,
     "extreme": 40,
     "ball": 61
    }
@@ -3488,13 +3505,13 @@
    "kind": "view",
    "cc": "en",
    "file": "assets/q/club-aston-villa.json",
-   "v": "c5236b89",
-   "n": 138,
+   "v": "b739d44b",
+   "n": 139,
    "mc": 132,
    "tiers": {
     "easy": 31,
     "normal": 25,
-    "hard": 40,
+    "hard": 41,
     "extreme": 27,
     "ball": 15
    }
@@ -3505,7 +3522,7 @@
    "kind": "view",
    "cc": "en",
    "file": "assets/q/club-bournemouth.json",
-   "v": "5c122fb9",
+   "v": "56957837",
    "n": 22,
    "mc": 21,
    "tiers": {
@@ -3522,7 +3539,7 @@
    "kind": "view",
    "cc": "en",
    "file": "assets/q/club-brentford.json",
-   "v": "f3388aaf",
+   "v": "c7185cc6",
    "n": 19,
    "mc": 16,
    "tiers": {
@@ -3539,13 +3556,13 @@
    "kind": "view",
    "cc": "en",
    "file": "assets/q/club-brighton.json",
-   "v": "046e2d9b",
-   "n": 86,
-   "mc": 78,
+   "v": "a5a519c9",
+   "n": 85,
+   "mc": 77,
    "tiers": {
     "easy": 13,
     "normal": 13,
-    "hard": 26,
+    "hard": 25,
     "extreme": 20,
     "ball": 14
    }
@@ -3556,14 +3573,14 @@
    "kind": "view",
    "cc": "en",
    "file": "assets/q/club-chelsea.json",
-   "v": "145e1801",
-   "n": 469,
-   "mc": 386,
+   "v": "42393457",
+   "n": 465,
+   "mc": 372,
    "tiers": {
-    "easy": 129,
-    "normal": 146,
+    "easy": 126,
+    "normal": 143,
     "hard": 96,
-    "extreme": 44,
+    "extreme": 46,
     "ball": 54
    }
   },
@@ -3573,9 +3590,9 @@
    "kind": "view",
    "cc": "en",
    "file": "assets/q/club-crystal-palace.json",
-   "v": "e7039d1c",
+   "v": "9ef6769d",
    "n": 87,
-   "mc": 82,
+   "mc": 81,
    "tiers": {
     "easy": 12,
     "normal": 12,
@@ -3590,13 +3607,13 @@
    "kind": "view",
    "cc": "en",
    "file": "assets/q/club-everton.json",
-   "v": "5fa6a95c",
-   "n": 110,
-   "mc": 99,
+   "v": "2bd5ee05",
+   "n": 113,
+   "mc": 100,
    "tiers": {
     "easy": 21,
-    "normal": 27,
-    "hard": 24,
+    "normal": 28,
+    "hard": 26,
     "extreme": 19,
     "ball": 19
    }
@@ -3607,14 +3624,14 @@
    "kind": "view",
    "cc": "en",
    "file": "assets/q/club-fulham.json",
-   "v": "917c42b6",
-   "n": 83,
-   "mc": 81,
+   "v": "93a3ea9e",
+   "n": 82,
+   "mc": 80,
    "tiers": {
     "easy": 2,
     "normal": 19,
     "hard": 33,
-    "extreme": 23,
+    "extreme": 22,
     "ball": 6
    }
   },
@@ -3624,14 +3641,14 @@
    "kind": "view",
    "cc": "en",
    "file": "assets/q/club-leeds-united.json",
-   "v": "e5ef9c09",
+   "v": "182e2404",
    "n": 102,
-   "mc": 96,
+   "mc": 94,
    "tiers": {
     "easy": 18,
-    "normal": 17,
+    "normal": 16,
     "hard": 28,
-    "extreme": 23,
+    "extreme": 24,
     "ball": 16
    }
   },
@@ -3641,15 +3658,15 @@
    "kind": "view",
    "cc": "en",
    "file": "assets/q/club-liverpool.json",
-   "v": "644767b5",
-   "n": 561,
-   "mc": 457,
+   "v": "b11d0929",
+   "n": 555,
+   "mc": 446,
    "tiers": {
-    "easy": 155,
-    "normal": 172,
-    "hard": 111,
-    "extreme": 59,
-    "ball": 64
+    "easy": 153,
+    "normal": 171,
+    "hard": 110,
+    "extreme": 58,
+    "ball": 63
    }
   },
   {
@@ -3658,13 +3675,13 @@
    "kind": "view",
    "cc": "en",
    "file": "assets/q/club-manchester-city.json",
-   "v": "b6bfbf74",
-   "n": 314,
-   "mc": 237,
+   "v": "7d1d9863",
+   "n": 311,
+   "mc": 226,
    "tiers": {
-    "easy": 102,
-    "normal": 76,
-    "hard": 66,
+    "easy": 98,
+    "normal": 78,
+    "hard": 65,
     "extreme": 37,
     "ball": 33
    }
@@ -3675,15 +3692,15 @@
    "kind": "view",
    "cc": "en",
    "file": "assets/q/club-manchester-united.json",
-   "v": "d577ea08",
-   "n": 604,
-   "mc": 452,
+   "v": "6ac08f1e",
+   "n": 592,
+   "mc": 435,
    "tiers": {
-    "easy": 196,
-    "normal": 143,
-    "hard": 114,
+    "easy": 192,
+    "normal": 137,
+    "hard": 113,
     "extreme": 61,
-    "ball": 90
+    "ball": 89
    }
   },
   {
@@ -3692,13 +3709,13 @@
    "kind": "view",
    "cc": "en",
    "file": "assets/q/club-newcastle.json",
-   "v": "85296e23",
-   "n": 148,
-   "mc": 128,
+   "v": "1430a7c6",
+   "n": 150,
+   "mc": 129,
    "tiers": {
     "easy": 23,
-    "normal": 44,
-    "hard": 31,
+    "normal": 45,
+    "hard": 32,
     "extreme": 28,
     "ball": 22
    }
@@ -3709,12 +3726,12 @@
    "kind": "view",
    "cc": "en",
    "file": "assets/q/club-nottingham-forest.json",
-   "v": "b40d5edd",
-   "n": 82,
-   "mc": 78,
+   "v": "4b5b26a8",
+   "n": 81,
+   "mc": 75,
    "tiers": {
     "easy": 9,
-    "normal": 12,
+    "normal": 11,
     "hard": 26,
     "extreme": 24,
     "ball": 11
@@ -3726,13 +3743,13 @@
    "kind": "view",
    "cc": "en",
    "file": "assets/q/club-sunderland.json",
-   "v": "5673697d",
-   "n": 79,
-   "mc": 73,
+   "v": "c781833c",
+   "n": 77,
+   "mc": 71,
    "tiers": {
     "easy": 11,
-    "normal": 8,
-    "hard": 28,
+    "normal": 7,
+    "hard": 27,
     "extreme": 15,
     "ball": 17
    }
@@ -3743,15 +3760,15 @@
    "kind": "view",
    "cc": "en",
    "file": "assets/q/club-tottenham.json",
-   "v": "f5c65333",
-   "n": 277,
-   "mc": 204,
+   "v": "733f5412",
+   "n": 276,
+   "mc": 200,
    "tiers": {
     "easy": 60,
-    "normal": 81,
-    "hard": 66,
-    "extreme": 35,
-    "ball": 35
+    "normal": 80,
+    "hard": 65,
+    "extreme": 37,
+    "ball": 34
    }
   },
   {
@@ -3760,13 +3777,13 @@
    "kind": "view",
    "cc": "en",
    "file": "assets/q/club-coventry-city.json",
-   "v": "7cfa2c2e",
-   "n": 13,
-   "mc": 13,
+   "v": "1045efb3",
+   "n": 12,
+   "mc": 12,
    "tiers": {
     "easy": 1,
     "normal": 0,
-    "hard": 3,
+    "hard": 2,
     "extreme": 5,
     "ball": 4
    }
@@ -3777,7 +3794,7 @@
    "kind": "view",
    "cc": "en",
    "file": "assets/q/club-ipswich.json",
-   "v": "96d87fe7",
+   "v": "a3054224",
    "n": 85,
    "mc": 82,
    "tiers": {
@@ -3794,7 +3811,7 @@
    "kind": "view",
    "cc": "en",
    "file": "assets/q/club-hull-city.json",
-   "v": "c7a5b727",
+   "v": "0074486d",
    "n": 85,
    "mc": 83,
    "tiers": {
@@ -3811,11 +3828,11 @@
    "kind": "view",
    "cc": "es",
    "file": "assets/q/club-deportivo-alaves.json",
-   "v": "03f8cd06",
-   "n": 23,
-   "mc": 23,
+   "v": "bc5d1931",
+   "n": 24,
+   "mc": 24,
    "tiers": {
-    "easy": 1,
+    "easy": 2,
     "normal": 3,
     "hard": 8,
     "extreme": 6,
@@ -3828,13 +3845,13 @@
    "kind": "view",
    "cc": "es",
    "file": "assets/q/club-athletic-club.json",
-   "v": "6ee7e88a",
-   "n": 88,
-   "mc": 82,
+   "v": "c4e9df2d",
+   "n": 87,
+   "mc": 79,
    "tiers": {
     "easy": 10,
     "normal": 15,
-    "hard": 31,
+    "hard": 30,
     "extreme": 19,
     "ball": 13
    }
@@ -3845,14 +3862,14 @@
    "kind": "view",
    "cc": "es",
    "file": "assets/q/club-atletico-madrid.json",
-   "v": "20f9883b",
+   "v": "b55b0892",
    "n": 273,
-   "mc": 205,
+   "mc": 201,
    "tiers": {
-    "easy": 51,
+    "easy": 49,
     "normal": 62,
     "hard": 91,
-    "extreme": 44,
+    "extreme": 46,
     "ball": 25
    }
   },
@@ -3862,14 +3879,14 @@
    "kind": "view",
    "cc": "es",
    "file": "assets/q/club-barcelona.json",
-   "v": "5be6b391",
-   "n": 842,
-   "mc": 620,
+   "v": "4a220cb2",
+   "n": 844,
+   "mc": 607,
    "tiers": {
-    "easy": 227,
-    "normal": 211,
-    "hard": 189,
-    "extreme": 89,
+    "easy": 226,
+    "normal": 209,
+    "hard": 192,
+    "extreme": 91,
     "ball": 126
    }
   },
@@ -3879,7 +3896,7 @@
    "kind": "view",
    "cc": "es",
    "file": "assets/q/club-celta.json",
-   "v": "747d8178",
+   "v": "1b92265c",
    "n": 89,
    "mc": 87,
    "tiers": {
@@ -3896,13 +3913,13 @@
    "kind": "view",
    "cc": "es",
    "file": "assets/q/club-elche.json",
-   "v": "35a5c3f6",
-   "n": 20,
+   "v": "a31b0bbf",
+   "n": 21,
    "mc": 17,
    "tiers": {
     "easy": 2,
     "normal": 3,
-    "hard": 7,
+    "hard": 8,
     "extreme": 3,
     "ball": 5
    }
@@ -3913,9 +3930,9 @@
    "kind": "view",
    "cc": "es",
    "file": "assets/q/club-espanyol.json",
-   "v": "50122393",
+   "v": "70b414f9",
    "n": 86,
-   "mc": 82,
+   "mc": 80,
    "tiers": {
     "easy": 10,
     "normal": 11,
@@ -3930,14 +3947,14 @@
    "kind": "view",
    "cc": "es",
    "file": "assets/q/club-getafe.json",
-   "v": "e9509ec5",
-   "n": 18,
-   "mc": 17,
+   "v": "7e8ff08b",
+   "n": 20,
+   "mc": 16,
    "tiers": {
     "easy": 0,
     "normal": 5,
     "hard": 5,
-    "extreme": 7,
+    "extreme": 9,
     "ball": 1
    }
   },
@@ -3947,14 +3964,14 @@
    "kind": "view",
    "cc": "es",
    "file": "assets/q/club-levante.json",
-   "v": "bdde31a6",
-   "n": 15,
+   "v": "4b386b2c",
+   "n": 16,
    "mc": 13,
    "tiers": {
     "easy": 1,
     "normal": 3,
     "hard": 6,
-    "extreme": 3,
+    "extreme": 4,
     "ball": 2
    }
   },
@@ -3964,7 +3981,7 @@
    "kind": "view",
    "cc": "es",
    "file": "assets/q/club-osasuna.json",
-   "v": "e18e0a0a",
+   "v": "9c3772bd",
    "n": 18,
    "mc": 17,
    "tiers": {
@@ -3981,7 +3998,7 @@
    "kind": "view",
    "cc": "es",
    "file": "assets/q/club-rayo-vallecano.json",
-   "v": "47896f25",
+   "v": "019d7b3b",
    "n": 90,
    "mc": 79,
    "tiers": {
@@ -3998,14 +4015,14 @@
    "kind": "view",
    "cc": "es",
    "file": "assets/q/club-real-betis.json",
-   "v": "38702ea2",
+   "v": "3fd3c20f",
    "n": 86,
    "mc": 75,
    "tiers": {
     "easy": 11,
     "normal": 12,
-    "hard": 32,
-    "extreme": 24,
+    "hard": 31,
+    "extreme": 25,
     "ball": 7
    }
   },
@@ -4015,14 +4032,14 @@
    "kind": "view",
    "cc": "es",
    "file": "assets/q/club-real-madrid.json",
-   "v": "50beb594",
-   "n": 884,
-   "mc": 644,
+   "v": "87606d03",
+   "n": 878,
+   "mc": 620,
    "tiers": {
-    "easy": 230,
-    "normal": 225,
-    "hard": 187,
-    "extreme": 115,
+    "easy": 226,
+    "normal": 222,
+    "hard": 186,
+    "extreme": 117,
     "ball": 127
    }
   },
@@ -4032,7 +4049,7 @@
    "kind": "view",
    "cc": "es",
    "file": "assets/q/club-real-sociedad.json",
-   "v": "4ac1a376",
+   "v": "5f3c1bf0",
    "n": 85,
    "mc": 77,
    "tiers": {
@@ -4049,11 +4066,11 @@
    "kind": "view",
    "cc": "es",
    "file": "assets/q/club-sevilla.json",
-   "v": "3b2e7592",
-   "n": 165,
-   "mc": 120,
+   "v": "80339016",
+   "n": 164,
+   "mc": 117,
    "tiers": {
-    "easy": 24,
+    "easy": 23,
     "normal": 42,
     "hard": 51,
     "extreme": 35,
@@ -4066,12 +4083,12 @@
    "kind": "view",
    "cc": "es",
    "file": "assets/q/club-valencia.json",
-   "v": "89e74aa5",
-   "n": 83,
-   "mc": 79,
+   "v": "b1362794",
+   "n": 82,
+   "mc": 77,
    "tiers": {
     "easy": 9,
-    "normal": 12,
+    "normal": 11,
     "hard": 34,
     "extreme": 19,
     "ball": 9
@@ -4083,7 +4100,7 @@
    "kind": "view",
    "cc": "es",
    "file": "assets/q/club-villarreal.json",
-   "v": "fd0e8a0c",
+   "v": "73f3f19b",
    "n": 96,
    "mc": 84,
    "tiers": {
@@ -4100,7 +4117,7 @@
    "kind": "view",
    "cc": "es",
    "file": "assets/q/club-racing-santander.json",
-   "v": "cf489875",
+   "v": "bfa47aa7",
    "n": 21,
    "mc": 18,
    "tiers": {
@@ -4117,7 +4134,7 @@
    "kind": "view",
    "cc": "es",
    "file": "assets/q/club-deportivo-la-coruna.json",
-   "v": "3ed588d5",
+   "v": "b4dd2a2d",
    "n": 84,
    "mc": 80,
    "tiers": {
@@ -4134,7 +4151,7 @@
    "kind": "view",
    "cc": "es",
    "file": "assets/q/club-malaga.json",
-   "v": "99df0770",
+   "v": "6134a9b1",
    "n": 89,
    "mc": 86,
    "tiers": {
@@ -4151,15 +4168,15 @@
    "kind": "view",
    "cc": "it",
    "file": "assets/q/club-atalanta.json",
-   "v": "febb9e01",
-   "n": 91,
-   "mc": 84,
+   "v": "88a168fd",
+   "n": 92,
+   "mc": 85,
    "tiers": {
     "easy": 8,
     "normal": 18,
     "hard": 33,
     "extreme": 24,
-    "ball": 8
+    "ball": 9
    }
   },
   {
@@ -4168,13 +4185,13 @@
    "kind": "view",
    "cc": "it",
    "file": "assets/q/club-bologna.json",
-   "v": "4271769b",
-   "n": 88,
-   "mc": 81,
+   "v": "55215c41",
+   "n": 89,
+   "mc": 80,
    "tiers": {
-    "easy": 8,
-    "normal": 13,
-    "hard": 26,
+    "easy": 9,
+    "normal": 14,
+    "hard": 25,
     "extreme": 27,
     "ball": 14
    }
@@ -4185,13 +4202,13 @@
    "kind": "view",
    "cc": "it",
    "file": "assets/q/club-cagliari.json",
-   "v": "50922b4a",
+   "v": "34b40495",
    "n": 18,
-   "mc": 15,
+   "mc": 14,
    "tiers": {
     "easy": 0,
-    "normal": 6,
-    "hard": 7,
+    "normal": 7,
+    "hard": 6,
     "extreme": 5,
     "ball": 0
    }
@@ -4202,9 +4219,9 @@
    "kind": "view",
    "cc": "it",
    "file": "assets/q/club-como-1907.json",
-   "v": "fceb9168",
+   "v": "1bdb26d4",
    "n": 10,
-   "mc": 9,
+   "mc": 8,
    "tiers": {
     "easy": 2,
     "normal": 1,
@@ -4219,14 +4236,14 @@
    "kind": "view",
    "cc": "it",
    "file": "assets/q/club-fiorentina.json",
-   "v": "7e53b7f1",
-   "n": 96,
-   "mc": 87,
+   "v": "e3e1ff08",
+   "n": 98,
+   "mc": 86,
    "tiers": {
-    "easy": 14,
-    "normal": 20,
+    "easy": 13,
+    "normal": 21,
     "hard": 23,
-    "extreme": 21,
+    "extreme": 23,
     "ball": 18
    }
   },
@@ -4236,13 +4253,13 @@
    "kind": "view",
    "cc": "it",
    "file": "assets/q/club-genoa.json",
-   "v": "65c0cb26",
-   "n": 14,
+   "v": "051a51a6",
+   "n": 15,
    "mc": 12,
    "tiers": {
     "easy": 3,
     "normal": 2,
-    "hard": 4,
+    "hard": 5,
     "extreme": 1,
     "ball": 4
    }
@@ -4253,12 +4270,12 @@
    "kind": "view",
    "cc": "it",
    "file": "assets/q/club-inter.json",
-   "v": "7446753e",
+   "v": "eb4dee61",
    "n": 204,
-   "mc": 184,
+   "mc": 181,
    "tiers": {
-    "easy": 53,
-    "normal": 53,
+    "easy": 54,
+    "normal": 52,
     "hard": 50,
     "extreme": 24,
     "ball": 24
@@ -4270,15 +4287,15 @@
    "kind": "view",
    "cc": "it",
    "file": "assets/q/club-juventus.json",
-   "v": "13ca7639",
-   "n": 457,
-   "mc": 347,
+   "v": "b50a3903",
+   "n": 461,
+   "mc": 344,
    "tiers": {
-    "easy": 97,
-    "normal": 124,
+    "easy": 99,
+    "normal": 125,
     "hard": 116,
     "extreme": 61,
-    "ball": 59
+    "ball": 60
    }
   },
   {
@@ -4287,12 +4304,12 @@
    "kind": "view",
    "cc": "it",
    "file": "assets/q/club-lazio.json",
-   "v": "9af426e0",
-   "n": 111,
-   "mc": 103,
+   "v": "be686ea4",
+   "n": 112,
+   "mc": 99,
    "tiers": {
     "easy": 13,
-    "normal": 26,
+    "normal": 27,
     "hard": 43,
     "extreme": 19,
     "ball": 10
@@ -4304,9 +4321,9 @@
    "kind": "view",
    "cc": "it",
    "file": "assets/q/club-lecce.json",
-   "v": "c81dc9db",
+   "v": "477b3ad2",
    "n": 5,
-   "mc": 5,
+   "mc": 4,
    "tiers": {
     "easy": 0,
     "normal": 1,
@@ -4321,15 +4338,15 @@
    "kind": "view",
    "cc": "it",
    "file": "assets/q/club-milan.json",
-   "v": "5f5b28ff",
-   "n": 317,
-   "mc": 251,
+   "v": "a6559498",
+   "n": 320,
+   "mc": 249,
    "tiers": {
     "easy": 67,
     "normal": 87,
-    "hard": 70,
-    "extreme": 55,
-    "ball": 38
+    "hard": 71,
+    "extreme": 56,
+    "ball": 39
    }
   },
   {
@@ -4338,15 +4355,15 @@
    "kind": "view",
    "cc": "it",
    "file": "assets/q/club-napoli.json",
-   "v": "9d21f979",
-   "n": 175,
-   "mc": 159,
+   "v": "2daf98ae",
+   "n": 179,
+   "mc": 161,
    "tiers": {
-    "easy": 36,
-    "normal": 52,
+    "easy": 38,
+    "normal": 51,
     "hard": 48,
-    "extreme": 30,
-    "ball": 9
+    "extreme": 31,
+    "ball": 11
    }
   },
   {
@@ -4355,14 +4372,14 @@
    "kind": "view",
    "cc": "it",
    "file": "assets/q/club-parma.json",
-   "v": "4380f792",
-   "n": 85,
-   "mc": 84,
+   "v": "12978b4e",
+   "n": 86,
+   "mc": 85,
    "tiers": {
     "easy": 14,
     "normal": 13,
     "hard": 26,
-    "extreme": 21,
+    "extreme": 22,
     "ball": 11
    }
   },
@@ -4372,9 +4389,9 @@
    "kind": "view",
    "cc": "it",
    "file": "assets/q/club-roma.json",
-   "v": "f066037b",
+   "v": "577c343b",
    "n": 204,
-   "mc": 170,
+   "mc": 167,
    "tiers": {
     "easy": 30,
     "normal": 47,
@@ -4389,12 +4406,12 @@
    "kind": "view",
    "cc": "it",
    "file": "assets/q/club-sassuolo.json",
-   "v": "67f4cf31",
-   "n": 15,
-   "mc": 13,
+   "v": "ea450aeb",
+   "n": 16,
+   "mc": 14,
    "tiers": {
     "easy": 2,
-    "normal": 3,
+    "normal": 4,
     "hard": 3,
     "extreme": 5,
     "ball": 2
@@ -4406,12 +4423,12 @@
    "kind": "view",
    "cc": "it",
    "file": "assets/q/club-torino.json",
-   "v": "8ab6bb4b",
-   "n": 89,
-   "mc": 85,
+   "v": "bbd59e19",
+   "n": 91,
+   "mc": 84,
    "tiers": {
     "easy": 11,
-    "normal": 11,
+    "normal": 13,
     "hard": 28,
     "extreme": 26,
     "ball": 13
@@ -4423,15 +4440,15 @@
    "kind": "view",
    "cc": "it",
    "file": "assets/q/club-udinese.json",
-   "v": "59f1c5e1",
-   "n": 91,
-   "mc": 89,
+   "v": "924a276f",
+   "n": 93,
+   "mc": 91,
    "tiers": {
     "easy": 11,
-    "normal": 12,
-    "hard": 33,
-    "extreme": 25,
-    "ball": 10
+    "normal": 11,
+    "hard": 34,
+    "extreme": 26,
+    "ball": 11
    }
   },
   {
@@ -4440,7 +4457,7 @@
    "kind": "view",
    "cc": "it",
    "file": "assets/q/club-venezia.json",
-   "v": "10ad60d8",
+   "v": "c0f542e4",
    "n": 7,
    "mc": 6,
    "tiers": {
@@ -4491,15 +4508,15 @@
    "kind": "view",
    "cc": "pt",
    "file": "assets/q/club-benfica.json",
-   "v": "1686781e",
-   "n": 407,
-   "mc": 245,
+   "v": "b0a0bb39",
+   "n": 403,
+   "mc": 240,
    "tiers": {
-    "easy": 58,
-    "normal": 90,
-    "hard": 123,
+    "easy": 56,
+    "normal": 89,
+    "hard": 124,
     "extreme": 68,
-    "ball": 68
+    "ball": 66
    }
   },
   {
@@ -4508,15 +4525,15 @@
    "kind": "view",
    "cc": "pt",
    "file": "assets/q/club-fc-porto.json",
-   "v": "e579af20",
-   "n": 214,
-   "mc": 113,
+   "v": "66de000a",
+   "n": 217,
+   "mc": 115,
    "tiers": {
     "easy": 25,
     "normal": 46,
-    "hard": 61,
-    "extreme": 57,
-    "ball": 25
+    "hard": 62,
+    "extreme": 58,
+    "ball": 26
    }
   },
   {
@@ -4525,15 +4542,15 @@
    "kind": "view",
    "cc": "pt",
    "file": "assets/q/club-sporting-cp.json",
-   "v": "2991e71c",
-   "n": 220,
-   "mc": 122,
+   "v": "bbec09c1",
+   "n": 222,
+   "mc": 124,
    "tiers": {
-    "easy": 26,
-    "normal": 44,
-    "hard": 63,
+    "easy": 28,
+    "normal": 46,
+    "hard": 62,
     "extreme": 42,
-    "ball": 45
+    "ball": 44
    }
   },
   {
@@ -4542,7 +4559,7 @@
    "kind": "view",
    "cc": "pt",
    "file": "assets/q/club-sc-braga.json",
-   "v": "58d828aa",
+   "v": "dc37c3e3",
    "n": 83,
    "mc": 79,
    "tiers": {
@@ -4559,9 +4576,9 @@
    "kind": "view",
    "cc": "pt",
    "file": "assets/q/club-vitoria-de-guimaraes.json",
-   "v": "d0ee024f",
+   "v": "ce7434a2",
    "n": 86,
-   "mc": 85,
+   "mc": 83,
    "tiers": {
     "easy": 11,
     "normal": 11,
@@ -4576,15 +4593,15 @@
    "kind": "view",
    "cc": "sc",
    "file": "assets/q/club-celtic.json",
-   "v": "6b781b13",
-   "n": 484,
-   "mc": 274,
+   "v": "778311ea",
+   "n": 491,
+   "mc": 277,
    "tiers": {
     "easy": 97,
-    "normal": 144,
+    "normal": 145,
     "hard": 111,
-    "extreme": 63,
-    "ball": 69
+    "extreme": 65,
+    "ball": 73
    }
   },
   {
@@ -4593,15 +4610,15 @@
    "kind": "view",
    "cc": "sc",
    "file": "assets/q/club-rangers.json",
-   "v": "a5009ca6",
-   "n": 384,
-   "mc": 244,
+   "v": "1e21c6fc",
+   "n": 390,
+   "mc": 249,
    "tiers": {
-    "easy": 57,
-    "normal": 116,
-    "hard": 107,
-    "extreme": 46,
-    "ball": 58
+    "easy": 58,
+    "normal": 118,
+    "hard": 108,
+    "extreme": 49,
+    "ball": 57
    }
   },
   {
@@ -4610,9 +4627,9 @@
    "kind": "view",
    "cc": "sc",
    "file": "assets/q/club-aberdeen.json",
-   "v": "cf447603",
+   "v": "48890483",
    "n": 96,
-   "mc": 83,
+   "mc": 81,
    "tiers": {
     "easy": 12,
     "normal": 20,
@@ -4627,15 +4644,15 @@
    "kind": "view",
    "cc": "sc",
    "file": "assets/q/club-hearts.json",
-   "v": "c260848b",
-   "n": 97,
-   "mc": 80,
+   "v": "2d3100a8",
+   "n": 100,
+   "mc": 83,
    "tiers": {
-    "easy": 14,
+    "easy": 15,
     "normal": 20,
-    "hard": 31,
+    "hard": 32,
     "extreme": 18,
-    "ball": 14
+    "ball": 15
    }
   },
   {
@@ -4644,7 +4661,7 @@
    "kind": "view",
    "cc": "sc",
    "file": "assets/q/club-hibernian.json",
-   "v": "e02d7e68",
+   "v": "fe8315ab",
    "n": 83,
    "mc": 73,
    "tiers": {
@@ -4653,6 +4670,414 @@
     "hard": 17,
     "extreme": 23,
     "ball": 23
+   }
+  },
+  {
+   "id": "careers-w",
+   "label": "Women's careers",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/careers-w.json",
+   "v": "5efaa63f",
+   "n": 1028,
+   "mc": 1028,
+   "tiers": {
+    "easy": 33,
+    "normal": 163,
+    "hard": 425,
+    "extreme": 407,
+    "ball": 0
+   }
+  },
+  {
+   "id": "women-history",
+   "label": "Women's football history",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/women-history.json",
+   "v": "03874ce2",
+   "n": 234,
+   "mc": 233,
+   "tiers": {
+    "easy": 7,
+    "normal": 41,
+    "hard": 110,
+    "extreme": 54,
+    "ball": 22
+   }
+  },
+  {
+   "id": "awards-w",
+   "label": "Women's awards",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/awards-w.json",
+   "v": "c7d64afc",
+   "n": 164,
+   "mc": 163,
+   "tiers": {
+    "easy": 11,
+    "normal": 44,
+    "hard": 67,
+    "extreme": 30,
+    "ball": 12
+   }
+  },
+  {
+   "id": "coaches-w",
+   "label": "Women's coaches",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/coaches-w.json",
+   "v": "e5bcfd99",
+   "n": 136,
+   "mc": 136,
+   "tiers": {
+    "easy": 2,
+    "normal": 33,
+    "hard": 64,
+    "extreme": 22,
+    "ball": 15
+   }
+  },
+  {
+   "id": "clubs-w",
+   "label": "Women's clubs",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/clubs-w.json",
+   "v": "4b9a2a26",
+   "n": 875,
+   "mc": 855,
+   "tiers": {
+    "easy": 33,
+    "normal": 202,
+    "hard": 407,
+    "extreme": 168,
+    "ball": 65
+   }
+  },
+  {
+   "id": "japan-w",
+   "label": "WE League and Nadeshiko League",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/japan-w.json",
+   "v": "a20ff9e4",
+   "n": 99,
+   "mc": 99,
+   "tiers": {
+    "easy": 6,
+    "normal": 31,
+    "hard": 42,
+    "extreme": 13,
+    "ball": 7
+   }
+  },
+  {
+   "id": "southam-w",
+   "label": "South American women's football",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/southam-w.json",
+   "v": "55fefc82",
+   "n": 119,
+   "mc": 118,
+   "tiers": {
+    "easy": 3,
+    "normal": 35,
+    "hard": 46,
+    "extreme": 25,
+    "ball": 10
+   }
+  },
+  {
+   "id": "europe-w",
+   "label": "Europe's women's leagues",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/europe-w.json",
+   "v": "659eeace",
+   "n": 219,
+   "mc": 219,
+   "tiers": {
+    "easy": 7,
+    "normal": 59,
+    "hard": 96,
+    "extreme": 36,
+    "ball": 21
+   }
+  },
+  {
+   "id": "nat-w-ca",
+   "label": "Canada women",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/nat-w-ca.json",
+   "v": "e1530c1d",
+   "n": 50,
+   "mc": 50,
+   "tiers": {
+    "easy": 3,
+    "normal": 11,
+    "hard": 23,
+    "extreme": 8,
+    "ball": 5
+   }
+  },
+  {
+   "id": "nat-w-no",
+   "label": "Norway women",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/nat-w-no.json",
+   "v": "0d5e95a3",
+   "n": 51,
+   "mc": 51,
+   "tiers": {
+    "easy": 2,
+    "normal": 18,
+    "hard": 18,
+    "extreme": 8,
+    "ball": 5
+   }
+  },
+  {
+   "id": "nat-w-dk",
+   "label": "Denmark women",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/nat-w-dk.json",
+   "v": "f69697f8",
+   "n": 45,
+   "mc": 45,
+   "tiers": {
+    "easy": 4,
+    "normal": 12,
+    "hard": 20,
+    "extreme": 5,
+    "ball": 4
+   }
+  },
+  {
+   "id": "nat-w-it",
+   "label": "Italy women",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/nat-w-it.json",
+   "v": "53d9575f",
+   "n": 31,
+   "mc": 31,
+   "tiers": {
+    "easy": 1,
+    "normal": 4,
+    "hard": 17,
+    "extreme": 6,
+    "ball": 3
+   }
+  },
+  {
+   "id": "nat-w-cn",
+   "label": "China women",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/nat-w-cn.json",
+   "v": "a4eecc46",
+   "n": 44,
+   "mc": 44,
+   "tiers": {
+    "easy": 2,
+    "normal": 12,
+    "hard": 19,
+    "extreme": 8,
+    "ball": 3
+   }
+  },
+  {
+   "id": "nat-w-kr",
+   "label": "South Korea women",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/nat-w-kr.json",
+   "v": "25cf1805",
+   "n": 38,
+   "mc": 38,
+   "tiers": {
+    "easy": 1,
+    "normal": 10,
+    "hard": 16,
+    "extreme": 8,
+    "ball": 3
+   }
+  },
+  {
+   "id": "nat-w-ng",
+   "label": "Nigeria women",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/nat-w-ng.json",
+   "v": "fa5fa147",
+   "n": 44,
+   "mc": 42,
+   "tiers": {
+    "easy": 2,
+    "normal": 12,
+    "hard": 16,
+    "extreme": 9,
+    "ball": 5
+   }
+  },
+  {
+   "id": "nat-w-sct",
+   "label": "Scotland women",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/nat-w-sct.json",
+   "v": "5c746f8d",
+   "n": 45,
+   "mc": 45,
+   "tiers": {
+    "easy": 6,
+    "normal": 13,
+    "hard": 17,
+    "extreme": 5,
+    "ball": 4
+   }
+  },
+  {
+   "id": "nat-w-be",
+   "label": "Belgium women",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/nat-w-be.json",
+   "v": "d78d12bf",
+   "n": 42,
+   "mc": 41,
+   "tiers": {
+    "easy": 3,
+    "normal": 15,
+    "hard": 12,
+    "extreme": 9,
+    "ball": 3
+   }
+  },
+  {
+   "id": "nat-w-nz",
+   "label": "New Zealand women",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/nat-w-nz.json",
+   "v": "07e44229",
+   "n": 36,
+   "mc": 35,
+   "tiers": {
+    "easy": 2,
+    "normal": 11,
+    "hard": 18,
+    "extreme": 1,
+    "ball": 4
+   }
+  },
+  {
+   "id": "nat-w-ie",
+   "label": "Republic of Ireland women",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/nat-w-ie.json",
+   "v": "c536828f",
+   "n": 43,
+   "mc": 43,
+   "tiers": {
+    "easy": 5,
+    "normal": 13,
+    "hard": 15,
+    "extreme": 4,
+    "ball": 6
+   }
+  },
+  {
+   "id": "nat-w-ch",
+   "label": "Switzerland women",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/nat-w-ch.json",
+   "v": "5633ab05",
+   "n": 35,
+   "mc": 34,
+   "tiers": {
+    "easy": 1,
+    "normal": 8,
+    "hard": 18,
+    "extreme": 4,
+    "ball": 4
+   }
+  },
+  {
+   "id": "nat-w-mx",
+   "label": "Mexico women",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/nat-w-mx.json",
+   "v": "16f31748",
+   "n": 32,
+   "mc": 32,
+   "tiers": {
+    "easy": 1,
+    "normal": 9,
+    "hard": 14,
+    "extreme": 4,
+    "ball": 4
+   }
+  },
+  {
+   "id": "nat-w-co",
+   "label": "Colombia women",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/nat-w-co.json",
+   "v": "1d8d898f",
+   "n": 39,
+   "mc": 38,
+   "tiers": {
+    "easy": 1,
+    "normal": 11,
+    "hard": 17,
+    "extreme": 6,
+    "ball": 4
+   }
+  },
+  {
+   "id": "nat-w-za",
+   "label": "South Africa women",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/nat-w-za.json",
+   "v": "c54eaf3f",
+   "n": 35,
+   "mc": 35,
+   "tiers": {
+    "easy": 0,
+    "normal": 13,
+    "hard": 13,
+    "extreme": 6,
+    "ball": 3
+   }
+  },
+  {
+   "id": "nat-w-is",
+   "label": "Iceland women",
+   "kind": "women",
+   "cc": null,
+   "file": "assets/q/nat-w-is.json",
+   "v": "b2b6b48e",
+   "n": 40,
+   "mc": 40,
+   "tiers": {
+    "easy": 2,
+    "normal": 9,
+    "hard": 19,
+    "extreme": 7,
+    "ball": 3
    }
   }
  ]

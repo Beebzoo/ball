@@ -14778,7 +14778,7 @@ const playableAs = (id, play) => canEver(id, play) && modeLive(id);
    --bg and offered two buttons for it. BALL 3 is a floodlit night and nothing
    else, so the palette is bare :root, the meta is a literal, and the whole
    machine is four lines of nothing. */
-const BUILD = "BALL 4 · 20 Dec 2026 · The big database, and Turf knows everyone who played";
+const BUILD = "BALL 4 · 20 Dec 2026 · Tiki-Taka-Toe takes everyone who played";
 const DECKS = {};
 const TEAMS = {};
 /* the inline bank IS the classic deck. Same array, not a copy, so the five
@@ -41159,7 +41159,7 @@ function crestURL(slug, kind, px, fallback){
    alone against. */
 let TT = null;
 let TT_VIEW = null;           // "setup" while the kick-off screen is up, "play" once a match exists
-const TT_DATA = { names: null, search: null, cats: null, grids: {}, words: null, caps: null, capsBy: null, members: null, sets: {}, wsets: {}, wide: null, wideX: null };
+const TT_DATA = { names: null, search: null, cats: null, grids: {}, words: null, caps: null, capsBy: null, members: null, sets: {}, wsets: {}, wide: null, wideX: null, men: null };
 /* 21 Oct 2026: a grid per big league, Europe's giants, and Everything (every
    pack shuffled together) */
 const TT_THEMES = { all: { n: "Everything", sub: "every grid" }, mixed: { n: "Mixed", sub: "clubs + countries" }, giants: { n: "Giants", sub: "Europe's biggest" },
@@ -41240,10 +41240,10 @@ function ttLoad(theme){
   if(!TT_DATA.caps) need.push(fetch("assets/caps/wide.json").then(r => r.ok ? r.json() : null).then(x => { TT_DATA.caps = x || { nations: {}, rows: [] }; TT_DATA.capsBy = null; }).catch(() => { TT_DATA.caps = { nations: {}, rows: [] }; }));
   if(theme === "all"){
     for(const k of TT_PACKS) if(!TT_DATA.grids[k]) need.push(get(k).then(x => { TT_DATA.grids[k] = x; }));
-    return Promise.all(need).then(() => { TT_DATA.grids.all = [].concat(...TT_PACKS.map(k => TT_DATA.grids[k] || [])); ttMembersOk(TT_DATA.grids.all); ttLoadWide(); });
+    return Promise.all(need).then(() => { TT_DATA.grids.all = [].concat(...TT_PACKS.map(k => TT_DATA.grids[k] || [])); ttMembersOk(TT_DATA.grids.all); return ttExtra([ttLoadWide(), ttLoadMen()]); });
   }
   if(!TT_DATA.grids[theme]) need.push(get(theme).then(x => { TT_DATA.grids[theme] = x; }));
-  return Promise.all(need).then(() => { ttMembersOk(TT_DATA.grids[theme]); ttLoadWide(); });
+  return Promise.all(need).then(() => { ttMembersOk(TT_DATA.grids[theme]); return ttExtra([ttLoadWide(), ttLoadMen()]); });
 }
 /* a pack without cells needs members.json (a pack built before 10 Dec 2026 carries its own answers) */
 function ttMembersOk(grids){ if(!TT_DATA.members && (grids || []).some(g => !g.cells)) throw new Error("members"); }
@@ -41270,9 +41270,32 @@ function ttMergeWide(){
   }
   TT_DATA.words = null; TT_DATA.wsets = {};
 }
+/* A LIST OF MORE MEN (20 Dec 2026): the men a game takes on top of the grids' names, with ids from its own base up, and
+   the other names the well-known are typed by. Tiki-Taka-Toe's is assets/grids/men.json (_tools/grids-more.js), Turf's
+   assets/turf/men.json (_tools/turf-wide.js). Read once a game opens and kept, not installed */
+const TT_MEN_REQ = {};
+function ttMen(file, done){
+  return TT_MEN_REQ[file] || (TT_MEN_REQ[file] = fetch(file).then(r => r.ok ? r.json() : null).then(x => { if(x) done(ttMenReady(x)); else TT_MEN_REQ[file] = null; }).catch(() => { TT_MEN_REQ[file] = null; }));
+}
+function ttMenReady(x){
+  x.hay = x.n.map(n => n ? ttHay(ttFold(n)) : "");
+  x.alHay = (x.al || (x.al = [])).map(a => ttHay(a[0]));
+  x.row = id => { const i = id - x.base; return x.n[i] ? [x.n[i], x.y[i], (x.p || [])[i] || "", (x.o || [])[i] || "", x.f[i], (x.l || {})[i]] : null; };
+  return x;
+}
+/* the name lists before the kick-off, so nobody is missing from the search; a slow or lost connection holds the game up six
+   seconds at most, and a list still comes in when it lands */
+const ttExtra = list => Promise.race([Promise.all(list), new Promise(r => setTimeout(r, 6000))]).then(() => { ttMergeWide(); });
+const ttLoadMen = () => TT_DATA.men ? Promise.resolve() : ttMen("assets/grids/men.json", ttSetMen);
+function ttSetMen(x){ TT_DATA.men = x; TT_DATA.wsets = {}; }
 /* a category's members: the checked ones (m), and the ones only the wide layer has (w) */
 const ttMem = k => TT_DATA.sets[k] || (TT_DATA.sets[k] = new Set(ttUngap(((TT_DATA.members || {}).m || {})[k])));
-const ttWideSet = k => TT_DATA.wsets[k] || (TT_DATA.wsets[k] = new Set(ttUngap(((TT_DATA.members || {}).w || {})[k]).concat(ttUngap(((TT_DATA.wideX || {}).w || {})[k]))));
+const ttWideSet = k => {
+  if(TT_DATA.wsets[k]) return TT_DATA.wsets[k];
+  const M = TT_DATA.men, out = new Set(ttUngap(((TT_DATA.members || {}).w || {})[k]).concat(ttUngap(((TT_DATA.wideX || {}).w || {})[k]), M ? ttUngap((M.x || {})[k]) : []));
+  if(M) for(const i of ttUngap((M.w || {})[k])) out.add(M.base + i);
+  return (TT_DATA.wsets[k] = out);
+};
 /* accents folded the way build-grids.js folds them */
 const ttFold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss").replace(/[øØ]/g, "o").replace(/[æÆ]/g, "ae")
   .replace(/[łŁ]/g, "l").replace(/[đĐ]/g, "d").replace(/ı/g, "i").replace(/[^a-zA-Z0-9' -]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
@@ -41281,7 +41304,7 @@ const ttFold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").rep
    "Alexander-Arnold" finds him with the hyphen too (it didn't). A name typed in full comes first, however little known */
 const ttHay = k => { const h = String(k || "").replace(/-/g, " "); return " " + h.replace(/'/g, "") + (h.includes("'") ? " " + h.replace(/'/g, " ") : ""); };
 const ttTyped = q => ttFold(String(q || "").replace(/['\u2018\u2019\u02bc`\u00b4]/g, "")).replace(/-/g, " ").replace(/\s+/g, " ").trim();
-function ttSearch(q, max, turf){
+function ttSearch(q, max, M){
   const f = ttTyped(q);
   if(!f || !TT_DATA.search) return [];
   if(!TT_DATA.words) TT_DATA.words = TT_DATA.search.map(([k]) => k ? ttHay(k) : "");
@@ -41294,15 +41317,15 @@ function ttSearch(q, max, turf){
   };
   const S = TT_DATA.search, H = TT_DATA.words;
   for(let i = 0; i < S.length; i++) look(H[i], S[i][1]);
-  const M = turf && TF_DATA.men;   // Turf's own men and the other names (assets/turf/men.json)
+  /* M: the game's list of more men and other names (TT_DATA.men, TF_DATA.men) */
   if(M){ for(let i = 0; i < M.hay.length; i++) look(M.hay[i], M.base + i); for(let i = 0; i < M.al.length; i++) if(ttRow(M.al[i][1])) look(M.alHay[i], M.al[i][1]); }
   const fame = id => ttRow(id)[4] | 0, n = max || 6;
   out.sort((a, b) => fame(b) - fame(a));
   const top = out.slice(0, n), late = out.filter(id => exact.has(id) && !top.includes(id)).slice(0, Math.ceil(n / 3));
   return late.length ? top.slice(0, n - late.length).concat(late) : top;
 }
-/* a man's row: the grids' names, or Turf's own men from TF_DATA.men.base up */
-const ttRow = id => { const M = TF_DATA.men; return M && id >= M.base ? M.row(id) : (TT_DATA.names && TT_DATA.names[id]) || null; };
+/* a man's row: the grids' names, Turf's own men (ids from 200,000) or Tiki-Taka-Toe's (from 400,000) */
+const ttRow = id => { if(id < 2e5) return (TT_DATA.names && TT_DATA.names[id]) || null; const M = id >= 4e5 ? TT_DATA.men : TF_DATA.men; return M ? M.row(id) : null; };
 const ttName = id => { const n = ttRow(id); return n ? n[0] : "?"; };
 /* two men of one name (wide grids): names.json's label, "Danilo (2001, Palmeiras)", shown as "2001, Palmeiras" */
 const ttLabelOf = n => n && n[5] ? String(n[5]).replace(/^[^(]*\(/, "").replace(/\)$/, "") : "";
@@ -41348,9 +41371,11 @@ function ttCapsBy(){
   }
   return (TT_DATA.capsBy = by);
 }
+const ttMoreIn = k => { const M = TT_DATA.men; M.sets = M.sets || {}; return M.sets[k] || (M.sets[k] = new Set(ttUngap((M.x || {})[k]).concat(ttUngap((M.w || {})[k]).map(i => M.base + i)))); };
 function ttNatOk(id, cc){
-  const n = TT_DATA.names && TT_DATA.names[id];
+  const n = ttRow(id);
   if(!n || !n[2] || n[2] === cc) return true;
+  if(TT_DATA.men && ttMoreIn("n:" + cc).has(id)) return true;   // 25 caps in the database, or his own country there
   const caps = ttCapsBy().get(id);
   return !!caps && caps.includes(cc);
 }
@@ -41436,12 +41461,12 @@ function ttRarity(cell, id){
   if(!ttWideFits(cell, id)) return { rk: -1, n, tier: 0 };
   /* a wide-only answer: where his fame would put him among the checked ones, kept inside the Rare places: never Very
      rare and never a lock ("ask narrow"), and never Common either (Martijn, 10 Dec 2026: a wide-only man is Rare) */
-  const f = (TT_DATA.names[id] && TT_DATA.names[id][4]) | 0;
+  const f = (ttRow(id) || [])[4] | 0;
   const wr = Math.max(ttCommonTop(n), Math.min(a.fame.filter(x => x > f).length, ttRareFrom(n) - 1));
   return { rk: wr, n, tier: 1, wide: true };
 }
 const ttWord = sq => TT_TIER[sq.tier | 0];
-const ttPlace = sq => ordinal(sq.rk + 1) + " best-known of " + sq.n;
+const ttPlace = sq => ordinal(sq.rk + 1) + " best-known of " + Math.max(sq.n, sq.rk + 1);   // a wide-only man can stand past the checked ones: never "5th of 4"
 const ttCross = cell => ttCats(cell).map(ttCatName).join(" × ");
 function ttMin(){ const m = 3 + TT.bm * 6; return m > 90 ? "90+'" : m + "'"; }
 function ttLog(text){ TT.log.push({ m: ttMin(), text }); }
@@ -42009,9 +42034,9 @@ function ttOpenSearch(cell, mode){
 function ttSuggest(v){
   const box = document.getElementById("ttsug");
   if(!box) return;
-  const ids = ttSearch(v, 6), N = TT_DATA.names;
+  const ids = ttSearch(v, 12, TT_DATA.men);
   box.innerHTML = ids.map(id => {
-    const n = N[id], used = TT.used.includes(id);
+    const n = ttRow(id), used = TT.used.includes(id);
     return '<button class="ttopt" role="option"' + (used ? " disabled" : "") + ' onclick="ttPick(' + id + ')">' +
       (n[2] ? ttFlag(n[2], 24) : '<span class="nf"></span>') +
       '<b>' + (used ? "<s>" + esc(n[0]) + "</s>" : esc(n[0])) + '</b><small>' + (used ? "used" : esc(String(ttLabelOf(n) || n[1] || "")) + (n[3] ? " · " + n[3] : "")) + '</small></button>';
@@ -42174,24 +42199,12 @@ function tfLoad(){
   if(!TF_DATA.turf) need.push(get("assets/turf/turf.json").then(x => { TF_DATA.turf = x; TF_DATA.sets = {}; TF_DATA.nb = tfNeighbours(x.pos); }));
   if(!TT_DATA.names) need.push(get("assets/grids/names.json").then(x => { TT_DATA.names = x; TT_DATA.capsBy = null; }));
   if(!TT_DATA.search) need.push(get("assets/grids/search.json").then(x => { TT_DATA.search = x; TT_DATA.words = null; }));
-  /* both name lists before the kick-off, so nobody is missing from the search; a slow or lost connection holds the game up
-     six seconds at most, and the list still comes in when it lands */
-  const extra = Promise.all([tfLoadMen(), ttLoadWide()]);
-  return Promise.all(need).then(() => Promise.race([extra, new Promise(r => setTimeout(r, 6000))])).then(() => { ttMergeWide(); });
+  return Promise.all(need).then(() => ttExtra([tfLoadMen(), ttLoadWide()]));
 }
 /* TURF'S OWN MEN (_tools/turf-wide.js, 20 Dec 2026): everybody with games for a club on the boards, or in a squad, whom
    the grids have no name for; plus the other names the well-known go by. About 550 KB, kept once read */
-let TF_MEN_REQ = null;
-function tfLoadMen(){
-  if(TF_DATA.men) return Promise.resolve();
-  return TF_MEN_REQ || (TF_MEN_REQ = fetch("assets/turf/men.json").then(r => r.ok ? r.json() : null).then(x => { if(x) tfSetMen(x); TF_MEN_REQ = null; }).catch(() => { TF_MEN_REQ = null; }));
-}
-function tfSetMen(x){
-  x.hay = x.n.map(n => n ? ttHay(ttFold(n)) : "");
-  x.alHay = (x.al || (x.al = [])).map(a => ttHay(a[0]));
-  x.row = id => { const i = id - x.base; return x.n[i] ? [x.n[i], x.y[i], "", "", x.f[i], (x.l || {})[i]] : null; };
-  TF_DATA.men = x; TF_DATA.sets = {};
-}
+const tfLoadMen = () => TF_DATA.men ? Promise.resolve() : ttMen("assets/turf/men.json", tfSetMen);
+function tfSetMen(x){ TF_DATA.men = x; TF_DATA.sets = {}; }
 const tfSet = c => {
   if(TF_DATA.sets[c]) return TF_DATA.sets[c];
   const M = TF_DATA.men, s = new Set(((TF_DATA.turf.members || {})[c] || []).concat(ttUngap((TF_DATA.turf.wide || {})[c])));   // wide grids: + the wide layer's members
@@ -42608,7 +42621,7 @@ function tfOpenSearch(hex){
 function tfSuggest(v){
   const box = document.getElementById("tfsug");
   if(!box || !TF) return;
-  const ids = ttSearch(v, 12, true);
+  const ids = ttSearch(v, 12, TF_DATA.men);
   box.innerHTML = ids.map(id => {
     const n = ttRow(id), used = TF.used.includes(id);
     return '<button class="ttopt tfopt" role="option"' + (used ? " disabled" : "") + ' onclick="tfPick(' + id + ')"><b>' + (used ? "<s>" + esc(n[0]) + "</s>" : esc(n[0])) + '</b><small>' + (used ? "played already" : esc(String(ttLabelOf(n) || n[1] || ""))) + '</small></button>';

@@ -1,6 +1,7 @@
-/* BALL quiz service worker: network-first so updates land instantly,
-   cache fallback so the pub's dead wifi can't stop the game. */
-const CACHE = "ball-quiz-4-v119";
+/* BALL quiz service worker. Since the fix round (22 Dec 2026): the app's own files come from the phone first, so the
+   pub's dead wifi can't stop the game; a new version comes with a new CACHE name (a new sw.js), and the page shows
+   "BALL has been updated. Refresh" (SERVING, below). The install stores a small core, the rest follows file by file. */
+const CACHE = "ball-quiz-4-v120";
 const NATFLAGS = "ad,ae,af,ag,al,am,ao,ar,at,au,az,ba,be,bf,bg,bi,bj,bm,bn,bo,br,by,ca,cd,cf,cg,ch,ci,cl,cm,cn,co,cr,cu,cv,cy,cz,de,dk,do,dz,ec,ee,eg,es,et,fi,fr,ga,gb,gd,ge,gh,gm,gn,gq,gr,gt,gw,gy,hn,hr,ht,hu,id,ie,il,in,iq,ir,is,it,jm,jo,jp,ke,kn,kr,kw,kz,lb,lc,li,lk,lr,lt,lu,lv,ly,ma,md,me,mg,mk,ml,mr,mt,mu,mw,mx,my,mz,na,ne,ng,nl,no,nz,pa,pe,ph,pk,pl,pt,py,qa,ro,rs,ru,rw,sa,sc,sd,se,si,sk,sl,sm,sn,so,sr,st,sv,sy,sz,td,tg,th,tl,tm,tn,tr,tt,tz,ua,ug,us,uy,uz,ve,vn,ws,xk,za,zm,zw".split(",");
 /* These two lists are generated, by _tools/build-stickers.py and by the
    Eredivisie build-ere.js, and they are declared HERE, above EXTRA_ASSETS,
@@ -151,66 +152,176 @@ const ASSETS = [
 ];
 
 
+/* THE CORE FIRST, THE REST FILE BY FILE (fix round, 22 Dec 2026; review §5 items 1, 4 and 8).
+   The install used to be one addAll of all 385 files, about 12 MB on the line: a minute on slow 4G, and one file that
+   failed meant nothing at all was stored and the app didn't open offline. Now the install stores CORE only, what the
+   home and today's three need (the page, its scripts, the fonts, the Daily's deck and Letter Box's pack), and takes
+   over as soon as that is in. The rest of ASSETS comes down afterwards, four at a time, each file on its own (fill):
+   a file that fails is simply asked for again the next time the app opens. The previous version's cache is kept as a
+   fallback until this one has every file, then let go.
+   CORE is a part of ASSETS (_tests/sw-test.js checks), de-duplicated like every list here: addAll rejects a list that
+   names one address twice ("Cache.addAll(): duplicate requests"), which once left the cache empty on every install.
+   "./" is the same page as index.html, so it is stored as a copy of it rather than downloaded twice (pageCopy). */
+const CORE = ["index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-180.png", "icons/favicon-32.png",
+  "assets/brand/tile-dark.svg", "assets/brand/tile-light.svg", "assets/brand/tile-icon.svg", "assets/brand/ball-only.svg",
+  "assets/brand/dart-tile.svg", "assets/brand/racket-tile.svg", "assets/fx/fx.js", "assets/fx/fx.css",
+  /* the page's own script tags */
+  "assets/vendor/supabase.js", "assets/vendor/zdog.dist.min.js", "assets/vendor/ball3d.js", "assets/vendor/crests.js",
+  "assets/ball3d/players.js", "assets/ball3d/stage.js", "assets/ball3d/motion.js",
+  /* what the script asks for as it starts, and the home's own pictures */
+  "assets/natflags/codes.json", "assets/caps/index.json", "assets/goals/index.json", "assets/question-ratings.json",
+  "assets/club-countries.json", "assets/club-cities.json", "assets/clubs-identity.json", "assets/clubnames.json",
+  "assets/photos/ball-grass-card.webp", "assets/photos/aerial-pitch-card.webp", "assets/photos/pitch-lines-card.webp",
+  "assets/shirt3d/back-264-l.webp", "assets/shirt3d/back-264-c.webp", "assets/shirt3d/front-264-l.webp", "assets/shirt3d/front-264-c.webp",
+  ...["latin", "latin-ext"].map(s => `assets/fonts/jost-${s}.woff2`),
+  ...["600", "700"].flatMap(w => ["latin", "latin-ext"].map(s => `assets/fonts/barlow-semicondensed-${w}-${s}.woff2`)),
+  /* today's three: the Daily's deck, and Letter Box's men, clubs and boxes (today's list is fetched as it is read) */
+  "assets/mc/index.json", "assets/mc/daily-ext.json",
+  "assets/letterbox/players.json", "assets/letterbox/clubs.json", "assets/letterbox/boxes.json"];
+
 self.addEventListener("install", e => {
-  // skipWaiting before the kits so a new build takes over straight away
-  // rather than sitting behind a thousand shirt downloads
-  /* DE-DUPLICATED BEFORE IT GOES IN, because ASSETS is assembled from several
-     lists written by four different tools plus the hand-typed ones, and they
-     legitimately name the same file more than once. Counted: 18 of the 31
-     crests in ERECRESTS are also in CLUB_CRESTS, 20 slugs in CAREER_LOGOS
-     appear twice or more (lille and santos three times each), and the generated
-     pool files repeat the eleven still typed into EXTRA_ASSETS. On the list
-     this landed against, 653 entries were 511 distinct requests, so 142 of them
-     were the same URL asked for twice.
-     IT IS FATAL, AND IT HAS BEEN WATCHED. Run in headless Edge over localhost,
-     which is a secure context and so has the real Cache API:
-
-       addAll(["a.txt","b.txt"])          resolved, and read back 2 entries
-       addAll(["a.txt","b.txt","a.txt"])  threw InvalidStateError,
-                                          "Cache.addAll(): duplicate requests",
-                                          and read back 0 entries
-
-     It rejects the whole batch, not the repeated item. So on the list this
-     landed against, addAll rejected every time, the .then holding skipWaiting
-     never ran, and the cache stayed empty. Every install of this app has been
-     running network only and the offline story has never once worked, which
-     nothing reported because a service worker that throws inside waitUntil does
-     it silently.
-
-     This line is therefore load bearing rather than a tidy-up, and the reason
-     it lives at the call site is that each list upstream goes on being a
-     straight answer to its own question, none of them has to know what the
-     others hold, and the install asks for each file exactly once. */
+  /* no-cache: the browser's own cache may hold a copy up to ten minutes old (GitHub Pages' max-age), and a new
+     version must not be put together out of the old one's files. A 304 still saves the download. */
   e.waitUntil(caches.open(CACHE)
-    .then(c => c.addAll([...new Set(ASSETS)]).then(() => self.skipWaiting())));
+    .then(c => c.addAll([...new Set(CORE)].map(u => new Request(u, { cache: "no-cache" }))).then(() => pageCopy(c)))
+    .then(() => self.skipWaiting()));
 });
+/* the site's root ("./", how the app is opened) is index.html: one download, two addresses */
+const pageCopy = c => c.match(new URL("index.html", self.registration.scope).href).then(r => r && c.put(new URL("./", self.registration.scope).href, r));
 
+const BALL_CACHE = /^ball-quiz-4-v(\d+)/;
+const ver = k => +((BALL_CACHE.exec(k) || [])[1] || 0);
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== SPORTS_CACHE).map(k => caches.delete(k))))
+      .then(keys => {
+        const old = keys.filter(k => k !== CACHE && k !== SPORTS_CACHE);
+        /* the newest older version stays as a fallback until fill has brought this one every file */
+        const prev = old.filter(k => BALL_CACHE.test(k)).sort((a, b) => ver(b) - ver(a))[0];
+        return Promise.all(old.filter(k => k !== prev).map(k => caches.delete(k)));
+      })
       .then(() => self.clients.claim())
+      .then(() => { fill().catch(() => {}); })   // a start; the page asks again ({ ball: "fill" }), which keeps the worker awake for it
   );
 });
 
-/* APP FEEL (_plans/audit-app-feel.md):
-   - only a good answer goes in the cache. It used to store whatever came back,
-     so one 404 or 500 (or a captive-portal page) overwrote the good copy and
-     was then what the phone served offline.
-   - the app page itself is asked for with no-cache, so the HTTP cache cannot
-     hand back yesterday's index.html: a new version lands on the next open.
-   - and if the network sits there (the pub's wifi that is connected but
-     dead) the cached page is shown after 4 seconds instead of a white screen
-     until the request gives up; the network copy still lands in the cache. */
-const NAV_WAIT = 4000;
+/* SERVING (fix round, 22 Dec 2026; review §5 item 1). The app's own files come from the phone first. They used to be
+   network first, and on wifi that is connected but dead every request waited for the network without limit: the page
+   gave up after 4 s, but zdog and ball3d (blocking script tags) never arrived, so the installed app showed an empty dark
+   screen for 36 s and more with every file on the phone. A version is a cache (CACHE is a new name for every release),
+   so the files of one version never need asking for again; a new version arrives the usual way, a new sw.js, whose
+   install fetches its core afresh, takes over, and the page shows "BALL has been updated. Refresh".
+   - the app page itself (/, index.html, ?go=...): from this version's cache. In the background it is compared with
+     the network's copy (pageCheck); if the page changed while sw.js did not, every file this version holds is fetched
+     afresh (refresh) and the page is told ({ ball: "updated" }), so even a release that forgot to bump CACHE lands.
+   - any other file of this site: from this version's cache; if it isn't there, the network, given MISS_WAIT for its
+     first byte (a dead line becomes an error the game can show, not a page that waits for ever), and a good answer is
+     kept. With no network, any older copy (the previous version, the sports' cache), else an error.
+   - another page of the site (privacy, terms, support): network first, the cached copy after NAV_WAIT.
+   - a request with a Range header (audio) and anything from another site (the server): network first, as before.
+   Only a good answer goes in the cache (APP FEEL, _plans/audit-app-feel.md): one 404, 500 or captive-portal page used
+   to overwrite the good copy and was then what the phone served offline. */
+const NAV_WAIT = 3000, MISS_WAIT = 8000, FILL_WAIT = 60000, PAGE_CHECK_AFTER = 6000;
+const good = res => !!(res && res.ok && (res.type === "basic" || res.type === "cors"));
 const keep = (req, res) => {
-  if (res && res.ok && (res.type === "basic" || res.type === "cors")) {
+  if (good(res)) {
     const copy = res.clone();
     caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
   }
   return res;
 };
-const cached = req => caches.match(req, { ignoreSearch: true });
+/* ignoreSearch only when there is a search: with it, the cache is scanned entry by entry rather than looked up, which on
+   400 entries made a warm start seconds slower (every file of the page is now served from here) */
+const opts = req => ({ ignoreVary: true, ignoreSearch: new URL(typeof req === "string" ? req : req.url, self.registration.scope).search !== "" });
+const cached = req => caches.match(req, opts(req));
+const mine = req => caches.open(CACHE).then(c => c.match(req, opts(req)));
+/* the network, given ms for its first byte (headers); the body may then take as long as it takes */
+function net(req, ms, init) {
+  const ctl = typeof AbortController === "function" ? new AbortController() : null;
+  const t = setTimeout(() => { if (ctl) ctl.abort(); }, ms);
+  return fetch(req, Object.assign({}, init || {}, ctl ? { signal: ctl.signal } : {}))
+    .then(res => { clearTimeout(t); return res; }, err => { clearTimeout(t); throw err; });
+}
+/* one file into the cache, the whole download given FILL_WAIT; true when it is in */
+function grab(c, u, ms) {
+  const ctl = typeof AbortController === "function" ? new AbortController() : null;
+  const t = setTimeout(() => { if (ctl) ctl.abort(); }, ms || FILL_WAIT);
+  return fetch(u, Object.assign({ cache: "no-cache" }, ctl ? { signal: ctl.signal } : {}))
+    .then(res => good(res) ? c.put(u, res).then(() => true) : false)
+    .catch(() => false)
+    .finally(() => clearTimeout(t));
+}
+const scoped = u => new URL(u, self.registration.scope).href;
+const isApp = url => { const s = new URL(self.registration.scope).pathname; return url.pathname === s || url.pathname === s + "index.html"; };
+const tellAll = msg => self.clients.matchAll({ type: "window" }).then(list => list.forEach(c => { try { c.postMessage(msg); } catch (x) {} })).catch(() => {});
+/* four at a time, every one tried; how many did not come */
+async function grabAll(c, list) {
+  let i = 0, missed = 0;
+  const lane = async () => { while (i < list.length) { const u = list[i++]; if (!await grab(c, u)) missed++; } };
+  await Promise.all([lane(), lane(), lane(), lane()]);
+  return missed;
+}
+
+/* THE REST OF THE INSTALL, file by file: whatever of ASSETS this version's cache does not hold yet. Every file that
+   fails is asked for again on the next fill (the page asks for one each time it opens). Once nothing is missing, the
+   older versions' caches go. */
+let filling = null;
+function fill() {
+  if (filling) return filling;
+  filling = (async () => {
+    const c = await caches.open(CACHE);
+    const have = new Set((await c.keys()).map(r => r.url));
+    const want = [...new Set(ASSETS.map(scoped))].filter(u => !have.has(u));
+    const missed = want.length ? await grabAll(c, want) : 0;
+    if (!missed) {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter(k => k !== CACHE && BALL_CACHE.test(k)).map(k => caches.delete(k)));
+    }
+    return missed;
+  })().finally(() => { filling = null; });
+  return filling;
+}
+
+/* EVERY FILE OF THIS VERSION AFRESH (Settings, "fetch the newest one", and pageCheck below): the page first, then the
+   core, then everything else the cache holds or ASSETS names. A file is only replaced by a good answer, so with no
+   signal nothing is lost (the old freshen() emptied the cache and installed nothing: 386 files became 98). If the page
+   itself can't be had, it stops there. coreDone is called once the core is in, which is when a reload shows the new page. */
+let refreshing = null;
+function refresh(coreDone) {
+  if (refreshing) return refreshing.then(r => { if (coreDone) coreDone(r); return r; });
+  refreshing = (async () => {
+    const c = await caches.open(CACHE);
+    if (!await grab(c, scoped("index.html"), 20000)) { if (coreDone) coreDone(false); return false; }
+    await pageCopy(c);
+    const core = [...new Set(CORE.map(scoped))].filter(u => u !== scoped("index.html") && u !== scoped("./"));
+    await grabAll(c, core);
+    if (coreDone) coreDone(true);
+    const done = new Set([scoped("index.html"), scoped("./"), ...core]);
+    const rest = [...new Set([...(await c.keys()).map(r => r.url), ...ASSETS.map(scoped)])].filter(u => !done.has(u) && new URL(u).origin === new URL(self.registration.scope).origin);
+    await grabAll(c, rest);
+    return true;
+  })().finally(() => { refreshing = null; });
+  return refreshing;
+}
+
+/* THE PAGE CHANGED BUT sw.js DID NOT: a release that forgot to bump CACHE would otherwise never reach a phone that
+   serves the page from its cache. At most once a minute, after the page has been served: first ask for a new sw.js (a
+   new version brings its own files, nothing to do here), else compare the network's page with the cached one. */
+let checked = 0;
+async function pageCheck(copy) {
+  if (Date.now() - checked < 60000) return;
+  checked = Date.now();
+  try {
+    try { await self.registration.update(); } catch (x) {}
+    if (self.registration.installing || self.registration.waiting) return;
+    const res = await net(scoped("index.html"), 20000, { cache: "no-cache" });
+    if (!good(res)) return;
+    const [now, was] = await Promise.all([res.text(), copy.text()]);
+    if (now === was) return;
+    await refresh(ok => { if (ok) tellAll({ ball: "updated" }); });
+  } catch (x) {}
+}
+
 
 /* THE SPORTS, DART and RACKET in their folders (bridge v2, one app). Their files live in a cache of their own,
    SPORTS_CACHE, which a new BALL build does not wipe: the page asks for it to be filled ({ ball: "sports-fill" }) once
@@ -273,29 +384,52 @@ function sportsFill(only) {
 self.addEventListener("message", e => {
   const d = e.data || {};
   if (d.ball === "sports-fill") e.waitUntil(sportsFill(SPORT_DIRS.includes(d.only) ? d.only : null));
+  if (d.ball === "fill") e.waitUntil(fill().catch(() => {}));
+  if (d.ball === "refresh") {
+    const who = e.source;
+    e.waitUntil(refresh(ok => { try { if (who) who.postMessage({ ball: "refreshed", ok: !!ok }); } catch (x) {} }).catch(() => {}));
+  }
 });
 
-self.addEventListener("fetch", e => {
-  const req = e.request;
-  if (req.method !== "GET") return;
-  const rel = sportRel(req.url);
-  if (rel) { e.respondWith(sportServe(e, req, rel)); return; }
-  if (req.mode !== "navigate") {
-    e.respondWith(fetch(req).then(res => keep(req, res))
-      .catch(() => cached(req).then(hit => hit || Response.error())));
-    return;
-  }
-  /* A sport never falls back to BALL's page: that would open BALL inside its own sport switch */
-  const page = () => cached(req).then(hit => hit || (/\/(dart|racket)\//.test(new URL(req.url).pathname) ? null : caches.match("index.html")));
-  e.respondWith(new Promise(resolve => {
+/* A page that isn't on the phone: the network, and the cached copy (or BALL's page) after NAV_WAIT.
+   A sport never falls back to BALL's page: that would open BALL inside its own sport switch */
+function pageNet(req) {
+  const page = () => cached(req).then(hit => hit || (/\/(dart|racket)\//.test(new URL(req.url).pathname) ? null : mine(scoped("index.html")).then(h => h || cached(scoped("index.html")))));
+  return new Promise(resolve => {
     let done = false;
     const give = r => { if (!done && r) { done = true; resolve(r); } };
     const slow = setTimeout(() => page().then(give), NAV_WAIT);
     fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
       .then(res => { clearTimeout(slow); give(keep(req, res)); })
       .catch(() => { clearTimeout(slow); page().then(hit => give(hit || Response.error())); });
-  }));
+  });
+}
+
+self.addEventListener("fetch", e => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const rel = sportRel(req.url);
+  if (rel) { e.respondWith(sportServe(e, req, rel)); return; }
+  const url = new URL(req.url);
+  if (url.origin !== new URL(self.registration.scope).origin || req.headers.has("range")) {
+    e.respondWith(fetch(req).then(res => keep(req, res))
+      .catch(() => cached(req).then(hit => hit || Response.error())));
+    return;
+  }
+  if (req.mode === "navigate") {
+    if (!isApp(url)) { e.respondWith(pageNet(req)); return; }
+    e.respondWith(mine(req).then(hit => {
+      if (!hit) return pageNet(req);
+      const copy = hit.clone();
+      e.waitUntil(new Promise(ok => setTimeout(ok, PAGE_CHECK_AFTER)).then(() => pageCheck(copy)));   // not while the page starts
+      return hit;
+    }));
+    return;
+  }
+  e.respondWith(mine(req).then(hit => hit || net(req, MISS_WAIT).then(res => keep(req, res))
+    .catch(() => cached(req).then(old => old || Response.error()))));
 });
+
 
 /* PUSH REMINDERS (assets/push/push.js; the sender is supabase/functions/push-send). The payload is JSON:
    {title, body, url, tag, icon, badge}. One a day at most is the server's promise (015_push.sql, push_plan);

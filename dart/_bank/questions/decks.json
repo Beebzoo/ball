@@ -19,5 +19,6 @@
   {"id":"snooker-nu","sport":"snooker","name":["The tour now","De tour nu"]},
   {"id":"snooker-crucible","sport":"snooker","name":["The Crucible","De Crucible"]},
   {"id":"snooker-bijnamen","sport":"snooker","name":["Nicknames","Bijnamen"]},
-  {"id":"snooker-wereld","sport":"snooker","name":["Snooker world","Snookerwereld"]}
+  {"id":"snooker-wereld","sport":"snooker","name":["Snooker world","Snookerwereld"]},
+  {"id":"snooker-records","sport":"snooker","name":["Maximums and records","Maximums en records"]}
 ]}

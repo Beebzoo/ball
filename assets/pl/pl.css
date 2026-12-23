@@ -1092,3 +1092,44 @@ button.mch-dayl{cursor:pointer}
 .cl-frg .cl-frpts{grid-column:2;grid-row:1/span 2}
 .cl-frkick{margin-top:16px}
 .cl-outline{font-size:13.5px}
+/* Call It moments (033, 23 Dec 2026): the final whistle on the front, the final table, "since you were last here", reactions */
+.cl-final .cl-kick .cl-dico,.cl-finbar .cl-kick .cl-dico{vertical-align:-2px}
+.cl-fincrests{display:flex;align-items:center;gap:6px;margin:12px 0 2px}
+.cl-fincrests>*:not(.cl-fintro){flex:none}
+.cl-fintro{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-left:4px;border-radius:999px;color:var(--th-acc-ink);background:var(--th-acc)}
+.cl-fintro .ic{width:22px;height:22px}
+.cl-final .b4btn{margin-top:14px}
+.cl-final .cl-also{margin:8px 0 0;padding:0;color:var(--th-card-ink)}
+.cl-finhero .cl-finme{margin:10px 0 0;font:500 15px/1.3 var(--ui);color:var(--th-card-ink)}
+.cl-finhero .cl-finw{display:flex;align-items:center;gap:8px;margin:10px 0 0;font:400 14px/1.3 var(--ui);color:var(--th-card-dim)}
+.cl-finhero .cl-finw b{color:var(--th-card-ink)}
+.cl-finbtns{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
+.cl-hons{display:flex;flex-direction:column;padding-top:4px;padding-bottom:4px}
+.cl-hon{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent)}
+.cl-hon:last-child{border-bottom:0}
+.cl-hon small{grid-column:1;font:600 11px/1.2 var(--ui);letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.cl-hon b{grid-column:1;font:700 16px/1.2 var(--ui);overflow-wrap:anywhere}
+.cl-hon .v{grid-column:2;grid-row:1/span 2;align-self:center;font:800 18px/1 var(--ui);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cl-hon .s{grid-column:1/span 2;font:400 13px/1.3 var(--ui);opacity:.75}
+.cl-fintable{display:flex;flex-direction:column;padding-top:2px;padding-bottom:2px}
+.cl-finrow{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 0;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent);background:none;color:inherit;text-align:left;cursor:pointer}
+.cl-finrow:last-child{border-bottom:0}
+.cl-finrow .p{flex:none;width:24px;font:800 15px/1 var(--ui);font-variant-numeric:tabular-nums;text-align:center}
+.cl-finrow b{flex:1;min-width:0;font:600 15px/1.2 var(--ui);overflow-wrap:anywhere}
+.cl-finrow.me b,.cl-finrow.top b{font-weight:800}
+.cl-finrow .pts{flex:none;font:800 16px/1 var(--ui);font-variant-numeric:tabular-nums}
+.cl-finrow .pts small{font:500 12px/1 var(--ui);opacity:.7}
+.cl-since{display:flex;flex-direction:column;gap:2px;padding-top:12px;padding-bottom:6px}
+.cl-since>.cl-kick{color:inherit;opacity:.75}
+.cl-sincerow{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent);background:none;color:inherit;text-align:left;cursor:pointer}
+.cl-sincerow:last-child{border-bottom:0}
+.cl-sincerow .m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cl-sincerow .m b{font:800 16px/1.15 var(--ui);overflow-wrap:anywhere}
+.cl-sincerow .m>span{font:600 14.5px/1.3 var(--ui)}
+.cl-sincerow .m small{font:400 13.5px/1.35 var(--ui);opacity:.8}
+.cl-sincerow .chev{flex:none;font:700 22px/1 var(--ui);opacity:.6}
+.cl-rx{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;margin-top:4px}
+.cl-rxb{display:inline-flex;align-items:center;gap:4px;min-width:44px;min-height:44px;padding:0 10px;border-radius:999px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:none;color:inherit;font:700 13px/1 var(--ui);cursor:pointer}
+.cl-rxb.on{border-color:currentColor;background:color-mix(in srgb,currentColor 12%,transparent)}
+.cl-rx.ro .cl-rxb{min-height:28px;min-width:0;padding:0 8px;cursor:default}
+.cl-rxb small{font:700 12.5px/1 var(--ui);font-variant-numeric:tabular-nums}

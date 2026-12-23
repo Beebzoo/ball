@@ -110,6 +110,7 @@ const list = trlPassing(M, k);
 if(!list.length) return "";
 return '<div class="trlnote"><b>On loan first</b>' + list.map(s => '<span>' + esc(s.name + " " + trlYears(s)) + '</span>').join(", ") + '</div>';
 }
+const TRL_TITLE = "Career Path";
 function trlPickHTML(){
 const s = trailStore(), any = TRL_LEVELS.some(l => trlBest(s, l[0])), party = trlMode() === "party";
 const card = l => { const best = trlBest(s, l[0]), runs = trlRuns(s, l[0]);
@@ -119,8 +120,8 @@ const seg = '<div class="cpseg trlmode" role="group" aria-label="How to play">' 
 '<button aria-pressed="' + ((party ? "party" : "solo") === v) + '" onclick="trlSetMode(\'' + v + '\')">' + t + '</button>').join("") + '</div>';
 const lead = party ? "Pass the phone and take his next step in turn. Right is a step for you; wrong and you’re out of his trail. Most steps wins."
 : "Follow a player’s career, move by move. Where did he go next? One wrong step ends the run.";
-return b4Page({ title: "Transfer Trail", ctx: party ? "One step each" : any ? "Your best runs" : "Pick a level", back: "trlBack()", cls: "trlpage trl-pick" + (party ? " trl-party" : ""), rules: "trail", body:
-seg + '<p class="trllead">' + lead + '</p>' + (party ? trlPartyHTML() + '<div class="b6hdr">Pick a level to start</div>' : "") + TRL_LEVELS.map(card).join("") });
+return b4Page({ title: TRL_TITLE, ctx: "Follow him" + (party ? " · One step each" : ""), back: "trlBack()", cls: "trlpage trl-pick" + (party ? " trl-party" : ""), rules: "trail", body:
+(typeof cpWaysHTML === "function" ? cpWaysHTML("trail") : "") + seg + '<p class="trllead">' + lead + '</p>' + (party ? trlPartyHTML() + '<div class="b6hdr">Pick a level to start</div>' : "") + TRL_LEVELS.map(card).join("") });
 }
 const TRL_PARTY_MAX = 6;
 const trlMode = () => trailStore().mode === "party" ? "party" : "solo";
@@ -150,7 +151,7 @@ const opt = (o, i) => '<button class="h2opt trlopt' + (shown ? (o.right ? " righ
 '<span class="p">' + trlPatch(o.slug, 34) + '</span><span class="n">' + esc(o.name) + '</span></button>';
 const P = TR.party, who = P ? '<i class="trlwho">' + esc(P.names[P.turn]) + '</i>, where did he go next?' : "Where did he go next?";
 const ctx = P ? trlLevelName(TR.level) + " · career " + (P.man + 1) + " of " + P.men : trlLevelName(TR.level) + " · " + TR.right + (TR.right === 1 ? " move" : " moves");
-return b4Page({ title: "Transfer Trail", ctx, back: "trlAskLeave()", leave: "trlAskLeave()", cls: "trlpage trl-run qfit" + (P ? " trl-party" : ""), body:
+return b4Page({ title: TRL_TITLE, ctx, back: "trlAskLeave()", leave: "trlAskLeave()", cls: "trlpage trl-run qfit" + (P ? " trl-party" : ""), body:
 '<span hidden data-trk="' + trlKey() + '"></span>' + (P ? trlSeatsHTML() : "") +
 '<div class="trlmid"><div class="trlman"><small>Born ' + M.born + trlFlag(M.nat) + '</small><b>' + esc(M.n) + '</b></div>' +
 trlStrip(M, k, TR.fresh) +
@@ -195,11 +196,11 @@ function trlWholeHTML(){
 const M = TR.M;
 if(TR.party){
 const P = TR.party, last = P.man + 1 >= P.men, next = (P.man + 1) % P.names.length, out = TR.gap === "out";
-return b4Page({ title: "Transfer Trail", ctx: trlLevelName(TR.level) + " · career " + (P.man + 1) + " of " + P.men, back: "trlAskLeave()", leave: "trlAskLeave()", cls: "trlpage trl-whole trl-party", body:
+return b4Page({ title: TRL_TITLE, ctx: trlLevelName(TR.level) + " · career " + (P.man + 1) + " of " + P.men, back: "trlAskLeave()", leave: "trlAskLeave()", cls: "trlpage trl-whole trl-party", body:
 trlSeatsHTML() + b4Q(out ? "Everyone’s out" : "His whole career", esc(M.n) + (out ? ": the rest of his road." : ", to the end of the road.")) + trlRoute(M, out ? M.walk[Math.min(TR.k, M.walk.length - 1)] : null) +
 goOn(b4Btn(last ? "Full time" : "Next career · " + esc(P.names[next]) + " starts", "trlNextMan()", "gold")) });
 }
-return b4Page({ title: "Transfer Trail", ctx: trlLevelName(TR.level) + " · " + TR.right + (TR.right === 1 ? " move" : " moves"), back: "trlAskLeave()", leave: "trlAskLeave()", cls: "trlpage trl-whole", body:
+return b4Page({ title: TRL_TITLE, ctx: trlLevelName(TR.level) + " · " + TR.right + (TR.right === 1 ? " move" : " moves"), back: "trlAskLeave()", leave: "trlAskLeave()", cls: "trlpage trl-whole", body:
 b4Q("Whole career", esc(M.n) + ", every move right.") + trlRoute(M, null) + goOn(b4Btn("Next player", "trlNextMan()", "gold")) });
 }
 const trlRoute = (M, fresh) => routeHTML({ n: M.n, c: M.stops.map(s => s.slug), l: M.stops.map((s, i) => s.loan ? i : -1).filter(i => i >= 0) },
@@ -311,7 +312,7 @@ function trlDoneHTML(){
 const D = TRD, s = trailStore(), best = trlBest(s, D.level), lvl = trlLevelName(D.level);
 if(D.party) return trlPartyDoneHTML();
 const sub = D.fell == null ? "You stopped there." : "He went to " + D.M.stops[D.fell].name + ".";
-return b4Page({ title: "Transfer Trail", ctx: lvl, back: "trlBack()", cls: "trlpage trl-done", body:
+return b4Page({ title: TRL_TITLE, ctx: lvl, back: "trlBack()", cls: "trlpage trl-done", body:
 '<div class="trlscore"><span><b>' + D.right + '</b>' + (D.right === 1 ? "move" : "moves") + '</span><span><b>' + D.careers + '</b>' + (D.careers === 1 ? "whole career" : "whole careers") + '</span>' + (D.best ? '<span class="g nb"><b>New</b>best</span>' : '<span class="g"><b>' + best + '</b>best</span>') + '</div>' +
 trlXpLine(D.xp) + trlBestsHTML(s, D.level) + b4Q(esc(D.M.n), esc(sub)) + trlRoute(D.M, D.fell) +
 '<div class="trlacts">' + b4Btn("Go again", "trlStart('" + D.level + "')", "gold") + b4Btn("Share", "trlShare()", "dark") + '</div>' +
@@ -330,15 +331,15 @@ const sub = tops.length > 1 ? lbAnd(tops.map(i => esc(P.names[i]))) + " share it
 const table = stdHTML({ label: "Full time", head: "Player", rank: true, crest: false, fit: true, cls: "trlft",
 cols: [{ k: "s", h: "Steps", b: true, a: "steps" }],
 rows: order.map(i => ({ pos: places[i], tie: places.filter(x => x === places[i]).length > 1, name: esc(P.names[i]), vals: { s: sc[i] }, me: i === 0 })) });
-return b4Page({ title: "Transfer Trail", ctx: "Full time · One step each · " + trlLevelName(D.level), back: "trlBack()", cls: "trlpage trl-done trl-party", body:
+return b4Page({ title: TRL_TITLE, ctx: "Full time · One step each · " + trlLevelName(D.level), back: "trlBack()", cls: "trlpage trl-done trl-party", body:
 b4Q(head, sub) + (trlXpLine(D.xp, P.names[0]) || '<p class="trlnote2">Only player 1 earns XP on this phone, for their own steps.</p>') + table +
 '<div class="trlacts">' + b4Btn("Play again", "trlStart('" + D.level + "')", "gold") + b4Btn("Share", "trlShare()", "dark") + '</div>' +
 '<div class="trlacts">' + b4Btn("Change level", "trlBack()", "quiet") + b4Btn("Home", "trlClose()", "quiet") + '</div>' });
 }
 function trlShareText(D){
-if(D.party) return "BALL · Transfer Trail, one step each, " + trlLevelName(D.level) + "\n" + D.party.names.map((n, i) => n + " " + D.party.pts[i]).join(", ") +
+if(D.party) return "BALL · Career Path, Follow him, one step each, " + trlLevelName(D.level) + "\n" + D.party.names.map((n, i) => n + " " + D.party.pts[i]).join(", ") +
 "\nOne step each, wrong and you're out of his trail. Who knows the moves?\nhttps://ballquiz.app/?go=trail&from=share";
-return "BALL · Transfer Trail, " + trlLevelName(D.level) + "\n" + D.right + (D.right === 1 ? " move" : " moves") + " right" + (D.careers ? ", " + D.careers + (D.careers === 1 ? " whole career" : " whole careers") : "") +
+return "BALL · Career Path, Follow him, " + trlLevelName(D.level) + "\n" + D.right + (D.right === 1 ? " move" : " moves") + " right" + (D.careers ? ", " + D.careers + (D.careers === 1 ? " whole career" : " whole careers") : "") +
 "\nOne wrong step and the run is over. How far can you follow?\nhttps://ballquiz.app/?go=trail&from=share";
 }
 function trlShare(){

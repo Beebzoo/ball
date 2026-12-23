@@ -31,7 +31,7 @@ return out;
 }
 const PUSH_WHY = { daily: "daily", lockin: "lockin" };
 const pushSheet = why => '<div class="pushsheet"><h2>Remind you tomorrow?</h2>' +
-'<p class="pgsheetp">One nudge in the evening when your scarf is at risk, or when your card is about to lock. Never more than one a day. Off again in Settings whenever you like.</p>' +
+'<p class="pgsheetp">One nudge a day: in the evening when your scarf is at risk, or when your card is about to lock. Plus Call It results if you play. Off again in Settings whenever you like.</p>' +
 (pushAge() === "ask" ? pushAgeTick() : "") +
 b4Btn("Remind me", "pushOn('" + why + "')") +
 '<button class="acnot" onclick="pushLater()">Not now</button></div>';
@@ -87,7 +87,7 @@ if(!sub){ pushLocalSet({ on: false }); toast("Your phone wouldn't take the remin
 const ok = await pushSend(sub);
 if(!ok){ pushLocalSet({ on: false }); toast("BALL can't reach the server right now. Try again from Settings.", true); pushRedraw(); return false; }
 pushLocalSet({ on: true, at: Date.now() });
-toast("Reminders on. One a day at most.");
+toast("Reminders on. One nudge a day, plus Call It results if you play.");
 try{ tlmEvent("push_on", { why: why || "settings" }); }catch(e){}
 pushDaySync();
 pushRedraw();
@@ -194,11 +194,11 @@ row = '<div class="accard pushcard"><span><small>Reminders</small><b>Not on this
 }else if(st === "denied"){
 row = '<div class="accard pushcard"><span><small>Reminders</small><b>Blocked by your phone</b><em>Allow notifications for BALL in your phone\'s settings, then come back here.</em></span></div>';
 }else{
-row = '<div class="accard pushcard"><span><small>Reminders</small><b>' + (st === "on" ? "On" : "Off") + '</b><em>One nudge a day at most.</em></span>' +
+row = '<div class="accard pushcard"><span><small>Reminders</small><b>' + (st === "on" ? "On" : "Off") + '</b><em>Never at night. One nudge a day, and Call It\'s news.</em></span>' +
 '<button class="pushsw" role="switch" aria-checked="' + (st === "on") + '" aria-label="Reminders" onclick="pushToggle()"><i></i></button></div>' +
 (st === "on"
 ? '<label class="fyccheck pushwant"><input type="checkbox"' + (w.streak ? " checked" : "") + ' onchange="pushWant(\'streak\', this.checked)"><span><b>Scarf at risk</b><small>In the evening, when today\'s three aren\'t done yet.</small></span></label>' +
-'<label class="fyccheck pushwant"><input type="checkbox"' + (w.callit ? " checked" : "") + ' onchange="pushWant(\'callit\', this.checked)"><span><b>Card about to lock</b><small>The day before your Call It card\'s first kick-off, with calls still to make.</small></span></label>'
+'<label class="fyccheck pushwant"><input type="checkbox"' + (w.callit ? " checked" : "") + ' onchange="pushWant(\'callit\', this.checked)"><span><b>Card about to lock, and results</b><small>The day before your Call It card locks, with calls still to make. And in the morning, what the results did to your leagues.</small></span></label>'
 : "");
 }
 return '<div class="b6hdr">Reminders</div>' + row +

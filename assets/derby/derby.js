@@ -89,7 +89,7 @@ hard: { label: "Hard", name: "The Know-it-all", rate: .8, say: "The Know-it-all 
 const DBY_THINK = 1500, DBY_READ = 1800;
 const DBY_CPU_RIGHT = ["{cpu} knew that. Of course.", "Right. {cpu} has done the reading on {club}.", "{cpu} gets it, and says so twice."];
 const DBY_CPU_WRONG = ["No. {cpu} doesn’t know {club} as well as they think.", "Wrong. Enjoy that one.", "{cpu} missed. Say nothing, just smile."];
-const DBY_FAN = { psv: "PSV", "go-ahead-eagles": "Go Ahead", "sparta-rotterdam": "Sparta", "pec-zwolle": "PEC", "fortuna-sittard": "Sittard", "ado-den-haag": "ADO",
+const DBY_FAN = { psv: "PSV", "heracles-almelo": "Heracles", "nac-breda": "NAC", "rkc-waalwijk": "RKC", "de-graafschap": "Graafschap", "go-ahead-eagles": "Go Ahead", "sparta-rotterdam": "Sparta", "pec-zwolle": "PEC", "fortuna-sittard": "Sittard", "ado-den-haag": "ADO",
 "vvv-venlo": "VVV", "mvv-maastricht": "MVV", "roda-jc": "Roda", "club-brugge": "Brugge", "cercle-brugge": "Cercle", "union-saint-gilloise": "Union", "standard-liege": "Standard",
 "zulte-waregem": "Zulte", "bayern-munchen": "Bayern", "borussia-dortmund": "Dortmund", "bayer-leverkusen": "Leverkusen", "rb-leipzig": "Leipzig", "eintracht-frankfurt": "Frankfurt",
 "vfb-stuttgart": "Stuttgart", freiburg: "Freiburg", "werder-bremen": "Werder", "mainz-05": "Mainz", hoffenheim: "Hoffenheim", augsburg: "Augsburg", "hamburger-sv": "HSV",

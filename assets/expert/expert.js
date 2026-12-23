@@ -655,7 +655,7 @@ return '<div class="lkshelf cxshelf">' + expWonList(s).map(k => '<button class="
 }
 function expMeHTML(){
 const s = expertStore(), list = expWonList(s), n = list.length;
-return '<div class="b6hdr cxmeh">Expert medals<button onclick="openExpert(\'me\')">Club Expert ›</button></div><div class="cxmerow">' + list.slice(0, 5).map(k => '<button onclick="expMedalSheet(\'' + k + '\')" aria-label="' + esc(expLook(k).name + " Expert medal") + '">' + expMedalSVG(k, 56) + '</button>').join("") +
+return '<div class="b6hdr cxmeh">Expert medals' + (typeof gameRetired === "function" && gameRetired("expert") ? "" : '<button onclick="openExpert(\'me\')">Club Expert ›</button>') + '</div><div class="cxmerow">' + list.slice(0, 5).map(k => '<button onclick="expMedalSheet(\'' + k + '\')" aria-label="' + esc(expLook(k).name + " Expert medal") + '">' + expMedalSVG(k, 56) + '</button>').join("") +
 (n > 5 ? '<button class="cxall" onclick="openLocker()">All ' + n + ' ›</button>' : "") + '</div>';
 }
 function expMedalSheet(slug){

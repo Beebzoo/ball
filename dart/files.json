@@ -1,5 +1,5 @@
 {
- "v": "9e540bff2a94",
+ "v": "ca188a8f1485",
  "files": [
   "_bank/questions/bdo.jsonl",
   "_bank/questions/bijnamen.jsonl",
@@ -10,12 +10,6 @@
   "_bank/questions/nederland.jsonl",
   "_bank/questions/premier.jsonl",
   "_bank/questions/records.jsonl",
-  "_bank/questions/snooker-bijnamen.jsonl",
-  "_bank/questions/snooker-crucible.jsonl",
-  "_bank/questions/snooker-legendes.jsonl",
-  "_bank/questions/snooker-nu.jsonl",
-  "_bank/questions/snooker-regels.jsonl",
-  "_bank/questions/snooker-wereld.jsonl",
   "_bank/questions/spelers.jsonl",
   "_bank/questions/spelregels.jsonl",
   "_bank/questions/toernooien.jsonl",

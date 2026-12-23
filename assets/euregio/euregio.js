@@ -99,7 +99,8 @@ out.push(Object.assign({}, r, { tier: t, deck: ezDeckOf(c.slug), slug: c.slug, a
 }
 return out;
 }
-function ezDeal(pool, seen, rnd){
+function ezDeal(pool, seen, rnd, most){
+most = most || EZ_MAX_CLUB;
 rnd = rnd || Math.random;
 const met = new Map((seen || []).map((id, i) => [id, i])), used = new Set(), answers = new Set(), per = {}, got = [];
 for(const c of EZ_PLAN){
@@ -107,7 +108,7 @@ const w = EZ_TIERS.indexOf(EZ_LETTER[c]);
 let best = null, low = Infinity;
 for(const r of pool){
 const id = ezId(r), n = per[r.slug] | 0;
-if(used.has(id) || answers.has(r.ans) || n >= EZ_MAX_CLUB) continue;
+if(used.has(id) || answers.has(r.ans) || n >= most) continue;
 const off = Math.abs(r.at - w), again = met.has(id);
 const band = again ? (off < 2 ? 3 : off < 3 ? 4 : 6) : off < 3 ? off : 5;
 const score = band * 1e7 + (again ? met.get(id) * 100 : 0) + n * 10 + rnd();
@@ -121,6 +122,11 @@ return got.map((r, i) => [r.at, i, r]).sort((a, b) => a[0] - b[0] || a[1] - b[1]
 function ezMark(s, ids){
 const list = (s.seen || []).filter(x => !ids.includes(x)).concat(ids);
 s.seen = list.slice(Math.max(0, list.length - EZ_SEEN_MAX));
+}
+function ezClubRecord(s, slug, right){
+const b = s.clubBest = s.clubBest || {}, had = b[slug], first = had == null;
+b[slug] = Math.max(had | 0, right);
+return { best: !first && right > had, first };
 }
 function ezRecord(s, right){
 const had = s.best | 0, first = !(s.runs | 0);
@@ -151,7 +157,7 @@ return N.tbd ? day : day + " · " + d.toLocaleTimeString("en-GB", { hour: "2-dig
 function ezNightHTML(){
 const N = EZ_NIGHT;
 if(!N || N.ko <= Date.now()) return "";
-const C = EZ_COMPS[N.comp], L = ezLook(N.slug), say = N.home + " v " + N.away + ", " + C[1] + ", " + ezNightWhen(N) + ". " + L.name + "’s Club Expert";
+const C = EZ_COMPS[N.comp], L = ezLook(N.slug), say = N.home + " v " + N.away + ", " + C[1] + ", " + ezNightWhen(N) + ". A quiz on " + L.name;
 return '<button class="eznight" onclick="ezClub(\'' + N.slug + '\')" aria-label="' + esc(say) + '">' + (compBadge(C[0], 46) || "") +
 '<span class="m"><small>European night · ' + esc(C[1]) + '</small><b>' + esc(N.home) + ' v ' + esc(N.away) + '</b><i>' + esc(ezNightWhen(N)) + '</i></span><span class="go" aria-hidden="true">›</span></button>';
 }
@@ -954,19 +960,20 @@ if(clV().s === "new"){ LEAGUE_VIEW.cl.back = "ezTableBack()"; render(); }
 });
 }
 function ezTableBack(){ LEAGUE_VIEW = null; ezTableOpen(); }
+const ezClubLine = (slug, s) => { const b = (ezStore().clubBest || {})[slug]; return b != null ? "Best " + b + " of " + EZ_N : ezPasses(s, slug) >= 3 ? "Expert" : "Ten questions"; };
 function ezTile(slug, s){
-const L = ezLook(slug), n = Math.min(ezPasses(s, slug), 3), won = n >= 3;
-return '<button class="eztile' + (won ? " won" : "") + '" style="--ec1:' + L.c1 + ';--ec2:' + L.c2 + ";" + ezGlowCss(ezCol(slug)) + '" onclick="ezClub(\'' + slug + '\')" aria-label="' + esc(L.name + (won ? ", Expert medal" : ", " + n + " of 3 passed")) + '">' +
-ezPatch(slug, 34) + '<span class="ezn"><b>' + esc(L.name) + '</b>' + (won ? '<small>Expert</small>' : ezPips(n)) + '</span></button>';
+const L = ezLook(slug), won = ezPasses(s, slug) >= 3, line = ezClubLine(slug, s);
+return '<button class="eztile' + (won ? " won" : "") + '" style="--ec1:' + L.c1 + ';--ec2:' + L.c2 + ";" + ezGlowCss(ezCol(slug)) + '" onclick="ezClub(\'' + slug + '\')" aria-label="' + esc("A quiz on " + L.name + ", " + line) + '">' +
+ezPatch(slug, 34) + '<span class="ezn"><b>' + esc(L.name) + '</b><small>' + esc(line) + '</small></span></button>';
 }
 const ezPips = n => '<span class="ezpips" aria-hidden="true">' + [0, 1, 2].map(i => '<i' + (i < n ? ' class="on"' : "") + '></i>').join("") + '</span>';
 function ezHero(slug, s){
-const L = ezLook(slug), n = Math.min(ezPasses(s, slug), 3), won = n >= 3;
-return '<button class="ezfav" style="--ec1:' + L.c1 + ';--ec2:' + L.c2 + ";" + ezGlowCss(ezCol(slug)) + '" onclick="ezClub(\'' + slug + '\')" aria-label="' + esc("Your club, " + L.name + (won ? ", Expert medal" : ", " + n + " of 3 passed")) + '">' + ezPatch(slug, 54) +
-'<span class="m"><small>Your club</small><b>' + esc(L.name) + '</b>' + (won ? '<i>Expert</i>' : ezPips(n)) + '</span><span class="go" aria-hidden="true">›</span></button>';
+const L = ezLook(slug), line = ezClubLine(slug, s);
+return '<button class="ezfav" style="--ec1:' + L.c1 + ';--ec2:' + L.c2 + ";" + ezGlowCss(ezCol(slug)) + '" onclick="ezClub(\'' + slug + '\')" aria-label="' + esc("Your club, a quiz on " + L.name + ", " + line) + '">' + ezPatch(slug, 54) +
+'<span class="m"><small>Your club</small><b>' + esc(L.name) + '</b><i>' + esc(line) + '</i></span><span class="go" aria-hidden="true">›</span></button>';
 }
 function ezZoneHTML(){
-const list = ezClubs(), fav = ezFav(list), order = ezOrder(list, fav), s = ezStore(), xs = expertStore(), medals = list.filter(c => ezPasses(xs, c.slug) >= 3).length;
+const list = ezClubs(), fav = ezFav(list), order = ezOrder(list, fav), s = ezStore(), xs = expertStore();
 const rest = order.filter(c => c.slug !== fav);
 const stat = s.runs ? '<span class="ezbest"><b>' + (s.best | 0) + '<small>/' + EZ_N + '</small></b><i>Your best</i></span>' : "";
 return b4Page({ title: "Euregio Zone", ctx: "Three countries, " + list.length + " clubs", back: "ezBack()", cls: "ezpage ez-zone", body:
@@ -975,7 +982,7 @@ return b4Page({ title: "Euregio Zone", ctx: "Three countries, " + list.length + 
 '<button class="b4btn dark ezfriends" onclick="ezPartyOpen()"' + (EZ_BUSY ? " disabled" : "") + '>Play with friends</button>' +
 b4RulesHTML("ezquiz", "zone") + '</section>' +
 '<div id="eznight" class="ezslot">' + ezNightHTML() + '</div>' +
-'<div class="b6hdr ezh">The clubs<span>' + (medals ? medals + " of " + list.length + " medals" : "Club Expert") + '</span></div>' +
+'<div class="b6hdr ezh">The clubs<span>A quiz on each</span></div>' +
 (fav ? ezHero(fav, xs) : "") + '<div class="ezgrid">' + rest.map(c => ezTile(c.slug, xs)).join("") + '</div>' +
 '<div class="b6hdr ezh">With your mates</div>' +
 '<section class="ezleague ezdcard" aria-label="Local derby"><div class="ezlrow" aria-hidden="true">' + ezPatch("mvv-maastricht", 26) + ezPatch("roda-jc", 26) + '</div>' +
@@ -1004,7 +1011,7 @@ const opts = Q.o.map((t, i) => '<button class="h2opt' + (shown ? (i === Q.k ? " 
 const clock = shown ? "" : '<div class="clock ezclock" id="clock" role="timer"><div class="bar"><i style="width:100%"></i></div><div class="digits">' + EZ_SECS + '.0</div></div>';
 const next = shown && !picks[EZ.i] ? goOn(b4Btn(ezNextLabel(), "ezNext()", "gold")) : "";
 const ctx = EZ.i === EZ_N - 1 ? "Last question · " + EZ_WORD[Q.tier] : (EZ.i + 1) + " of " + EZ_N + " · " + EZ_WORD[Q.tier];
-return b4Page({ title: EZ.names ? EZ.names[EZ.p] : "Euregio Quiz", ctx, back: "ezAskLeave()", leave: "ezAskLeave()", cls: "ezpage ez-run qscreen qbare qfit" + (EZ.names ? " ez-partyq" : ""), body:
+return b4Page({ title: EZ.names ? EZ.names[EZ.p] : EZ.club ? ezLook(EZ.club).name : "Euregio Quiz", ctx, back: "ezAskLeave()", leave: "ezAskLeave()", cls: "ezpage ez-run qscreen qbare qfit" + (EZ.names ? " ez-partyq" : ""), body:
 '<span hidden data-ezk="' + ezViewKey() + '"></span>' + (EZ.names ? ezStripHTML() : "") +
 '<div class="ezdash"><span class="ezmark">' + (shown ? ezPatch(Q.slug, 26) : "") + '</span><span class="ezten qpips dots" role="img" aria-label="' + right + ' right so far">' + Array.from({ length: EZ_N }, (_, i) => pip(i)).join("") + '</span><b>' + right + '<small>/' + EZ_N + '</small></b></div>' + clock +
 '<div class="qcard ezq' + (shown ? "" : " qin") + '"><div class="eztier ' + Q.tier + (EZ.i === EZ_N - 1 ? " last" : "") + '">' + esc(ezTierLine(Q)) + '</div><div class="qtext">' + esc(String(Q.q)) + '</div><div class="h2mc ezopts">' + opts + '</div>' +
@@ -1075,14 +1082,14 @@ return ezLoad(list).then(() => { EZ_BUSY = false; ezGo(list, names); });
 }
 ezGo(list, names);
 }
-function ezGo(list, names){
+function ezGo(list, names, club){
 if(!EZ_VIEW || (names ? !(EZ && EZ.setup) : EZ)) return;
-const s = ezStore(), deal = ezDeal(ezPool(list, EZ_DECKS), s.seen || []);
-if(!deal){ render(); return toast("That didn’t load. Try again in a moment.", true); }
+const s = ezStore(), deal = ezDeal(ezPool(list, EZ_DECKS), s.seen || [], null, club ? EZ_N : 0);
+if(!deal){ render(); return toast(club ? "Not enough questions on this club yet." : "That didn’t load. Try again in a moment.", true); }
 try{ wakeLock(); }catch(e){}
 try{ fb.run = 0; }catch(e){}
 clearTimeout(EZ_TIMER); EZ_TIMER = null;
-EZ = { deal, n: Date.now() + Math.random(), i: 0, right: 0, picks: [], shown: false, pick: null, say: "" };
+EZ = { deal, n: Date.now() + Math.random(), i: 0, right: 0, picks: [], shown: false, pick: null, say: "", club: club || null };
 EZD = null;
 EZ_VIEW = "run";
 if(Array.isArray(names) && names.length > 1){
@@ -1100,11 +1107,12 @@ function ezFinish(){
 if(!EZ) return;
 clearTimeout(EZ_TIMER); EZ_TIMER = null; stopTimer();
 try{ progSave(progLoad()); }catch(e){}
-const s = ezStore(), right = EZ.right, rec = ezRecord(s, right);
+const s = ezStore(), right = EZ.right, club = EZ.club, rec = club ? ezClubRecord(s, club, right) : ezRecord(s, right);
 ezSave(s);
-try{ playLog({ game: "euregio-quiz", xp: EZ.xp, score: right, of: EZ.picks.length || 10, label: "Euregio Quiz · " + right + " of " + (EZ.picks.length || 10) }); }catch(e){}
+const label = (club ? ezLook(club).name + " quiz" : "Euregio Quiz") + " · " + right + " of " + (EZ.picks.length || 10);
+try{ playLog({ game: "euregio-quiz", xp: EZ.xp, score: right, of: EZ.picks.length || 10, label }); }catch(e){}
 try{ tlmEvent("euregio_done", { right, best: rec.best ? 1 : 0 }); }catch(e){}
-EZD = { right, picks: EZ.picks, clubs: EZ.deal.map(r => r.slug), rows: ezRowsOf(EZ.deal, EZ.picks), best: rec.best, first: rec.first, xp: EZ.xp | 0 };
+EZD = { right, picks: EZ.picks, clubs: EZ.deal.map(r => r.slug), rows: ezRowsOf(EZ.deal, EZ.picks), best: rec.best, first: rec.first, xp: EZ.xp | 0, club };
 EZ = null; EZ_VIEW = "done";
 render();
 try{ window.scrollTo(0, 0); }catch(e){}
@@ -1219,8 +1227,11 @@ const ezXpLine = D => typeof xpLineHTML === "function" ? xpLineHTML(D.xp, D.part
 function ezDoneHTML(){
 const D = EZD;
 if(D.party) return ezPartyDoneHTML();
-const s = ezStore(), best = s.best | 0;
+const s = ezStore(), best = D.club ? ((s.clubBest || {})[D.club] | 0) : s.best | 0;
 const sub = D.first ? "That’s your score to beat." : D.best ? "A new best." : D.right === best ? "Level with your best." : "Your best is " + best + " of " + EZ_N + ".";
+if(D.club) return b4Page({ title: ezLook(D.club).name, ctx: D.best ? "New best" : "Full time", back: "ezBack()", cls: "ezpage ez-done", body:
+b4Q(esc(D.right + " of " + EZ_N), esc(sub)) + ezXpLine(D) + b4Btn("Play again", "ezClubQuiz('" + D.club + "')", "gold") + (D.rows ? ezMissedHTML(D) : "") +
+b4Btn("Back to the Zone", "ezBack()", "quiet") + b4Btn("Home", "ezHome()", "quiet") });
 const row = D.clubs.map((x, i) => '<span class="' + (D.picks[i] ? "hit" : "miss") + '">' + ezPatch(x, 24) + '</span>').join("");
 return b4Page({ title: "Euregio Quiz", ctx: D.best && !D.first ? "New best" : "Full time", back: "ezBack()", cls: "ezpage ez-done", body:
 '<div class="ezres" role="img" aria-label="' + D.right + ' of ' + EZ_N + ' right">' + row + '</div>' + b4Q(esc(D.right + " of " + EZ_N), esc(sub + " The ones you’ve just seen come last next time.")) + ezXpLine(D) +
@@ -1261,15 +1272,17 @@ if(EZ_VIEW === "won" && EZW && EZW.id !== "final" && typeof h2Wipe === "function
 if(EZ_VIEW === "zone" || EZ_VIEW === "away" || EZ_VIEW === "won" || EZ_VIEW === "lost" || EZ_VIEW === "pick" || EZ_VIEW === "table"){ EZW = null; EZL = null; EZ_VIEW = "map"; render(); return; }
 ezClose();
 }
-function ezClub(slug){
+function ezClub(slug){ return ezClubQuiz(slug); }
+function ezClubQuiz(slug){
 audio();
-expertSeen();
-b4Explain("expert", () => {
-if(EXP_LOAD === -1) EXP_LOAD = 0;
-EZ_VIEW = null; EXP_FROM = "euregio"; EXP_VIEW = "pick"; ME_VIEW = null; LOCKER_VIEW = null; closeSheet();
-expNeed(() => { if(EXP_VIEW) expPick(slug); });
-if(EXP_LOAD !== 2) render();
-});
+if(EZ_BUSY || !ezClubBy(slug)) return;
+if(!EZ_VIEW || EZ_VIEW === "done"){ EZ = null; EZD = null; EZ_VIEW = "zone"; }
+const list = [ezClubBy(slug)];
+if(!EZ_DECKS[slug]){
+EZ_BUSY = true; render();
+return ezLoad(list).then(() => { EZ_BUSY = false; ezGo(list, null, slug); });
+}
+ezGo(list, null, slug);
 }
 function ezLeague(){
 EZ_VIEW = null;

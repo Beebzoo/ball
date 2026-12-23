@@ -3925,6 +3925,7 @@ background:rgba(255,255,255,.1);color:var(--th-card-ink);font:900 24px/1 var(--u
 .b6dots i{width:26px;height:5px;border-radius:3px;background:rgba(255,255,255,.2)}
 .b6dots i.on{background:var(--th-acc)}
 .b6q{margin-top:4px;font:800 28px/1.05 var(--th-hf),sans-serif;color:var(--th-ink)}
+.b6q.b6qmore{margin-top:22px;font-size:20px}
 .b6qs{margin-top:-6px;font:400 15px/1.3 var(--serif);color:var(--th-dim)}
 .b6opts{display:flex;flex-direction:column;gap:12px}
 .b6opt{position:relative;display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:calc(18px * var(--th-round));cursor:pointer;text-align:left;font-family:inherit;
@@ -8114,6 +8115,13 @@ html.mo-on .b4rtg>i{transition:transform .2s var(--ease-out)}
 font:600 16px/1.15 var(--ui);letter-spacing:0;text-transform:none;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 0 0 1px var(--th-line)}
 .cpseg button[aria-pressed="true"]{background:var(--th-acc);color:var(--th-acc-ink);box-shadow:none}
 .cpseg.cpside{margin:0 0 10px}
+.cpways{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.cpway{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;min-height:76px;padding:12px 14px;border:0;border-radius:var(--r-card);
+background:var(--th-card);color:var(--th-card-ink);text-align:left;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 0 0 1px var(--th-line)}
+.cpway[aria-pressed="true"]{background:var(--th-acc);color:var(--th-acc-ink);box-shadow:none}
+.cpway b{font:700 17px/1.15 var(--ui);letter-spacing:0;text-transform:none}
+.cpway small{font:400 13px/1.3 var(--ui);letter-spacing:0;text-transform:none;color:var(--th-card-dim)}
+.cpway[aria-pressed="true"] small{color:inherit;opacity:.85}
 .cpmodes{display:flex;flex-direction:column;gap:8px;margin:6px 0 14px}
 .cpmode{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;min-height:64px;padding:12px 16px 12px 46px;border:0;
 border-radius:var(--r-card);background:var(--th-card);color:var(--th-card-ink);text-align:left;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 0 0 1px var(--th-line)}
@@ -9575,7 +9583,7 @@ const CAREERS = [
 {n:"Jude Bellingham", c:["birmingham","borussia-dortmund","real-madrid"]},
 {n:"Declan Rice", c:["west-ham","arsenal"]},
 {n:"Florian Wirtz", c:["bayer-leverkusen","liverpool"]},
-{n:"Alexander Isak", c:["aik","borussia-dortmund","willem-ii","real-sociedad","newcastle","liverpool"], l:[2]},
+{n:"Alexander Isak", c:["aik","borussia-dortmund","real-sociedad","willem-ii","newcastle","liverpool"], l:[3]},
 {n:"Mohammed Kudus", c:["fc-nordsjaelland","ajax","west-ham","tottenham"]},
 {n:"Ederson", c:["rio-ave","benfica","manchester-city","fenerbahce"]},
 {n:"İlkay Gündoğan", c:["fc-nurnberg","borussia-dortmund","manchester-city","barcelona","manchester-city","galatasaray"]},
@@ -9679,7 +9687,7 @@ const CAREERS = [
 {n:"João Moutinho", c:["sporting-cp","fc-porto","as-monaco","wolves","sc-braga"]},
 {n:"Bernardo Silva", c:["benfica","as-monaco","manchester-city","real-madrid"], note:"Free transfer, June 2026"},
 {n:"Rúben Dias", c:["benfica","manchester-city"]},
-{n:"Diego Godín", c:["c-a-cerro","nacional-uy","villarreal","atletico-madrid","inter","cagliari","velez-sarsfield"], note:"Brief Mineiro stint skipped"},
+{n:"Diego Godín", c:["c-a-cerro","nacional-uy","villarreal","atletico-madrid","inter","cagliari","atletico-mineiro","velez-sarsfield"]},
 {n:"Diego Forlán", c:["independiente","manchester-united","villarreal","atletico-madrid","inter","internacional","penarol"], note:"Then Cerezo, Mumbai + Kitchee"},
 {n:"Isco", c:["valencia","malaga","real-madrid","sevilla","real-betis"]},
 {n:"Álvaro Morata", c:["real-madrid","juventus","real-madrid","chelsea","atletico-madrid","juventus","milan","galatasaray","como-1907","leganes"], l:[5,7,9]},
@@ -9808,7 +9816,7 @@ const CAREERS = [
 {n:"Kyle Walker", c:["sheffield-united","tottenham","manchester-city","burnley"], note:"Milan loan skipped"},
 {n:"Martín Zubimendi", c:["real-sociedad","arsenal"]},
 {n:"Mikel Merino", c:["osasuna","borussia-dortmund","newcastle","real-sociedad","arsenal"]},
-{n:"Rodrigo Moreno", c:["benfica","valencia","leeds-united","al-rayyan","lusail"], note:"Bolton loan"},
+{n:"Rodrigo Moreno", c:["benfica","bolton","valencia","leeds-united","al-rayyan","al-gharafa-sc","lusail"], l:[1,5]},
 {n:"Dani Parejo", c:["real-madrid","queens-park-rangers","getafe","valencia","villarreal"], l:[1]},
 {n:"Iñigo Martínez", c:["real-sociedad","athletic-club","barcelona","al-nassr"]},
 {n:"Nacho Fernández", c:["real-madrid","al-qadsiah"]},
@@ -9951,7 +9959,7 @@ const CAREERS = [
 {"n":"Ousmane Dembélé","c":["rennes","borussia-dortmund","barcelona","paris-saint-germain"]},
 {"n":"Carlo Ancelotti","c":["parma","roma","milan"]},
 {"n":"Eberechi Eze","c":["queens-park-rangers","wycombe","crystal-palace","arsenal"],"l":[1]},
-{"n":"Raphinha","c":["avai","vitoria-de-guimaraes","sporting-cp","rennes","leeds-united","barcelona"]},
+{"n":"Raphinha","c":["vitoria-de-guimaraes","sporting-cp","rennes","leeds-united","barcelona"]},
 {"n":"Pep Guardiola","c":["barcelona","brescia","roma","brescia","al-ahli-doha","dorados-de-sinaloa"]},
 {"n":"Omar Marmoush","c":["wadi-degla","wolfsburg","st-pauli","vfb-stuttgart","eintracht-frankfurt","manchester-city","tottenham"],"l":[2,3,6]},
 {"n":"Nick Woltemade","c":["werder-bremen","sv-elversberg","vfb-stuttgart","newcastle","juventus"],"l":[1,4]},
@@ -9971,7 +9979,7 @@ const CAREERS = [
 {"n":"Harvey Elliott","c":["fulham","liverpool","blackburn-rovers","aston-villa","valencia"],"l":[2,3,4]},
 {"n":"Alex Oxlade-Chamberlain","c":["southampton","arsenal","liverpool","besiktas","celtic"]},
 {"n":"Marc Guéhi","c":["chelsea","swansea-city","crystal-palace","manchester-city"],"l":[1]},
-{"n":"Harry Maguire","c":["sheffield-united","hull-city","wigan","leicester","manchester-united"]},
+{"n":"Harry Maguire","c":["sheffield-united","hull-city","wigan","leicester","manchester-united"],"l":[2]},
 {"n":"Erik ten Hag","c":["twente","de-graafschap","twente","rkc-waalwijk","fc-utrecht","twente"]},
 {"n":"Anthony Elanga","c":["manchester-united","nottingham-forest","newcastle"]},
 {"n":"Alisson Becker","c":["internacional","roma","liverpool"]},
@@ -10024,13 +10032,13 @@ const CAREERS = [
 {"n":"Moise Kean","c":["juventus","verona","everton","paris-saint-germain","juventus","fiorentina","como-1907"],"l":[1,3,6]},
 {"n":"Kingsley Coman","c":["paris-saint-germain","juventus","bayern-munchen","al-nassr"]},
 {"n":"Riccardo Calafiori","c":["roma","genoa","basel","bologna","arsenal"],"l":[1]},
-{"n":"David Alaba","c":["bayern-munchen","hoffenheim","real-madrid"]},
+{"n":"David Alaba","c":["bayern-munchen","hoffenheim","real-madrid","udinese"],"l":[1]},
 {"n":"Lloyd Kelly","c":["bristol-city","bournemouth","newcastle","juventus"]},
 {"n":"Igor Thiago","c":["cruzeiro","ludogorets","club-brugge","brentford"]},
 {"n":"Jules Koundé","c":["bordeaux","sevilla","barcelona"]},
 {"n":"Trevoh Chalobah","c":["chelsea","ipswich","huddersfield","lorient","crystal-palace","como-1907"],"l":[1,2,3,4]},
 {"n":"Jarell Quansah","c":["liverpool","bristol-rovers","bayer-leverkusen"]},
-{"n":"Filipe Luís","c":["figueirense","ajax","deportivo-la-coruna","atletico-madrid","chelsea","atletico-madrid","flamengo"],"l":[1]},
+{"n":"Filipe Luís","c":["figueirense","ajax","deportivo-la-coruna","atletico-madrid","chelsea","atletico-madrid","flamengo"]},
 {"n":"Savinho","c":["atletico-mineiro","troyes","psv","girona","manchester-city","tottenham"],"l":[2,3]},
 {"n":"Victor Boniface","c":["bodo-glimt","union-saint-gilloise","bayer-leverkusen","werder-bremen"],"l":[3]},
 {"n":"Harvey Barnes","c":["leicester","mk-dons","barnsley","west-bromwich-albion","newcastle"],"l":[1,2,3]},
@@ -10407,12 +10415,12 @@ const CAREERS = [
 {"n":"Emmanuel Eboué","c":["asec-mimosas","beveren","arsenal","galatasaray","sunderland"]},
 {"n":"Matteo Politano","c":["roma","perugia","pescara","sassuolo","inter","napoli"],"l":[1]},
 {"n":"Denny Landzaat","c":["ajax","mvv-maastricht","willem-ii","az-alkmaar","wigan","feyenoord","twente","willem-ii"]},
-{"n":"Martin Kelly","c":["liverpool","huddersfield","crystal-palace","west-bromwich-albion","wigan"]},
+{"n":"Martin Kelly","c":["liverpool","huddersfield","crystal-palace","west-bromwich-albion","wigan"],"l":[1,4]},
 {"n":"Daniel Agger","c":["brondby","liverpool","brondby"]},
 {"n":"Arijanet Muric","c":["manchester-city","nac-breda","nottingham-forest","girona","willem-ii","adana-demirspor","burnley","ipswich","sassuolo"],"l":[1,2,3,4,5]},
 {"n":"Tom Huddlestone","c":["derby-county","tottenham","wolves","hull-city","derby-county","hull-city","manchester-united"],"l":[2]},
 {"n":"Alessandro Florenzi","c":["roma","crotone","valencia","paris-saint-germain","milan"],"l":[1,2,3]},
-{"n":"Jasper Cillessen","c":["nec-nijmegen","ajax","barcelona","valencia","nec-nijmegen","las-palmas","nec-nijmegen"]},
+{"n":"Jasper Cillessen","c":["nec-nijmegen","ajax","barcelona","valencia","nec-nijmegen","las-palmas","nec-nijmegen","go-ahead-eagles"]},
 {"n":"Paul Robinson","c":["leeds-united","tottenham","blackburn-rovers","burnley"]},
 {"n":"Oliver Skipp","c":["tottenham","norwich-city","leicester","charlton"],"l":[1,3]},
 {"n":"Fabrice Muamba","c":["arsenal","birmingham","bolton"]},
@@ -10420,7 +10428,7 @@ const CAREERS = [
 {"n":"Tomoki Iwata","c":["oita-trinita","yokohama-f-marinos","celtic","birmingham"]},
 {"n":"Mario Pašalić","c":["hajduk-split","chelsea","elche","as-monaco","milan","spartak-moskva","atalanta"],"l":[2,3,4,5]},
 {"n":"Zack Steffen","c":["columbus-crew","pittsburgh-riverhounds-sc","manchester-city","fortuna-dusseldorf","middlesbrough","colorado-rapids"]},
-{"n":"Alexander Nübel","c":["paderborn","schalke-04","bayern-munchen","as-monaco","vfb-stuttgart","besiktas"],"l":[3,4]},
+{"n":"Alexander Nübel","c":["paderborn","schalke-04","bayern-munchen","as-monaco","vfb-stuttgart","besiktas"]},
 {"n":"Aiden McGeady","c":["celtic","spartak-moskva","everton","sheffield-wednesday","preston-north-end","sunderland","charlton","hibernian","ayr"],"l":[3,4,6]},
 {"n":"Stephan Lichtsteiner","c":["grasshoppers","lille","lazio","juventus","arsenal","augsburg"]},
 {"n":"Sergio Gómez","c":["borussia-dortmund","huesca","anderlecht","manchester-city","real-sociedad"],"l":[1]},
@@ -10696,6 +10704,24 @@ blurb:"Germany. Twenty-four nations, and the eleven each of them started their l
 finals: {label:"Famous finals", group:"Finals", of:"classic",
 file:"assets/finals/index.json", flags:null, ext:"",
 blurb:"Every side that took the field in a World Cup, Euro, European Cup or Champions League final since 1950, and Argentina's Copa of 2021. No bench: these are the eleven."},
+"premier-champions": {label:"Premier League champions", group:"Champions", of:"premier", lazy:true, file:"assets/champions/premier.json", flags:null, ext:"",
+blurb:"Every Premier League title side since 1996-97: the eleven who played most that season."},
+"ere-champions": {label:"Eredivisie champions", group:"Champions", of:"ere", lazy:true, file:"assets/champions/eredivisie.json", flags:null, ext:"",
+blurb:"Every Eredivisie title side since 1996-97: the eleven who played most that season."},
+"finals-europe": {n:198, label:"European finals", group:"Finals", of:"classic", lazy:true, file:"assets/finals/europe.json", flags:null, ext:"",
+blurb:"Every side in a UEFA Cup, Cup Winners' Cup, Europa League or Conference League final. The eleven that started."},
+"finals-world": {n:324, label:"World finals", group:"Finals", of:"classic", lazy:true, file:"assets/finals/world.json", flags:null, ext:"",
+blurb:"The Copa Libertadores, the Intercontinental Cup, the Club World Cup, the Copa América, the Africa Cup of Nations and the Asian Cup. The eleven that started."},
+"finals-cups-en": {n:267, label:"FA Cup finals", group:"Finals", of:"classic", lazy:true, book:false, file:"assets/finals/cups-en.json", flags:null, ext:"",
+blurb:"FA Cup finals since 1883. The eleven that started."},
+"finals-cups-de": {n:158, label:"DFB-Pokal finals", group:"Finals", of:"classic", lazy:true, book:false, file:"assets/finals/cups-de.json", flags:null, ext:"",
+blurb:"German cup finals since 1935. The eleven that started."},
+"finals-cups-nl": {n:142, label:"KNVB Cup finals", group:"Finals", of:"classic", lazy:true, book:false, file:"assets/finals/cups-nl.json", flags:null, ext:"",
+blurb:"Dutch cup finals since 1904. The eleven that started."},
+"finals-cups-es": {n:227, label:"Copa del Rey finals", group:"Finals", of:"classic", lazy:true, book:false, file:"assets/finals/cups-es.json", flags:null, ext:"",
+blurb:"Spanish cup finals since 1903. The eleven that started."},
+"finals-women": {n:96, label:"Women's finals", group:"Finals", of:"classic", lazy:true, book:false, w:true, file:"assets/finals/women.json", flags:null, ext:"",
+blurb:"Every side in a Women's World Cup, Women's Euro or Women's Champions League final. The eleven that started."},
 "ere-clubs": {label:"Eredivisie clubs", group:"Leagues", of:"ere",
 file:"assets/eredivisie/clubs.json", flags:null, ext:".png"},
 "premier-clubs": {label:"Premier League clubs", group:"Leagues", of:"premier",
@@ -10908,29 +10934,29 @@ pool: "ere-clubs", flags: null, ext: ".png", view: "club", team, blurb: "Questio
 for(const [id, years, decks] of ERE_ERAS) QUIZZES[id] = { label: "Eredivisie " + years.replace("The ", ""), ic: "clock", ac: QUIZZES.ere.ac, deck: decks,
 lazy: true, pool: "ere-clubs", flags: null, ext: ".png", view: "era", league: "ere", years, blurb: "The Eredivisie of " + years.replace("The", "the") + "." };
 const BANK_CLUBS = [
-["ajax","Ajax","nl",767,290,301],
-["psv","PSV Eindhoven","nl",453,196,168],
-["feyenoord","Feyenoord","nl",379,131,157],
-["az-alkmaar","AZ","nl",167,97,70],
-["twente","Twente","nl",162,103,58],
-["fc-utrecht","Utrecht","nl",141,83,56],
-["go-ahead-eagles","Go Ahead Eagles","nl",128,83,43],
-["sparta-rotterdam","Sparta Rotterdam","nl",140,89,49],
-["sc-heerenveen","Heerenveen","nl",135,79,54],
-["excelsior","Excelsior","nl",135,85,50],
-["pec-zwolle","PEC Zwolle","nl",134,83,48],
-["fc-groningen","Groningen","nl",140,89,50],
-["fortuna-sittard","Fortuna Sittard","nl",274,187,84],
-["telstar","Telstar","nl",133,83,48],
-["nec-nijmegen","NEC","nl",144,89,53],
-["ado-den-haag","ADO Den Haag","nl",139,89,50],
-["sc-cambuur","Cambuur","nl",134,85,48],
-["willem-ii","Willem II","nl",128,76,50],
-["vvv-venlo","VVV Venlo","nl",310,216,76],
-["mvv-maastricht","MVV Maastricht","nl",305,196,86],
-["roda-jc","Roda JC","nl",296,186,81],
-["anderlecht","Anderlecht","be",280,166,97],
-["club-brugge","Club Brugge","be",235,147,80],
+["ajax","Ajax","nl",863,349,335],
+["psv","PSV Eindhoven","nl",513,238,182],
+["feyenoord","Feyenoord","nl",428,160,173],
+["az-alkmaar","AZ","nl",184,106,77],
+["twente","Twente","nl",182,116,64],
+["fc-utrecht","Utrecht","nl",146,87,56],
+["go-ahead-eagles","Go Ahead Eagles","nl",142,94,45],
+["sparta-rotterdam","Sparta Rotterdam","nl",175,110,58],
+["sc-heerenveen","Heerenveen","nl",165,92,67],
+["excelsior","Excelsior","nl",153,97,55],
+["pec-zwolle","PEC Zwolle","nl",143,88,50],
+["fc-groningen","Groningen","nl",172,102,65],
+["fortuna-sittard","Fortuna Sittard","nl",276,189,84],
+["telstar","Telstar","nl",140,89,49],
+["nec-nijmegen","NEC","nl",168,107,56],
+["ado-den-haag","ADO Den Haag","nl",153,99,53],
+["sc-cambuur","Cambuur","nl",145,94,50],
+["willem-ii","Willem II","nl",149,91,55],
+["vvv-venlo","VVV Venlo","nl",313,217,77],
+["mvv-maastricht","MVV Maastricht","nl",309,198,87],
+["roda-jc","Roda JC","nl",300,189,81],
+["anderlecht","Anderlecht","be",281,167,97],
+["club-brugge","Club Brugge","be",238,149,81],
 ["union-saint-gilloise","Union SG","be",115,77,34],
 ["genk","Genk","be",374,262,109],
 ["gent","Gent","be",117,84,29],
@@ -10944,7 +10970,7 @@ const BANK_CLUBS = [
 ["sint-truidense","Sint-Truiden","be",295,227,67],
 ["zulte-waregem","Zulte Waregem","be",93,65,25],
 ["la-louviere","La Louvière","be",82,61,20],
-["beveren","Beveren","be",100,77,21],
+["beveren","Beveren","be",101,77,22],
 ["kortrijk","Kortrijk","be",99,72,25],
 ["lommel","Lommel","be",183,138,42],
 ["eupen","KAS Eupen","be",138,94,42],
@@ -10952,62 +10978,62 @@ const BANK_CLUBS = [
 ["rfc-liege","RFC Liège","be",151,113,34],
 ["patro-eisden","Patro Eisden","be",134,101,31],
 ["bayern-munchen","Bayern Munich","de",646,238,313],
-["borussia-dortmund","Borussia Dortmund","de",317,145,143],
+["borussia-dortmund","Borussia Dortmund","de",322,148,145],
 ["bayer-leverkusen","Bayer Leverkusen","de",326,217,105],
 ["rb-leipzig","RB Leipzig","de",125,85,39],
 ["eintracht-frankfurt","Eintracht Frankfurt","de",131,86,44],
 ["vfb-stuttgart","VfB Stuttgart","de",159,116,42],
-["freiburg","SC Freiburg","de",109,80,28],
+["freiburg","SC Freiburg","de",110,81,28],
 ["borussia-monchengladbach","Gladbach","de",338,240,95],
 ["union-berlin","Union Berlin","de",109,78,30],
 ["werder-bremen","Werder Bremen","de",138,96,37],
 ["mainz-05","Mainz 05","de",116,85,31],
 ["hoffenheim","TSG Hoffenheim","de",120,85,32],
-["augsburg","FC Augsburg","de",105,78,26],
-["koln","Köln","de",335,225,108],
-["hamburger-sv","Hamburger SV","de",129,98,31],
+["augsburg","FC Augsburg","de",106,79,26],
+["koln","Köln","de",336,226,108],
+["hamburger-sv","Hamburger SV","de",130,99,31],
 ["schalke-04","Schalke 04","de",134,94,39],
 ["sv-elversberg","SV Elversberg","de",100,74,26],
 ["paderborn","SC Paderborn","de",86,65,21],
 ["alemannia-aachen","Alemannia Aachen","de",322,251,69],
 ["fortuna-dusseldorf","Fortuna Düsseldorf","de",397,275,121],
-["arsenal","Arsenal","en",425,158,211],
+["arsenal","Arsenal","en",427,160,211],
 ["aston-villa","Aston Villa","en",139,81,56],
 ["bournemouth","Bournemouth","en",22,13,9],
 ["brentford","Brentford","en",19,8,11],
-["brighton","Brighton & Hove Albion","en",85,58,26],
-["chelsea","Chelsea","en",465,146,269],
+["brighton","Brighton & Hove Albion","en",86,58,27],
+["chelsea","Chelsea","en",468,148,270],
 ["crystal-palace","Crystal Palace","en",87,61,24],
-["everton","Everton","en",113,62,49],
-["fulham","Fulham","en",82,60,21],
-["leeds-united","Leeds United","en",102,64,34],
-["liverpool","Liverpool","en",555,176,324],
-["manchester-city","Manchester City","en",311,85,176],
-["manchester-united","Manchester United","en",592,174,329],
+["everton","Everton","en",116,64,50],
+["fulham","Fulham","en",84,60,22],
+["leeds-united","Leeds United","en",103,64,35],
+["liverpool","Liverpool","en",558,177,325],
+["manchester-city","Manchester City","en",314,86,178],
+["manchester-united","Manchester United","en",595,175,331],
 ["newcastle","Newcastle United","en",150,68,68],
 ["nottingham-forest","Nottingham Forest","en",81,59,20],
 ["sunderland","Sunderland","en",77,59,18],
-["tottenham","Tottenham Hotspur","en",276,98,140],
+["tottenham","Tottenham Hotspur","en",278,100,140],
 ["coventry-city","Coventry City","en",12,11,1],
 ["ipswich","Ipswich Town","en",85,63,22],
 ["hull-city","Hull City","en",85,64,20],
 ["deportivo-alaves","Alavés","es",24,19,5],
 ["athletic-club","Athletic Bilbao","es",87,58,25],
 ["atletico-madrid","Atlético Madrid","es",273,112,111],
-["barcelona","Barcelona","es",844,263,435],
-["celta","Celta Vigo","es",89,64,25],
+["barcelona","Barcelona","es",848,264,437],
+["celta","Celta Vigo","es",90,64,26],
 ["elche","Elche","es",21,14,5],
 ["espanyol","Espanyol","es",86,63,21],
 ["getafe","Getafe","es",20,12,5],
 ["levante","Levante","es",16,11,4],
 ["osasuna","Osasuna","es",18,12,6],
-["rayo-vallecano","Rayo Vallecano","es",90,63,22],
+["rayo-vallecano","Rayo Vallecano","es",91,64,22],
 ["real-betis","Real Betis","es",86,63,23],
-["real-madrid","Real Madrid","es",878,260,448],
+["real-madrid","Real Madrid","es",879,261,448],
 ["real-sociedad","Real Sociedad","es",85,63,22],
 ["sevilla","Sevilla","es",164,72,65],
 ["valencia","Valencia","es",82,61,20],
-["villarreal","Villarreal","es",96,63,33],
+["villarreal","Villarreal","es",97,64,33],
 ["racing-santander","Racing Santander","es",21,16,5],
 ["deportivo-la-coruna","Deportivo A Coruña","es",84,63,21],
 ["malaga","Málaga","es",89,66,23],
@@ -11022,12 +11048,12 @@ const BANK_CLUBS = [
 ["lazio","Lazio","it",112,69,40],
 ["lecce","Lecce","it",5,3,1],
 ["milan","AC Milan","it",320,128,154],
-["napoli","Napoli","it",179,88,89],
+["napoli","Napoli","it",180,89,89],
 ["parma","Parma","it",86,59,27],
 ["roma","Roma","it",204,99,77],
 ["sassuolo","Sassuolo","it",16,10,6],
 ["torino","Torino","it",91,66,24],
-["udinese","Udinese","it",93,71,22],
+["udinese","Udinese","it",94,72,22],
 ["venezia","Venezia","it",7,5,2],
 ["frosinone","Frosinone","it",0,0,0],
 ["monza","Monza","it",3,3,0],
@@ -11036,19 +11062,28 @@ const BANK_CLUBS = [
 ["sporting-cp","Sporting CP","pt",222,72,74],
 ["sc-braga","Braga","pt",83,63,20],
 ["vitoria-de-guimaraes","Vitória S.C.","pt",86,62,22],
-["celtic","Celtic","sc",491,117,242],
+["celtic","Celtic","sc",491,118,241],
 ["rangers","Rangers","sc",390,124,176],
 ["aberdeen","Aberdeen","sc",96,62,32],
 ["hearts","Hearts","sc",100,63,35],
-["hibernian","Hibernian","sc",83,63,20]];
+["hibernian","Hibernian","sc",83,63,20],
+["vitesse","Vitesse","nl",191,112,55],
+["nac-breda","NAC Breda","nl",186,122,40],
+["heracles-almelo","Heracles Almelo","nl",158,99,40],
+["rkc-waalwijk","RKC Waalwijk","nl",108,63,26],
+["volendam","FC Volendam","nl",108,52,39],
+["de-graafschap","De Graafschap","nl",111,65,25],
+["fc-den-bosch","FC Den Bosch","nl",107,67,27],
+["fc-emmen","FC Emmen","nl",118,64,39],
+["almere-city","Almere City","nl",103,55,35]];
 const BANK_ERAS = [
-["ere-1956-1969","ere",275,"Eredivisie 1956-1969"],
-["ere-1970s","ere",275,"Eredivisie in the 70s"],
-["ere-1980s","ere",276,"Eredivisie in the 80s"],
-["ere-1990s","ere",362,"Eredivisie in the 90s"],
-["ere-2000s","ere",493,"Eredivisie in the 2000s"],
-["ere-2010s","ere",768,"Eredivisie in the 2010s"],
-["ere-2020s","ere",433,"Eredivisie in the 2020s"],
+["ere-1956-1969","ere",331,"Eredivisie 1956-1969"],
+["ere-1970s","ere",330,"Eredivisie in the 70s"],
+["ere-1980s","ere",326,"Eredivisie in the 80s"],
+["ere-1990s","ere",436,"Eredivisie in the 90s"],
+["ere-2000s","ere",571,"Eredivisie in the 2000s"],
+["ere-2010s","ere",866,"Eredivisie in the 2010s"],
+["ere-2020s","ere",561,"Eredivisie in the 2020s"],
 ["premier-1990s","premier",198,"Premier League in the 90s"],
 ["premier-2000s","premier",285,"Premier League in the 2000s"],
 ["premier-2010s","premier",306,"Premier League in the 2010s"],
@@ -11063,7 +11098,7 @@ const BANK_ERAS = [
 ["bundesliga-1990s","bundesliga",220,"Bundesliga in the 90s"],
 ["bundesliga-2000s","bundesliga",414,"Bundesliga in the 2000s"],
 ["bundesliga-2010s","bundesliga",658,"Bundesliga in the 2010s"],
-["bundesliga-2020s","bundesliga",489,"Bundesliga in the 2020s"],
+["bundesliga-2020s","bundesliga",490,"Bundesliga in the 2020s"],
 ["seriea-1980s","seriea",83,"Serie A in the 80s"],
 ["seriea-1990s","seriea",161,"Serie A in the 90s"],
 ["seriea-2000s","seriea",193,"Serie A in the 2000s"],
@@ -11078,7 +11113,8 @@ const CLUB_QUIZ_MIN = 60;
 const EXPERT_BAR = { hp: 60, en: 20 };
 const BANK_SPELT = { "excelsior-rotterdam": "excelsior", "oud-heverlee-leuven": "oh-leuven", "raal-la-louviere": "la-louviere", "roda-jc-kerkrade": "roda-jc", "patro-eisden-maasmechelen": "patro-eisden" };
 const bankClub = slug => BANK_CLUBS.find(c => c[0] === (BANK_SPELT[slug] || slug)) || null;
-const CLUB_NO_SIDE = new Set(["mvv-maastricht", "roda-jc", "vvv-venlo", "alemannia-aachen", "fortuna-dusseldorf", "eupen", "seraing", "rfc-liege", "patro-eisden"]);
+const CLUB_NO_SIDE = new Set(["mvv-maastricht", "roda-jc", "vvv-venlo", "alemannia-aachen", "fortuna-dusseldorf", "eupen", "seraing", "rfc-liege", "patro-eisden",
+"vitesse", "nac-breda", "heracles-almelo", "rkc-waalwijk", "volendam", "de-graafschap", "fc-den-bosch", "fc-emmen", "almere-city"]);
 const bankClubsOf = cc => BANK_CLUBS.filter(c => c[2] === cc && c[3] >= CLUB_QUIZ_MIN && !CLUB_NO_SIDE.has(c[0]));
 const clubExpertReady = c => !!c && c[4] >= EXPERT_BAR.hp && c[5] >= EXPERT_BAR.en;
 for(const [slug, team, cc, n] of BANK_CLUBS){
@@ -11109,13 +11145,15 @@ const WOMEN_ALL = [["wsl", "Women's Super League", "england", "lg"], ["vrouwen",
 ["nat-w-br", "Brazil women", "br", "nat", 122], ["nat-w-jp", "Japan women", "jp", "nat", 124], ["nat-w-au", "Australia women", "au", "nat", 119],
 ["wwc-2027", "Women's World Cup 2027", null, "cup"], ["careers-w", "Women's careers", null, "more"], ["clubs-w", "Women's clubs", null, "more"],
 ["women-history", "History of the women's game", null, "more"], ["awards-w", "Women's awards", null, "more"], ["coaches-w", "Women's coaches", null, "more", 136],
-["europe-w", "Europe's women's leagues", null, "lg"], ["southam-w", "South American women's football", null, "lg", 119], ["japan-w", "WE League and Nadeshiko League", "jp", "lg", 99],
+["europe-w", "Europe's women's leagues", null, "lg"], ["southam-w", "South American women's football", null, "lg", 117], ["japan-w", "WE League and Nadeshiko League", "jp", "lg", 99],
 ["nat-w-ca", "Canada women", "ca", "nat", 50], ["nat-w-no", "Norway women", "no", "nat", 51], ["nat-w-dk", "Denmark women", "dk", "nat", 45],
-["nat-w-it", "Italy women", "it", "nat", 31], ["nat-w-cn", "China women", "cn", "nat", 44], ["nat-w-kr", "South Korea women", "kr", "nat", 38],
-["nat-w-ng", "Nigeria women", "ng", "nat", 44], ["nat-w-sct", "Scotland women", "scotland", "nat", 45], ["nat-w-be", "Belgium women", "be", "nat", 42],
+["nat-w-it", "Italy women", "it", "nat", 31], ["nat-w-cn", "China women", "cn", "nat", 87], ["nat-w-kr", "South Korea women", "kr", "nat", 82],
+["nat-w-ng", "Nigeria women", "ng", "nat", 91], ["nat-w-sct", "Scotland women", "scotland", "nat", 45], ["nat-w-be", "Belgium women", "be", "nat", 42],
 ["nat-w-nz", "New Zealand women", "nz", "nat", 36], ["nat-w-ie", "Republic of Ireland women", "ie", "nat", 43], ["nat-w-ch", "Switzerland women", "ch", "nat", 35],
-["nat-w-mx", "Mexico women", "mx", "nat", 32], ["nat-w-co", "Colombia women", "co", "nat", 39], ["nat-w-za", "South Africa women", "za", "nat", 35],
-["nat-w-is", "Iceland women", "is", "nat", 40]];
+["nat-w-mx", "Mexico women", "mx", "nat", 32], ["nat-w-co", "Colombia women", "co", "nat", 39], ["nat-w-za", "South Africa women", "za", "nat", 79],
+["nat-w-is", "Iceland women", "is", "nat", 40],
+["asia-w", "Asian women's football", null, "lg"], ["africa-w", "African women's football", null, "lg"], ["second-w", "Women's second tiers", null, "lg"],
+["nat-w-ma", "Morocco women", "ma", "nat", 29]];
 const WOMEN_TILE_MIN = 145;
 const womenTile = d => !(d[4] < WOMEN_TILE_MIN);
 QUIZZES.women.deck = ["women", ...WOMEN_DECKS.map(d => d[0]), ...WOMEN_ALL.map(d => d[0]).filter(id => !WOMEN_DECKS.some(w => w[0] === id))];
@@ -11160,7 +11198,7 @@ const canEver = (id, play) =>
 play === "manager" ? !!(canPitch(id) && HAS_CAREERS[id]) :
 play === "pitch" ? canPitch(id) : true;
 const playableAs = (id, play) => canEver(id, play) && modeLive(id);
-const BUILD = "BALL 4 · 22 Dec 2026 · The review fix round";
+const BUILD = "BALL 4 · 23 Dec 2026 · The new line-up: Link, Starting XI, Final table";
 const DECKS = {};
 const TEAMS = {};
 DECKS.classic = BANK;
@@ -14530,7 +14568,7 @@ const id = pool || h2PoolId(), t = ((TEAMS[id] || {})[name]) || null;
 if(!t) return '<span class="b6sw" style="width:' + px + 'px"></span>';
 const flag = t.flag ? h2Badge(t.flag) : null;
 if(flag) return '<img class="b6flagimg" style="width:' + px + 'px" src="' + flag + '" alt="">';
-const crest = t.slug ? crestURL(t.slug, "patch", Math.round(px * 3), clubFromTeam(t, name)) : null;
+const crest = t.slug ? crestURL(t.club || t.slug, "patch", Math.round(px * 3), clubFromTeam(t, name)) : null;
 if(crest) return '<img class="b6patchimg" style="width:' + Math.round(px * .8) + 'px" src="' + crest + '" alt="">';
 return '<span class="b6sw" style="width:' + px + 'px;background:' + (t.kit || "#5a6470") + '"></span>';
 }
@@ -14539,6 +14577,7 @@ const id = h2PoolId(), P = POOLS[id] || {};
 if(P.group === "World Cups" || P.group === "Euros")
 return "You get their kit and the squad that went to " + (B4_HOSTS[id] || "the finals") + " in " + (P.short || "") + ".";
 if(P.group === "Finals") return "Sides that played in a final. You get the eleven that started it.";
+if(P.group === "Champions") return "Sides that won the league. You get the men who played most that season.";
 if(P.group === "Nations") return "You get its colours and its all-time eleven, from the World Cups and Euros. You can't both have the same one.";
 if(P.group === "Greats") return "You get its colours and its all-time eleven. You can't both have the same one.";
 return "You get its colours and this season's first eleven. You can't both have the same one.";
@@ -15493,6 +15532,8 @@ const f = dsDayIndex(segs[s].from), m = (segs[s].n || {})[tier] | 0;
 const go = (((f - from) * DS_PER_DAY[tier]) % seq.length + seq.length) % seq.length;
 const add = (DS_EXT[tier] || []).slice(at, at + m).map((r, x) => ({ k: r.id, i: at + x, e: 1 }));
 seq = add.concat(seq.slice(go), seq.slice(0, go));
+const skip = segs[s].skip && segs[s].skip[tier];
+if(skip && skip.length){ const out = new Set(skip); seq = seq.filter(r => !out.has(r.k)); }
 from = f; at += m;
 }
 return (dsSegCache[ck] = { seq, from, old, ext: DS_EXT });
@@ -17414,7 +17455,8 @@ b4Btn("Done", "cupManageDone()", "gold") +
 (c.side ? b4Btn("Back to the side they played", "cupManageReset()", "quiet") : "");
 }
 const ALBUM_BOOK_GROUPS = {"World Cups": 1, "Euros": 1, "Finals": 1};
-const albumIsBook = id => !!(POOLS[id] && ALBUM_BOOK_GROUPS[POOLS[id].group]);
+const albumIsBook = id => !!(POOLS[id] && ALBUM_BOOK_GROUPS[POOLS[id].group] && POOLS[id].book !== false && (!POOLS[id].lazy || TEAMS[id]));
+try{ bootLater(() => { try{ const c = mine().album.collecting; if(c && POOLS[c] && POOLS[c].lazy) needPool(c); }catch(e){} }); }catch(e){}
 const albumBooks = () => Object.keys(POOLS).filter(id => albumIsBook(id) && TEAMS[id]);
 const ALBUM_HOME = "wc2006";
 const DUGOUT_BOOK = ALBUM_HOME;
@@ -21209,7 +21251,25 @@ const FINALS_COMPS = [
 {re: /^ec\d/, name: "European Cup"},
 {re: /^cl\d/, name: "Champions League"},
 {re: /^copa\d/, name: "Copa América"},
+{re: /^uc\d/, name: "UEFA Cup"},
+{re: /^el\d/, name: "Europa League"},
+{re: /^cwc\d/, name: "Cup Winners' Cup"},
+{re: /^uecl\d/, name: "Conference League"},
+{re: /^lib\d/, name: "Copa Libertadores"},
+{re: /^ic\d/, name: "Intercontinental Cup"},
+{re: /^fcwc\d/, name: "Club World Cup"},
+{re: /^afcon\d/, name: "Africa Cup of Nations"},
+{re: /^asian\d/, name: "Asian Cup"},
+{re: /^fac\d/, name: "FA Cup"},
+{re: /^dfb\d/, name: "DFB-Pokal"},
+{re: /^knvb\d/, name: "KNVB Cup"},
+{re: /^cdr\d/, name: "Copa del Rey"},
+{re: /^wwc\d/, name: "Women's World Cup"},
+{re: /^weuro\d/, name: "Women's Euro"},
+{re: /^uwcl\d/, name: "Women's Champions League"},
+{re: /^uwc\d/, name: "UEFA Women's Cup"},
 ];
+const isFinalsPool = id => id === FINALS_POOL || /^finals-/.test(id || "");
 function h2FinalRows(pool){
 const bucket = {}, order = [];
 for(const name of Object.keys(pool)){
@@ -21233,9 +21293,21 @@ tight: false,
 sides: b.sides.sort((x, y) => x.yr - y.yr || x.n.localeCompare(y.n)),
 }));
 }
+function h2ChampRows(pool){
+const by = {}, order = [];
+for(const name of Object.keys(pool)){
+const [club, season] = name.split(" · ");
+if(!season) return h2GroupRows(pool);
+if(!by[club]){ by[club] = []; order.push(club); }
+by[club].push({n: name, yr: +season.slice(0, 4), lb: season});
+}
+return order.map(c => ({label: c, tight: false, sides: by[c].sort((x, y) => x.yr - y.yr)}))
+.sort((a, b) => a.sides[0].yr - b.sides[0].yr);
+}
 function h2TeamRows(pool, id){
 if(!pool || !Object.keys(pool).length) return null;
-return id === FINALS_POOL ? h2FinalRows(pool) : h2GroupRows(pool);
+if(POOLS[id] && POOLS[id].group === "Champions") return h2ChampRows(pool);
+return isFinalsPool(id) ? h2FinalRows(pool) : h2GroupRows(pool);
 }
 function h2TeamBtnHTML(pool, s, taken){
 const t = pool[s.n];
@@ -21243,7 +21315,7 @@ return '<button class="h2teambtn" style="--kc:' + t.kit + '" onclick="h2PickTeam
 JSON.stringify(s.n).replace(/"/g, "&quot;") + ')"' + (taken ? " disabled" : "") + '>' +
 ((badge => badge ? '<img class="h2flag" src="' + badge + '" alt="">'
 : (crest => crest ? '<img class="h2patch" src="' + crest + '" alt="">'
-: '<span class="sw" style="background:' + t.kit + '"></span>')(t.slug ? crestURL(t.slug, "patch", 96, clubFromTeam(t, s.n)) : null)
+: '<span class="sw" style="background:' + t.kit + '"></span>')(t.slug ? crestURL(t.club || t.slug, "patch", 96, clubFromTeam(t, s.n)) : null)
 )(t.flag ? h2Badge(t.flag) : null)) +
 '<span>' + esc(s.lb) + '</span>' +
 '</button>';
@@ -22724,6 +22796,8 @@ const FYC_STASH_KEYS = ["ball4-prog", "ball4-club", "ball4-best", "ball4-mine", 
 "ball4-expert", "ball4-trail", "ball4-season","ball4-derby",
 "ball4-expert", "ball4-trail",
 "ball4-pub", "ball4-tm",
+"ball4-link", "ball4-link-run",
+"ball4-startxi", "ball4-startxi-run",
 "ball4-tour",
 "ball4-tables",
 "ball4-euregio",
@@ -23589,8 +23663,10 @@ try{ const p = lbPrefs(); put("lb", p.played, p.won, p.best); }catch(e){}
 try{ const p = yrPrefs(); put("yr", p.played, p.won, p.best); }catch(e){}
 try{ const s = gtpState(false), w = gtpState(true); put("gtp", (s.played | 0) + (w.played | 0), (s.wins | 0) + (w.wins | 0)); }catch(e){}
 try{ const s = trailStore(); put("trail", sum(s.runs), 0, top(s.best)); }catch(e){}
+try{ const s = sxiStore(); put("xi", sum(s.runs) + Object.keys(s.day || {}).length, 0, top(s.best)); }catch(e){}
+try{ const s = linkStore(); put("link", sum(s.runs), s.wins | 0, top(s.best)); }catch(e){}
 try{ const s = tablesStore(), of = (v, g) => Object.fromEntries(Object.entries(v || {}).filter(([k]) => k.indexOf(g + "-") === 0));
-put("wf", sum(of(s.runs, "wf")), 0, top(of(s.best, "wf"))); put("gtb", sum(of(s.runs, "gtb")), 0, top(of(s.best, "gtb"))); }catch(e){}
+put("wf", sum(of(s.runs, "wf")), 0, top(of(s.best, "wf"))); put("gtb", sum(of(s.runs, "gtb")), 0, top(of(s.best, "gtb"))); put("ws", sum(of(s.runs, "ws")), 0, top(of(s.best, "ws"))); }catch(e){}
 try{ const s = tmStore(); put("tm", sum(s.runs), 0, top(s.best)); }catch(e){}
 try{ const s = tourStore(); put("tour", sum(s.runs), 0, top(s.best)); }catch(e){}
 try{ const s = ezStore(), g = s.games || []; put("euregio", g.length, g.filter(x => x && x.win).length); put("euregio-quiz", s.runs, 0, s.best); }catch(e){}
@@ -23874,7 +23950,7 @@ const ph = S ? String(S.phase || "") : "";
 const grp = !S ? "home" : ph === "results" ? "res" : /^ds_/.test(ph) ? "daily" : /^(c_|cp_)/.test(ph) ? "solo" : isPitch(S.play) ? (ph === "h_teams" || ph === "h_toss" ? ph : "match") : ph;
 let own = "";
 try{ own = [TF_VIEW ? "turf" : "", TT_VIEW ? "tt" : "", GW_VIEW ? "gw" : "", DD_VIEW ? "dd" : "", LB_VIEW ? "lb" : "", YR_VIEW ? "yr" : "", GTP_VIEW ? "gtp" : "", LISTS_VIEW ? "lists" : "",
-FYC_VIEW ? "fyc" : "", CLUB_VIEW && !CLUB_VIEW.quiet ? "club" : "", LEGAL_VIEW ? "legal" : "", showBoard ? "board" : "", EXP_VIEW ? "expert" : "", TRL_VIEW ? "trail" : "", typeof CP_VIEW !== "undefined" && CP_VIEW ? "career" : "", SSN_VIEW ? "season" : "", DBY_VIEW ? "derby" : "", PUB_VIEW ? "pub" : "", TM_VIEW ? "tm" : "", FAN_VIEW ? "fanbase" : "", TOUR_VIEW ? "tour" : "", EZ_VIEW ? "euregio" : "", WF_VIEW ? "wf" : "", GTB_VIEW ? "gtb" : ""].join(""); }catch(e){}
+FYC_VIEW ? "fyc" : "", CLUB_VIEW && !CLUB_VIEW.quiet ? "club" : "", LEGAL_VIEW ? "legal" : "", showBoard ? "board" : "", EXP_VIEW ? "expert" : "", TRL_VIEW ? "trail" : "", SXI_VIEW ? "xi" : "", LINK_VIEW ? "link" : "", typeof CP_VIEW !== "undefined" && CP_VIEW ? "career" : "", SSN_VIEW ? "season" : "", DBY_VIEW ? "derby" : "", PUB_VIEW ? "pub" : "", TM_VIEW ? "tm" : "", FAN_VIEW ? "fanbase" : "", TOUR_VIEW ? "tour" : "", EZ_VIEW ? "euregio" : "", WF_VIEW ? "wf" : "", GTB_VIEW ? "gtb" : "", WS_VIEW ? "ws" : ""].join(""); }catch(e){}
 return [ME_VIEW || "", LEAGUE_VIEW ? "league" + (LEAGUE_VIEW.sub || "") : "", LOCKER_VIEW ? "locker" + (typeof LOCKER_VIEW === "string" ? LOCKER_VIEW : "") : "", ALBUM_VIEW ? "album" : "", CUP_VIEW ? "cup" : "", DREAM_VIEW ? "dream" : "", b4Step || "", own, grp].join("|");
 }
 function b6RootOf(k){
@@ -24083,7 +24159,8 @@ gtp_done: "Guess the player finished (won, guesses)",
 lists_done: "a daily list finished",
 expert_done: "a Club Expert test finished (right, pass, medal)",
 trail_done: "a Transfer Trail run finished (level, right, careers)",
-tables_done: "a round of Where did they finish? (game wf) or Guess the table (game gtb) finished (level, score, n)",
+link_done: "a Link game finished (m: daily, a level, cpu-<level> or chain; ok and moves, linked, res, or n and len)",
+tables_done: "a round of Where did they finish? (game wf), Guess the table (game gtb) or Whose squad? (game ws) finished (level, score, n)",
 season_done: "a season of Season mode finished (div, pos, pts, lvl)",
 share: "a result shared (what)",
 found_club: "a guest founded a club",
@@ -25061,8 +25138,41 @@ if(TRL_LOAD === -1) return modFailPage(st, { title: "Transfer Trail", back: "TRL
 st.innerHTML = b4Page({ title: "Transfer Trail", ctx: "One moment", back: "TRL_VIEW=null;render()", cls: "trlpage", kick: "trail" });
 }
 const trailShelfSub = () => { const b = Object.values(trailStore().best), n = b.length ? Math.max(...b) : 0; return b6IsNew("trail") ? "New" : n ? "Best " + n : shelfLine("trail"); };
+const SXI_KEY = "ball4-startxi";
+let SXI_VIEW = null, SXI_LOAD = 0, SXI_WAIT = [];
+function sxiStore(){ try{ const s = JSON.parse(localStorage.getItem(SXI_KEY) || "null"); if(s && s.best) return s; }catch(e){} return { v: 1, best: {}, runs: {}, day: {}, dayn: {}, seen: {} }; }
+function sxiSave(s){ try{ localStorage.setItem(SXI_KEY, JSON.stringify(s)); }catch(e){} }
+function sxiNeed(then){
+if(SXI_LOAD === 2 || typeof sxiRender === "function"){ SXI_LOAD = 2; if(then) then(); return true; }
+if(then) SXI_WAIT.push(then);
+if(SXI_LOAD === 1) return false;
+SXI_LOAD = 1;
+let left = 2;
+const done = ok => { if(!ok){ if(SXI_LOAD !== 1) return; SXI_LOAD = -1; left = 0; SXI_WAIT = []; modFailed(); return; }
+if(--left) return; SXI_LOAD = 2; const w = SXI_WAIT; SXI_WAIT = []; w.forEach(f => { try{ f(); }catch(e){} }); };
+try{
+const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "assets/startxi/startxi.css"; css.onload = () => done(true); css.onerror = () => done(true); document.head.appendChild(css);
+const sc = document.createElement("script"); sc.src = "assets/startxi/startxi.js"; sc.onload = () => done(typeof sxiRender === "function"); sc.onerror = () => done(false); document.head.appendChild(sc);
+}catch(e){ done(false); }
+modWatch(() => SXI_LOAD === 1, () => done(false));
+return false;
+}
+function openStartXI(){ if(sideBlock("xi")) return;
+b4Explain("xi", () => {
+if(SXI_LOAD === -1) SXI_LOAD = 0;
+SXI_VIEW = "pick"; ME_VIEW = null; LOCKER_VIEW = null; closeSheet(); render();
+sxiNeed(() => { if(SXI_VIEW){ render(); try{ window.scrollTo(0, 0); }catch(e){} } });
+});
+}
+function startxiDraw(st){
+if(typeof sxiRender === "function") return sxiRender(st);
+if(SXI_LOAD === -1) return modFailPage(st, { title: "Starting XI", back: "SXI_VIEW=null;render()", cls: "sxpage", retry: "openStartXI()" });
+st.innerHTML = b4Page({ title: "Starting XI", ctx: "One moment", back: "SXI_VIEW=null;render()", cls: "sxpage", kick: "xi" });
+}
+const sxiShelfSub = () => { const s = sxiStore(), k = dayKey(), b = Object.values(s.best || {}), n = b.length ? Math.max(...b) : 0;
+return b6IsNew("xi") ? "New" : s.day && s.day[k] != null ? "Today " + (s.dayn[k] | 0) + " of 11" : n ? "Best " + n : shelfLine("xi"); };
 const TB_KEY = "ball4-tables";
-let WF_VIEW = null, GTB_VIEW = null, TB_LOAD = 0, TB_WAIT = [];
+let WF_VIEW = null, GTB_VIEW = null, WS_VIEW = null, TB_LOAD = 0, TB_WAIT = [];
 function tablesStore(){ try{ const s = JSON.parse(localStorage.getItem(TB_KEY) || "null"); if(s && s.best) return s; }catch(e){} return { v: 1, best: {}, runs: {}, league: "all", seen: [] }; }
 function tablesSave(s){ try{ localStorage.setItem(TB_KEY, JSON.stringify(s)); }catch(e){} }
 function tbNeed(then){
@@ -25081,22 +25191,24 @@ modWatch(() => TB_LOAD === 1, () => done(false));
 return false;
 }
 function tbOpen(id){
-if(sideBlock(id)) return;
-b4Explain(id, () => {
+if(sideBlock("wf")) return;
+if(id !== "wf" && id !== "gtb" && id !== "ws") id = ["gtb", "ws"].includes(tablesStore().mode) ? tablesStore().mode : "wf";
+if(id === "ws" && appSide() === "women") id = "wf";
+b4Explain("wf", () => {
 if(TB_LOAD === -1) TB_LOAD = 0;
-WF_VIEW = id === "wf" ? "pick" : null; GTB_VIEW = id === "gtb" ? "pick" : null; ME_VIEW = null; LOCKER_VIEW = null; closeSheet(); render();
-tbNeed(() => { if(WF_VIEW || GTB_VIEW){ render(); try{ window.scrollTo(0, 0); }catch(e){} } });
+WF_VIEW = id === "wf" ? "pick" : null; GTB_VIEW = id === "gtb" ? "pick" : null; WS_VIEW = id === "ws" ? "pick" : null; ME_VIEW = null; LOCKER_VIEW = null; closeSheet(); render();
+tbNeed(() => { if(WF_VIEW || GTB_VIEW || WS_VIEW){ render(); try{ window.scrollTo(0, 0); }catch(e){} } });
 });
 }
-const openWF = () => tbOpen("wf"), openGTB = () => tbOpen("gtb");
+const openWF = () => tbOpen("wf"), openGTB = () => tbOpen("gtb"), openWS = () => tbOpen("ws"), openTables = () => tbOpen(null);
 function tablesDraw(st){
 if(typeof tbRender === "function") return tbRender(st);
-if(TB_LOAD === -1) return modFailPage(st, { title: WF_VIEW ? "Where did they finish?" : "Guess the table", back: "WF_VIEW=null;GTB_VIEW=null;render()", cls: "tbpage", retry: WF_VIEW ? "openWF()" : "openGTB()" });
-const w = !!WF_VIEW;
-st.innerHTML = b4Page({ title: w ? "Where did they finish?" : "Guess the table", ctx: "One moment", back: "WF_VIEW=null;GTB_VIEW=null;render()", cls: "tbpage", kick: w ? "wf" : "gtb" });
+if(TB_LOAD === -1) return modFailPage(st, { title: "Final table", back: "WF_VIEW=null;GTB_VIEW=null;WS_VIEW=null;render()", cls: "tbpage", retry: WF_VIEW ? "openWF()" : WS_VIEW ? "openWS()" : "openGTB()" });
+st.innerHTML = b4Page({ title: "Final table", ctx: "One moment", back: "WF_VIEW=null;GTB_VIEW=null;WS_VIEW=null;render()", cls: "tbpage", kick: WF_VIEW ? "wf" : WS_VIEW ? "ws" : "gtb" });
 }
-const tablesShelfSub = g => { const b = Object.entries(tablesStore().best || {}).filter(([k]) => k.indexOf(g + "-") === 0).map(([, v]) => +v || 0), n = b.length ? Math.max(...b) : 0;
-return b6IsNew(g) ? "New" : n ? "Best " + n : shelfLine(g); };
+const tablesShelfSub = () => { const best = tablesStore().best || {}, top = g => Math.max(0, ...Object.entries(best).filter(([k]) => k.indexOf(g + "-") === 0).map(([, v]) => +v || 0));
+const w = top("wf"), t = top("gtb"), q = top("ws");
+return b6IsNew("wf") ? "New" : w ? "Best " + w + " of 30" : t ? "Best " + t + " of 50" : q ? "Best " + q + " of 130" : shelfLine("wf"); };
 const SSN_KEY = "ball4-season";
 let SSN_VIEW = null, SSN_LOAD = 0, SSN_WAIT = [];
 function seasonStore(){ try{ const s = JSON.parse(localStorage.getItem(SSN_KEY) || "null"); if(s && Array.isArray(s.done)) return s; }catch(e){} return { v: 1, run: null, done: [] }; }
@@ -25208,7 +25320,8 @@ st.innerHTML = b4Page({ title: "Club Expert", ctx: "One moment", back: "EXP_VIEW
 }
 const expertShelfSub = () => { const n = expertMedals(); return b6IsNew("expert") ? "New" : n ? "Medals " + n : shelfLine("expert"); };
 function expertShelfHTML(){
-const n = expertMedals(), head = '<div class="lkhdr">Expert medals <button class="lklink" onclick="openExpert(\'locker\')">Club Expert ›</button></div>';
+const n = expertMedals(), head = '<div class="lkhdr">Expert medals' + (gameRetired("expert") ? "" : ' <button class="lklink" onclick="openExpert(\'locker\')">Club Expert ›</button>') + '</div>';
+if(!n && gameRetired("expert")) return "";
 if(n && typeof expShelfHTML === "function") return head + expShelfHTML();
 if(n) expNeed(() => { if(LOCKER_VIEW) render(); });
 const ring = '<svg viewBox="0 0 50 50" width="50" height="50" aria-hidden="true"><circle cx="25" cy="25" r="22" fill="none" stroke="rgba(248,241,221,.28)" stroke-width="2" stroke-dasharray="4 3"/></svg>';
@@ -26658,7 +26771,9 @@ if(EXP_VIEW === "test" || TRL_VIEW === "run" || SSN_VIEW === "play" || SSN_VIEW 
 if(DBY_VIEW === "duel" || DBY_VIEW === "done") return false;
 if(TM_VIEW === "run" || TM_VIEW === "roll") return false;
 if(TOUR_VIEW === "run") return false;
-if(WF_VIEW === "run" || GTB_VIEW === "run") return false;
+if(LINK_VIEW === "run" || LINK_VIEW === "chain") return false;
+if(SXI_VIEW === "run") return false;
+if(WF_VIEW === "run" || GTB_VIEW === "run" || WS_VIEW === "run") return false;
 if(EZ_VIEW === "run" && !(EZ && EZ.setup)) return false;
 if(!S || S.phase === "setup") return true;
 return S.phase === "h_teams" || S.phase === "h_toss";
@@ -26897,7 +27012,7 @@ try{
 if(LEGAL_VIEW) return "legal"; if(FYC_RENAME || FYC_VIEW) return "fyc"; if(CLUB_VIEW && !CLUB_VIEW.quiet) return "club";
 const setup = !S || S.phase === "setup";
 if(ME_VIEW && setup) return "me:" + ME_VIEW; if(LEAGUE_VIEW && setup) return "league"; if(LOCKER_VIEW && setup) return "locker:" + LOCKER_VIEW;
-if(ALBUM_VIEW) return "album"; if(CUP_VIEW) return "cup"; if(EXP_VIEW) return "expert:" + EXP_VIEW; if(TRL_VIEW) return "trail:" + TRL_VIEW; if(CP_VIEW) return "career:" + CP_VIEW; if(SSN_VIEW) return "season:" + SSN_VIEW; if(DBY_VIEW) return "derby:" + DBY_VIEW; if(PUB_VIEW) return "pub:" + PUB_VIEW; if(TM_VIEW) return "tm:" + TM_VIEW; if(FAN_VIEW) return "fanbase:" + FAN_VIEW; if(TOUR_VIEW) return "tour:" + TOUR_VIEW; if(EZ_VIEW) return "euregio:" + EZ_VIEW; if(WF_VIEW) return "wf:" + WF_VIEW; if(GTB_VIEW) return "gtb:" + GTB_VIEW; if(TF_VIEW) return "turf"; if(TT_VIEW) return "tt"; if(GW_VIEW) return "gw"; if(DD_VIEW) return "dd"; if(LB_VIEW) return "lb";
+if(ALBUM_VIEW) return "album"; if(CUP_VIEW) return "cup"; if(EXP_VIEW) return "expert:" + EXP_VIEW; if(TRL_VIEW) return "trail:" + TRL_VIEW; if(SXI_VIEW) return "xi:" + SXI_VIEW; if(LINK_VIEW) return "link:" + LINK_VIEW; if(CP_VIEW) return "career:" + CP_VIEW; if(SSN_VIEW) return "season:" + SSN_VIEW; if(DBY_VIEW) return "derby:" + DBY_VIEW; if(PUB_VIEW) return "pub:" + PUB_VIEW; if(TM_VIEW) return "tm:" + TM_VIEW; if(FAN_VIEW) return "fanbase:" + FAN_VIEW; if(TOUR_VIEW) return "tour:" + TOUR_VIEW; if(EZ_VIEW) return "euregio:" + EZ_VIEW; if(WF_VIEW) return "wf:" + WF_VIEW; if(GTB_VIEW) return "gtb:" + GTB_VIEW; if(WS_VIEW) return "ws:" + WS_VIEW; if(TF_VIEW) return "turf"; if(TT_VIEW) return "tt"; if(GW_VIEW) return "gw"; if(DD_VIEW) return "dd"; if(LB_VIEW) return "lb";
 if(YR_VIEW) return "yr"; if(GTP_VIEW) return "gtp"; if(LISTS_VIEW) return "lists"; if(DREAM_VIEW) return "dream";
 if(setup) return showBoard ? "board" : b4Step ? "step:" + b4Step : "home";
 return "game:" + S.play + ":" + S.mode + (S.phase === "results" ? ":results" : "");
@@ -26979,6 +27094,7 @@ if(ALBUM_VIEW) return renderAlbum(st);
 if(CUP_VIEW) return renderCup(b4Stage(st, cupHead));
 if(EXP_VIEW) return expertDraw(st);
 if(TRL_VIEW) return trailDraw(st);
+if(SXI_VIEW) return startxiDraw(st);
 if(CP_VIEW) return cpRender(st);
 if(SSN_VIEW) return seasonDraw(st);
 if(DBY_VIEW) return derbyDraw(st);
@@ -26986,8 +27102,9 @@ if(PUB_VIEW) return pubDraw(st);
 if(TM_VIEW) return timeMachineDraw(st);
 if(FAN_VIEW) return fanbaseDraw(st);
 if(TOUR_VIEW) return tourDraw(st);
+if(LINK_VIEW) return linkDraw(st);
 if(EZ_VIEW) return ezDraw(st);
-if(WF_VIEW || GTB_VIEW) return tablesDraw(st);
+if(WF_VIEW || GTB_VIEW || WS_VIEW) return tablesDraw(st);
 if(TF_VIEW) return tfRender(st);
 if(TT_VIEW) return ttRender(st);
 if(GW_VIEW) return gwRender(st);
@@ -29750,7 +29867,8 @@ worldcup: { n: "World Cups", sub: "nations" }, eredivisie: { n: "Eredivisie", su
 spain: { n: "Spain", sub: "Spanish clubs" }, italy: { n: "Italy", sub: "Italian clubs" }, germany: { n: "Germany", sub: "German clubs" },
 france: { n: "France", sub: "French clubs" },
 teammates: { n: "Teammates", sub: "played with…" }, tournaments: { n: "Tournaments", sub: "World Cups + Euros" },
-wild: { n: "Wild", sub: "a bit of all" } };
+wild: { n: "Wild", sub: "a bit of all" },
+classics: { n: "Classics", sub: "old World Cups + Euros" } };
 const TT_PACKS = Object.keys(TT_THEMES).filter(k => k !== "all");
 const TT_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const TT_MAX_BOARDS = 7;
@@ -29900,7 +30018,8 @@ N.forEach((n, id) => { if(n && n[0] && !wideIds.has(id)){ const k = ttFold(n[0])
 for(const r of C.rows){
 const nat = ((C.nations || {})[r.side] || {}).flag, cc = TT_CAPS_SIDE[nat] || nat;
 if(!cc) continue;
-const ids = (byName.get(ttFold(r.full || r.n)) || []).filter(id => Math.abs((N[id][4] | 0) - (r.fame | 0)) <= 3);
+const rf = r.g != null ? r.g : r.fame;
+const ids = (byName.get(ttFold(r.full || r.n)) || []).filter(id => Math.abs((N[id][4] | 0) - (rf | 0)) <= 3);
 if(ids.length !== 1) continue;
 if(!by.has(ids[0])) by.set(ids[0], []);
 by.get(ids[0]).push(cc);
@@ -31287,12 +31406,12 @@ function gtpSearch(q, max){
 const f = ttFold(q);
 if(!f || !GTP_DATA.search) return [];
 if(!GTP_DATA.words) GTP_DATA.words = GTP_DATA.search.map(([k]) => k.split(/[ -]/));
-const toks = f.split(" "), out = [];
-for(let i = 0; i < GTP_DATA.search.length && out.length < 200; i++){
-const [k, id] = GTP_DATA.search[i];
-if(k.startsWith(f) || toks.every(t => GTP_DATA.words[i].some(w => w.startsWith(t)))) out.push(id);
+const toks = f.split(" "), out = [], fame = {};
+for(let i = 0; i < GTP_DATA.search.length; i++){
+const [k, id, fm] = GTP_DATA.search[i];
+if(k.startsWith(f) || toks.every(t => GTP_DATA.words[i].some(w => w.startsWith(t)))){ out.push(id); fame[id] = fm | 0; }
 }
-return out.sort((a, b) => a - b).slice(0, max || 6);
+return out.sort((a, b) => fame[b] - fame[a] || a - b).slice(0, max || 6);
 }
 function openGtp(){
 audio();
@@ -32186,7 +32305,7 @@ return '<button class="lsday ' + (k === "top10" ? "dk" : "cr") + (done ? " done"
 '<span class="meta">' + listsArt(c.art) + ' ' + (k === "top10" ? c.size + " to find · 3 chances" : c.size + " to find · " + Math.floor(c.clock / 60) + ":" + String(c.clock % 60).padStart(2, "0")) + '</span></button>'; };
 const both = !!(s.daily.top10 && s.daily.top10.done && s.daily.all && s.daily.all.done);
 st.innerHTML = b4Page({ title: "The Lists", ctx: "Two new lists every day", back: "listsLeave()", cls: "lspage", rules: ["lists", "shelf"],
-body: '<div class="lstoday">' + day("top10") + day("all") + '</div>' +
+body: listsTabsHTML("day") + '<div class="lstoday">' + day("top10") + day("all") + '</div>' +
 (both ? '<div class="lsplayed" role="status"><b>Both of today’s lists played</b><small>New ones in ' + b6Countdown() + '</small></div>' : b4Btn("Play today's lists", "listsToday()", "gold")) +
 '<div class="lsyest"><span>Missed a day? Play yesterday\'s, then keep going back, up to ' + LISTS_BACK + ' days.</span>' +
 '<div><button onclick="listsOpenDay(\'top10\', 1)">Yesterday\'s Top 10 ›</button><button onclick="listsOpenDay(\'all\', 1)">Yesterday\'s Name them all ›</button></div></div>' +
@@ -32248,6 +32367,11 @@ return '<div class="lsrows">' + (fav ? listsRow(listsPatch(fav, 30), "Your club"
 (w ? listsRow("", "Women's football", listsCount(w) + ": winners, finals, records", "listsOpenWomen()") : "") + '</div>';
 }
 function listsGo(v){ audio(); LISTS_VIEW = v; render(); try{ window.scrollTo({ top: 0 }); }catch(e){} }
+function listsTabsHTML(cur){
+if(appSide() === "women") return "";
+return '<div class="cpseg lstabs" role="tablist" aria-label="The Lists">' + [["day", "Every day", "listsHome()"], ["club", "Your club", "b6ClubLists()"]].map(([v, t, go]) =>
+'<button role="tab" aria-selected="' + (cur === v) + '" aria-pressed="' + (cur === v) + '" onclick="' + go + '">' + t + '</button>').join("") + '</div>';
+}
 function listsHome(){ LISTS_FROM = null; listsGo({ screen: "shelf", fam: "n1", q: "" }); }
 function listsOpenClubs(){ LISTS_FROM = null; listsGo({ screen: "clubs" }); }
 function listsOpenClub(s){ LISTS_FROM = { screen: "club", club: s }; listsGo({ screen: "club", club: s }); }
@@ -32258,15 +32382,15 @@ const lands = Object.keys(CLUB_LEAGUE).sort((a, b) => (b === home) - (a === home
 .map(k => [k, BANK_CLUBS.filter(r => r[2] === k && r[0] !== fav && I[r[0]])]).filter(l => l[1].length);
 const open = V.land || (lands[0] || [])[0];
 const tile = r => '<button class="lstile" onclick="listsOpenClub(\'' + r[0] + '\')"><span class="art">' + listsPatch(r[0], 30) + '</span><b>' + esc(r[1]) + '</b><small>' + listsCount(I[r[0]].length) + '</small></button>';
-st.innerHTML = b4Page({ title: "Club lists", ctx: fav ? "Your club first" : "Pick a club", back: "listsHome()", cls: "lspage", rules: ["lists", "clubs"],
-body: (fav ? '<div class="lsrows">' + listsRow(listsPatch(fav, 30), "Your club", listsClubName(fav) + " · " + listsCount(I[fav].length), "listsOpenClub('" + fav + "')") + '</div>' : "") +
+st.innerHTML = b4Page({ title: "The Lists", ctx: fav ? "Your club first" : "Pick a club", back: "listsHome()", cls: "lspage", rules: ["lists", "clubs"],
+body: listsTabsHTML("club") + (fav ? '<div class="lsrows">' + listsRow(listsPatch(fav, 30), "Your club", listsClubName(fav) + " · " + listsCount(I[fav].length), "listsOpenClub('" + fav + "')") + '</div>' : "") +
 '<div class="lsrows">' + lands.map(([k, rows]) => listsRow(compBadge(CLUB_LEAGUE[k], 26) || "", (QUIZZES[CLUB_LEAGUE[k]] || {}).label || k, rows.length + " clubs", "LISTS_VIEW.land='" + k + "';render()") +
 (k === open ? '<div class="lsgrid">' + rows.map(tile).join("") + '</div>' : "")).join("") + '</div>' });
 }
 function listsClubScreen(st){
 const V = LISTS_VIEW, pool = listsClubIndex()[V.club] || [];
 const shelf = ([name, fams]) => { const ls = pool.filter(c => fams.includes(c.fam)); return ls.length ? listsShelfHTML(ls, ls.slice(0, V.more ? 240 : 6), name) : ""; };
-st.innerHTML = b4Page({ title: listsClubName(V.club), ctx: listsCount(pool.length), back: "listsOpenClubs()", cls: "lspage", rules: ["lists", "club"], body: LISTS_CLUB_SHELVES.map(shelf).join("") });
+st.innerHTML = b4Page({ title: listsClubName(V.club), ctx: listsCount(pool.length), back: "listsOpenClubs()", cls: "lspage", rules: ["lists", "club"], body: listsTabsHTML("club") + LISTS_CLUB_SHELVES.map(shelf).join("") });
 }
 function listsWomenScreen(st){
 const pool = listsWomen();
@@ -33035,6 +33159,9 @@ wc1998:"France", wc2002:"Korea & Japan", wc2006:"Germany", wc2010:"South Africa"
 wc2018:"Russia", wc2022:"Qatar", wc2026:"USA · Canada · Mexico",
 euro2000:"Belgium & Netherlands", euro2004:"Portugal", euro2008:"Austria & Switzerland",
 euro2012:"Poland & Ukraine", euro2016:"France", euro2020:"Across Europe", euro2024:"Germany"};
+const B4_CHAMPS = [
+{pool:"premier-champions", quiz:"premier", flag:"england", name:"Premier League"},
+{pool:"ere-champions", quiz:"ere", flag:"nl", name:"Eredivisie"}];
 const B4_GREATS = [
 {pool:"ligue1-greats", quiz:"ligue1", flag:"fr", name:"Ligue 1"},
 {pool:"primeira-greats", quiz:"primeira", flag:"pt", name:"Primeira Liga"},
@@ -35651,7 +35778,7 @@ const YR_LVK = ["easy", "normal", "hard"];
 const YR_TOK = { start: 2, max: 5, skip: 1, buy: 3 };
 const YR_TRANSFERS = .35;
 const YR_KINDS = { wc: "World Cup", euro: "Euros", intl: "International", ucl: "Europe", award: "Ballon d'Or", club: "Club football", moment: "History", transfer: "Transfer" };
-function yrUse(d){ YR_DATA.kinds = d.kinds; YR_DATA.cards = d.cards; return YR_DATA; }
+function yrUse(d){ YR_DATA.kinds = d.kinds; YR_DATA.cards = d.cards; YR_DATA.v = d.v || 0; return YR_DATA; }
 function yrLoad(){
 if(YR_DATA.cards) return Promise.resolve(YR_DATA);
 return fetch("assets/years/cards.json").then(r => { if(!r.ok) throw new Error("years"); return r.json(); }).then(yrUse);
@@ -35750,7 +35877,7 @@ function yrKept(){ const g = bdKept(YR_GAME); return g && Array.isArray(g.rows) 
 function yrCarryOn(){
 audio();
 yrLoad().then(() => {
-const g = yrKept(); if(!g || !YR_DATA.cards || g.rows.some(r => r.some(i => !YR_DATA.cards[i]))){ bdKeep(YR_GAME, null); render(); return; }
+const g = yrKept(); if(!g || !YR_DATA.cards || (g.v || 0) !== (YR_DATA.v || 0) || g.rows.some(r => r.some(i => !YR_DATA.cards[i]))){ bdKeep(YR_GAME, null); render(); return; }
 YR = Object.assign(g, { rnd: Math.random, held: null, tFn: null, stealer: null, target: g.vs === "solo" ? Infinity : g.target, revFx: false, lifeFx: false });
 YR_VIEW = "game";
 if(YR.cpu[YR.turn]){
@@ -36096,7 +36223,7 @@ return { ctx: "Full time", body };
 function yrRender(st){
 if(YR_VIEW === "setup" || !YR){ yrSetupScreen(st); return tgPlace(st, ".partynames", "yr"); }
 const ph = YR.phase;
-bdKeep(YR_GAME, ph === "full" ? null : Object.assign({}, YR, { held: null, tFn: null, tAt: null }));
+bdKeep(YR_GAME, ph === "full" ? null : Object.assign({}, YR, { held: null, tFn: null, tAt: null, v: YR_DATA.v || 0 }));
 const o = ph === "turn" ? yrTurnScreen() : ph === "steal" ? yrStealScreen() : ph === "reveal" ? yrRevealScreen() : yrFullScreen();
 const label = YR_LEVELS[YR.level].label + " · " + (YR.vs === "solo" ? "solo" : YR.vs === "party" ? "play to " + YR.target : "vs the computer · play to " + YR.target);
 st.innerHTML = b4Page({ title: "Timeline", ctx: o.ctx, back: ph === "full" ? "yrLeave()" : "yrAskLeave()", leave: ph === "full" ? null : "yrAskLeave()",
@@ -36602,6 +36729,23 @@ try{ if(S && S.players.length > 1) S.tg = tgTake("hilo", S.players.map(p => p.na
 if(S){ b4Step = null; render(); }
 }
 function b6OwnDeckId(){ if(!b4Pend) return null; return b4Pend.quiz === "classic" ? b6TourDeck(b4Pend.pool) : b4Pend.quiz; }
+const B4_MORE_FINALS = [["finals-europe", "UEFA Cup, Cup Winners' Cup, Europa League"], ["finals-world", "Libertadores, Copa América, Africa, Asia"],
+["finals-cups-en", "England's cup"], ["finals-cups-de", "Germany's cup"], ["finals-cups-nl", "The Dutch cup"], ["finals-cups-es", "Spain's cup"],
+["finals-women", "World Cup, Euro, Champions League"]];
+function b4MoreFinals(){
+const ids = B4_MORE_FINALS.filter(([id]) => POOLS[id] && (!POOLS[id].w || appSide() !== "men"));
+if(!ids.length) return "";
+return '<div class="b6q b6qmore">More finals</div>' + ids.map(([id, sub]) =>
+'<button class="b6fix b6finals" onclick="b4FinalsGo(\'' + id + '\')">' +
+'<div class="t">' + (TEAMS[id] ? Object.keys(TEAMS[id]).length : POOLS[id].n || "") + '<small>sides</small></div><div class="m"><b>' + esc(POOLS[id].label) + '</b><small>' + esc(sub) + '</small></div><div class="go">' + ico("play") + '</div></button>').join("");
+}
+function b4FinalsGo(id, n){
+needPool(id);
+if(TEAMS[id]) return b4StartPitch(id, "classic");
+if(!n) toast("Getting those finals");
+if((n || 0) < 40) setTimeout(() => { if(b4Step === "tourn") b4FinalsGo(id, (n || 0) + 1); }, 250);
+else toast("Couldn't load those finals. Try again in a moment", true);
+}
 function b4StartPitch(pool, quiz){
 needPool(pool);
 if(!POOLS[pool] || !TEAMS[pool]) return toast("Still loading those squads, give it a second", true);
@@ -36883,7 +37027,8 @@ return b6StepHead(0, 0, b4Cup === "wc" ? "World Cup" : "Euros") +
 '<div class="b6years">' + ids.map(id => '<button class="b6yr" onclick="b4StartPitch(\'' + id + '\',\'classic\')"' + (TEAMS[id] ? "" : " disabled") + '>' +
 compBadge(id, 56) + '<b style="text-shadow:' + b4YrShadow() + '">' + b4Yr(id) + '</b><small>' + esc(B4_HOSTS[id] || POOLS[id].short) + '</small></button>').join("") + '</div>' +
 (POOLS.finals ? '<button class="b6fix b6finals" onclick="b4StartPitch(\'finals\',\'classic\')"' + (TEAMS.finals ? "" : " disabled") + '>' +
-'<div class="t">40<small>sides</small></div><div class="m"><b>Famous finals</b><small>Elevens that played in one</small></div><div class="go">' + ico("play") + '</div></button>' : "");
+'<div class="t">' + (TEAMS.finals ? Object.keys(TEAMS.finals).length : "") + '<small>sides</small></div><div class="m"><b>Famous finals</b><small>World Cup, Euro and European Cup finals</small></div><div class="go">' + ico("play") + '</div></button>' : "") +
+b4MoreFinals();
 }
 if(b4Step === "eu"){
 const cup = (q, sub) => { const Q = QUIZZES[q], n = DECKS[q] ? ["easy", "normal", "hard", "extreme", "ball"].reduce((a, t) => a + ((DECKS[q] || {})[t] || []).length, 0) : 0;
@@ -36946,12 +37091,14 @@ return b6StepHead(0, 0, "Leagues") +
 '<div class="b6lgs">' + B4_LEAGUES.filter(L => !L.second && POOLS[L.pool]).map(tile).join("") + '</div>' +
 '<div class="b6hdr">Second tiers</div>' +
 '<div class="b6lgs">' + B4_LEAGUES.filter(L => L.second && POOLS[L.pool]).map(tile).join("") + '</div>' +
+'<div class="b6hdr">Champions · since 1996-97</div><div class="b6qs">Every title side, with the men who played most that season.</div>' +
+'<div class="b6lgs">' + B4_CHAMPS.filter(L => POOLS[L.pool]).map(L => { needPool(L.pool); needQuiz(L.quiz); return tile(L).replace(/ clubs</, " sides<"); }).join("") + '</div>' +
 '<div class="b6hdr">More leagues · all-time elevens</div><div class="b6qs">Each club plays its greatest eleven ever.</div>' +
 '<div class="b6lgs">' + B4_GREATS.map(L => { needPool(L.pool); needQuiz(L.quiz); return tile(L); }).join("") + '</div>';
 }
 return "";
 }
-const B6_ADDED = { turf: "2026-12-09", tt: "2026-10-21", gw: "2026-10-22", dd: "2026-10-22", lb: "2026-10-22", yr: "2026-10-24", expert: "2026-11-04", trail: "2026-11-05" };
+const B6_ADDED = { turf: "2026-12-09", tt: "2026-10-21", gw: "2026-10-22", dd: "2026-10-22", lb: "2026-10-22", yr: "2026-10-24", expert: "2026-11-04", trail: "2026-11-05", xi: "2026-12-23" };
 const B6_SEEN_KEY = "ball4-seen-games";
 function b6Seen(){ try{ const s = JSON.parse(localStorage.getItem(B6_SEEN_KEY) || "[]"); return Array.isArray(s) ? s : []; }catch(e){ return []; } }
 function b6MarkSeen(k){ tlmEvent("game_open", { g: k }); const s = b6Seen(); if(s.includes(k)) return; s.push(k); try{ localStorage.setItem(B6_SEEN_KEY, JSON.stringify(s)); }catch(e){} }
@@ -36963,14 +37110,18 @@ return since < added && t < added + 30 * 864e5;
 }
 let HOME_V2 = true;
 try{ if(new URLSearchParams(location.search).get("home") === "0") HOME_V2 = false; }catch(e){}
-const GO_ALIAS = { timemachine: "tm", letterbox: "lb", timeline: "yr", whoishe: "gw", deadline: "dd", deadlineday: "dd", careerpath: "career",
-higherorlower: "hilo", top10: "list", tikitakatoe: "tt", worldtour: "tour", clubexpert: "expert", transfertrail: "trail", guess: "gtp" };
-const GO_THREE = { daily: "dailyStart()", lbd: "lbDaily()", list: "listsToday()", matchday: "b6Play()", fanbase: "openFanbase()" };
+const GO_ALIAS = { timemachine: "tm", letterbox: "lb", timeline: "yr", whoishe: "gw", deadline: "dd", deadlineday: "dd", careerpath: "career", followhim: "trail",
+higherorlower: "hilo", top10: "list", tikitakatoe: "tt", worldtour: "tour", clubexpert: "expert", transfertrail: "trail", guess: "gtp",
+finaltable: "wf", tables: "wf", wheredidtheyfinish: "wf", guessthetable: "gtb", whosesquad: "ws", startingxi: "xi", startxi: "xi" };
+const GO_THREE = { daily: "dailyStart()", lbd: "lbDaily()", list: "listsToday()", matchday: "b6Play()",
+trail: "b6MarkSeen('trail');cpOpen({ way: 'trail' })",
+clublists: "b6MarkSeen('lists');b6ClubLists()",
+wf: "b6MarkSeen('wf');openWF()", gtb: "b6MarkSeen('wf');openGTB()", ws: "b6MarkSeen('wf');openWS()" };
 const goId = v => { const k = String(v || "").toLowerCase().replace(/[^a-z0-9]/g, ""); return GO_ALIAS[k] || k; };
 function goDoor(id){
 id = goId(id);
 if(GO_THREE[id]) return GO_THREE[id];
-if(!SHELF_GAME[id] || id === "lbd") return null;
+if(!SHELF_GAME[id] || id === "lbd" || gameRetired(id)) return null;
 try{ const R = {}; b6ShelfRows().forEach(r => { R[r[0]] = r; }); const I = shelfInfo(id, R); return I ? I.go : null; }catch(e){ return null; }
 }
 const GO_OPEN = (() => { try{ const q = new URLSearchParams(location.search), go = q.get("go"); return go ? { go: goId(go).slice(0, 16), from: (q.get("from") || "link").replace(/[^a-z]/g, "").slice(0, 12) } : null; }catch(e){ return null; } })();
@@ -37429,34 +37580,38 @@ gtp: ["Guess the player", "street-mural", "Six guesses at today’s player"],
 list: ["Today’s list", "pitch-lines", "Name the players behind the numbers"], matchday: ["Matchday", "full-house", "Every pass is a question."],
 career: ["Career Path", "sunlit-attack", "Name him from his clubs"], tm: ["Time Machine", "golden-stands", "Survive every decade to today"],
 tour: ["World Tour", "stadium-panorama", "Win a stamp for every country"], hilo: ["Higher or Lower", "fog-figure", "Pick who has more caps or goals"],
-trail: ["Transfer Trail", "aerial-bowl", "Follow a career, club by club"], lists: ["The Lists", "pitch-lines", "Fill in a list, name by name"],
+trail: ["Career Path: Follow him", "aerial-bowl", "Follow a career, club by club"], lists: ["The Lists", "pitch-lines", "Fill in a list, name by name"],
 cup: ["The Cup", "night-goal", "Win a World Cup with one nation"], gw: ["Who is he?", "night-penalty", "Ask yes or no until one is left"],
 dd: ["Deadline Day", "fog-goal", "Find who signed, where and when"], euregio: ["Euregio Zone", "hills-pitch", "Win twelve away days and a final"],
 pub: ["Pub Night", "pub-night", "You read, they shout"], derby: ["Derby Duel", "roof-glow", "Answer on your rival’s club"],
 simple: ["Simple Ball", "ball-grass", "Pick a level, answer, score"], tt: ["Tiki-Taka-Toe", "top-tier", "Name players, get three in a row"],
 turf: ["Turf", "aerial-bowl", "Name players, claim the hexes"],
+link: ["Link", "night-penalty", "Team-mate to team-mate, star to star"],
 lb: ["Letter Box", "aerial-pitch", "Fill five boxes from one letter"], yr: ["Timeline", "night-floodlight", "Put football in order"],
 expert: ["Club Expert", "top-tier", "Ten hard questions on one club"], season: ["Season", "blue-crowd", "Play a club’s whole season"],
-clublists: ["Club Lists", "golden-stands", "Your club’s lists, name by name"],
-wf: ["Where did they finish?", "blue-crowd", "Pick the place a club finished"], gtb: ["Guess the table", "night-floodlight", "Put five clubs in finishing order"] };
+clublists: ["The Lists: Your club", "golden-stands", "Your club’s lists, name by name"],
+wf: ["Final table", "blue-crowd", "Real league tables, three ways"], gtb: ["Guess the table", "night-floodlight", "Put five clubs in finishing order"],
+ws: ["Whose squad?", "night-floodlight", "One squad, a name at a time"],
+xi: ["Starting XI", "roof-glow", "Name a final’s starting eleven"] };
+const GAMES_RETIRED = new Set(["expert", "season", "derby", "gw", "fanbase"]);
+const gameRetired = id => GAMES_RETIRED.has(id);
 const SHELF_BYNAME = {};
 Object.keys(SHELF_GAME).forEach(k => { SHELF_BYNAME[SHELF_GAME[k][0]] = k; });
 function shelfLine(id){ try{ if(id === "career" && cpwOn()) return "Name her from her clubs";
 return SHELF_GAME[id][2]; }catch(e){ return ""; } }
 const SHELF_WAYS = {
 daily: { s: 1, f: "2–4" }, gtp: { s: 1, f: "2–4" }, list: { s: 1 }, lbd: { s: 1 }, matchday: { c: 1, f: "2" },
-career: { s: 1, c: 1, f: "2–6" }, tm: { s: 1, f: "2–4" }, tour: { s: 1, f: "2" }, hilo: { s: 1, c: 1, f: "2–6" }, trail: { s: 1, f: "2–6" }, wf: { s: 1 }, gtb: { s: 1 }, lists: { s: 1, f: "2–6" },
+career: { s: 1, c: 1, f: "2–6" }, link: { s: 1, c: 1, f: "2–6" }, tm: { s: 1, f: "2–4" }, tour: { s: 1, f: "2" }, hilo: { s: 1, c: 1, f: "2–6" }, trail: { s: 1, f: "2–6" }, wf: { s: 1 }, gtb: { s: 1 }, ws: { s: 1 }, lists: { s: 1, f: "2–6" },
 cup: { c: 1, f: "2–4" }, gw: { c: 1, f: "2" }, dd: { c: 1, f: "2–4" }, euregio: { s: 1, c: 1, f: "2–4", club: 1 },
 pub: { f: "2–8", say: "Quizmaster · 2–8 teams" }, derby: { c: 1, f: "2", club: 1 }, simple: { s: 1, c: 1, f: "2–6" }, tt: { c: 1, f: "2" }, turf: { c: 1, f: "2" }, lb: { c: 1, f: "2–6" }, yr: { s: 1, c: 1, f: "2–6" },
-expert: { s: 1, f: "2", club: 1 }, season: { s: 1, f: "2", club: 1 }, clublists: { s: 1, f: "2–6", club: 1 } };
+expert: { s: 1, f: "2", club: 1 }, season: { s: 1, f: "2", club: 1 }, clublists: { s: 1, f: "2–6", club: 1 }, xi: { s: 1, f: "2–6" } };
 const shelfWaysSay = id => { const w = SHELF_WAYS[id]; if(!w) return ""; if(w.say) return w.say; if(w.s && !w.c && !w.f) return "1 player";
 return [w.s ? "1" : "", w.c ? "vs computer" : "", w.f ? w.f + " on one phone" : ""].filter(Boolean).join(" · "); };
 const shelfWaysHTML = say => String(say || "").split(" · ").map(x => '<span class="shpls">' + esc(x) + '</span>').join(" · ");
 const SHELF_GROUPS = [
-["solo", "On your own", ["gtp", "career", "tm", "tour", "hilo", "trail", "wf", "gtb", "lists"]],
-["cpu", "Against the computer", ["turf", "cup", "gw", "dd", "euregio"]],
-["friends", "With friends", ["pub", "derby", "simple", "tt", "lb", "yr"]],
-["club", "Your club", ["expert", "season", "clublists"]] ];
+["solo", "On your own", ["gtp", "career", "link", "tm", "tour", "hilo", "wf", "lists", "xi"]],
+["cpu", "Against the computer", ["turf", "cup", "dd", "euregio"]],
+["friends", "With friends", ["pub", "simple", "tt", "lb", "yr"]] ];
 const SHELF_ALL = ["daily", "matchday"].concat(...SHELF_GROUPS.map(g => g[2]));
 const SHELF_FITS = { solo: w => !!w.s, cpu: w => !!w.c, friends: w => !!w.f, club: w => !!w.club };
 function gtpShelfSub(){
@@ -37473,13 +37628,10 @@ return [
 ["Daily Ball", day("daily"), "dailyStart()"],
 ["Guess the player", gtpShelfSub(), "openGtp()"],
 ["Matchday", shelfLine("matchday"), "b6Play()"],
-["Club Expert", expertShelfSub(), "openExpert()"],
-["Season", seasonShelfSub(), "b6MarkSeen('season');openSeason()"],
-["Derby Duel", derbyShelfSub(), "b6MarkSeen('derby');openDerby()"],
 ["Euregio Zone", ezShelfSub(), "b6MarkSeen('euregio');openEuregio()"],
-["Transfer Trail", trailShelfSub(), "b6MarkSeen('trail');openTrail()"],
-["Where did they finish?", tablesShelfSub("wf"), "b6MarkSeen('wf');openWF()"],
-["Guess the table", tablesShelfSub("gtb"), "b6MarkSeen('gtb');openGTB()"],
+["Link", linkShelfSub(), "b6MarkSeen('link');openLink()"],
+["Final table", tablesShelfSub(), "b6MarkSeen('wf');openTables()"],
+["Starting XI", sxiShelfSub(), "b6MarkSeen('xi');openStartXI()"],
 ["Time Machine", timeMachineShelfSub(), "b6MarkSeen('timemachine');openTimeMachine()"],
 ["Pub Night", pubShelfSub(), "b6MarkSeen('pub');openPub()"],
 ["World Tour", tourShelfSub(), "b6MarkSeen('tour');openTour()"],
@@ -37489,12 +37641,10 @@ return [
 ["Simple Ball", shelfLine("simple"), "b6SimpleOpen()"],
 ["Tiki-Taka-Toe", sub("tt", ttPrefs().played, "Played"), "b6MarkSeen('tt');openTT()"],
 ["Turf", sub("turf", tfPrefs().played, "Played"), "b6MarkSeen('turf');openTurf()"],
-["Who is he?", sub("gw", gwPrefs().played, "Played"), "b6MarkSeen('gw');openGW()"],
 ["Deadline Day", sub("dd", ddPrefs().played, "Played"), "b6MarkSeen('dd');openDD()"],
 ["Letter Box", (() => { const p = lbPrefs(); return b6IsNew("lb") ? "New" : p.best ? "Best " + p.best : p.played ? "Played " + p.played : shelfLine("lb"); })(), "b6MarkSeen('lb');openLB()"],
 ["Timeline", sub("yr", yrPrefs().played, "Played"), "b6MarkSeen('yr');openYR()"],
-["The Lists", shelfLine("lists"), "b4Explain('lists', openLists)"],
-["Club Lists", shelfLine("clublists"), "b6ClubLists()"] ];
+["The Lists", shelfLine("lists"), "b4Explain('lists', openLists)"] ];
 }
 function shelfInfo(id, R){
 const G = SHELF_GAME[id];
@@ -37683,11 +37833,11 @@ shelfPrefetch(id);
 }catch(e){}
 }
 function shelfPrefetch(id){
-try{ const f = { expert: expNeed, season: ssnNeed, derby: dbyNeed, fanbase: fanNeed, euregio: ezNeed, trail: trlNeed, tm: tmNeed, pub: pubNeed, tour: tourNeed, wf: tbNeed, gtb: tbNeed }[id]; if(f) f(); }catch(e){}
+try{ const f = { expert: expNeed, season: ssnNeed, derby: dbyNeed, fanbase: fanNeed, euregio: ezNeed, trail: trlNeed, tm: tmNeed, pub: pubNeed, tour: tourNeed, wf: tbNeed, gtb: tbNeed, ws: tbNeed, xi: sxiNeed, link: lnkNeed }[id]; if(f) f(); }catch(e){}
 }
 function shelfKeyId(k){
 k = String(k || "");
-const m = /^(expert|trail|season|derby|pub|tm|fanbase|tour|euregio|career|wf|gtb):/.exec(k);
+const m = /^(expert|trail|season|derby|pub|tm|fanbase|tour|euregio|career|wf|gtb|ws|xi|link):/.exec(k);
 if(m) return m[1];
 if(/^(tt|turf|gw|dd|lb|yr|gtp|cup|lists)$/.test(k)) return k;
 if(/^step:/.test(k)) return k === "step:simple" ? "simple" : k === "step:hilo" ? "hilo" : "matchday";
@@ -37705,7 +37855,7 @@ return ph ? '<div class="b6ph" data-ph="' + ph + '" aria-hidden="true">' + phImg
 const SHELF_READY = { expert: () => typeof expRender === "function", season: () => typeof ssnRender === "function", derby: () => typeof dbyRender === "function",
 fanbase: () => typeof fanRender === "function" && typeof expRender === "function", euregio: () => typeof ezRender === "function",
 trail: () => typeof trlRender === "function", tm: () => typeof tmRender === "function", pub: () => typeof pbRender === "function", tour: () => typeof tourRender === "function",
-wf: () => typeof tbRender === "function", gtb: () => typeof tbRender === "function" };
+wf: () => typeof tbRender === "function", gtb: () => typeof tbRender === "function", ws: () => typeof tbRender === "function", xi: () => typeof sxiRender === "function", link: () => typeof lnkRender === "function" };
 const shelfReady = id => !SHELF_READY[id] || SHELF_READY[id]();
 const KICK_PAGES = { mc: ["Match Centre", "night-floodlight", "Your leagues, your mates’ calls, every table."], callit: ["Call It", "full-house", "Call this weekend’s matches."],
 fanbase: ["Club Expert", "top-tier", "The Table: clubs ranked by their fans’ passes."] };
@@ -37928,6 +38078,41 @@ if(TOUR_LOAD === -1) return modFailPage(st, { title: "World Tour", back: "TOUR_V
 st.innerHTML = b4Page({ title: "World Tour", ctx: "One moment", back: "TOUR_VIEW=null;render()", cls: "tourpage", kick: "tour" });
 }
 const tourShelfSub = () => { const s = tourStore(), n = Object.keys(s.stamps).length; return n || s.total ? "Stamps " + n + (s.total ? " of " + Math.max(n, s.total) : "") : "New"; };
+const LINK_KEY = "ball4-link";
+let LINK_VIEW = null, LINK_LOAD = 0, LINK_WAIT = [], LINK_ASK = false;
+B6_ADDED.link = "2026-12-23";
+function linkStore(){ try{ const s = JSON.parse(localStorage.getItem(LINK_KEY) || "null"); if(s && s.best) return Object.assign({ v: 1, runs: {}, days: {}, wins: 0 }, s); }catch(e){} return { v: 1, best: {}, runs: {}, days: {}, wins: 0, cpu: null }; }
+function linkSave(s){ try{ localStorage.setItem(LINK_KEY, JSON.stringify(s)); }catch(e){} }
+function lnkNeed(then){
+if(LINK_LOAD === 2 || typeof lnkRender === "function"){ LINK_LOAD = 2; if(then) then(); return true; }
+if(then) LINK_WAIT.push(then);
+if(LINK_LOAD === 1) return false;
+LINK_LOAD = 1;
+let left = 2;
+const done = ok => { if(!ok){ if(LINK_LOAD !== 1) return; LINK_LOAD = -1; left = 0; LINK_WAIT = []; modFailed(); return; }
+if(--left) return; LINK_LOAD = 2; const w = LINK_WAIT; LINK_WAIT = []; w.forEach(f => { try{ f(); }catch(e){} }); };
+try{
+const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "assets/link/link.css"; css.onload = () => done(true); css.onerror = () => done(true); document.head.appendChild(css);
+const sc = document.createElement("script"); sc.src = "assets/link/link.js"; sc.onload = () => done(typeof lnkRender === "function"); sc.onerror = () => done(false); document.head.appendChild(sc);
+}catch(e){ done(false); }
+modWatch(() => LINK_LOAD === 1, () => done(false));
+return false;
+}
+function openLink(){ if(sideBlock("link")) return;
+b4Explain("link", () => {
+if(LINK_LOAD === -1) LINK_LOAD = 0;
+LINK_VIEW = "pick"; LINK_ASK = true; ME_VIEW = null; LOCKER_VIEW = null; closeSheet(); render();
+lnkNeed(() => { if(LINK_VIEW){ render(); try{ window.scrollTo(0, 0); }catch(e){} } });
+});
+}
+function linkDraw(st){
+if(typeof lnkRender === "function") return lnkRender(st);
+if(LINK_LOAD === -1) return modFailPage(st, { title: "Link", back: "LINK_VIEW=null;render()", cls: "lkpage", retry: "openLink()" });
+st.innerHTML = b4Page({ title: "Link", ctx: "One moment", back: "LINK_VIEW=null;render()", cls: "lkpage", kick: "link" });
+}
+const linkShelfSub = () => { if(b6IsNew("link")) return "New"; const s = linkStore(), d = (s.days || {})[dayKey()];
+if(d) return d.ok ? "Today: linked in " + d.m : "Today: not this time";
+const b = Math.max(0, ...Object.values(s.best || {}).map(Number).filter(x => isFinite(x))); return b ? "Best " + b : shelfLine("link"); };
 const EZ_KEY = "ball4-euregio";
 let EZ_VIEW = null, EZ_LOAD = 0, EZ_WAIT = [], EZ_BACK_Y = null;
 B6_ADDED.euregio = "2026-11-06";
@@ -38106,7 +38291,7 @@ return '<div class="b6hdr" id="setside">Football</div><div class="langrow" role=
 '<p class="langnote">' + (cur === "women" ? "The question games ask the women’s game only; the games with no women’s side yet wait for it." :
 cur === "combined" ? "The question games mix the men’s and the women’s game; the rest stay men’s." : "Men’s football, as BALL has always been.") + ' Today’s three are men’s for everyone.</p>';
 }
-const SIDE_WOMEN = new Set(["daily", "lbd", "list", "matchday", "gtp", "career", "cup", "simple", "lists", "pub"]);
+const SIDE_WOMEN = new Set(["daily", "lbd", "list", "matchday", "gtp", "career", "cup", "simple", "lists", "pub", "wf", "gtb"]);
 const sideOk = id => appSide() !== "women" || SIDE_WOMEN.has(id);
 function sideBlock(id){ if(sideOk(id)) return false; sideMenOnly(id); return true; }
 function sideMenOnly(id){
@@ -38375,8 +38560,6 @@ return `
         <div class="m"><b>The Cup</b><small>A whole World Cup, round by round</small></div><div class="art">${artLine(T3_GAME_IC["The Cup"], 32)}<span class="chev">›</span></div></button>
       <button class="b6fix" onclick="b6MarkSeen('tt');openTT()">${(() => { const n = ttPrefs().played; return n ? newOrBest(n, "PLAYED") : newOrBest(null, "", "tt"); })()}
         <div class="m"><b>Tiki-Taka-Toe</b><small>Three in a row is a goal</small></div><div class="art">${ttArt()}<span class="chev">›</span></div></button>
-      <button class="b6fix" onclick="b6MarkSeen('gw');openGW()">${(() => { const n = gwPrefs().played; return n ? newOrBest(n, "PLAYED") : newOrBest(null, "", "gw"); })()}
-        <div class="m"><b>Who is he?</b><small>Yes or no, until one man is left</small></div><div class="art">${artLine(T3_GAME_IC["Who is he?"], 32)}<span class="chev">›</span></div></button>
       <button class="b6fix" onclick="b6MarkSeen('dd');openDD()">${(() => { const n = ddPrefs().played; return n ? newOrBest(n, "PLAYED") : newOrBest(null, "", "dd"); })()}
         <div class="m"><b>Deadline Day</b><small>Who signed, where and when?</small></div><div class="art">${artLine(T3_GAME_IC["Deadline Day"], 32)}<span class="chev">›</span></div></button>
       <button class="b6fix" onclick="b6MarkSeen('lb');openLB()">${(() => { const p = lbPrefs(); return p.best ? newOrBest(p.best, "BEST") : p.played ? newOrBest(p.played, "PLAYED") : newOrBest(null, "", "lb"); })()}
@@ -38460,9 +38643,9 @@ return '<nav class="b6tabbar" data-on="' + active + '">' + tab("play", "Play", "
 tab("locker", "Locker", "openLocker()") + (ALBUM_ON ? tab("album", "Album", "openAlbum()") : "") + tab("me", "Me", "openMe()") + '<i class="b6tabglow"></i></nav>';
 }
 const PLAY_AFTER = [["gtp", () => openGtp()], ["career", () => b4Explain("career", cpOpen)], ["tm", () => { b6MarkSeen("timemachine"); openTimeMachine(); }],
-["hilo", () => b6MoreSheet("hilo")], ["trail", () => { b6MarkSeen("trail"); openTrail(); }], ["tour", () => { b6MarkSeen("tour"); openTour(); }],
-["lists", () => b4Explain("lists", openLists)], ["wf", () => { b6MarkSeen("wf"); openWF(); }], ["gtb", () => { b6MarkSeen("gtb"); openGTB(); }],
-["yr", () => { b6MarkSeen("yr"); openYR(); }], ["matchday", () => b6Play()]];
+["hilo", () => b6MoreSheet("hilo")], ["trail", () => { b6MarkSeen("trail"); cpOpen({ way: "trail" }); }], ["link", () => { b6MarkSeen("link"); openLink(); }], ["tour", () => { b6MarkSeen("tour"); openTour(); }],
+["lists", () => b4Explain("lists", openLists)], ["wf", () => { b6MarkSeen("wf"); openTables(); }],
+["yr", () => { b6MarkSeen("yr"); openYR(); }], ["xi", () => { b6MarkSeen("xi"); openStartXI(); }], ["matchday", () => b6Play()]];
 function playAfterThree(){
 try{
 const today = dayKey(), done = new Set(playsAll().filter(r => r.day === today).map(r => r.game));
@@ -39070,14 +39253,17 @@ top10: ["Today's Top 10", "One Top 10 a day, the same for everyone. The numbers 
 pitch: ["Matchday", "You and the other side take turns with the ball. Tap a teammate to pass to him and answer a question to get it there: a short pass is an easy question, a long ball into the front line a hard one. Get it wrong and they win the ball. From the front three you can shoot: answer it, put the ball in a corner, and their keeper guesses one (two if he has the Keeper trait). First to three goals or ninety minutes; a Quick match and your first match are first to two or forty-five. Level at the end goes to penalties, but your first match can end in a draw. With tackles on, you mark two of their men: a pass to one of them gives you a question to win the ball, and missing it is a foul. Miss a pass and you can bring a man off the bench for a fresh question. With the clock on, fifteen seconds a question. Play the computer or a friend on one phone."],
 gtp: ["Guess the player", "One mystery footballer a day, the same for everyone, and six guesses. Type any player: each guess shows four tiles against the secret one. Nation, position, year of birth and clubs: green is a match, gold is close (a country on the same continent, born within three years, or a club in common), and the arrow points to his year. Miss twice and you get a clue, then another after four misses and a last one after five. Your guesses knit a scarf you can share."],
 gtph: ["Guess the player, head to head", "Who gets him first? Two to four of you on one phone, a new mystery player each round and one board between you. Take turns, one guess each; the tiles work as in the daily. The first to name him wins the round. Ten guesses between you, then he's shown, with clues after 3, 6 and 8 misses. Most rounds wins."],
-career: ["Career Path", "A player's clubs come out one at a time, in order. Name him: right at the first club is +15, every extra club costs 3, and a wrong name is −2 and sits you out of that career. Ten careers a game. Switch to Managers for the clubs a manager ran. On your own, pick his name from four. Against the computer, race it to the name: the Kitman buzzes in late, the Scout about halfway, the Gaffer early. With friends, whoever knows him taps Someone knows it! and types the name, and the app checks it. Or play Quick: shout it out, and the phone holder taps who shouted and checks the answer where only they can see it. Most points wins."],
+career: ["Career Path", "Two ways to play. Name him: a player's clubs come out one at a time, in order, and you name him: right at the first club is +15, every extra club costs 3, and a wrong name is −2 and sits you out of that career. Ten careers a game. Switch to Managers for the clubs a manager ran. On your own, pick his name from four. Against the computer, race it to the name: the Kitman buzzes in late, the Scout about halfway, the Gaffer early. With friends, whoever knows him taps Someone knows it! and types the name, and the app checks it. Or play Quick: shout it out, and the phone holder taps who shouted and checks the answer where only they can see it. Most points wins. Follow him: you're told who he is and where he started, and you pick each next club, move by move; one wrong step ends the run (see its own How to play)."],
 tm: ["Time Machine", "Pick a route through football history and survive every decade, all the way to today. Five multiple-choice questions a decade, fifteen seconds each. A wrong answer or a timeout costs a life. Easy: five lives, and one back at each new decade. Normal: three lives, and one back at each new decade. Hard: three lives for the whole trip. Lose them all and you're stranded in that year; get through the last decade and you're home. With friends, two to four of you take turns at each decade's five, each with your own lives. Whoever gets furthest wins; level on that, the most right."],
 tour: ["World Tour", "Your football passport. Every country is a stop, and each stop is ten multiple-choice questions from its top league, its second tier and its national team, easy to hard, twenty seconds each. Seven right wins the stamp. Miss it and nothing's lost: try again, and the questions you've seen come last. Your own country comes first. Stamp a whole region for its gold visa. Passport race: two of you on one phone, the same ten each, higher score wins, and the first player's stamp counts."],
 hilo: ["Higher or Lower", "Two players side by side. Tap the one with more: caps for his country (Caps is the 100 club, Internationals everyone from 25 caps, a man still playing as of the date shown), goals for his country, or league games for a club. A right answer is a point and you keep going; a wrong one ends your run. On your own that's your score, and five in a row pays 10 more: beat your best for each one. With friends a wrong answer passes the phone: play to 10, 25, 50 or no limit, and the round is played out so everyone has had as many runs. Play the computer too: Anorak takes a run after you, Easy, Medium or Hard."],
-trail: ["Transfer Trail", "A player is named and you start at his first club. Where did he go next? Easy gives three clubs and the year of the move, Normal four clubs and the year, Hard four clubs and no year. Keep following him move by move; when his career ends the next man comes. One wrong step ends the run, and your score is the moves you got right. Loans are on the trail, but you're never asked about them. One step each: two to six of you take his next move in turn, a wrong step puts you out of that man's trail, and most steps wins."],
+trail: ["Follow him", "A player is named and you start at his first club. Where did he go next? Easy gives three clubs and the year of the move, Normal four clubs and the year, Hard four clubs and no year. Keep following him move by move; when his career ends the next man comes. One wrong step ends the run, and your score is the moves you got right. Loans are on the trail, but you're never asked about them. One step each: two to six of you take his next move in turn, a wrong step puts you out of that man's trail, and most steps wins."],
+xi: ["Starting XI", "A final’s starting eleven stands on the pitch in its formation, in the side’s colours, with the shirt numbers and the captain’s armband where they are known. Name all eleven: type a name and pick him from the list. Three wrong names and it’s over; on Hard there are three minutes on the clock instead, and a wrong name costs ten seconds. Tap a shirt for a clue, his nation and then his initial (his club, on a nation’s side). Each man is worth three points, and each clue costs him one; on Easy the clues are free. Today’s XI is one eleven a day, the same for everyone. One name each: two to six of you take turns naming one of the eleven, and most points wins."],
+link: ["Link", "Two famous players. Name a team-mate of the first, then a team-mate of him, and so on until you reach the other one. Team-mates were in one squad in one season: the Premier League, the Eredivisie, the Bundesliga, Serie A or La Liga since 1996-97, or a World Cup or Euro squad. Par is the fewest names it can be done in. Three lives: a name who never played with the last man costs one. A hint shows a squad on the shortest way on and costs a move, and you have par plus three moves at most. Give up and the shortest way shows. Today's Link is one pair a day, the same for everyone. Play a run: pair after pair until your lives are gone. Against the computer: a race on the same pair, a name each in turn, first to two pairs. Chain, with friends: two to six on one phone, a team-mate of the last man each in fifteen seconds; wrong, a man already in the chain or the clock, and you're out. The last one in wins."],
 lists: ["The Lists", "Two kinds of list. Top 10: the numbers are on the board and you name the men behind them; a name outside the ten costs one of three balls, one just outside it costs nothing. Name them all: a whole list against the clock, and a wrong name costs nothing. Know someone real who just misses the list? That's a deep cut, a bonus point. Start typing and pick each name from the list: nothing counts until you tap Name. Two new lists every day, thousands more on the shelf, and One name each to play a list from the shelf with friends."],
-wf: ["Where did they finish?", "A club and a season, from the real final tables back to 1888: Ajax, Eredivisie 1995–96. Tap the place they finished, 1 to the size of that table. Exact is 3 points, one place off 2, two off 1; ten clubs a round. The answer shows the table around them. Easy is the big clubs since 1980, Normal the known clubs since 1960, Hard every season, the Eerste Divisie too. Pick one league or all of them. A season whose table doesn't add up, a split league (Belgium since 2009–10) and a season stopped early are never asked; a point deduction is kept and said."],
+wf: ["Final table", "Real league tables, from 1888 to last season, three ways to play. WHERE DID THEY FINISH? A club and a season (Ajax, Eredivisie 1995–96): tap the place they finished, 1 to the size of that table. Exact is 3 points, one place off 2, two off 1; ten clubs a round. GUESS THE TABLE: a season and five of its clubs, out of order. Tap one, then another, to swap them, and lock in the order they finished: 2 points a club in its place, 1 one off; five seasons a round. WHOSE SQUAD? A club's squad from one season since 1996, one name at a time: name the club, then the season (men only). Easy is the big clubs since 1980, Normal the known clubs since 1960, Hard every season. All leagues is the big European leagues; tap a league for the second tiers, Scotland, Portugal, Turkey, Brazil, Argentina, or the women's top flights. A table that doesn't add up, a split league and a season stopped early are never asked; a point deduction is kept and said."],
 gtb: ["Guess the table", "A season and five of its clubs, out of order. Tap a club, then another, and they swap: put the five in the order they finished, highest at the top, then lock it in. Each club in its right place is 2 points, one place off 1. Five seasons a round. Easy keeps the five well apart in the table and sticks to the big leagues since 1990; Hard can be neighbours, from any season. The answer shows where each of them finished."],
+ws: ["Whose squad?", "One club's squad from one season, from 1996–97 to last season: the Premier League, La Liga, Serie A, the Bundesliga or the Eredivisie. The names come one at a time, the least known first; tap Another name whenever you like. Pick the club from four of that season's clubs: 10 points, plus 1 for every name still hidden, so the fewer names you need, the more it scores. Then pick the season: 5 exact, 2 one season off. Then you see where they finished. Five squads a round. Easy is the big clubs, Normal the known ones, Hard every club. The men's squads only."],
 listseach: ["One name each", "Any list from the shelf, two to six of you on one phone. Take turns naming one each, twenty seconds a turn. A wrong name, a pass or the clock running out and you're out. A name already on the board, or one just outside a Top 10, and you try again. The last one standing wins; if the list runs out first, most names wins."],
 cup: ["The Cup", "A whole World Cup with one nation. Pick a side from a real tournament and play its real group: three Matchdays against the computer, and the top two go through. A group match can end level; from the last sixteen on it's knockout, penalties if need be, seven matches if you go all the way. Your side plays as it did at the tournament, or Manage the side to change the eleven, the shape and the line for the rest of the run. Answer from four, or Say it with your mates. The better the side and the later the round, the harder the computer. Your run is saved between matches. Or pick the Women's World Cup at the top: Brazil 2027, every question from the women's game. Until the squads are in, a women's match is played on the pitch with shirt numbers, and the pass you choose sets how hard the question is."],
 cupf: ["The Cup with friends", "Two to four of you, one phone, one World Cup. Each of you takes a nation and plays its real group. When two of you meet, it's a match between you: the phone goes across after every attack. Every other match is against the computer. Your run is saved between matches. When the final is played, or nobody is left in it, everyone gets a place: how far you went, then points, then goal difference."],
@@ -39652,7 +39838,7 @@ let p = null; try{ p = JSON.parse(localStorage.getItem(CP_KEY) || "null"); }catc
 p = p && typeof p === "object" ? p : {};
 return { deck: p.deck === "mgr" ? "mgr" : "players", who: ["solo", "cpu", "party"].includes(p.who) ? p.who : "solo",
 solo: p.solo === "cpu" ? "cpu" : "solo", level: CP_CPU[p.level] ? p.level : "medium", cpuJoin: !!p.cpuJoin,
-ans: p.ans === "quick" ? "quick" : "typed" };
+ans: p.ans === "quick" ? "quick" : "typed", way: p.way === "trail" ? "trail" : "name" };
 }
 function cpSave(p){ try{ localStorage.setItem(CP_KEY, JSON.stringify(p)); }catch(e){} }
 function cpSet(k, v){
@@ -39660,12 +39846,34 @@ audio();
 if(k === "who" && v === "party") cpKeepNames();
 const p = cpPrefs(); p[k] = v; if(k === "who" && v !== "party") p.solo = v; cpSave(p); render();
 }
+const CP_WAYS = [["name", "Name him", "His clubs come out one by one. Who is he?"], ["trail", "Follow him", "You know him. Where did he go next?"]];
+const cpWayOk = () => !cpwOn() && sideOk("trail");
+function cpWaysHTML(cur){
+if(!cpWayOk()) return "";
+return '<div class="cpways" role="group" aria-label="Way to play">' + CP_WAYS.map(([v, t, s]) =>
+'<button class="cpway" aria-pressed="' + (cur === v) + '" onclick="cpSetWay(\'' + v + '\')"><b>' + t + '</b><small>' + s + '</small></button>').join("") + '</div>';
+}
+function cpSetWay(v){
+audio();
+const p = cpPrefs(); p.way = v === "trail" ? "trail" : "name"; cpSave(p);
+if(p.way === "trail") return cpTrailOpen();
+try{ if(typeof trlClose === "function" && TRL_VIEW) trlKeepNames(); }catch(e){}
+TRL_VIEW = null; cpOpen();
+}
+function cpTrailOpen(){
+if(TRL_LOAD === -1) TRL_LOAD = 0;
+try{ cpKeepNames(); }catch(e){}
+CP_VIEW = null; TRL_VIEW = "pick"; ME_VIEW = null; LOCKER_VIEW = null; try{ closeSheet(); }catch(e){} render();
+trlNeed(() => { if(TRL_VIEW){ render(); try{ window.scrollTo(0, 0); }catch(e){} } });
+}
 function cpOpen(o){
 o = o || {};
 const p = cpPrefs();
 if(o.deck) p.deck = o.deck === "mgr" ? "mgr" : "players";
+if(o.way) p.way = o.way === "trail" ? "trail" : "name";
 p.who = o.who || p.solo;
 cpSave(p);
+if(p.way === "trail" && cpWayOk()) return cpTrailOpen();
 cpMetaNeed();
 if(cpwOn()) cpwNeed().then(() => { if(CP_VIEW) render(); }).catch(() => {});
 CP_VIEW = "setup"; ME_VIEW = null; LOCKER_VIEW = null;
@@ -39867,7 +40075,7 @@ opts.map(([v, l]) => '<button aria-pressed="' + (cur === v) + '" onclick="cpSet(
 const ready = w ? !!(CAREERS_W && CLUBID_W) : !mgr || !!(MGRS && MGRS.length);
 const side = '<div class="cpseg cpside" role="group" aria-label="Men or women">' + [["men", "Men"], ["women", "Women"]].map(([v, l]) =>
 '<button aria-pressed="' + ((v === "women") === w) + '" onclick="cpSetSide(\'' + v + '\')">' + l + '</button>').join("") + '</div>';
-const body = side + (w ? '<div class="b6qs">Women, club by club: the clubs they played for, in order.</div>'
+const body = cpWaysHTML("name") + side + (w ? '<div class="b6qs">Women, club by club: the clubs they played for, in order.</div>'
 : seg("Careers of", [["players", "Players"], ["mgr", "Managers"]], p.deck, "deck") +
 '<div class="b6qs">' + (mgr ? "Managers, job by job: the clubs they ran, in order." : "Players, club by club: the clubs they played for, in order.") + '</div>') +
 '<div class="b6hdr">Who\'s playing</div><div class="cpmodes" role="group" aria-label="Who\'s playing">' +
@@ -40803,6 +41011,8 @@ B6_UPDATE = true; b6UpdateBar();
 navigator.serviceWorker.addEventListener("message", ev => {
 const d = ev.data || {};
 if(d.ball === "updated"){ B6_UPDATE = true; b6UpdateBar(); }
+if(d.ball === "open" && d.url){ try{ const u = new URL(d.url, location.href), H = b4Hist();
+if(u.origin === location.origin && /[?&]go=/.test(u.search)){ if(H) H.replaceState(H.state, "", u.pathname + u.search + u.hash); goShortcut(); } }catch(e){} }
 });
 }
 </script>

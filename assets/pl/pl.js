@@ -1,6 +1,7 @@
 var CL = { cards: null, card: {}, leagues: null, table: {}, board: {}, teams: null, skew: 0, err: null,
 loading: false, at: 0, i: {}, idWait: 0, asked: {}, mc: {}, mcErr: null, sup: {}, qt: {}, qtBusy: {}, tg: {}, tgBusy: {},
-tableAt: {}, cardAt: {}, rounds: {}, qtp: {}, qtpOk: null };
+tableAt: {}, cardAt: {}, rounds: {}, qtp: {}, qtpOk: null,
+fin: null, finOk: null, final: {}, since: {}, sinceAt: {}, rx: {}, rxOk: null };
 const clSup = () => typeof SUP_SHOW !== "undefined" && SUP_SHOW;
 const clSupporter = () => typeof isSupporter === "function" && isSupporter();
 const CL_PEND = "ball4-pl-pend", CL_SEEN = "ball4-pl-seen";
@@ -227,6 +228,7 @@ if(!a.ok || !b.ok) throw new Error("not ok");
 CL.cards = a.cards || []; CL.leagues = b.leagues || []; CL.at = Date.now();
 clStripSave();
 clChampLoad(); clBrLoad(); clAdminCheck();
+clFinLoad(); clSinceLoad();
 const top = clTop(), also = (CL.cards || []).filter(c => c !== top && !c.next && c.status === "live").slice(0, 2);
 for(const c of (top ? [top] : []).concat(also)){
 await clLoadCard(c.card, true);
@@ -249,7 +251,7 @@ if(!quiet) clRedraw();
 }
 async function clLoadTable(league){
 const had = !!CL.table[league];
-try{ const d = await clRpc("pl_league_table", { p_league: league }); if(d.ok && d.league){ CL.table[league] = d; CL.tableAt[league] = Date.now(); } else if(!d.ok) CL.err = "You're not in that league any more."; }
+try{ const d = await clRpc("pl_league_table", { p_league: league }); if(d.ok && d.league){ CL.table[league] = d; CL.tableAt[league] = Date.now(); clSinceTake(league); } else if(!d.ok) CL.err = "You're not in that league any more."; }
 catch(e){ if(!had) CL.err = "Not available right now."; }
 if(clSup() && CL.table[league]){
 try{ const d = await clRpc("pl_league_supporters", { p_league: league }); if(d.ok){ const m = {}; (d.users || []).forEach(u => { m[u] = 1; }); CL.sup[league] = m; } }catch(e){}
@@ -259,16 +261,18 @@ clRedraw();
 const CL_STALE = 60000;
 function clWake(){
 try{ if(typeof document !== "undefined" && document.visibilityState && document.visibilityState !== "visible") return; }catch(e){}
-CL.at = 0; CL.tableAt = {}; CL.cardAt = {};
+CL.at = 0; CL.tableAt = {}; CL.cardAt = {}; CL.sinceAt = {};
+Object.keys(CL.final || {}).forEach(k => { CL.final[k].at = 0; }); Object.keys(CL.rx || {}).forEach(k => { CL.rx[k].at = 0; });
 Object.keys(CL.board).forEach(k => { if(CL.board[k]) CL.board[k].at = 0; });
 Object.keys(CL.qt).forEach(k => { CL.qt[k].at = 0; }); Object.keys(CL.tg).forEach(k => { CL.tg[k].at = 0; });
-Object.keys(CL.asked).forEach(k => { if(/^(champ|br|cb:|bb:|table:|board:|card:|rounds:|qtp:)/.test(k)) delete CL.asked[k]; });
+Object.keys(CL.asked).forEach(k => { if(/^(champ|br|cb:|bb:|table:|board:|card:|rounds:|qtp:|fin|final:|since:)/.test(k)) delete CL.asked[k]; });
 if(typeof LEAGUE_VIEW === "undefined" || !LEAGUE_VIEW || !clOn() || clBlocked()) return;
 const v = clV();
 if(v.s === "table") clLoadTable(v.league);
 else if((v.s === "card" || v.s === "calls") && v.card){ clLoadCard(v.card, true).then(clRedraw); const lg = clLgOf(CL.card[v.card]); if(lg) clLoadBoard(lg.id, v.card); }
 else if(v.s === "friend"){ clLoadTable(v.league); clFrLoad(v, true); }
 else if(v.s === "reveal") clLoadBoard(v.league, v.card);
+else if(v.s === "final") clFinLeague(v.league, true);
 else if(!v.s || v.s === "home") clLoad(true);
 else clRedraw();
 }
@@ -300,10 +304,11 @@ function clRender(st){
 b6Paper(true);
 clTeamsLoad();
 clFilledGo();
+clDeepTake();
 const v = clV();
 const page = { card: clCardPage, calls: clCallsPage, new: clNewPage, invite: clInvitePage, join: clJoinPage,
 table: clTablePage, reveal: clRevealPage, comp: clCompPage, club: clClubPage, match: clMatchPage, matches: clMatchesPage, quiz: x => clQzPage(x),
-champ: clChampPage, brk: clBrPage, dadmin: clDAdminPage, friend: clFrPage, qtfr: clQtFrPage }[v.s];
+champ: clChampPage, brk: clBrPage, dadmin: clDAdminPage, friend: clFrPage, qtfr: clQtFrPage, final: clFinalPage }[v.s];
 st.innerHTML = page ? page(v) : mcHub();
 clTickOn();
 }
@@ -372,7 +377,7 @@ return clHub(CL.err ? '<div class="lgempty"><b>' + clE(CL.err) + '</b><span>Chec
 }
 if(Date.now() - CL.at > 60000 && !CL.loading) clLoad();
 const t = clTop();
-return clHub(clRevealBanner() + clNextCard() + (t ? clQzHTML(t.card) : "") + clChampHTML() + clBrHTML() + clOtherCards() + clLeaguesHTML() + clAdminRowHTML());
+return clHub(clFinalHTML() + clSinceHTML() + clRevealBanner() + clNextCard() + (t ? clQzHTML(t.card) : "") + clChampHTML() + clBrHTML() + clOtherCards() + clLeaguesHTML() + clAdminRowHTML());
 }
 let CL_QZ = 0;
 function clQzHTML(id){
@@ -449,7 +454,7 @@ const toCall = cs.reduce((n, x) => n + (x.open > 0 ? Math.max(0, Math.min(x.open
 const pos = l.pos ? ordinal(l.pos) : "–", m = pos.match(/^(\d+)(\D*)$/);
 return '<button class="cl-lrow" onclick="clGo(\'table\',{league:\'' + l.id + '\'})"><span class="cl-pos"><b>' + (m ? m[1] + '<sup>' + m[2] + '</sup>' : pos) + '</b><small>of ' + l.members + '</small></span>' +
 '<span class="m"><b>' + clE(l.name) + '</b><small>' + clE(l.series_name) + ' · ' + (l.pts || 0) + ' pts</small></span>' +
-'<span class="st">' + (toCall ? '<span class="cl-tag red">' + toCall + ' to call</span>' : c && c.called ? '<span class="cl-tag ghost">Done</span>' : "") + '</span><span class="chev">›</span></button>';
+'<span class="st">' + (toCall ? '<span class="cl-tag red">' + toCall + ' to call</span>' : clFinOf(l.id) ? '<span class="cl-tag ghost">Final</span>' : c && c.called ? '<span class="cl-tag ghost">Done</span>' : "") + '</span><span class="chev">›</span></button>';
 }).join("") + btns;
 }
 function clFirstOpen(F, mine){
@@ -1111,10 +1116,13 @@ const notes = '<p><b>Calls</b> ' + clE(clFollowText(clLeagueFollow(L.id))) + '.'
 (clCanChange(L.id) ? ' <button class="cl-change" onclick="clMatchesGo(\'' + L.id + '\')">Change the matches</button>' : "") + '</p>' +
 (cols.length > 1 ? '<p>' + cols.slice(1).map(c => said[c.k]).join(" ") + '</p>' : "") +
 '<p>Level on points: ' + (dz ? "more exact sets, then more right winners. Pts includes the champion pick and Fill the last 32. " :"more exact scores, then more right results. ") + rows.length + ' player' + (rows.length === 1 ? "" : "s") + ' · code ' + clE(clCode(L.code)) + '.</p>';
-const owner = clOwner(L.id), darts = clDarts(L.series), meRow = rows.find(r => r.me);
-return solo + stdHTML({ label: L.name + ", predictions", key: "cl:" + L.id, head: "Player", nameW: 140, cols, rows: T, zones: CL_TZONES }) +
+const owner = clOwner(L.id), darts = clDarts(L.series), meRow = rows.find(r => r.me), fin = clFinOf(L.id);
+const finBar = fin ? '<button class="cl-banner cl-finbar" onclick="clFinalGo(\'' + clE(L.id) + '\')"><span class="cl-kick">' + (darts ? "The Worlds are over" : "Final whistle") + '</span>' +
+'<b>' + clE(clChampSay(clFinChamps(fin), clFinChamps(fin).some(c => c.me))) + '</b><small>The final table and the honours ›</small></button>' : "";
+return finBar + solo + stdHTML({ label: L.name + ", predictions", key: "cl:" + L.id, head: "Player", nameW: 140, cols, rows: T, zones: CL_TZONES }) +
 stdKeyHTML({ keys, zones: CL_TZONES, show: used, head: "Top and bottom" }) + (darts ? clChampBoardHTML(L.id) + clBrBoardHTML(L.id) : "") + stdNotesHTML(notes) +
-stdLinksHTML([meRow && meRow.user_id != null ? { label: "Past rounds", sub: "Every round, match by match. Tap a player for theirs", go: "clFrGo('" + clE(L.id) + "','" + clE(meRow.user_id) + "')" } : null,
+stdLinksHTML([fin ? { label: "Final table", sub: "The champion, the honours and a Share", go: "clFinalGo('" + clE(L.id) + "')" } : null,
+meRow && meRow.user_id != null ? { label: "Past rounds", sub: "Every round, match by match. Tap a player for theirs", go: "clFrGo('" + clE(L.id) + "','" + clE(meRow.user_id) + "')" } : null,
 { label: "Share the table", sub: "A picture of it, for the group", go: "clTableShare('" + L.id + "')" },
 { label: "How points work", go: darts ? "clPointsSheet('darts')" : "clPointsSheet()" },
 { label: "Invite friends", sub: "Code " + clE(clCode(L.code)), go: "clInviteFrom('" + L.id + "')" },
@@ -1404,6 +1412,7 @@ if(c){
 const key = v.league + ":" + c.id;
 if(force || !CL.card[c.id] || Date.now() - (CL.cardAt[c.id] || 0) > CL_STALE) await clLoadCard(c.id, true);
 if(force || !CL.board[key] || Date.now() - (CL.board[key].at || 0) > CL_STALE) await clLoadBoard(v.league, c.id, true);
+await clRxLoad(v.league, c.id, force);
 }
 const t = CL.table[v.league];
 if(t && clDarts(t.league.series)) clFrBoards(v.league);
@@ -1460,12 +1469,12 @@ const nav = '<div class="cl-frnav"><button class="cl-frarr" onclick="clFrStep(1)
 '<div><b>' + clE(c.label) + '</b><small>' + (m && m.pts != null ? (me ? "You" : clE(row.display_name)) + ": " + m.pts + " pts" : c.status === "done" ? "Played" : c.status === "live" ? "Under way" : "Still to play") +
 ' · round ' + (R.length - i) + ' of ' + R.length + '</small></div>' +
 '<button class="cl-frarr" onclick="clFrStep(-1)"' + (i <= 0 ? " disabled" : "") + ' aria-label="A newer round">›</button></div>';
-body += b4Sec("Round by round") + nav + (!k || !b ? '<div class="lgskel"></div>' : clFrRoundHTML(k, b, m, mine, me, row));
+body += b4Sec("Round by round") + nav + (!k || !b ? '<div class="lgskel"></div>' : clFrRoundHTML(k, b, m, mine, me, row, L.id));
 }
 if(!me && clOwner(L.id)) body += '<button class="b4btn quiet cl-frkick" onclick="clKickAsk(\'' + clE(L.id) + '\',\'' + clE(row.user_id) + '\')">Remove ' + clE(row.display_name) + ' from the league</button>';
 return b4Page({ title: me ? "Your rounds" : clStr(row.display_name), ctx: L.name, back: "clBack()", cls: clTitleCls(me ? "Your rounds" : row.display_name) + " cl-fr", body });
 }
-function clFrRoundHTML(k, b, m, mine, me, row){
+function clFrRoundHTML(k, b, m, mine, me, row, lid){
 const F = k.fixtures || [], BF = {}, x = clArmX(k);
 (b.fixtures || []).forEach(f => { BF[f.id] = f; });
 if(!F.length) return '<div class="lgempty"><b>No matches on this round</b><span>They are added as soon as the fixtures are set.</span></div>';
@@ -1485,6 +1494,7 @@ call = (me ? "Your call " : "Called ") + '<b>' + c[0] + "–" + c[1] + '</b>' + 
 if(voidM) pts = '<span class="cl-frwhy">Void: no points</span>';
 else if(c[2] != null) pts = '<span class="cl-frpts">' + clPtsSay(c[2], arm, x) + ' pts</span><span class="cl-frwhy">' + clE(clWhy(c[2], c[3], f, arm, x)) + '</span>';
 else if(fin) pts = '<span class="cl-frwhy">Being scored</span>';
+if(!open) pts += clRxHTML(lid, k.card.id, f.id, row.user_id, me);
 } else if(open && !me){
 const called = ids ? ids.includes(+f.id) : null;
 const until = darts ? "the session starts" : "kick-off";
@@ -1515,6 +1525,236 @@ CL.leagues = null; CL.tableAt[league] = 0;
 await clLoadTable(league);
 if(clV().s === "friend") clBack(); else clRedraw();
 }catch(e){ toast("Couldn't remove them right now.", true); }
+}
+const CL_FIN = "ball4-pl-final", CL_LAST = "ball4-pl-last";
+const clList = a => a.length < 2 ? (a[0] || "") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+const clUuid = s => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clStr(s));
+const clCallLink = () => typeof ballLink === "function" ? ballLink("callit") : clSite() + "?go=callit&from=share";
+async function clFinLoad(force){
+if(CL.finOk === false) return;
+if(!force && !clOnce("fin", 120000)) return;
+try{ const d = await clRpc("pl_my_finals"); if(d && d.ok){ CL.finOk = true; CL.fin = d.finals || []; clRedraw(); } }
+catch(e){ if(clQtNoFn(e)){ CL.finOk = false; clRedraw(); } }
+}
+function clFinals(){
+if(CL.finOk) return CL.fin || [];
+const q = CL.champ;
+if(!q || !q.settled) return [];
+return clDartsLeagues().filter(l => l.series === q.series)
+.map(l => ({ league: l.id, name: l.name, series: l.series, series_name: l.series_name, members: l.members, pos: l.pos, pts: l.pts, champions: null, ended: null }));
+}
+const clFinOf = id => clFinals().find(f => String(f.league) === String(id)) || null;
+const clFinSeen = () => { try{ return JSON.parse(localStorage.getItem(CL_FIN)) || {}; }catch(e){ return {}; } };
+function clFinSeenPut(id){ try{ const s = clFinSeen(); s[id] = Date.now(); localStorage.setItem(CL_FIN, JSON.stringify(s)); }catch(e){} }
+function clFinChamps(f){
+if(f.champions) return f.champions;
+const t = CL.table[f.league];
+if(!t && clOnce("table:" + f.league, 15000)) clLoadTable(f.league);
+return t ? (t.rows || []).filter(r => r.pos === 1) : [];
+}
+const clChampSay = (champs, won) => !champs.length ? "It's all over" : won && champs.length === 1 ? "You won it!"
+: clList(champs.map(c => c.me ? "You" : clStr(c.display_name))) + (champs.length > 1 ? " share the title" : " won it");
+function clFinalHTML(){
+const seen = clFinSeen(), f = clFinals().find(x => !seen[x.league]);
+if(!f) return "";
+const champs = clFinChamps(f), won = champs.some(c => c.me), dz = clDarts(f.series);
+const pos = +f.pos || 0, n = +f.members || 0, pts = +f.pts || 0;
+return '<div class="b4card dark cl-next cl-final"><span class="cl-kick">' + (dz ? clDartsIco() + " The Worlds are over" : "Final whistle") + ' · ' + clE(f.name) + '</span>' +
+(champs.length ? '<div class="cl-fincrests">' + champs.slice(0, 3).map(c => clCrest(c, 52)).join("") + '<span class="cl-fintro">' + ico("trophy") + '</span></div>' : "") +
+'<h2>' + clE(clChampSay(champs, won)) + '</h2>' +
+'<p class="cl-when">' + (pos ? (won ? "Champion" + (champs.length > 1 ? "s" : "") + " of " + clE(f.name) + " with " + pts + " pts." : "You finished " + ordinal(pos) + (n ? " of " + n : "") + " with " + pts + " pts.") : "The final table is in.") +
+' The honours and the whole table are waiting.</p>' +
+b4Btn("See the final table ›", "clFinalGo('" + clE(f.league) + "')") +
+'<button class="cl-also" onclick="clFinalLater(\'' + clE(f.league) + '\')">Later: it stays under the league</button></div>';
+}
+function clFinalGo(id){ clFinSeenPut(id); clGo("final", { league: id, from: clV() }); clFinLeague(id, true); }
+function clFinalLater(id){ audio(); clFinSeenPut(id); render(); }
+async function clFinLeague(id, force){
+CL.final = CL.final || {};
+if(!force && CL.final[id] && Date.now() - (CL.final[id].at || 0) < CL_STALE) return;
+if(CL.finOk !== false){
+try{ const d = await clRpc("pl_league_final", { p_league: id }); if(d && d.ok){ d.at = Date.now(); CL.final[id] = d; CL.finOk = true; clRedraw(); return; } }
+catch(e){ if(clQtNoFn(e)) CL.finOk = false; }
+}
+if(force || !CL.table[id]) await clLoadTable(id);
+if(!CL.champ) clChampLoad(true);
+clRedraw();
+}
+function clFinData(id){
+const d = CL.final && CL.final[id];
+if(d) return d;
+const t = CL.table[id];
+if(!t) return null;
+const rows = t.rows || [], dz = clDarts(t.league.series), lg = (CL.leagues || []).find(l => l.id === id) || {};
+const best = k => { const n = rows.reduce((m, r) => Math.max(m, +r[k] || 0), 0); return n > 0 ? { n, who: rows.filter(r => (+r[k] || 0) === n).slice(0, 3) } : null; };
+const q = CL.champ, W = dz && q && q.settled ? clChampP(q.winner) : null;
+return { ok: true, local: true, over: !!clFinOf(id), sport: dz ? "darts" : "football", winner: W ? { key: W.key, name: W.name, flag: W.flag } : null,
+league: Object.assign({ series_name: lg.series_name }, t.league), rows, honours: { exact: best("exact"), crowns: best("crowns"), round: null, armband: null } };
+}
+const clWho = h => clList(((h && h.who) || []).map(w => w.me ? "You" : clStr(w.display_name)));
+function clHonours(d){
+const H = d.honours || {}, dz = d.sport === "darts" || clDarts(d.league.series);
+const one = (lab, h, val, sub) => h ? '<div class="cl-hon"><small>' + lab + '</small><b>' + clE(clWho(h)) + '</b><span class="v">' + val + '</span>' + (sub ? '<span class="s">' + sub + '</span>' : "") + '</div>' : "";
+const w0 = h => (h && h.who && h.who[0]) || {};
+const out = one(dz ? "Most exact sets" : "Most exact scores", H.exact, H.exact ? H.exact.n : "") +
+one("Best round", H.round, H.round ? H.round.n + " pts" : "", H.round && w0(H.round).label ? "on " + clE(w0(H.round).label) : "") +
+one("Best armband", H.armband, H.armband ? H.armband.n + " pts" : "", H.armband && w0(H.armband).match ? clE(w0(H.armband).match) + (w0(H.armband).label ? " · " + clE(w0(H.armband).label) : "") : "") +
+one("Most round wins", H.crowns, H.crowns ? H.crowns.n : "");
+return out ? b4Sec("The honours") + '<div class="b4card cream cl-hons">' + out + '</div>' : "";
+}
+function clFinalPage(v){
+const d = clFinData(v.league);
+if(!d){
+if(!CL.err && clOnce("final:" + v.league, 10000)) clFinLeague(v.league);
+return b4Page({ title: "Final table", ctx: CL.err || "Loading…", back: "clBack()", cls: "clpage", body: CL.err ? "" : '<div class="lgskel"></div>' });
+}
+if(!d.local && Date.now() - (d.at || 0) > CL_STALE && clOnce("final:" + v.league, 15000)) clFinLeague(v.league, true);
+const L = d.league, rows = d.rows || [], me = rows.find(r => r.me), champs = rows.filter(r => r.pos === 1), won = champs.some(c => c.me);
+const sname = clSeriesName(L.series, L.series_name), over = !!d.over;
+const hero = '<div class="b4card dark cl-next cl-finhero"><span class="cl-kick">' + clE(sname) + (over ? " · the final table" : " · the table so far") + '</span>' +
+(champs.length ? '<div class="cl-fincrests">' + champs.slice(0, 3).map(c => clCrest(c, 60)).join("") + '<span class="cl-fintro">' + ico("trophy") + '</span></div>' : "") +
+'<h2>' + clE(over ? clChampSay(champs, won) : champs.length ? clList(champs.map(c => c.me ? "You" : clStr(c.display_name))) + " on top" : L.name) + '</h2>' +
+'<p class="cl-when">' + (champs.length ? (over ? "Champion" + (champs.length > 1 ? "s" : "") + " of " : "Leading ") + clE(L.name) + " · " + champs[0].pts + " pts" : "") + '</p>' +
+(me && !(won && over) ? '<p class="cl-finme">' + (over ? "You finished " : "You're ") + '<b>' + ordinal(me.pos) + '</b> of ' + rows.length + ' with ' + me.pts + ' pts.</p>' : "") +
+(d.winner ? '<p class="cl-finw">' + clFlag(d.winner, 16) + '<span>The Worlds\' champion: <b>' + clE(d.winner.name) + '</b></span></p>' : "") + '</div>';
+const table = b4Sec("The table") + '<div class="b4card cream cl-fintable">' + rows.map(r => '<button class="cl-finrow' + (r.me ? " me" : "") + (r.pos === 1 ? " top" : "") + '" onclick="clFrGo(\'' + clE(L.id) + '\',\'' + clE(r.user_id) + '\')">' +
+'<span class="p">' + r.pos + '</span>' + clCrest(r, 28) + '<b>' + clE(r.me ? clStr(r.display_name) + " (you)" : r.display_name) + '</b><span class="pts">' + r.pts + '<small> pts</small></span></button>').join("") + '</div>';
+const btns = '<div class="cl-finbtns">' + b4Btn("Share ›", "clFinalShare('" + clE(L.id) + "')") + b4Btn("Share the table as a picture", "clTableShare('" + clE(L.id) + "')", "dark") +
+(me ? b4Btn("Every round, match by match", "clFrGo('" + clE(L.id) + "','" + clE(me.user_id) + "')", "dark") : "") + '</div>';
+return b4Page({ title: over ? "Final table" : "The table", ctx: L.name, back: "clBack()", cls: "clpage cl-finpage", body: hero + btns + clHonours(d) + table });
+}
+function clFinalText(id){
+const d = clFinData(id);
+if(!d) return "Call It on BALL: " + clCallLink();
+const L = d.league, rows = d.rows || [], me = rows.find(r => r.me), champs = rows.filter(r => r.pos === 1), H = d.honours || {}, dz = d.sport === "darts" || clDarts(L.series);
+const nm = r => clStr(r.display_name);
+const lines = [clStr(L.name) + " · " + clSeriesName(L.series, L.series_name) + (d.over ? ": the final table" : ": the table")];
+if(champs.length) lines.push((d.over ? "Champion" + (champs.length > 1 ? "s" : "") + ": " : "Top: ") + clList(champs.map(nm)) + ", " + champs[0].pts + " pts");
+const rest = rows.filter(r => r.pos > 1 && r.pos <= 3).map(r => r.pos + ". " + nm(r) + " " + r.pts);
+if(rest.length) lines.push(rest.join(" · "));
+if(me && me.pos > 3) lines.push("Me: " + ordinal(me.pos) + " on " + me.pts);
+const hs = [];
+if(H.exact) hs.push((dz ? "Most exact sets: " : "Most exact scores: ") + clWho(H.exact) + " (" + H.exact.n + ")");
+if(H.round) hs.push("Best round: " + clWho(H.round) + ", " + H.round.n + " pts");
+if(hs.length) lines.push(hs.join(". ") + ".");
+lines.push((dz ? "Call the darts" : "Call the scores") + " on BALL: " + clCallLink());
+return lines.join("\n");
+}
+function clFinalShare(id){ audio(); clTlm("pl-final"); return clShareText(clFinalText(id)); }
+const clLast = () => { try{ return JSON.parse(localStorage.getItem(CL_LAST)) || {}; }catch(e){ return {}; } };
+function clSinceTake(league){
+const t = CL.table[league];
+if(!t || !Array.isArray(t.rows)) return;
+CL.sinceAt = CL.sinceAt || {}; CL.since = CL.since || {};
+if(CL.sinceAt[league]) return;
+CL.sinceAt[league] = Date.now();
+const all = clLast(), was = all[league], rows = t.rows, me = rows.find(r => r.me);
+const snap = { at: Date.now(), r: {} };
+rows.forEach(r => { if(r.user_id != null) snap.r[r.user_id] = [+r.pos || 0, +r.pts || 0, +r.exact || 0]; });
+all[league] = snap;
+const keys = Object.keys(all);
+if(keys.length > 30) keys.sort((a, b) => (all[a].at || 0) - (all[b].at || 0)).slice(0, keys.length - 30).forEach(k => delete all[k]);
+try{ localStorage.setItem(CL_LAST, JSON.stringify(all)); }catch(e){}
+if(!was || !was.r || !me) return;
+const old = was.r[me.user_id] || null, W = u => was.r[u] || null;
+const d = { at: was.at, pos: +me.pos || 0, was: old ? old[0] : null, gain: old ? (+me.pts || 0) - old[1] : 0, myEx: old ? (+me.exact || 0) - old[2] : 0,
+ex: rows.filter(r => !r.me && W(r.user_id) && (+r.exact || 0) > W(r.user_id)[2]).map(r => ({ name: clStr(r.display_name), n: (+r.exact || 0) - W(r.user_id)[2] })),
+past: old ? rows.filter(r => !r.me && W(r.user_id) && W(r.user_id)[0] > old[0] && +r.pos < +me.pos).map(r => clStr(r.display_name)) : [] };
+const any = (d.was != null && d.was !== d.pos) || d.gain > 0 || d.myEx > 0 || d.ex.length > 0;
+if(any) CL.since[league] = d;
+else if(CL.since[league] && Date.now() - CL.since[league].kept > 600000) delete CL.since[league];
+if(CL.since[league] && any) CL.since[league].kept = Date.now();
+}
+function clSinceLoad(){
+(CL.leagues || []).filter(l => +l.members > 1).slice(0, 4).forEach(l => {
+if((!CL.table[l.id] || Date.now() - (CL.tableAt[l.id] || 0) > 300000) && clOnce("since:" + l.id, 60000)) clLoadTable(l.id);
+});
+}
+function clNotCalled(l){
+const c = (CL.cards || []).filter(x => x.series === l.series && x.open > 0 && x.next_lock).sort((a, b) => a.next_lock - b.next_lock)[0];
+const b = c && CL.board[l.id + ":" + c.card];
+if(!b || !b.members) return "";
+const not = b.members.filter(m => !m.me && !m.called).map(m => clStr(m.display_name));
+if(!not.length) return "";
+return clE(not.length > 3 ? not.slice(0, 2).join(", ") + " and " + (not.length - 2) + " more" : clList(not)) + (not.length === 1 ? " hasn't" : " haven't") + " called " + clE(c.label) + " yet";
+}
+function clSinceHTML(){
+const S = CL.since || {}, L = (CL.leagues || []).filter(l => S[l.id]);
+if(!L.length) return "";
+const at = Math.min.apply(null, L.map(l => S[l.id].at || Date.now()));
+return '<div class="b4card cream cl-since"><span class="cl-kick">Since you were last here · ' + clE(clDay(at)) + '</span>' + L.map(l => {
+const d = S[l.id], dz = clDarts(l.series), up = d.was != null && d.was !== d.pos;
+const head = up ? "You're " + (d.pos < d.was ? "up " : "down ") + Math.abs(d.was - d.pos) + (Math.abs(d.was - d.pos) === 1 ? " place" : " places") + " to " + ordinal(d.pos)
+: "You're still " + ordinal(d.pos);
+const sub = [];
+if(d.past.length) sub.push(clE(clList(d.past.slice(0, 3))) + " went past you");
+const ex = (d.myEx > 0 ? [{ name: "You", n: d.myEx }] : []).concat(d.ex);
+if(ex.length) sub.push((dz ? "Exact sets: " : "Exact scores: ") + ex.slice(0, 4).map(e => clE(e.name) + (e.n > 1 ? " ×" + e.n : "")).join(", ") + (ex.length > 4 ? " and more" : ""));
+const nc = clNotCalled(l);
+if(nc) sub.push(nc);
+return '<button class="cl-sincerow" onclick="clGo(\'table\',{league:\'' + clE(l.id) + '\'})"><span class="m"><b>' + clE(l.name) + '</b><span>' + head + (d.gain > 0 ? ' · +' + d.gain + ' pts' : "") + '</span>' +
+(sub.length ? '<small>' + sub.join(". ") + '.</small>' : "") + '</span><span class="chev">›</span></button>';
+}).join("") + '</div>';
+}
+function clDeepTake(href){
+let from = href;
+try{ if(!from) from = location.href; }catch(e){ return false; }
+const parts = clStr(from).split("#"), qs = (parts[0].split("?")[1] || "").split("&").filter(Boolean), P = {};
+qs.forEach(kv => { const i = kv.indexOf("="), k = i < 0 ? kv : kv.slice(0, i); try{ P[k] = decodeURIComponent((i < 0 ? "" : kv.slice(i + 1)).replace(/\+/g, " ")); }catch(e){ P[k] = ""; } });
+const s = P.cl;
+if(!s || typeof LEAGUE_VIEW === "undefined" || !LEAGUE_VIEW || LEAGUE_VIEW.seg !== "callit" || clBlocked()) return false;
+const lg = clStr(P.lg), who = clStr(P.u);
+if(!href){
+const keep = qs.filter(kv => !/^(cl|lg|u)(=|$)/.test(kv)).join("&");
+try{ const H = b4Hist() || history; H.replaceState(H.state, "", location.pathname + (keep ? "?" + keep : "") + (parts[1] ? "#" + parts[1] : "")); }catch(e){}
+}
+if(!clUuid(lg)) return false;
+if(s === "friend" && clUuid(who)){ LEAGUE_VIEW.cl = { s: "friend", league: lg, user: who, i: 0, from: null }; clFrLoad(LEAGUE_VIEW.cl); }
+else if(s === "final"){ clFinSeenPut(lg); LEAGUE_VIEW.cl = { s: "final", league: lg, from: null }; clFinLeague(lg); }
+else if(s === "table") LEAGUE_VIEW.cl = { s: "table", league: lg, from: null };
+else return false;
+CL.err = null;
+return true;
+}
+const CL_RX = [
+["fire", "Fire", '<path d="M12 21.5c3.9 0 6.5-2.7 6.5-6.4 0-3.6-2.4-5.6-3.6-9.1-1.6 1.6-2.4 3.4-2.4 5.2-1-.9-1.6-2.2-1.7-3.7-2.4 2-5.3 4.9-5.3 7.6 0 3.7 2.6 6.4 6.5 6.4z"/>'],
+["clap", "Nice one", '<path d="M7 11.5V6.8a1.4 1.4 0 0 1 2.8 0v4M9.8 10.5V5.4a1.4 1.4 0 0 1 2.8 0v5M12.6 10.3V6.4a1.4 1.4 0 0 1 2.8 0v5.8M15.4 12.2v-1.7a1.4 1.4 0 0 1 2.8 0v3.3c0 4-2.7 6.7-6.3 6.7-2.6 0-4.3-1.3-5.6-3.4L4.2 13.4a1.4 1.4 0 0 1 2.3-1.6L7 12.6"/>'],
+["laugh", "Ha", '<circle cx="12" cy="12" r="9"/><path d="M7.8 13.2c.7 2.2 2.3 3.6 4.2 3.6s3.5-1.4 4.2-3.6z"/><path d="M8.3 9.6l1.7.9M15.7 9.6l-1.7.9"/>'],
+["ouch", "Ouch", '<circle cx="12" cy="12" r="9"/><path d="M8 15.6l2-1.2 2 1.2 2-1.2 2 1.2"/><path d="M8.6 9.4h2M13.4 9.4h2"/>'] ];
+const clRxIco = p => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+async function clRxLoad(league, card, force){
+if(CL.rxOk === false || !league || card == null) return;
+CL.rx = CL.rx || {};
+const key = league + ":" + card;
+if(!force && CL.rx[key] && Date.now() - (CL.rx[key].at || 0) < CL_STALE) return;
+try{ const d = await clRpc("pl_card_reactions", { p_league: league, p_card: +card }); if(d && d.ok){ CL.rxOk = true; CL.rx[key] = { at: Date.now(), r: d.reactions || {} }; } }
+catch(e){ if(clQtNoFn(e)) CL.rxOk = false; }
+}
+function clRxHTML(league, card, fid, target, own){
+if(!CL.rxOk || !league) return "";
+const box = (CL.rx || {})[league + ":" + card], R = (box && box.r && box.r[fid + ":" + target]) || {};
+if(own){
+const has = CL_RX.filter(x => +R[x[0]] > 0);
+return has.length ? '<span class="cl-rx ro">' + has.map(x => '<span class="cl-rxb" role="img" aria-label="' + x[1] + ': ' + (+R[x[0]]) + '">' + clRxIco(x[2]) + '<small>' + (+R[x[0]]) + '</small></span>').join("") + '</span>' : "";
+}
+return '<span class="cl-rx" role="group" aria-label="React to this call">' + CL_RX.map(x => '<button class="cl-rxb' + (R.mine === x[0] ? " on" : "") + '" aria-pressed="' + (R.mine === x[0]) + '" aria-label="' + x[1] + '"' +
+' onclick="clReact(\'' + clE(league) + '\',' + (+card) + ',' + (+fid) + ',\'' + clE(target) + '\',\'' + x[0] + '\')">' + clRxIco(x[2]) + (+R[x[0]] ? '<small>' + (+R[x[0]]) + '</small>' : "") + '</button>').join("") + '</span>';
+}
+async function clReact(league, card, fid, target, e){
+audio();
+try{ haptic("select"); }catch(x){}
+CL.rx = CL.rx || {};
+const key = league + ":" + card, box = CL.rx[key] = CL.rx[key] || { at: Date.now(), r: {} }, k = fid + ":" + target;
+const before = Object.assign({}, box.r[k] || {}), R = Object.assign({}, before), was = R.mine;
+if(was) R[was] = Math.max(0, (+R[was] || 0) - 1);
+if(was !== e){ R[e] = (+R[e] || 0) + 1; R.mine = e; } else delete R.mine;
+box.r[k] = R; clRedraw();
+try{
+const d = await clRpc("pl_react", { p_league: league, p_fixture: +fid, p_target: target, p_emoji: e });
+if(d && d.ok) box.r[k] = Object.assign({}, d.counts || {}, d.mine ? { mine: d.mine } : {});
+else{ box.r[k] = before; toast(d && d.code === "slow_down" ? "Easy now. Try again in a minute." : "Couldn't send that right now.", true); }
+}catch(x){ box.r[k] = before; toast("Couldn't send that right now.", true); }
+clRedraw();
 }
 function clQtFrGo(league, user){ clGo("qtfr", { league, user, tab: (clV().qtab === "season" ? "season" : "week"), from: clV() }); clQtFrLoad(league, user); }
 async function clQtFrLoad(league, user){
